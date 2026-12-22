@@ -329,3 +329,26 @@ extern "C" bool __stdcall FUN_00b7ede0(int a, int b) {
 // 0x00b65af0, 0x00b67c80, 0x00b74e00, 0x00b7efb0, ...) whose bodies are built
 // from the same custom-convention callees.
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Re-tested walls (this pass, no source variant moved any of them):
+//
+// Load-fold wall (0x00b6ad70, 0x00b796f0, 0x00b74dc0, 0x00b7ee50, 0x00b7b9f0):
+//   target: cmp dword ptr [eax],0 / je / mov eax,[eax] / store
+//   base:   mov eax,[eax] / test eax,eax / je / store
+//   The value is live across the branch only in the target, yet the target
+//   folds the compare and reloads. Tried: reference to the slot, `T*& p =
+//   *slot()`, `pp[0]` vs `*pp`, two typed views, union view, const views,
+//   `&&` / ternary / goto / do-while / early-return forms, `0 != *pp`, and
+//   member-wise field reads. All compile to the base form. The only way found
+//   to emit the folded compare is `#pragma optimize("g", off)`, which also
+//   spills the slot to the frame and scores far worse (24.2% on 0x00b798a0).
+//   This is the documented LTCG backend load-fold, not a source shape.
+//
+// Prologue-hoist wall (0x00b798a0 94.6%, 0x00b6ac40 90.0%): the target loads
+//   src/max into EBX/EBP interleaved with the callee-saved pushes, while the
+//   single-TU build shrink-wraps those loads below `test ecx, ecx`. Same wall
+//   as the WideCopier family (exe_be 0x00b1ec90, exe_bd 0x00af3880). Tried:
+//   `p = src` local, pointer-to-src parameter, explicit `!= 0`, for(;;) /
+//   do-while / break forms, and operation-operand order - no variant hoists.
+// ---------------------------------------------------------------------------

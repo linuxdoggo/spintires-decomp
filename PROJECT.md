@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 19** (audited; LTCG verification thread settled: probe policy §5.9, corpus inventory, and 602 residue notes across the exe units). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
+> Last updated after **Wave 20** (audited; 6 crews refilled weak exe units and remaining `fill_*` residue: +1,845 B exact, no new Game.dll exacts). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
 
 This repository focuses on one effort:
 
@@ -168,7 +168,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 19 — Audited)
+## 6. Current Status (After Wave 20 — Audited)
 
 ### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
 
@@ -193,18 +193,19 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | **W17** | **`SpinTires.exe` last code range (`0x00be..0x00bf`) + Game.dll near-match polish; Game.dll unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W18** | **LTCG verification mode + inventory + Game.dll fuzzy polish; no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W19** | **LTCG candidate probe + residue-note sweep (602 notes); no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W20** | **Weak-unit refill (`exe_av`, `exe_bg`, `exe_be`, `exe_bf`, `exe_bh`) + `fill_*` polish; Game.dll exacts unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 92 units):** `8,732 / 9,431` functions MATCH, `183,753 / 226,477 B` (`81.1%`)
-- **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,142 B` (`50.5%`)**, 1 expected duplicate VA
+- **Raw (all 92 units):** `8,756 / 9,459` functions MATCH, `185,598 / 228,705 B` (`81.2%`)
+- **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,145 B` (`50.5%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
     - Exact 100.0% match: **`11,690 / 944,552 B` (`1.238%`)**, **`256 / 5,925` functions (`4.32%`)**
-    - Reconstructed (exact + near-match): **`23,142 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
+    - Reconstructed (exact + near-match): **`23,145 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
   - vs PE `.text` `VirtualSize` (984,743 B): `11,690 / 984,743 B` (`1.187%`) exact
-- **Unique (`SpinTires.exe`):** **`8,475 / 9,079` functions MATCH, `172,060 / 203,332 B` (`84.6%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `172,060 / 7,704,027 B` (`2.233%`) exact, `8,475 / 68,355` functions (`12.40%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `172,060 / 8,298,496 B` (`2.073%`) exact
+- **Unique (`SpinTires.exe`):** **`8,499 / 9,107` functions MATCH, `173,905 / 205,557 B` (`84.6%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `173,905 / 7,704,027 B` (`2.257%`) exact, `8,499 / 68,355` functions (`12.43%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `173,905 / 8,298,496 B` (`2.096%`) exact
 - **Layout assertions across 92 headers (excl. `decomp_macros.h`):** **6,600 `DECOMP_OFFSET_ASSERT`**, **418 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
@@ -223,7 +224,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | `game/dialogs_gameplay` | default | 272 / 675 B | **40.3%** | 5 / 13 | 18 / 9 | `DIALOG_RECEIVING_STATION`, `DIALOG_LOCKED_GARAGE`, `DIALOG_FUEL_STATION`, `DIALOG_CARGO_SOURCE_BASE`, `DIALOG_KIOSK`, `DIALOG_LOAD_AREA` |
 | `game/dxut_controls_ext` | `no_sse2`, `/Oy- /GS-` | 263 / 680 B | **38.7%** | 5 / 8 | 23 / 4 | `CDXUTPictureButton`, `CDXUT3StatePictureButton`, `CDXUTScrollBar` |
 | `game/wheel_listener` | `/Oy- /GS-` | 152 / 450 B | **33.8%** | 9 / 13 | 47 / 14 | `combineWheelListener` (MI `0x7c`B + 3 adjustor thunks), `EXE_VEHICLE_WHEEL_PARAMS` (`0x134`B), `VEHICLE_WHEEL_PARAMS` (`0x188`B) |
-| `game/havok_math_helpers` | default | 875 / 1,633 B | **53.6%** | 13 / 23 | 18 / 7 | Non-vtable `0x100b..0x100c`: `zlib_init_block` (117B), `zlib_bi_reverse` (23B), `utf32_to_utf8_len` (67B), `utf16le/be_to_utf8_len` (**MATCH** Wave 8, §5.7), `emit_rel_jmp`, 5 vtable inits, solver helpers (`clamp_solver_material`, `solve_friction_clamp` **MATCH**); remaining `fill_*` are `ret` vs `ret 4` LTCG-blocked |
+| `game/havok_math_helpers` | default | 875 / 1,636 B | **53.5%** | 13 / 23 | 18 / 7 | Non-vtable `0x100b..0x100c`: `zlib_init_block` (117B), `zlib_bi_reverse` (23B), `utf32_to_utf8_len` (67B), `utf16le/be_to_utf8_len` (**MATCH** Wave 8, §5.7), `emit_rel_jmp`, 5 vtable inits, solver helpers (`clamp_solver_material`, `solve_friction_clamp` **MATCH**); remaining `fill_*` are `ret` vs `ret 4` LTCG-blocked |
 | `game/wave7_a` | `/GS-` | 878 / 878 B | **100.0%** | 12 / 12 | 19 / 4 | `0x1000..0x1001` leaves: RB rotates/`dec`/`inc` (nodes `+0x0F/+0x11/+0x1D`), `set_two_fields`, `WaveException` copy ctor, `debug_output` |
 | `game/wave7_b` | default | 809 / 809 B | **100.0%** | 12 / 12 | 39 / 8 | `0x1003..0x1005` leaves: RB Node11/15 pair, `@FUN_*` fastcall leaves, `DeletingDtor` |
 | `game/wave7_c` | `/GS-`, `/Oy-` pragma (`0x100a`) | 960 / 960 B | **100.0%** | 15 / 15 | 49 / 22 | `0x1006`+`0x100a` leaves/helpers: RB Node45 pair, `CreateEventW` wrapper, stdcall shim; `0x1006b740` and `0x100a9c90` **MATCH** Wave 8 (non-CSE views, §5.7) |
@@ -281,7 +282,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | `exe/exe_as` | `no_sse2`, `/fp:precise` | 2,312 / 2,312 B | **100.0%** | 107 / 107 | 174 / 7 | `0x0098..0x0099`: hkArray headers, fill/copy helpers, buffer cursors, RTTI-verified collector vtables |
 | `exe/exe_at` | `no_sse2`, `/fp:precise` | 350 / 350 B | **100.0%** | 15 / 15 | 11 / 0 | `0x009a..0x009b`: record writers (float/byte union), sqrt/rsqrt/fabs wrappers |
 | `exe/exe_au` | `no_sse2`, `/fp:precise` | 1,089 / 1,256 B | **86.7%** | 83 / 84 | 71 / 0 | `0x009c..0x009d`: small-method block, Vec3 math, count-scaled offsets, swizzle copies |
-| `exe/exe_av` | `no_sse2`, `/fp:precise` | 1,793 / 3,304 B | **54.3%** | 70 / 79 | 123 / 13 | `0x009e..0x009f`: fabs/int-add helpers, timer/tag family, `Tri` ctors, char-class table |
+| `exe/exe_av` | `no_sse2`, `/fp:precise` | 3,448 / 5,247 B | **65.7%** | 91 / 103 | 165 / 20 | `0x009e..0x009f`: fabs/int-add helpers, timer/tag family, `Tri` ctors, char-class table |
 | `exe/exe_aw` | `no_sse2`, `/fp:precise` | 1,944 / 2,699 B | **72.0%** | 97 / 110 | 89 / 3 | `0x00a0..0x00a1`: `Init` families, byte swaps incl. `PHYSFS_swap*` helpers |
 | `exe/exe_ax` | `no_sse2`, `/fp:precise` | 405 / 405 B | **100.0%** | 20 / 20 | 21 / 0 | `0x00a2..0x00a3`: flagged getters, cursor pops, span sizes, NaN helpers, string compare |
 | `exe/exe_ay` | `no_sse2`, `/fp:precise` | 264 / 410 B | **64.4%** | 10 / 11 | 21 / 2 | `0x00a4..0x00a5`: sparse-range reset/get/set helpers, node release, key compare, wstring validate |
@@ -292,7 +293,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | `exe/exe_bd` | `no_sse2`, `/fp:precise` | 428 / 428 B | **100.0%** | 26 / 26 | 31 / 1 | `0x00ae..0x00af`: COM release pairs, SSO string/container layouts, aligned-double `_CIsqrt`, flag setters |
 | `exe/exe_be` | `no_sse2`, `/fp:precise` | 514 / 1,173 B | **43.8%** | 10 / 16 | 36 / 2 | `0x00b0..0x00b1`: field compares, vtable release/device helpers, threshold updates, fieldwise inequality |
 | `exe/exe_bf` | `no_sse2`, `/fp:precise` | 761 / 1,831 B | **41.6%** | 18 / 29 | 27 / 2 | `0x00b2..0x00b3`: helper families, `WideCopy` ICF copies, forwarders |
-| `exe/exe_bg` | `no_sse2`, `/fp:precise` | 84 / 197 B | **42.6%** | 4 / 7 | 9 / 0 | `0x00b4..0x00b5`: config resets, `_time64`, guarded call (sparse; 0 scanner leaves) |
+| `exe/exe_bg` | `no_sse2`, `/fp:precise` | 274 / 441 B | **62.1%** | 7 / 10 | 25 / 2 | `0x00b4..0x00b5`: config resets, `_time64`, guarded call (sparse; 0 scanner leaves) |
 | `exe/exe_bh` | `no_sse2`, `/fp:precise` | 254 / 909 B | **27.9%** | 8 / 17 | 6 / 5 | `0x00b6..0x00b7`: sqrt/inv-sqrt frames, saturating global update, `strchr` + string append |
 | `exe/exe_bi` | `no_sse2`, `/fp:precise` | 97 / 97 B | **100.0%** | 2 / 2 | 6 / 1 | `0x00b8..0x00b9`: Lua 5.1 runtime views (`lua_pushlstring` + GC, float thunks) |
 | `exe/exe_bj` | `no_sse2`, `/fp:precise` | 511 / 775 B | **65.9%** | 10 / 13 | 19 / 5 | `0x00ba..0x00bb`: state toggles, bump arena, checked walks, `InterlockedDecrement` release, `FloatBits`+`IntVec3` twin |

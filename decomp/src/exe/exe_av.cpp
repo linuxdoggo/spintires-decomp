@@ -411,13 +411,15 @@ extern "C" void __cdecl FUN_009fc9d0(exe_av::Elem12* dst, int count, const exe_a
     if (count <= 0) {
         return;
     }
+    exe_av::Elem12* d = dst;
+    const exe_av::Elem12* s = src;
     do {
-        if (dst) {
-            dst->m_a = src->m_a;
-            dst->m_b = src->m_b;
-            dst->m_c = src->m_c;
+        if (d) {
+            d->m_a = s->m_a;
+            d->m_b = s->m_b;
+            d->m_c = s->m_c;
         }
-        ++dst;
+        ++d;
     } while (--count != 0);
 }
 
@@ -446,16 +448,15 @@ void Vec12F::Sub(const Vec12F* p) {
     }
 }
 
-// Residue: target symbol `?Dot@DotObj@exe_av@@QBEMPBU1@0@Z` vs base `?Dot@DotObj@exe_av@@QBEMPBUVec3F@2@0@Z` (referent: parameter type).
-// FUNCTION: SpinTires.exe 0x009f7690 ?Dot@DotObj@exe_av@@QBEMPBU1@0@Z size=125
+// FUNCTION: SpinTires.exe 0x009f7690 ?Dot@DotObj@exe_av@@QBEMPBU12@0@Z size=125
 // RELOC: 0x37 DIR32 __real@0000000000000000
-float DotObj::Dot(const Vec3F* p, const Vec3F* q) const {
-    float x = m_v.m_x * p->m_x;
-    float y = m_v.m_y * p->m_y;
-    float z = m_v.m_z * p->m_z;
-    x *= q->m_x;
-    y *= q->m_y;
-    z *= q->m_z;
+float DotObj::Dot(const DotObj* p, const DotObj* q) const {
+    float x = m_v.m_x * q->m_a.m_x;
+    float y = m_v.m_y * q->m_a.m_y;
+    float z = m_v.m_z * q->m_a.m_z;
+    x *= p->m_b.m_x;
+    y *= p->m_b.m_y;
+    z *= p->m_b.m_z;
     float r = x + 0.0;
     r += y;
     r += z;
@@ -732,5 +733,354 @@ namespace exe_av {
 
 // FUNCTION: SpinTires.exe 0x009fd1f0 ??0TriF@exe_av@@QAE@XZ size=23
 TriF::TriF() : m_a(0), m_b(0), m_c(0x80000000) {}
+
+// FUNCTION: SpinTires.exe 0x009ea8b0 ?CopyTo@Words3@exe_av@@QAEXPAI@Z size=33
+void Words3::CopyTo(u32* dst) {
+    for (int i = 0; i != 3; ++i) {
+        dst[i] = m_v[i];
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009fc8a0 ?IndexOf@ElemArr@exe_av@@QAEHI@Z size=35
+s32 ElemArr::IndexOf(u32 key) {
+    for (int i = 0; i < m_count; ++i) {
+        if (m_array[i].m_a == key) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// FUNCTION: SpinTires.exe 0x009f72b0 ?SetField@BitFieldA@exe_av@@QAEXHE@Z size=38
+void BitFieldA::SetField(int index, u8 value) {
+    int shift = index * 2;
+    u8 mask = (u8)(3 << shift);
+    u8 v = (u8)((value & 3) << shift);
+    m_byte = (m_byte & ~mask) | v;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd290 _FUN_009fd290 size=44
+extern "C" void __cdecl FUN_009fd290(exe_av::Pair8* a, exe_av::Pair8* b) {
+    exe_av::Pair8 tmp = *a;
+    a->m_f = b->m_f;
+    a->m_i = b->m_i;
+    b->m_f = tmp.m_f;
+    b->m_i = tmp.m_i;
+}
+
+// FUNCTION: SpinTires.exe 0x009fc7c0 ?FindValue@ElemArr@exe_av@@QAEHI@Z size=50
+s32 ElemArr::FindValue(u32 key) {
+    for (int i = 0; i < m_count; ++i) {
+        if (m_array[i].m_a == key) {
+            return m_array[i].m_b;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: SpinTires.exe 0x009fc950 ?RemoveAt@ElemArr@exe_av@@QAEXH@Z size=53
+void ElemArr::RemoveAt(int index) {
+    --m_count;
+    if (m_count == index) {
+        return;
+    }
+    const u32* src = reinterpret_cast<const u32*>(&m_array[m_count]);
+    u32* dst = reinterpret_cast<u32*>(&m_array[index]);
+    for (int i = 0; i != 3; ++i) {
+        dst[i] = src[i];
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009fc800 ?FindValue2@ElemArr@exe_av@@QAEHI@Z size=55
+s32 ElemArr::FindValue2(u32 key) {
+    for (int i = 0; i < m_count; ++i) {
+        if (m_array[i].m_a == key || m_array[i].m_b == key) {
+            return m_array[i].m_c;
+        }
+    }
+    return 0;
+}
+
+// Residue (99.7%): target stores the invalid result through eax
+// (`mov eax,[esp+0xc]; movb [eax],0`), base through edx - the two registers are
+// both dead there (register/schedule).
+// FUNCTION: SpinTires.exe 0x009fe720 _FUN_009fe720 size=66
+extern "C" void __cdecl FUN_009fe720(u8* out, const exe_av::LimitA* b, const exe_av::WordArrA* a) {
+    for (int i = 0; i < a->m_count; ++i) {
+        s16 w = a->m_array[i];
+        if (w < 0 || w >= b->m_limit) {
+            *out = 0;
+            return;
+        }
+    }
+    *out = 1;
+}
+
+// FUNCTION: SpinTires.exe 0x009fe3c0 _FUN_009fe3c0 size=76
+extern "C" void __cdecl FUN_009fe3c0(const exe_av::SelObj* o, exe_av::Elem30* out) {
+    int count = o->m_count;
+    for (int i = 0; i < count; ++i) {
+        if (o->m_items[i].m_flag) {
+            out[i].m_w = o->m_data[i].m_w;
+        }
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009fe410 _FUN_009fe410 size=80
+extern "C" void __cdecl FUN_009fe410(const exe_av::SelObj* o, const exe_av::Elem30* src, exe_av::Elem30* out) {
+    int count = o->m_count;
+    for (int i = 0; i < count; ++i) {
+        if (o->m_items[i].m_flag) {
+            out[i].m_w = src[i].m_w;
+        }
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009f8350 _FUN_009f8350 size=48
+extern "C" int __cdecl FUN_009f8350(float a, float b, float c) {
+    float d = a - b;
+    d = fabsf(d);
+    return d < c;
+}
+
+// Residue (85.0%): target keeps the second argument in edx and reads the base
+// pointer from the stack twice; base keeps the base pointer in edx and reloads
+// the second argument (register/schedule).
+// FUNCTION: SpinTires.exe 0x009f3d40 _FUN_009f3d40 size=85
+extern "C" void __cdecl FUN_009f3d40(int a, int b, u8* base) {
+    u32 shift = b * 2;
+    u8* p = base + a * 0x40;
+    u8* q = base + a * 0x20;
+    u8 sel = (*p >> shift) & 3;
+    float v;
+    if (sel == 1) {
+        v = *reinterpret_cast<const float*>(p + b * 0x14 + 4);
+    } else {
+        v = *reinterpret_cast<const float*>(p + b * 0x14 + 8);
+    }
+    *reinterpret_cast<float*>(q + b * 4 + 0x10) = v;
+}
+
+// Residue (68.4%): target keeps the word copy as a countdown loop with two
+// advancing pointers (`add eax,0x4 / add ecx,0x4 / sub edx,0x1 / jne`); base
+// strength-reduces it to a pointer-difference loop (`sub ecx,eax`).
+// FUNCTION: SpinTires.exe 0x009ef7f0 ?Begin@Rec130@exe_av@@QAEXHPBIMM@Z size=99
+// RELOC: 0x8 DIR32 __real@3e80000000000000
+void Rec130::Begin(int index, const u32* src, float a, float b) {
+    m_time += 1.1920928955078125e-07;
+    m_a = a;
+    m_b = b;
+    u32* d = reinterpret_cast<u32*>(reinterpret_cast<u8*>(this) + 0x30 + (u16)index * 0x130);
+    m_size = (((u16)index * 0x134) + 0x43) & ~0xF;
+    *reinterpret_cast<u8*>(&m_time) = 0x1F;
+    m_index = (u16)index;
+    const u32* s = src;
+    int count = index + 1;
+    for (int i = 0; i < count; ++i) {
+        d[i] = s[i];
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009fd2c0 ?Release@BufObj@exe_av@@QAEXPAUAllocBase@2@@Z size=60
+void BufObj::Release(AllocBase* alloc) {
+    u32 flags = m_flags;
+    m_used = 0;
+    if ((flags & 0x80000000u) == 0) {
+        alloc->Free(m_ptr, (flags & 0x3FFFFFFF) * 8);
+    }
+    m_ptr = 0;
+    m_flags = 0x80000000;
+}
+
+// Residue (67.2%): target advances the write cursor in place
+// (`add eax,0x50`, stores via negative displacements) and stores it back late;
+// base materialises the advanced pointer in edi and stores it early
+// (register/schedule).
+// FUNCTION: SpinTires.exe 0x009ed5a0 _FUN_009ed5a0 size=85
+// RELOC: 0x22 DIR32 __real@3e80000000000000
+extern "C" void __cdecl FUN_009ed5a0(const exe_av::Src6F* a, const exe_av::Src2F* b,
+                                     exe_av::OutC* c, exe_av::Rec50** cur) {
+    c->m_c = a->m_0 * b->m_8;
+    exe_av::Rec50* r = (*cur)++;
+    r->m_time += 1.1920928955078125e-07;
+    *reinterpret_cast<u8*>(&r->m_time) = 0x0A;
+    r->m_30 = a->m_8 * b->m_4;
+    r->m_34 = a->m_c * b->m_4;
+    r->m_38 = a->m_4;
+    r->m_3c = a->m_10;
+    r->m_40 = a->m_14;
+}
+
+// FUNCTION: SpinTires.exe 0x009fac80 ??0QuadHolder@exe_av@@QAE@XZ size=21
+QuadHolder::QuadHolder() {
+    m_q.m_a = 0;
+    m_q.m_b = 0;
+    m_q.m_c = 0;
+    m_q.m_d = 0;
+    m_q.Clear();
+}
+
+// FUNCTION: SpinTires.exe 0x009fc780 ?Release12@AllocObj@exe_av@@QAEXPAXH@Z size=22
+void AllocObj::Release12(void* p, int count) {
+    AllocBase* a = this;
+    a->Free(p, count * 12);
+}
+
+// FUNCTION: SpinTires.exe 0x009fd1d0 ?Release8@AllocObj@exe_av@@QAEXPAXH@Z size=21
+void AllocObj::Release8(void* p, int count) {
+    AllocBase* a = this;
+    a->Free(p, count * 8);
+}
+
+extern "C" exe_av::AllocBase g_AllocBuf;  // SpinTires.exe 0x00c9d034
+
+// FUNCTION: SpinTires.exe 0x009fd3d0 ?ReleaseGlobalA@BufObj@exe_av@@QAEXXZ size=63
+// RELOC: 0x13 DIR32 _g_AllocBuf
+// RELOC: 0x2a DIR32 _g_AllocBuf
+void BufObj::ReleaseGlobalA() {
+    u32 flags = m_flags;
+    m_used = 0;
+    if ((flags & 0x80000000u) == 0) {
+        exe_av::AllocBase* p = &g_AllocBuf;
+        p->Free(m_ptr, (flags & 0x3FFFFFFF) * 8);
+    }
+    m_ptr = 0;
+    m_flags = 0x80000000;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd530 ?ReleaseGlobalB@BufObj@exe_av@@QAEXXZ size=63
+// RELOC: 0x13 DIR32 _g_AllocBuf
+// RELOC: 0x2a DIR32 _g_AllocBuf
+void BufObj::ReleaseGlobalB() {
+    u32 flags = m_flags;
+    m_used = 0;
+    if ((flags & 0x80000000u) == 0) {
+        exe_av::AllocBase* p = &g_AllocBuf;
+        p->Free(m_ptr, (flags & 0x3FFFFFFF) * 8);
+    }
+    m_ptr = 0;
+    m_flags = 0x80000000;
+}
+
+extern "C" const u32 g_AV_Init30[12];  // SpinTires.exe 0x00bed100
+
+// FUNCTION: SpinTires.exe 0x009f7890 ?Reset@C0Obj@exe_av@@QAEXXZ size=326
+// RELOC: 0x1 DIR32 _g_AV_Init30
+// RELOC: 0xb DIR32 _g_AV_Init30
+// RELOC: 0x13 DIR32 _g_AV_Init30
+// RELOC: 0x1c DIR32 _g_AV_Init30
+// RELOC: 0x24 DIR32 _g_AV_Init30
+// RELOC: 0x2d DIR32 _g_AV_Init30
+// RELOC: 0x35 DIR32 _g_AV_Init30
+// RELOC: 0x3e DIR32 _g_AV_Init30
+// RELOC: 0x46 DIR32 _g_AV_Init30
+// RELOC: 0x4f DIR32 _g_AV_Init30
+// RELOC: 0x57 DIR32 _g_AV_Init30
+// RELOC: 0x60 DIR32 _g_AV_Init30
+// RELOC: 0xbc DIR32 _g_AV_Init30
+// RELOC: 0xc8 DIR32 _g_AV_Init30
+// RELOC: 0xd3 DIR32 _g_AV_Init30
+// RELOC: 0xdf DIR32 _g_AV_Init30
+// RELOC: 0xea DIR32 _g_AV_Init30
+// RELOC: 0xf6 DIR32 _g_AV_Init30
+// RELOC: 0x101 DIR32 _g_AV_Init30
+// RELOC: 0x10d DIR32 _g_AV_Init30
+// RELOC: 0x118 DIR32 _g_AV_Init30
+// RELOC: 0x124 DIR32 _g_AV_Init30
+// RELOC: 0x12f DIR32 _g_AV_Init30
+// RELOC: 0x13b DIR32 _g_AV_Init30
+static __forceinline void Clear24(float* p) {
+    p[0] = 0;
+    p[1] = 0;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[10] = 0;
+    p[11] = 0;
+    p[12] = 0;
+    p[13] = 0;
+    p[14] = 0;
+    p[15] = 0;
+    p[16] = 0;
+    p[17] = 0;
+    p[18] = 0;
+    p[19] = 0;
+    p[20] = 0;
+    p[21] = 0;
+    p[22] = 0;
+    p[23] = 0;
+}
+
+void C0Obj::Reset() {
+    m_hdr.m_q[0].m_v[0] = g_AV_Init30[0];
+    m_hdr.m_q[0].m_v[1] = g_AV_Init30[1];
+    m_hdr.m_q[0].m_v[2] = g_AV_Init30[2];
+    m_hdr.m_q[0].m_v[3] = g_AV_Init30[3];
+    m_hdr.m_q[1].m_v[0] = g_AV_Init30[4];
+    m_hdr.m_q[1].m_v[1] = g_AV_Init30[5];
+    m_hdr.m_q[1].m_v[2] = g_AV_Init30[6];
+    m_hdr.m_q[1].m_v[3] = g_AV_Init30[7];
+    m_hdr.m_q[2].m_v[0] = g_AV_Init30[8];
+    m_hdr.m_q[2].m_v[1] = g_AV_Init30[9];
+    m_hdr.m_q[2].m_v[2] = g_AV_Init30[10];
+    m_hdr.m_q[2].m_v[3] = g_AV_Init30[11];
+    Clear24(m_f);
+    m_tail.m_q[0].m_v[0] = g_AV_Init30[0];
+    m_tail.m_q[0].m_v[1] = g_AV_Init30[1];
+    m_tail.m_q[0].m_v[2] = g_AV_Init30[2];
+    m_tail.m_q[0].m_v[3] = g_AV_Init30[3];
+    m_tail.m_q[1].m_v[0] = g_AV_Init30[4];
+    m_tail.m_q[1].m_v[1] = g_AV_Init30[5];
+    m_tail.m_q[1].m_v[2] = g_AV_Init30[6];
+    m_tail.m_q[1].m_v[3] = g_AV_Init30[7];
+    m_tail.m_q[2].m_v[0] = g_AV_Init30[8];
+    m_tail.m_q[2].m_v[1] = g_AV_Init30[9];
+    m_tail.m_q[2].m_v[2] = g_AV_Init30[10];
+    m_tail.m_q[2].m_v[3] = g_AV_Init30[11];
+}
+
+// FUNCTION: SpinTires.exe 0x009ec950 _FUN_009ec950 size=80
+// RELOC: 0x29 DIR32 __real@3e80000000000000
+extern "C" void __cdecl FUN_009ec950(const exe_av::Quad* a, const exe_av::Quad* b, exe_av::Rec32** out) {
+    exe_av::Rec32* d = *out;
+    d->m_a = *a;
+    float t = *reinterpret_cast<float*>(&d->m_a) + 1.1920928955078125e-07;
+    d->m_b = *b;
+    *reinterpret_cast<float*>(&d->m_a) = t;
+    *reinterpret_cast<u8*>(&d->m_a) = 0x1A;
+    *out = d + 1;
+}
+
+// FUNCTION: SpinTires.exe 0x009ec9a0 _FUN_009ec9a0 size=62
+// RELOC: 0x25 DIR32 __real@3e80000000000000
+extern "C" void __cdecl FUN_009ec9a0(const exe_av::Quad* a, void* b, exe_av::Rec32** out) {
+    exe_av::Rec32* d = *out;
+    d->m_a = *a;
+    *reinterpret_cast<float*>(&d->m_a) += 1.1920928955078125e-07;
+    *reinterpret_cast<void**>(&d->m_b) = b;
+    *reinterpret_cast<u8*>(&d->m_a) = 0x1B;
+    *out = d + 1;
+}
+
+// FUNCTION: SpinTires.exe 0x009f7710 ?CopyFrom@BlockC0@exe_av@@QAEXPBU12@@Z size=378
+void BlockC0::CopyFrom(const BlockC0* src) {
+    m_q[0] = src->m_q[0];
+    m_q[1] = src->m_q[1];
+    m_q[2] = src->m_q[2];
+    m_q[3] = src->m_q[3];
+    m_q[4] = src->m_q[4];
+    m_q[5] = src->m_q[5];
+    m_q[6] = src->m_q[6];
+    m_q[7] = src->m_q[7];
+    m_q[8] = src->m_q[8];
+    m_q[9] = src->m_q[9];
+    m_q[10] = src->m_q[10];
+    m_q[11] = src->m_q[11];
+}
 
 } // namespace exe_av

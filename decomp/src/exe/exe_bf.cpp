@@ -174,7 +174,7 @@ extern "C" void __cdecl FUN_00b3a3e0() {
     exe_bf::BfObj* obj = g_BF_pCCC4AC;
     if (obj->m_data != 0) {
         for (u32 i = 0; i < 0x138; i += 0x68) {
-            FUN_00b41870(i + (reinterpret_cast<u8*>(obj->m_data) + 0x274));
+            FUN_00b41870(reinterpret_cast<u8*>(obj->m_data) + 0x274 + i);
         }
     } else {
         for (u32 i = 0; i < 0x138; i += 0x68) {
@@ -289,6 +289,32 @@ extern "C" u8 __stdcall FUN_00b2c370(int mode, int unused) {
         }
     }
     return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Finalizes the global object reached through 0x004746c0 when its state is 3.
+// ---------------------------------------------------------------------------
+
+// The object is registered with a global registry; 0x00b23db0 (__stdcall,
+// takes the record on the stack) does the teardown.
+extern "C" void** __cdecl FUN_004746c0();
+extern "C" void __stdcall FUN_00b23db0(void* record);
+
+// Residue: target keeps the outer `cmp dword ptr [eax], 0x0 / je` and the
+// downcast's own null-check merge (`test eax,eax / je / add eax,-0x28 / jmp /
+// xor eax,eax`); base forwards the outer compare into the cast and drops the
+// merge (optimizer/register-schedule class).
+// FUNCTION: SpinTires.exe 0x00b29f80 _FUN_00b29f80 size=38
+// RELOC: 0x1 REL32 _FUN_004746c0
+// RELOC: 0x21 REL32 _FUN_00b23db0@4
+extern "C" void __cdecl FUN_00b29f80() {
+    exe_bf::BfBase** pp = reinterpret_cast<exe_bf::BfBase**>(FUN_004746c0());
+    if (*pp != 0) {
+        exe_bf::BfSub* sub = static_cast<exe_bf::BfSub*>(*pp);
+        if (sub->m_state0c == 3) {
+            FUN_00b23db0(sub);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -549,9 +575,11 @@ void BfCaller::Forward(__int64* value) {
 //   seven 62 B copies 0x00b25fc0 0x00b29070 0x00b2b990 0x00b2c190 0x00b2de20
 //                    0x00b32180 0x00b33d50: `movl %ecx,%esi / movzwl (%edx) /
 //                    ... (%edi)` -> count=ecx, src=edx, out=edi.
-//   0x00b24ec0 0x00b24f00 0x00b29f80 0x00b24f40: call 0x00b23db0, which ends
+//   0x00b24ec0 0x00b24f00 0x00b24f40: call 0x00b23db0, which ends
 //                    `ret 4` with its object pointer passed on the stack
 //                    (LTCG stack-`this`), e.g. `pushl %ecx; calll 0x00b23db0`.
+//                    (0x00b29f80 does the same but is claimed above as
+//                    `__stdcall(void*)`, the standard-ABI subset of it.)
 //   0x00b2c770 0x00b2c900: call 0x0054bdb0 with the object address in eax
 //                    (`leal 0x10(%esp),%eax ... calll`).
 //   0x00b29240: call 0x00a4e090 with the object in eax (`movl %esi,%eax`).

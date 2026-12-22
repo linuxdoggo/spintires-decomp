@@ -129,10 +129,12 @@ DECOMP_SIZE_ASSERT(BfPrimary, 0x28);
 struct BfBase {
     u8 m_pad00[8];
     u8 m_flag30;     // +0x08 (from the BfBase subobject)
-    u8 m_pad09[7];
+    u8 m_pad09[3];
+    s32 m_state0c;   // +0x0c (from the BfBase subobject)
     s32 m_field38;   // +0x10 (from the BfBase subobject)
 };
 DECOMP_OFFSET_ASSERT(BfBase, m_flag30, 0x08);
+DECOMP_OFFSET_ASSERT(BfBase, m_state0c, 0x0c);
 DECOMP_OFFSET_ASSERT(BfBase, m_field38, 0x10);
 
 struct BfSub : BfPrimary, BfBase {};

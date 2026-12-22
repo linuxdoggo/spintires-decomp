@@ -180,19 +180,30 @@ void PatchEmitter::emit_rel_jmp(const u8* dst) {
     }
 }
 
-// FUNCTION: Game.dll 0x100b8280 ?fill_u32@havok_helpers@@YIXPAIPBI0@Z size=27
+// Real extent 30 B (functions.tsv says 27); the target epilogue is caller-clean `ret`
+// (LTCG-rewritten convention), which a single-TU __fastcall declaration cannot express
+// (it always emits `ret 4`). Documented rather than forced.
+// FUNCTION: Game.dll 0x100b8280 ?fill_u32@havok_helpers@@YIXPAIPBI0@Z size=30
 void __fastcall fill_u32(u32* last, const u32* val, u32* first) {
     for (; first != last; ++first) {
         *first = *val;
     }
 }
 
+// LTCG-blocked epilogue only (97.3%): target takes last in ECX, first in EDX, dest at
+// [ebp+8] but ends with caller-clean `ret` (c3) at 0x100b82d0; MSVC 9 single-TU
+// __fastcall emits `ret 4` (c2 04 00). The count-based source below reproduces the
+// target's `(last-first)` byte count, precomputed return and ESI/EDI indexed store
+// instruction-for-instruction up to that final byte.
 // FUNCTION: Game.dll 0x100b82a0 ?copy_backward_u32@havok_helpers@@YIPAIPAIPBI0@Z size=49
 u32* __fastcall copy_backward_u32(u32* last, const u32* first, u32* dest) {
-    while (last != first) {
-        *--dest = *--last;
+    u32* result = dest - (last - first);
+    u32* d = dest;
+    const u32* l = last;
+    while (l != first) {
+        *--d = *--l;
     }
-    return dest;
+    return result;
 }
 
 // LTCG-verified MATCH (Wave 18 probe, __cdecl (first,last,val) order); single-TU build cannot reproduce the custom cc.

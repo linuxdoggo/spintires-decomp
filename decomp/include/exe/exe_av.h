@@ -351,7 +351,7 @@ struct QuadA {
     s32 m_b;            // +0x04
     s32 m_c;            // +0x08
     s32 m_d;            // +0x0C
-    void Clear();
+    __declspec(noinline) void Clear();
 };
 DECOMP_OFFSET_ASSERT(QuadA, m_a, 0x00);
 DECOMP_OFFSET_ASSERT(QuadA, m_b, 0x04);
@@ -573,11 +573,16 @@ DECOMP_OFFSET_ASSERT(Vec3F, m_z, 0x08);
 // two argument vectors.
 // ---------------------------------------------------------------------------
 struct DotObj {
-    u8 m_pad00[0x10];    // +0x00..+0x0F
-    Vec3F m_v;          // +0x10
-    float Dot(const Vec3F* p, const Vec3F* q) const;
+    Vec3F m_a;         // +0x00
+    u8 m_pad0c[0x04];    // +0x0C..+0x0F
+    Vec3F m_v;         // +0x10
+    u8 m_pad1c[0x14];    // +0x1C..+0x2F
+    Vec3F m_b;         // +0x30
+    float Dot(const DotObj* p, const DotObj* q) const;
 };
+DECOMP_OFFSET_ASSERT(DotObj, m_a, 0x00);
 DECOMP_OFFSET_ASSERT(DotObj, m_v, 0x10);
+DECOMP_OFFSET_ASSERT(DotObj, m_b, 0x30);
 
 // ---------------------------------------------------------------------------
 // Object with three float blocks at +0x30..+0x5F mirrored at +0x90..+0xBF;
@@ -782,5 +787,237 @@ struct TriF {
 DECOMP_OFFSET_ASSERT(TriF, m_a, 0x00);
 DECOMP_OFFSET_ASSERT(TriF, m_b, 0x04);
 DECOMP_OFFSET_ASSERT(TriF, m_c, 0x08);
+
+// ---------------------------------------------------------------------------
+// 0xC0-byte block of twelve quads with a whole-block copy.
+// ---------------------------------------------------------------------------
+struct BlockC0 {
+    Quad m_q[12];       // +0x00..+0xBF
+    void CopyFrom(const BlockC0* src);
+};
+DECOMP_SIZE_ASSERT(BlockC0, 0xC0);
+
+// ---------------------------------------------------------------------------
+// Sources and destination of the 0x50-byte record push.
+// ---------------------------------------------------------------------------
+struct Src6F {
+    float m_0;          // +0x00
+    float m_4;          // +0x04
+    float m_8;          // +0x08
+    float m_c;          // +0x0C
+    float m_10;         // +0x10
+    float m_14;         // +0x14
+};
+DECOMP_OFFSET_ASSERT(Src6F, m_0, 0x00);
+DECOMP_OFFSET_ASSERT(Src6F, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Src6F, m_8, 0x08);
+DECOMP_OFFSET_ASSERT(Src6F, m_c, 0x0C);
+DECOMP_OFFSET_ASSERT(Src6F, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(Src6F, m_14, 0x14);
+
+struct Src2F {
+    u8 m_pad00[0x04];    // +0x00..+0x03
+    float m_4;          // +0x04
+    float m_8;          // +0x08
+};
+DECOMP_OFFSET_ASSERT(Src2F, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Src2F, m_8, 0x08);
+
+struct OutC {
+    u8 m_pad00[0x0C];    // +0x00..+0x0B
+    float m_c;          // +0x0C
+};
+DECOMP_OFFSET_ASSERT(OutC, m_c, 0x0C);
+
+// 0x50-byte record written by the push; its first word is a float time whose
+// low byte is overwritten with a tag.
+struct Rec50 {
+    float m_time;       // +0x00
+    u8 m_pad04[0x2C];    // +0x04..+0x2F
+    float m_30;         // +0x30
+    float m_34;         // +0x34
+    float m_38;         // +0x38
+    float m_3c;         // +0x3C
+    float m_40;         // +0x40
+    u8 m_pad44[0x0C];    // +0x44..+0x4F
+};
+DECOMP_SIZE_ASSERT(Rec50, 0x50);
+DECOMP_OFFSET_ASSERT(Rec50, m_time, 0x00);
+DECOMP_OFFSET_ASSERT(Rec50, m_30, 0x30);
+DECOMP_OFFSET_ASSERT(Rec50, m_34, 0x34);
+DECOMP_OFFSET_ASSERT(Rec50, m_38, 0x38);
+DECOMP_OFFSET_ASSERT(Rec50, m_3c, 0x3C);
+DECOMP_OFFSET_ASSERT(Rec50, m_40, 0x40);
+
+// ---------------------------------------------------------------------------
+// Constructor holder whose quad is zeroed twice: once inline, once through
+// QuadA::Clear.
+// ---------------------------------------------------------------------------
+struct QuadHolder {
+    QuadA m_q;          // +0x00
+    QuadHolder();
+};
+DECOMP_OFFSET_ASSERT(QuadHolder, m_q, 0x00);
+
+// ---------------------------------------------------------------------------
+// Allocator interface reached through a vtable; slot 4 (offset 0x10) frees a
+// run of bytes.
+// ---------------------------------------------------------------------------
+struct AllocBase {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void Free(void* p, u32 size);
+};
+
+// Release helpers that scale a count and tail-call Free.
+struct AllocObj : AllocBase {
+    void Release12(void* p, int count);
+    void Release8(void* p, int count);
+};
+
+// Pointer + bit-tagged size + one reserved word, released through AllocBase.
+struct BufObj {
+    void* m_ptr;        // +0x00
+    u32 m_used;         // +0x04
+    u32 m_flags;        // +0x08
+    void Release(AllocBase* alloc);
+    void ReleaseGlobalA();
+    void ReleaseGlobalB();
+};
+DECOMP_OFFSET_ASSERT(BufObj, m_ptr, 0x00);
+DECOMP_OFFSET_ASSERT(BufObj, m_used, 0x04);
+DECOMP_OFFSET_ASSERT(BufObj, m_flags, 0x08);
+
+// ---------------------------------------------------------------------------
+// Timer-ish record header with a 0x30-byte prefix followed by a variable
+// payload array (0x130-byte stride per index).
+// ---------------------------------------------------------------------------
+struct Rec130 {
+    float m_time;       // +0x00
+    u16 m_index;        // +0x04
+    u16 m_pad06;        // +0x06
+    u32 m_size;         // +0x08
+    float m_a;          // +0x0C
+    float m_b;          // +0x10
+    u8 m_pad14[0x1C];    // +0x14..+0x2F
+    void Begin(int index, const u32* src, float a, float b);
+};
+DECOMP_OFFSET_ASSERT(Rec130, m_time, 0x00);
+DECOMP_OFFSET_ASSERT(Rec130, m_index, 0x04);
+DECOMP_OFFSET_ASSERT(Rec130, m_size, 0x08);
+DECOMP_OFFSET_ASSERT(Rec130, m_a, 0x0C);
+DECOMP_OFFSET_ASSERT(Rec130, m_b, 0x10);
+
+// ---------------------------------------------------------------------------
+// 0xC0-byte reset object: header block, 24 floats, tail block.
+// ---------------------------------------------------------------------------
+struct C0Obj {
+    Block48 m_hdr;      // +0x00..+0x2F
+    float m_f[24];      // +0x30..+0x8F
+    Block48 m_tail;     // +0x90..+0xBF
+    void Reset();
+};
+DECOMP_SIZE_ASSERT(C0Obj, 0xC0);
+DECOMP_OFFSET_ASSERT(C0Obj, m_hdr, 0x00);
+DECOMP_OFFSET_ASSERT(C0Obj, m_f, 0x30);
+DECOMP_OFFSET_ASSERT(C0Obj, m_tail, 0x90);
+
+// ---------------------------------------------------------------------------
+// 0x30-byte element whose first 0x10 bytes are a word block.
+// ---------------------------------------------------------------------------
+struct Elem30 {
+    Word4 m_w;         // +0x00..+0x0F
+    u8 m_pad10[0x20];    // +0x10..+0x2F
+};
+DECOMP_SIZE_ASSERT(Elem30, 0x30);
+
+// ---------------------------------------------------------------------------
+// Flagged element list with a parallel 0x30-byte data array.
+// ---------------------------------------------------------------------------
+struct SelObj {
+    u8 m_pad00[0x18];    // +0x00..+0x17
+    Item8* m_items;     // +0x18
+    s32 m_count;        // +0x1C
+    u8 m_pad20[0x04];    // +0x20..+0x23
+    Elem30* m_data;     // +0x24
+};
+DECOMP_OFFSET_ASSERT(SelObj, m_items, 0x18);
+DECOMP_OFFSET_ASSERT(SelObj, m_count, 0x1C);
+DECOMP_OFFSET_ASSERT(SelObj, m_data, 0x24);
+
+// ---------------------------------------------------------------------------
+// Signed word array plus count.
+// ---------------------------------------------------------------------------
+struct WordArrA {
+    u8 m_pad00[0x10];    // +0x00..+0x0F
+    s16* m_array;       // +0x10
+    s32 m_count;        // +0x14
+};
+DECOMP_OFFSET_ASSERT(WordArrA, m_array, 0x10);
+DECOMP_OFFSET_ASSERT(WordArrA, m_count, 0x14);
+
+// Upper bound word checked against each array element.
+struct LimitA {
+    u8 m_pad00[0x1c];    // +0x00..+0x1B
+    s32 m_limit;        // +0x1C
+};
+DECOMP_OFFSET_ASSERT(LimitA, m_limit, 0x1C);
+
+// ---------------------------------------------------------------------------
+// Plain 8-byte pair (float bits + word) with no user copy constructor.
+// ---------------------------------------------------------------------------
+struct Pair8 {
+    float m_f;          // +0x00
+    s32 m_i;            // +0x04
+};
+DECOMP_SIZE_ASSERT(Pair8, 0x08);
+DECOMP_OFFSET_ASSERT(Pair8, m_f, 0x00);
+DECOMP_OFFSET_ASSERT(Pair8, m_i, 0x04);
+
+// ---------------------------------------------------------------------------
+// Packed 2-bit field setter over one byte.
+// ---------------------------------------------------------------------------
+struct BitFieldA {
+    u8 m_byte;          // +0x00
+    void SetField(int index, u8 value);
+};
+DECOMP_OFFSET_ASSERT(BitFieldA, m_byte, 0x00);
+
+// ---------------------------------------------------------------------------
+// Element array plus count, searched for a key word.
+// ---------------------------------------------------------------------------
+struct ElemArr {
+    Elem12* m_array;    // +0x00
+    s32 m_count;        // +0x04
+    s32 IndexOf(u32 key);
+    s32 FindValue(u32 key);
+    s32 FindValue2(u32 key);
+    void RemoveAt(int index);
+};
+DECOMP_OFFSET_ASSERT(ElemArr, m_array, 0x00);
+DECOMP_OFFSET_ASSERT(ElemArr, m_count, 0x04);
+
+// ---------------------------------------------------------------------------
+// Three words copied out to a caller buffer.
+// ---------------------------------------------------------------------------
+struct Words3 {
+    u32 m_v[3];         // +0x00..+0x08
+    void CopyTo(u32* dst);
+};
+DECOMP_SIZE_ASSERT(Words3, 0x0C);
+
+// ---------------------------------------------------------------------------
+// 0x20-byte record pushed through a pointer to the write cursor: two quads
+// whose first word doubles as a float time and a tag byte.
+// ---------------------------------------------------------------------------
+struct Rec32 {
+    Quad m_a;           // +0x00
+    Quad m_b;           // +0x10
+};
+DECOMP_SIZE_ASSERT(Rec32, 0x20);
+DECOMP_OFFSET_ASSERT(Rec32, m_a, 0x00);
+DECOMP_OFFSET_ASSERT(Rec32, m_b, 0x10);
 
 } // namespace exe_av

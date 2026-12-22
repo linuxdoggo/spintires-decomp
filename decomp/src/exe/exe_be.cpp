@@ -185,7 +185,10 @@ bool __fastcall Different(RecBE* p, RecBE* q) {
     return false;
 }
 
-// Residue: target `mov eax, [esp+0xc]` vs base `<nop>` (register/schedule).
+// Residue: prologue ordering only. The target materialises the callee-saved
+// pushes and `mov ebp, [esp+0xc]` (the container) before `test eax, eax` on
+// `out`; this single-TU build shrink-wraps them below that test. Same
+// /LTCG prologue-hoist wall as the WideCopier family.
 // FUNCTION: SpinTires.exe 0x00b04aa0 ?Find@exe_be@@YA_NPAUContainerBE@1@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAH_N@Z size=234
 bool __cdecl Find(ContainerBE* c, std::string& name, int* out, bool alt) {
     if (out) {
@@ -193,24 +196,19 @@ bool __cdecl Find(ContainerBE* c, std::string& name, int* out, bool alt) {
     }
     for (u32 i = 0; i < c->m_items.size(); ++i) {
         ElemBE* e = c->m_items[i];
+        bool hit;
         if (alt) {
-            if (e->m_nameA == name.c_str()) {
-                goto found;
-            }
-            if (e->m_nameB == name.c_str()) {
-                goto found;
-            }
+            const char* nm = name.c_str();
+            hit = e->m_nameA == nm || e->m_nameB == nm;
         } else {
-            if (e->m_nameA.c_str() == name) {
-                goto found;
+            hit = e->m_nameA.c_str() == name;
+        }
+        if (hit) {
+            if (out) {
+                *out = i;
             }
+            return true;
         }
-        continue;
-    found:
-        if (out) {
-            *out = i;
-        }
-        return true;
     }
     return false;
 }
@@ -227,13 +225,20 @@ template s32 __fastcall WideCopier<4>::Copy(u32, wchar_t*, u32*, const wchar_t*,
 // Near-matches and blockers (0x00b00000..0x00b1ffff, 145 indexed functions).
 //
 // Near-match:
-//   0x00b04aa0 (Find, 234 B, 56.7%)  Prologue/allocation residue only: the
-//     target pushes ebx/ebp/esi/edi and loads ebp (`mov ebp,[esp+0xc]`) before
-//     `test eax,eax`, while single-TU MSVC 9 shrink-wraps the prologue below
-//     that test (`test eax,eax; je; mov [eax],-1; push ebx; push ebp; ...`).
-//     The loop body then allocates i to ebx in the target but to esi (with a
-//     4-byte spill slot) in ours. First differing instruction: `push ebx`
-//     (target) vs `test eax,eax` (base) at offset 4.
+//   0x00b04aa0 (Find, 234 B, 91.8%)  Base size now equals the target (234 B)
+//     and the loop body, register allocation (i=ebx, element=esi, name c_str
+//     in edi, container=ebp, no spill) and both compare paths are exact. The
+//     only residue is prologue ordering: the target materialises the
+//     callee-saved pushes and `mov ebp,[esp+0xc]` before `test eax,eax` on
+//     `out`, while single-TU MSVC 9 shrink-wraps the prologue below that test
+//     (`test eax,eax; je; mov [eax],-1; push ebx; push ebp; ...`). First
+//     differing instruction: `push ebx` (target) vs `test eax,eax` (base) at
+//     offset 4. The three `call [__imp_...]` lines the differ also flags are
+//     byte-identical `ff 15` + DIR32 relocations to the same imports.
+//   WideCopier family (5x, 85 B, 90.0%): same prologue-hoist wall - the
+//     target hoists the src/max loads between the pushes, this build sinks
+//     them below the first `test ecx, ecx`. Source shapes tried: break-form,
+//     for-loop, guarded do/while, hoisted locals - all regress (66-88%).
 //
 // LTCG custom-register blockers (inputs read before any write; no standard
 // C++ ABI can express them in single-TU .obj mode - see docs/walls.md #5):
