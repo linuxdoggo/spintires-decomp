@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 10** (audited; first **`SpinTires.exe`** wave: 6 units bootstrapped the exe matching decompilation). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` now runs through the same `msvc9` pipeline.
+> Last updated after **Wave 11** (audited; 6 more **`SpinTires.exe`** units covering `0x004c..0x0057`). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
 
 This repository focuses on one effort:
 
@@ -149,10 +149,13 @@ These findings are empirically verified against `Spintires/Game.dll`:
     - **No `/arch:SSE2` in x87-heavy exe ranges**: omit the arch flag (or `"no_sse2": true`) when target code is x87.
     - Exe-wide backend traits observed: `add eax,-1` instead of `sub eax,1` (136 sites in the exe vs 0 in `Game.dll`); abundant LTCG custom-register copy loops (`src` ECX / `end` EDX / `dst` EAX, caller-clean `ret`).
     - `/OPT:ICF` duplicates exist in the exe too (e.g. `0x40b5c0≡0x40b300`, 5 noted in `exe_a`): dedupe VAs by grep before claiming.
+    - **Magic-division shift trap:** `0x2AAAAAAB` with `sar 1` is division by **12**; the same constant serves `/6` (no sar), `/12` (sar 1), `/24` (sar 2), `/48` (sar 3) — derive the shift and divisor together.
+    - Ref-decrement helpers match via `m_refs += -1` (not `--m_refs`): the target's `add eax,-1` is emitted only by the `+= -1` spelling.
+    - The `0x0057xxxx` NVAPI code is `/Od`-compiled: wrap with `#pragma optimize("", off)`; residual `/Od` stack-slot numbering is a name-hash artifact, not source-controllable.
 
 ---
 
-## 6. Current Status (After Wave 10 — Audited)
+## 6. Current Status (After Wave 11 — Audited)
 
 ### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
 
@@ -168,19 +171,20 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | **W8** | **High leaves (`0x1007..0x100f`) + near-match polish (UTF, `wave7_c`, `ui_medium`, `gameplay_medium`)** | **251 / 339** | **11,207 B** | **20,251 B** |
 | **W9** | **Large vtable methods (`DIALOG_*`, `CDXUT*`) + `/GL` `/LTCG` probe** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W10** | **`SpinTires.exe` bootstrap (`0x0040..0x004b`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W11** | **`SpinTires.exe` breadth (`0x004c..0x0057`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 34 units):** `650 / 757` functions MATCH, `23,324 / 35,816 B` (`65.1%`)
+- **Raw (all 40 units):** `1,316 / 1,457` functions MATCH, `40,952 / 55,114 B` (`74.3%`)
 - **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,142 B` (`50.5%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
     - Exact 100.0% match: **`11,690 / 944,552 B` (`1.238%`)**, **`256 / 5,925` functions (`4.32%`)**
     - Reconstructed (exact + near-match): **`23,142 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
   - vs PE `.text` `VirtualSize` (984,743 B): `11,690 / 984,743 B` (`1.187%`) exact
-- **Unique (`SpinTires.exe`):** **`393 / 405` functions MATCH, `11,631 / 12,671 B` (`91.8%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `11,631 / 7,704,027 B` (`0.151%`) exact, `393 / 68,355` functions (`0.57%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `11,631 / 8,298,496 B` (`0.140%`) exact
-- **Layout assertions across 34 headers (excl. `decomp_macros.h`):** **992 `DECOMP_OFFSET_ASSERT`**, **217 `DECOMP_SIZE_ASSERT`**
+- **Unique (`SpinTires.exe`):** **`1,059 / 1,105` functions MATCH, `29,259 / 31,969 B` (`91.5%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `29,259 / 7,704,027 B` (`0.380%`) exact, `1,059 / 68,355` functions (`1.55%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `29,259 / 8,298,496 B` (`0.353%`) exact
+- **Layout assertions across 40 headers (excl. `decomp_macros.h`):** **1,403 `DECOMP_OFFSET_ASSERT`**, **241 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -217,6 +221,12 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | `exe/exe_d` | `no_sse2`, no `/fp:fast` | 2,170 / 2,500 B | **86.8%** | 57 / 61 | 34 / 6 | `0x0046..0x0047`: 16 RB rotates, x87 Vec4 math (`add/sub/msub/fma/cross`), magic-div family, span shifts |
 | `exe/exe_e` | default | 1,032 / 1,032 B | **100.0%** | 33 / 33 | 46 / 0 | `0x0048..0x0049`: magic-div `GetCount` family, intrusive-list splices, guarded globals with RELOC pins |
 | `exe/exe_f` | `no_sse2`, `/fp:precise` | 1,445 / 1,858 B | **77.8%** | 58 / 60 | 44 / 11 | `0x004a..0x004b`: fastcall leaves, pool count getters, RB rotates, thiscall setters/inits |
+| `exe/exe_g` | `no_sse2`, `/fp:precise` | 1,614 / 1,634 B | **98.8%** | 56 / 57 | 27 / 0 | `0x004c..0x004d`: span accessors, element counts, Vec4 x87 ops, tree splices, refcount helpers, corner-table init/lookup |
+| `exe/exe_h` | `no_sse2`, `/fp:precise` | 1,195 / 1,310 B | **91.2%** | 46 / 49 | 25 / 2 | `0x004e..0x004f`: array-size accessors, element counts (÷6..232), grid accessors, x87 Vec4 scale/normalize, matrix transform (ICF pair) |
+| `exe/exe_i` | `no_sse2`, `/fp:precise` | 3,083 / 3,297 B | **93.5%** | 118 / 120 | 66 / 7 | `0x0050..0x0051`: spans, nil probes, guarded ref-decrements (`m_refs += -1`), magic-div counts, 17 scalar deleting dtors, 24 global cleanup helpers |
+| `exe/exe_j` | `no_sse2`, `/fp:precise` | 3,460 / 3,618 B | **95.6%** | 144 / 146 | 74 / 12 | `0x0052..0x0053`: ICF accessor families, refcount guards, 23 pool-allocation dispatchers, operator new/delete thunks, TLS accessors |
+| `exe/exe_k` | `no_sse2`, `/fp:precise` | 792 / 815 B | **97.2%** | 32 / 33 | 54 / 1 | `0x0054..0x0055`: `>>N` accessors, magic-div counts (÷12..108), 3rd splice-template copy, global-vector helpers, x87 float→byte |
+| `exe/exe_l` | `no_sse2`, `/fp:precise`, `/Od` pragmas (`0x57`) | 7,484 / 8,624 B | **86.8%** | 270 / 295 | 165 / 2 | `0x0056..0x0057`: 67 empty bodies, COM stubs, lock-guarded singleton getters, NVAPI load/unload + `/Od` wrapper family, pool dispatchers |
 | `game/dxut_medium` | `no_sse2`, `/Oy- /GS-` | 0 / 1,981 B | 0.0% | 0 / 8 | 1 / 1 | Medium DXUT render/input (57.9–98.6% fuzzy; `CheckBox::HandleMouse` 98.6%, `Button::HandleMouse` 97.6%; Wave 7: all 8 verified LTCG custom-cc blocked — see header note in `dxut_medium.cpp`) |
 | `game/ui_medium` | `/GS-` | 101 / 1,282 B | **7.9%** | 1 / 7 | 36 / 7 | Medium dialog `MsgProc`/updates; `ModPickerUpdate::updateButtons` **MATCH** (101B, `ret 4` signature), `VehiclePreviewAnimatedLayout::UpdateRects` 96.2% (register coloring only); rest LTCG custom-cc-blocked |
 | `game/gameplay_medium` | default | 53 / 1,104 B | **4.8%** | 1 / 8 | 39 / 9 | `hkMotorReferencedObject` deleting dtor **MATCH** (53B, `/Oy-` before include, §5.7); 4 `hkp*ConstraintMotor::clone` (70.2–93.5%), `drawPreview` 82.3%, `OnReceive` 67.5%, `CanReceive` 71.5% |
@@ -256,4 +266,4 @@ When adding or editing units in `decomp/`:
    - Closest remaining non-MATCH in owned units: `0x100d4770` (94.8%, epilogue convention), `0x100ba230 Velocity::clone` (93.5%, block ordering), `VehiclePreviewAnimatedLayout::UpdateRects` (96.2%, register coloring).
 2. **Large vtable methods (Wave 9: mostly LTCG-blocked):** the 1–3 KB `DIALOG_*`/`CDXUT*`/`STAR_CONTROL`/`contactPointCallback` bodies are saturated with LTCG custom-convention callees (`0x100dbff0` EAX-this/EDI/`ret 4`, `0x100e0c00`, `0x100daac0` ESI/EAX, hidden `std::wstring` ESI returns). Wave 9 salvaged the small methods (thunks, `HandleKeyboard` 451 B MATCH, one 97.3%) and documented every blocker with instruction + callee VA in `wave9_a..e.cpp`. Remaining realistic non-LTCG targets are near-matches with register-coloring or scheduling residue only (`0x100d4770` 94.8%, `Velocity::clone` 93.5%, `VehiclePreviewAnimatedLayout::UpdateRects` 96.2%, `ServerResponded` 97.3%).
 3. **Whole-program `/GL` + `link.exe /LTCG` pipeline (probed in Wave 9, not adopted):** `tools/ltcg_probe.py` builds linked `/GL`+`/LTCG` chunks and diffs them against `Game.dll` (`decomp/build/ltcg_probe/REPORT.md`). Findings: LTCG does rewrite conventions, and with `__cdecl` bodies it turned `wave8_c 0x100d4770` into a byte-exact MATCH (`fill_48`/`fill_24` reached 99.8%/99.7% vs 97.4%/96.5% single-TU); but it never converts callee-clean to caller-clean, `copy_backward_u32` is not LTCG-blocked at all (wrong loop shape), and matching becomes non-hermetic. Recommendation: keep single-TU matching as default; use the probe to justify declaration fixes (`ret` vs `ret 4`) and explain residual LTCG diffs. The remaining LTCG-blocked residue in `dxut_medium`, `fill_*`, `wave9_*` etc. is documented per-site.
-4. **`SpinTires.exe` (active since Wave 10):** six units cover `0x0040..0x004b` (393/405 MATCH, 11,631 B). Continue with new disjoint 128 KB ranges (`0x004c0000+`) using the same per-unit recipe: new `decomp/{include/exe,src/exe}/exe_<x>` files + `units.d/exe_<x>.json`, `base_flags` with `/fp:precise`, no `/arch:SSE2` in x87 ranges, explicit `// RELOC:` pins for data references, and VA dedup by grep. The exe is 68,355 functions / 7.7 MB, so breadth-first continuation is the highest-yield frontier.
+4. **`SpinTires.exe` (active since Wave 10):** twelve units cover `0x0040..0x0057` (1,059/1,105 MATCH, 29,259 B). Continue with new disjoint 128 KB ranges (`0x00580000+`) using the same per-unit recipe: new `decomp/{include/exe,src/exe}/exe_<x>` files + `units.d/exe_<x>.json`, `base_flags` with `/fp:precise`, no `/arch:SSE2` in x87 ranges, explicit `// RELOC:` pins for data references, and VA dedup by grep. The exe is 68,355 functions / 7.7 MB, so breadth-first continuation is the highest-yield frontier. Gate every wave with `python3 tools/byte_gate.py` (baseline in `decomp/gate_baseline.json`).

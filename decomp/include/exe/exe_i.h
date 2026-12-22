@@ -269,7 +269,7 @@ DECOMP_OFFSET_ASSERT(Byte0A, m_b, 0x00);
 // ---------------------------------------------------------------------------
 // Null-checked magic-division element counters (begin at +0x0C, end at
 // +0x14): 0 when the begin pointer is null, otherwise (end - begin) / N.
-// One class per element size (20 / 24 / 48).
+// One class per element size (20 / 24 / 56 / 48).
 // ---------------------------------------------------------------------------
 #define EXE_I_CNT(CLASS)                  \
     struct CLASS {                        \

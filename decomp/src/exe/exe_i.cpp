@@ -22,6 +22,17 @@ extern "C" s32 g_EI_VecE_First;  // 0x00ccede8
 extern "C" s32 g_EI_VecE_Last;   // 0x00ccedec
 extern "C" s32 g_EI_VecE_End;    // 0x00ccedf0
 
+// Globals referenced by the cleanup helpers further below.
+extern "C" s32 g_EI_D00CCEB74;  // 0x00cceb74
+extern "C" s32 g_EI_D00CCEC78;  // 0x00ccec78
+extern "C" s32 g_EI_D00CCEC90;  // 0x00ccec90
+extern "C" s32 g_EI_D00CCED68;  // 0x00cced68
+extern "C" s32 g_EI_D00CCEDDC;  // 0x00cceddc
+extern "C" s32 g_EI_D00CCF2B4;  // 0x00ccf2b4
+extern "C" s32 g_EI_D00CCF2C0;  // 0x00ccf2c0
+extern "C" s32 g_EI_D00CCF2C4;  // 0x00ccf2c4
+extern "C" s32 g_EI_D00CCF2C8;  // 0x00ccf2c8
+
 namespace exe_i {
 
 // ---------------------------------------------------------------------------
@@ -886,6 +897,102 @@ extern "C" void __cdecl FUN_0051a8f0() {
     strcpy_s(&g_EI_StrDst, 0x80, &g_EI_StrSrc);
 }
 
+// FUNCTION: SpinTires.exe 0x005013c0 _FUN_005013c0 size=61
+// RELOC: 0x1 DIR32 _g_EI_VecA_First
+// RELOC: 0x13 DIR32 _g_EI_D00CCEB74
+// RELOC: 0x1a DIR32 _g_EI_VecA_First
+// RELOC: 0x24 DIR32 _g_EI_VecA_Last
+// RELOC: 0x2e DIR32 _g_EI_VecA_End
+extern "C" void __cdecl FUN_005013c0() {
+    if (g_EI_VecA_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecA_First);
+    }
+    g_EI_VecA_First = 0;
+    g_EI_VecA_Last = 0;
+    g_EI_VecA_End = 0;
+    FUN_00593f9a((void*)g_EI_D00CCEB74);
+}
+
+// FUNCTION: SpinTires.exe 0x00506240 _FUN_00506240 size=61
+// RELOC: 0x1 DIR32 _g_EI_VecB_First
+// RELOC: 0x13 DIR32 _g_EI_D00CCEC78
+// RELOC: 0x1a DIR32 _g_EI_VecB_First
+// RELOC: 0x24 DIR32 _g_EI_VecB_Last
+// RELOC: 0x2e DIR32 _g_EI_VecB_End
+extern "C" void __cdecl FUN_00506240() {
+    if (g_EI_VecB_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecB_First);
+    }
+    g_EI_VecB_First = 0;
+    g_EI_VecB_Last = 0;
+    g_EI_VecB_End = 0;
+    FUN_00593f9a((void*)g_EI_D00CCEC78);
+}
+
+// FUNCTION: SpinTires.exe 0x00506480 _FUN_00506480 size=61
+// RELOC: 0x1 DIR32 _g_EI_VecC_First
+// RELOC: 0x13 DIR32 _g_EI_D00CCEC90
+// RELOC: 0x1a DIR32 _g_EI_VecC_First
+// RELOC: 0x24 DIR32 _g_EI_VecC_Last
+// RELOC: 0x2e DIR32 _g_EI_VecC_End
+extern "C" void __cdecl FUN_00506480() {
+    if (g_EI_VecC_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecC_First);
+    }
+    g_EI_VecC_First = 0;
+    g_EI_VecC_Last = 0;
+    g_EI_VecC_End = 0;
+    FUN_00593f9a((void*)g_EI_D00CCEC90);
+}
+
+// FUNCTION: SpinTires.exe 0x005183f0 _FUN_005183f0 size=61
+// RELOC: 0x1 DIR32 _g_EI_D00CCF2C0
+// RELOC: 0x13 DIR32 _g_EI_D00CCF2B4
+// RELOC: 0x1a DIR32 _g_EI_D00CCF2C0
+// RELOC: 0x24 DIR32 _g_EI_D00CCF2C4
+// RELOC: 0x2e DIR32 _g_EI_D00CCF2C8
+extern "C" void __cdecl FUN_005183f0() {
+    if (g_EI_D00CCF2C0 != 0) {
+        FUN_00593f9a((void*)g_EI_D00CCF2C0);
+    }
+    g_EI_D00CCF2C0 = 0;
+    g_EI_D00CCF2C4 = 0;
+    g_EI_D00CCF2C8 = 0;
+    FUN_00593f9a((void*)g_EI_D00CCF2B4);
+}
+
+// FUNCTION: SpinTires.exe 0x005184c0 _FUN_005184c0 size=61
+// RELOC: 0x1 DIR32 _g_EI_VecD_First
+// RELOC: 0x13 DIR32 _g_EI_D00CCED68
+// RELOC: 0x1a DIR32 _g_EI_VecD_First
+// RELOC: 0x24 DIR32 _g_EI_VecD_Last
+// RELOC: 0x2e DIR32 _g_EI_VecD_End
+extern "C" void __cdecl FUN_005184c0() {
+    if (g_EI_VecD_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecD_First);
+    }
+    g_EI_VecD_First = 0;
+    g_EI_VecD_Last = 0;
+    g_EI_VecD_End = 0;
+    FUN_00593f9a((void*)g_EI_D00CCED68);
+}
+
+// FUNCTION: SpinTires.exe 0x0051ef40 _FUN_0051ef40 size=61
+// RELOC: 0x1 DIR32 _g_EI_VecE_First
+// RELOC: 0x13 DIR32 _g_EI_D00CCEDDC
+// RELOC: 0x1a DIR32 _g_EI_VecE_First
+// RELOC: 0x24 DIR32 _g_EI_VecE_Last
+// RELOC: 0x2e DIR32 _g_EI_VecE_End
+extern "C" void __cdecl FUN_0051ef40() {
+    if (g_EI_VecE_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecE_First);
+    }
+    g_EI_VecE_First = 0;
+    g_EI_VecE_Last = 0;
+    g_EI_VecE_End = 0;
+    FUN_00593f9a((void*)g_EI_D00CCEDDC);
+}
+
 // ---------------------------------------------------------------------------
 // LTCG custom-register blockers (NOT annotated; evidence only).
 // Each entry reads at least one argument register before writing it, which no
@@ -986,3 +1093,163 @@ extern "C" void __cdecl FUN_0051a8f0() {
 //     `fst [ecx+0x34]`). Twelve source shapes were tried (separate/chained
 ///    stores, zeros first, interleaved); none reproduces the target schedule.
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Global cleanup helpers (delete + reset of .data pointer triples).
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x00501520 _FUN_00501520 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEB74
+extern "C" void __cdecl FUN_00501520() {
+    FUN_00593f9a((void*)g_EI_D00CCEB74);
+}
+
+// FUNCTION: SpinTires.exe 0x00501570 _FUN_00501570 size=49
+// RELOC: 0x1 DIR32 _g_EI_VecA_First
+// RELOC: 0x14 DIR32 _g_EI_VecA_First
+// RELOC: 0x1e DIR32 _g_EI_VecA_Last
+// RELOC: 0x28 DIR32 _g_EI_VecA_End
+extern "C" void __cdecl FUN_00501570() {
+    if (g_EI_VecA_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecA_First);
+    }
+    g_EI_VecA_First = 0;
+    g_EI_VecA_Last = 0;
+    g_EI_VecA_End = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x005015e0 _FUN_005015e0 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEB74
+extern "C" void __cdecl FUN_005015e0() {
+    FUN_00593f9a((void*)g_EI_D00CCEB74);
+}
+
+// FUNCTION: SpinTires.exe 0x00506820 _FUN_00506820 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEC78
+extern "C" void __cdecl FUN_00506820() {
+    FUN_00593f9a((void*)g_EI_D00CCEC78);
+}
+
+// FUNCTION: SpinTires.exe 0x00506840 _FUN_00506840 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEC90
+extern "C" void __cdecl FUN_00506840() {
+    FUN_00593f9a((void*)g_EI_D00CCEC90);
+}
+
+// FUNCTION: SpinTires.exe 0x00506a90 _FUN_00506a90 size=49
+// RELOC: 0x1 DIR32 _g_EI_VecB_First
+// RELOC: 0x14 DIR32 _g_EI_VecB_First
+// RELOC: 0x1e DIR32 _g_EI_VecB_Last
+// RELOC: 0x28 DIR32 _g_EI_VecB_End
+extern "C" void __cdecl FUN_00506a90() {
+    if (g_EI_VecB_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecB_First);
+    }
+    g_EI_VecB_First = 0;
+    g_EI_VecB_Last = 0;
+    g_EI_VecB_End = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x00506b00 _FUN_00506b00 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEC78
+extern "C" void __cdecl FUN_00506b00() {
+    FUN_00593f9a((void*)g_EI_D00CCEC78);
+}
+
+// FUNCTION: SpinTires.exe 0x00506e50 _FUN_00506e50 size=49
+// RELOC: 0x1 DIR32 _g_EI_VecC_First
+// RELOC: 0x14 DIR32 _g_EI_VecC_First
+// RELOC: 0x1e DIR32 _g_EI_VecC_Last
+// RELOC: 0x28 DIR32 _g_EI_VecC_End
+extern "C" void __cdecl FUN_00506e50() {
+    if (g_EI_VecC_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecC_First);
+    }
+    g_EI_VecC_First = 0;
+    g_EI_VecC_Last = 0;
+    g_EI_VecC_End = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x00506ec0 _FUN_00506ec0 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEC90
+extern "C" void __cdecl FUN_00506ec0() {
+    FUN_00593f9a((void*)g_EI_D00CCEC90);
+}
+
+// FUNCTION: SpinTires.exe 0x00518560 _FUN_00518560 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCF2B4
+extern "C" void __cdecl FUN_00518560() {
+    FUN_00593f9a((void*)g_EI_D00CCF2B4);
+}
+
+// FUNCTION: SpinTires.exe 0x00518570 _FUN_00518570 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCED68
+extern "C" void __cdecl FUN_00518570() {
+    FUN_00593f9a((void*)g_EI_D00CCED68);
+}
+
+// FUNCTION: SpinTires.exe 0x00518d90 _FUN_00518d90 size=49
+// RELOC: 0x1 DIR32 _g_EI_D00CCF2C0
+// RELOC: 0x14 DIR32 _g_EI_D00CCF2C0
+// RELOC: 0x1e DIR32 _g_EI_D00CCF2C4
+// RELOC: 0x28 DIR32 _g_EI_D00CCF2C8
+extern "C" void __cdecl FUN_00518d90() {
+    if (g_EI_D00CCF2C0 != 0) {
+        FUN_00593f9a((void*)g_EI_D00CCF2C0);
+    }
+    g_EI_D00CCF2C0 = 0;
+    g_EI_D00CCF2C4 = 0;
+    g_EI_D00CCF2C8 = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x00518e00 _FUN_00518e00 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCF2B4
+extern "C" void __cdecl FUN_00518e00() {
+    FUN_00593f9a((void*)g_EI_D00CCF2B4);
+}
+
+// FUNCTION: SpinTires.exe 0x00518e60 _FUN_00518e60 size=49
+// RELOC: 0x1 DIR32 _g_EI_VecD_First
+// RELOC: 0x14 DIR32 _g_EI_VecD_First
+// RELOC: 0x1e DIR32 _g_EI_VecD_Last
+// RELOC: 0x28 DIR32 _g_EI_VecD_End
+extern "C" void __cdecl FUN_00518e60() {
+    if (g_EI_VecD_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecD_First);
+    }
+    g_EI_VecD_First = 0;
+    g_EI_VecD_Last = 0;
+    g_EI_VecD_End = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x00518ed0 _FUN_00518ed0 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCED68
+extern "C" void __cdecl FUN_00518ed0() {
+    FUN_00593f9a((void*)g_EI_D00CCED68);
+}
+
+// FUNCTION: SpinTires.exe 0x0051f5e0 _FUN_0051f5e0 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEDDC
+extern "C" void __cdecl FUN_0051f5e0() {
+    FUN_00593f9a((void*)g_EI_D00CCEDDC);
+}
+
+// FUNCTION: SpinTires.exe 0x0051fe40 _FUN_0051fe40 size=49
+// RELOC: 0x1 DIR32 _g_EI_VecE_First
+// RELOC: 0x14 DIR32 _g_EI_VecE_First
+// RELOC: 0x1e DIR32 _g_EI_VecE_Last
+// RELOC: 0x28 DIR32 _g_EI_VecE_End
+extern "C" void __cdecl FUN_0051fe40() {
+    if (g_EI_VecE_First != 0) {
+        FUN_00593f9a((void*)g_EI_VecE_First);
+    }
+    g_EI_VecE_First = 0;
+    g_EI_VecE_Last = 0;
+    g_EI_VecE_End = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x0051fee0 _FUN_0051fee0 size=13
+// RELOC: 0x1 DIR32 _g_EI_D00CCEDDC
+extern "C" void __cdecl FUN_0051fee0() {
+    FUN_00593f9a((void*)g_EI_D00CCEDDC);
+}
