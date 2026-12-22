@@ -132,6 +132,7 @@ Item64* ObjTable64::At(char index) {
     return &m_table[index + 0x73];
 }
 
+// Residue: target `<nop>` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0073baf0 ?IsInline@ObjSSO@exe_z@@QBEXPA_N@Z size=17
 void ObjSSO::IsInline(bool* result) const {
     bool value = m_ptr == (const void*)m_buffer;
@@ -230,6 +231,7 @@ void ObjF3::SetVec3(const float* v) {
     m_z = v[2];
 }
 
+// Residue: target `mov edx, [eax+0x8]` vs base `mov eax, [eax+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007212f0 ?Set@ObjF4@exe_z@@QAEXPBUVec3i@2@M@Z size=31
 void ObjF4::Set(const Vec3i* v, float w) {
     memcpy(&m_v, v, sizeof(m_v));
@@ -456,6 +458,7 @@ CtorSmall* CtorSmall::InitG() {
     return this;
 }
 
+// Residue: target `mov dword ptr [eax+0x14], _g_exe_00bf5f2c` vs base `mov dword ptr [eax], _g_exe_00bfbbd4` (referent).
 // FUNCTION: SpinTires.exe 0x0073d950 ?Init@CtorF10@exe_z@@QAEPAU12@M@Z size=55
 // RELOC: 0x23 DIR32 _g_exe_00bf5f2c
 // RELOC: 0x29 DIR32 _g_exe_00bfbbd4
@@ -696,6 +699,7 @@ Obj9* Obj9::CopyFrom(const Obj9* src) {
     return this;
 }
 
+// Residue: target `mov edx, [eax+0x8]` vs base `mov eax, [eax+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0073fbc0 ?Set@ObjMix@exe_z@@QAEXPBUVec4i@2@PBUVec3i@2@M@Z size=57
 void ObjMix::Set(const Vec4i* a, const Vec3i* b, float w) {
     m_a = *a;
@@ -758,6 +762,7 @@ extern "C" int UnwindChain(int* dst, int limit, exe_z::Node34* node) {
 
 namespace exe_z {
 
+// Residue: target `mov cl, [ecx+edx*0x4]` vs base `mov al, [ecx+edx*0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0073b7f0 ?Get@ObjDual@exe_z@@QBEXPAEHH@Z size=36
 void ObjDual::Get(u8* out, int a, int b) const {
     u8 v = m_table.m_rec32[a + 0xd].m_data[b];

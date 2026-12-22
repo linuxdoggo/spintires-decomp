@@ -150,6 +150,7 @@ extern "C" void __stdcall FUN_00a92060(bool enter) {
     }
 }
 
+// Residue: target `push edi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a9b030 ?Reset@Ctxb030@exe_ba@@QAEXXZ size=55
 void exe_ba::Ctxb030::Reset() {
     VB* p = m_08;
@@ -180,6 +181,7 @@ extern "C" const double g_BA_00c56dd0;  // lower limit
 
 namespace exe_ba {
 
+// Residue: target `fld st, qword ptr [_g_BA_00c56dd8]` vs base `fxch` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a8d620 ?Update@Vec2@exe_ba@@QAEXMM@Z size=138
 // RELOC: 0x24 DIR32 _g_BA_00c56dd8
 // RELOC: 0x2e DIR32 _g_BA_00c56dc0

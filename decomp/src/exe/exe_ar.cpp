@@ -557,6 +557,7 @@ extern "C" int AddD(int a, int b) {
 // Bulk element copy / fill helpers.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `push ebx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097a630 _Copy48 size=100
 extern "C" void __cdecl Copy48(Elem48* dst, int count, const Elem48* src) {
     for (int i = 0; i < count; ++i) {
@@ -564,6 +565,7 @@ extern "C" void __cdecl Copy48(Elem48* dst, int count, const Elem48* src) {
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097a6e0 _Init16 size=52
 extern "C" void __cdecl Init16(Elem16* p, int count) {
     for (int i = 0; i < count; ++i) {
@@ -576,6 +578,7 @@ extern "C" void __cdecl Init16(Elem16* p, int count) {
     }
 }
 
+// Residue: target `add eax, 0x8` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097a780 _Fill20 size=50
 extern "C" void __cdecl Fill20(Elem20* p, int count) {
     for (int i = 0; i < count; ++i) {
@@ -590,6 +593,7 @@ extern "C" void __cdecl Fill20(Elem20* p, int count) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097a7c0 _Copy20 size=66
 extern "C" void __cdecl Copy20(Elem20* dst, int count, const Elem20* src) {
     for (int i = 0; i < count; ++i) {
@@ -605,6 +609,7 @@ extern "C" void __cdecl Copy20(Elem20* dst, int count, const Elem20* src) {
     }
 }
 
+// Residue: target `mov edx, [esp+0xc]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097a880 _Copy20b size=62
 extern "C" void __cdecl Copy20b(Elem20* dst, int count, const Elem20* src) {
     for (int i = 0; i < count; ++i) {
@@ -618,6 +623,7 @@ extern "C" void __cdecl Copy20b(Elem20* dst, int count, const Elem20* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097ad10 _Copy16_ size=53
 extern "C" void __cdecl Copy16_(s32* dst, int count, const s32* src) {
     for (int i = 0; i < count; ++i) {
@@ -632,6 +638,7 @@ extern "C" void __cdecl Copy16_(s32* dst, int count, const s32* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097ae60 _Copy20c size=59
 extern "C" void __cdecl Copy20c(Elem20* dst, int count, const Elem20* src) {
     for (int i = 0; i < count; ++i) {
@@ -647,6 +654,7 @@ extern "C" void __cdecl Copy20c(Elem20* dst, int count, const Elem20* src) {
     }
 }
 
+// Residue: target `<nop>` vs base `push ebx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097aea0 _Copy36 size=48
 extern "C" void __cdecl Copy36(Elem36* dst, int count, const Elem36* src) {
     for (int i = 0; i < count; ++i) {
@@ -665,6 +673,7 @@ extern "C" void __cdecl Fill4(s32* dst, int count, const s32* value) {
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0097e8f0 _Copy8 size=41
 extern "C" void __cdecl Copy8(Elem8* dst, int count, const Elem8* src) {
     for (int i = 0; i < count; ++i) {

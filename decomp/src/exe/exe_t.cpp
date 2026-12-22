@@ -529,6 +529,7 @@ void RecordInit::Init(u32 a, u32 b) {
 // Float array read.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00662000 ?Get@FloatArr@exe_t@@QBEXAAMH@Z size=16
 void FloatArr::Get(float& out, int i) const {
     out = m_arr[i];
@@ -604,6 +605,7 @@ void FloatRec::CopyFrom(const FloatRec* src) {
 // Free-list walk over 32-byte elements.
 // ---------------------------------------------------------------------------
 
+// Residue: target `push edi` vs base `nop` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006659e0 ?Next@Chain32@exe_t@@QBEGGH@Z size=55
 u16 Chain32::Next(u16 v, int n) const {
     while (n--) {
@@ -688,6 +690,7 @@ void Copy2(u16* dst, int count, const u16* src) {
         dst[i] = src[i];
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00662a00 ?CopyPairs@exe_t@@YAXPAIHPBI@Z size=41
 void CopyPairs(u32* dst, int count, const u32* src) {
     if (count <= 0)
@@ -741,6 +744,7 @@ Copy36B& Copy36B::operator=(const Copy36B& o) {
 // Cache-one-element shapes.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov edx, [edx]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00665ff0 ?Update@CacheOut@exe_t@@QAEXXZ size=63
 void CacheOut::Update() {
     CacheOwner* owner = (CacheOwner*)m_owner;
@@ -756,6 +760,7 @@ void CacheOut::Update() {
     m_x1C = e->m_xC;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00666090 ?Update@Cache48@exe_t@@QAEXPAUCacheOut@2@H@Z size=87
 void Cache48::Update(CacheOut* out, int) {
     out->m_owner = (void*)this;
@@ -772,6 +777,7 @@ void Cache48::Update(CacheOut* out, int) {
     out->m_w2C = e->m_w1C;
 }
 
+// Residue: target `mov eax, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006688f0 ?Fill@CacheOwner@exe_t@@QBEXGPAUCacheOut@2@H@Z size=77
 void CacheOwner::Fill(u16 index, CacheOut* out, int) const {
     out->m_index = index;
@@ -788,6 +794,7 @@ void CacheOwner::Fill(u16 index, CacheOut* out, int) const {
     out->m_x1C = e->m_xC;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0066e270 ?Fill@Cache18@exe_t@@QBEXPAUCacheOut@2@@Z size=77
 void Cache18::Fill(CacheOut* out) const {
     out->m_owner = (void*)this;
@@ -832,6 +839,7 @@ void SlotPool::Init() {
 // 12-word record copy.
 // ---------------------------------------------------------------------------
 
+// Residue: target `add ecx, 0x20` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00662b80 ??4Words12@exe_t@@QAEAAU01@ABU01@@Z size=81
 Words12& Words12::operator=(const Words12& o) {
     m_w[0] = o.m_w[0];
@@ -853,11 +861,13 @@ Words12& Words12::operator=(const Words12& o) {
 // Float predicates.
 // ---------------------------------------------------------------------------
 
+// Residue: target `test ah, 0x41` vs base `test ah, 0x5` (referent).
 // FUNCTION: SpinTires.exe 0x00661d80 ?IsPositive@exe_t@@YAHPBM@Z size=24
 int IsPositive(const float* p) {
     return *p > 0.0f;
 }
 
+// Residue: target `fld st, dword ptr [eax]` vs base `fld st, dword ptr [0xbeceac]` (referent).
 // FUNCTION: SpinTires.exe 0x00661da0 ?LessEps@exe_t@@YAHPBM0@Z size=42
 int LessEps(const float* a, const float* b) {
     float d = *a - *b;
@@ -869,6 +879,7 @@ int LessEqual(const float* a, const float* b) {
     return *a <= *b;
 }
 
+// Residue: target `fld st, dword ptr [eax]` vs base `fld st, dword ptr [0xbeceac]` (referent).
 // FUNCTION: SpinTires.exe 0x006653b0 ?LessEpsStdcall@exe_t@@YGHPBM0@Z size=46
 int __stdcall LessEpsStdcall(const float* a, const float* b) {
     float d = *a - *b;
@@ -879,6 +890,7 @@ int __stdcall LessEpsStdcall(const float* a, const float* b) {
 // Element cache with a mirrored-global fallback.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov edx, [0xbed144]` vs base `fld st, dword ptr [eax]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0066c5b0 ?Get@Node18@exe_t@@QBEXPAUCacheOut2@2@@Z size=142
 void Node18::Get(CacheOut2* out) const {
     if (m_index) {
@@ -903,6 +915,7 @@ void Node18::Get(CacheOut2* out) const {
     out->m_u1C.f = -out->m_uC.f;
 }
 
+// Residue: target `sub esp, 0x30` vs base `sub esp, 0x20` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x006653e0 ?MulAdd2@exe_t@@YAXPAMPBM1PBH@Z size=239
 void MulAdd2(float* out, const float* t, const float* v, const int* m) {
     __declspec(align(16)) float f[8];

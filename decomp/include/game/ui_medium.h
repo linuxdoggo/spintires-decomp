@@ -188,11 +188,12 @@ DECOMP_SIZE_ASSERT(DialogPlayUpdate, 0x64);
 extern "C" combine::ModManagerView* g_pModManager;              // 0x00ccf03c
 extern "C" combine::SteamMatchStateView** g_ppSteamMatchState;  // Game.dll 0x10119854
 
-extern "C" bool __fastcall DXUTDialog_MsgProc_UIM(CDXUTDialog* pDialog, void* edx, void* hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam); // 0x100e0c00
+// LTCG-rewritten callees: modeled with the closest standard ABI (see ui_medium.cpp notes).
+extern "C" bool __fastcall DXUTDialog_MsgProc_UIM(CDXUTDialog* pDialog, void* hWnd, void* edx, UINT uMsg, WPARAM wParam, LPARAM lParam); // 0x100e0c00
 extern "C" void __fastcall DXUTScrollBar_Scroll(void* pScrollBar, void* edx, int nDelta); // 0x100dca80
 extern "C" bool __stdcall DXUTDialog_PtInRect(CDXUTDialog* pDialog, int x, int y); // 0x100da160
 extern "C" CDXUTControl* __stdcall DXUTDialog_GetControl(CDXUTDialog* pDialog, int id); // 0x100dbff0
-extern "C" combine::UiMsvcStringView* __fastcall Language_GetCode(void* langData, void* edx, int idx); // 0x10027b30
+extern "C" combine::UiMsvcStringView* __fastcall Language_GetCode(void* langData, int idx); // 0x10027b30
 extern "C" void __stdcall Language_Apply(const char* code); // 0x100601e0
 extern "C" combine::GUI_DIALOG** __cdecl DialogChooseLevel_GetSingleton(); // 0x10013c40
 extern "C" combine::GUI_DIALOG** __cdecl DialogChooseVehicle_GetSingleton(); // 0x10034ac0

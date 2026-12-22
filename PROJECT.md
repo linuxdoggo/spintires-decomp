@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 17** (audited; `exe_bl` covers `0x00be..0x00bf`, the last unclaimed code range of **`SpinTires.exe`**). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
+> Last updated after **Wave 19** (audited; LTCG verification thread settled: probe policy §5.9, corpus inventory, and 602 residue notes across the exe units). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
 
 This repository focuses on one effort:
 
@@ -164,10 +164,11 @@ These findings are empirically verified against `Spintires/Game.dll`:
     - The residual before the fix was exactly one instruction (`mov ecx,[ebp+8]` vs `mov eax,[ebp+8]`): under `__cdecl` the first declared parameter is always at `[ebp+8]`, so the target proves which parameter was declared first.
     - Caller shapes (`ctx`, `multi`, export) are inert; `/OPT:REF|ICF|NOREF` are inert; LTCG only rewrites *internal* symbols.
     - It is not hermetic and never converts callee-clean to caller-clean: it verifies source, it does not build the project.
+    - Wave 19 candidate sweep: 4 of 7 refuted with evidence (`copy64_init`, `FUN_00bda3c0`, `FUN_004fb8a0`, `FUN_004c31e0`), the 2 deleting dtors confirmed blocked (no `push esi` under LTCG), `DialogAchievementsMsg::MsgProc` a lower bound (94.5%, callee 1 KB unreconstructed), `iscleared` re-confirmed MATCH. Policy in §8 item 3: probe only caller-clean `ret` targets with a parameter-order hypothesis; never callee-clean `ret N`, parameterless x87 helpers, or compiler-generated dtors.
 
 ---
 
-## 6. Current Status (After Wave 17 — Audited)
+## 6. Current Status (After Wave 19 — Audited)
 
 ### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
 
@@ -190,6 +191,8 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | **W15** | **`SpinTires.exe` breadth (`0x00a6..0x00b1`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W16** | **`SpinTires.exe` breadth (`0x00b2..0x00bd`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W17** | **`SpinTires.exe` last code range (`0x00be..0x00bf`) + Game.dll near-match polish; Game.dll unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W18** | **LTCG verification mode + inventory + Game.dll fuzzy polish; no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W19** | **LTCG candidate probe + residue-note sweep (602 notes); no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
 
 ### Aggregate Coverage
 

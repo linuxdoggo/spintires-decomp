@@ -516,6 +516,7 @@ extern "C" float* __stdcall FUN_004c3290(exe_g::Obj3290* o) {
     return &g_exe_g_00CCF130 + o->m_index * 2;
 }
 
+// Residue: target `fld st, dword ptr [edx]` vs base `fld st, dword ptr [ecx]` (register/schedule: x87 operand order); target `ret` vs base `ret 0x4` (LTCG-ABI).
 // FUNCTION: SpinTires.exe 0x004c31e0 @FUN_004c31e0@12 size=20
 extern "C" void __fastcall FUN_004c31e0(exe_g::Vec2* a, exe_g::Vec2* b, exe_g::Vec2* out) {
     out->m_x = b->m_x * a->m_x;

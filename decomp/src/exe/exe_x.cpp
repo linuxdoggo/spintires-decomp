@@ -188,6 +188,7 @@ void __cdecl ClearWords(u32* p, int n) {
     } while (--n);
 }
 
+// Residue: target `<nop>` vs base `mov eax, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e4b80 ?CopyPairs32@exe_x@@YAXPAUPair8@1@HPBU21@@Z size=45
 void __cdecl CopyPairs32(Pair8* dst, int n, const Pair8* src) {
     Pair8* d = dst;
@@ -238,6 +239,7 @@ int __cdecl AddMul7(int base, int a, int b) {
     return base + a * b;
 }
 
+// Residue: target `<nop>` vs base `xor edx, edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e3af0 ?Init@WideRec@exe_x@@QAEPAU12@XZ size=52
 WideRec* WideRec::Init() {
     m_b0 = 1;
@@ -253,6 +255,7 @@ WideRec* WideRec::Init() {
     return this;
 }
 
+// Residue: target `push esi` vs base `push edi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e3b30 ?InitArray@exe_x@@YAXPAUWideRec@1@H@Z size=81
 void __cdecl InitArray(WideRec* p, int n) {
     if (n <= 0) {
@@ -316,6 +319,7 @@ void VecT<ElemSize, Tag>::Assign2(u8* first, int count, u32 cap) {
     m_cap = cap;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e4990 ?GetFormatID@CPropertySection@exe_x@@QBEPAUQuad16@2@PAU32@@Z size=29
 Quad16* CPropertySection::GetFormatID(Quad16* out) const {
     out->m_d0 = m_formatID.m_d0;
@@ -360,6 +364,7 @@ void Quad16Src::CopyFrom2(Quad16Src* src) {
     m_value = src->m_value;
 }
 
+// Residue: target `mov [eax+0x4], ecx` vs base `mov edx, 0x80000000` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e4f50 ?Init@PairBlock@exe_x@@QAEPAU12@I@Z size=46
 PairBlock* PairBlock::Init(u32 first) {
     m_first = first;
@@ -459,6 +464,7 @@ void Quad16Out<Offset, Tag>::CopyTo(Quad16* out) const {
     *out = m_value;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006f59c0 ?CopyTo@Quad16At0@exe_x@@QBEXPAUQuad16@2@@Z size=29
 void Quad16At0::CopyTo(Quad16* out) const {
     *out = m_value;
@@ -744,14 +750,17 @@ u8 U8At0::Get() const {
 }
 // FUNCTION: SpinTires.exe 0x006e48b0 ?Get@?$DerefField@$03$0BDK@@exe_x@@QBEIXZ size=6
 template u32 DerefField<4, 314>::Get() const;
+// Residue: target `mov eax, [eax+0x8]` vs base `mov edx, [eax+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006f8db0 ?Jump2@VObj@exe_x@@QAEXXZ size=7
 void VObj::Jump2() {
     Slot2();
 }
+// Residue: target `mov eax, [eax+0x4]` vs base `mov edx, [eax+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e4ae0 ?Call1@VObj@exe_x@@QAEXXZ size=7
 void VObj::Call1() {
     Slot1();
 }
+// Residue: target `mov eax, [eax+0x8]` vs base `mov edx, [eax+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006e4af0 ?Call2@VObj@exe_x@@QAEXXZ size=7
 void VObj::Call2() {
     Slot2();
@@ -762,6 +771,7 @@ template void Quad16Out<0x30, 316>::CopyTo(Quad16*) const;
 template void Quad16Out<0x30, 317>::CopyTo(Quad16*) const;
 // FUNCTION: SpinTires.exe 0x006eedf0 ?CopyTo@?$Quad16Out@$0CA@$0BDO@@exe_x@@QBEXPAUQuad16@2@@Z size=30
 template void Quad16Out<0x20, 318>::CopyTo(Quad16*) const;
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006f59e0 ?CopyTo@?$Quad16Out@$0BA@$0BDP@@exe_x@@QBEXPAUQuad16@2@@Z size=30
 template void Quad16Out<0x10, 319>::CopyTo(Quad16*) const;
 // FUNCTION: SpinTires.exe 0x006f8d20 ?Set@?$U32Field0@$0BDP@@exe_x@@QAEXI@Z size=9

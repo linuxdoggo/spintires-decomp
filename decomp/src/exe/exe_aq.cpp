@@ -21,6 +21,7 @@ extern "C" float g_fifth;                  // SpinTires.exe 0x00bfa4c0 (0.2f)
 
 namespace exe_aq {
 
+// Residue: target `push edi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00948280 ??0Big82@exe_aq@@QAE@H@Z size=94
 // RELOC: 0xd REL32 ??0Config82@exe_aq@@QAE@H@Z
 // RELOC: 0x16 REL32 ??0Floats6@exe_aq@@QAE@H@Z
@@ -286,6 +287,7 @@ Wide34& Wide34::operator=(const Src34& src) {
     return *this;
 }
 
+// Residue: target `add ecx, 0x20` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00947af0 ??4Wide48@exe_aq@@QAEAAU01@ABUTwelve@1@@Z size=81
 Wide48& Wide48::operator=(const Twelve& src) {
     m_value.m_0 = src.m_0;
@@ -750,6 +752,7 @@ void Vec108::Release(Allocator* alloc) {
     m_capacityFlags = 0x80000000;
 }
 
+// Residue: target `mov edx, [_g_alloc_00c9d034]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00949700 ?ReleaseGlobal@Vec108@exe_aq@@QAEXXZ size=60
 // RELOC: 0x13 DIR32 _g_alloc_00c9d034
 // RELOC: 0x27 DIR32 _g_alloc_00c9d034
@@ -762,6 +765,7 @@ void Vec108::ReleaseGlobal() {
     m_capacityFlags = 0x80000000;
 }
 
+// Residue: target `mov edx, [_g_alloc_00c9d034]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00949740 ?ReleaseGlobal2@Vec108@exe_aq@@QAEXXZ size=60
 // RELOC: 0x13 DIR32 _g_alloc_00c9d034
 // RELOC: 0x27 DIR32 _g_alloc_00c9d034
@@ -796,6 +800,7 @@ ShapeMediator::ShapeMediator(VirtBase* src) {
     m_p0c = src->v1();
 }
 
+// Residue: target `mov dword ptr [esi], _g_vtbl_hkpMoppCachedShapeMediator` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009494b0 ??0CachedMediator@exe_aq@@QAE@PAUVirtBase@1@@Z size=56
 // RELOC: 0x12 DIR32 _g_vtbl_hkpMoppCachedShapeMediator
 CachedMediator::CachedMediator(VirtBase* src) {
@@ -829,6 +834,7 @@ void WrapC(int a, int b, int c) {
     local.Ctor(a, b, c);
 }
 
+// Residue: target `<nop>` vs base `call eax` (inline/call-set).
 // FUNCTION: SpinTires.exe 0x00948a30 ?Run@Loop66@exe_aq@@QAEXPAUOut14@2@@Z size=66
 void Loop66::Run(Out14* out) {
     int n = m_p0c;

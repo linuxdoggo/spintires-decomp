@@ -439,6 +439,7 @@ void Vec4ExeD::cross(float* a, float* b) {
     m[3] = 0.0f;
 }
 
+// Residue: target `fld st, dword ptr [ecx]` vs base `fld st, dword ptr [ecx+0x4]` (register/schedule: x87 evaluation order).
 // FUNCTION: SpinTires.exe 0x00461200 ?qdot@Vec4ExeD@exe_d@@QAEXPAM@Z size=68
 // RELOC: 0x18 DIR32 _g_exe_d_00C56D58
 // Residual diff (78.1%): the target hoists the m[0] field load before m[1]
@@ -454,6 +455,7 @@ void Vec4ExeD::qdot(float* out) {
     *out = r;
 }
 
+// Residue: target `and esp, 0xfffffff0` vs base `<nop>` (FP/frame/EH: aligned frame).
 // FUNCTION: SpinTires.exe 0x00461460 ?dist2@Vec4ExeD@exe_d@@QAEXPAM0@Z size=99
 // RELOC: 0x3f DIR32 _g_exe_d_00C56D58
 // Residual diff (94.8%): the target realigns the frame (`and esp,-16; sub
@@ -476,6 +478,7 @@ void Vec4ExeD::dist2(float* out, float* rhs) {
 
 // ---- 0x30-byte block copies ----
 
+// Residue: target `add eax, 0x20` vs base `mov [ecx+0x20], edx` after `mov edx, [eax+0x20]` (register/schedule: unroller rebase); base param mangles PAU12@@Z vs target PAU1@ (referent).
 // FUNCTION: SpinTires.exe 0x00461660 ?copy48@S48_00461660@exe_d@@QAEXPAU1@@Z size=82
 // Residual diff: the target rebases both pointers mid-copy (`add eax,0x20;
 // add ecx,0x20` around the 9th dword: load via old+0x20, store via new+0x00).
@@ -495,6 +498,7 @@ void S48_00461660::copy48(S48_00461660* s) {
     }
 }
 
+// Residue: target `add ecx, 0x20` vs base `mov [eax+0x1c], edx` after `mov edx, [ecx+0x1c]` (register/schedule: unroller rebase); base param mangles PAU12@@Z vs target PAU1@ (referent).
 // FUNCTION: SpinTires.exe 0x004616c0 ?copy48@S48_004616c0@exe_d@@QAEPAU1@PAU1@@Z size=81
 // Residual diff: same mid-copy source-pointer rebase (`add ecx,0x20` after
 // the 8th element's load, its store still via [eax+0x1c]) — /GL unroller

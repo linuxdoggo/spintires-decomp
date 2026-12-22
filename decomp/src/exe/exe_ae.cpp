@@ -808,6 +808,7 @@ BigElement::BigElement() {
     }
 }
 
+// Residue: not yet classified
 // FUNCTION: SpinTires.exe 0x007c0af0 ??0CopyBlockA@exe_ae@@QAE@ABU0@@Z size=117
 CopyBlockA::CopyBlockA(const CopyBlockA& other) {
     m_f00 = other.m_f00;
@@ -831,6 +832,7 @@ CopyBlockA::CopyBlockA(const CopyBlockA& other) {
 }
 
 // ---------------------------------------------------------------------------
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007c0cf0 ?FillBigElements@exe_ae@@YAXPAUBigElement@1@H@Z size=222
 void FillBigElements(BigElement* p, int count) {
     if (count > 0) {
@@ -1314,6 +1316,7 @@ TripleFfB::TripleFfB() : m_a(0), m_b(0), m_c(0xffffffffu) {}
 // Polymorphic headers with flag word.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov dword ptr [eax], 0xc05e5c` vs base `mov [eax+0x8], ecx` (referent).
 // FUNCTION: SpinTires.exe 0x007c6170 ??0VtBigA@exe_ae@@QAE@XZ size=42
 VtBaseA::VtBaseA() : m_flags(1) {}
 
@@ -1325,6 +1328,7 @@ VtBigA::VtBigA() {
     m_18 = -1;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc05e68` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007c6360 ??0VtBigB@exe_ae@@QAE@XZ size=33
 VtBigB::VtBigB() {
     m_flags = 1;
@@ -1470,6 +1474,7 @@ int Obj28::GetWord() const {
 // Lexicographic pair compare.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007d1980 ?PairLess@exe_ae@@YAPA_NPA_NPBUPair32@1@1@Z size=42
 bool* PairLess(bool* out, const Pair32* a, const Pair32* b) {
     *out = !(a->m_hi > b->m_hi || (a->m_hi == b->m_hi && a->m_lo >= b->m_lo));
@@ -1535,6 +1540,7 @@ bool* Has8::Has(bool* out) const {
 // Float defaults from a global constant.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `fstp dword ptr [eax+0x10], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x007d3b70 ??0TwoF@exe_ae@@QAE@XZ size=15
 // RELOC: 0x2 DIR32 _g_beff60
 // RELOC: 0x9 DIR32 _g_beff60
@@ -1547,6 +1553,7 @@ TwoF::TwoF() {
 // Span erase-from-index (shift tail left by one element).
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `lea ecx, [ecx+edx*0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007d4a30 ?EraseFrom@Span4A@exe_ae@@QAEXH@Z size=53
 void Span4A::EraseFrom(int index) {
     --m_count;
@@ -1749,6 +1756,7 @@ VtBigC::VtBigC() {
     m_8 = 0;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc0947c` vs base `mov ecx, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007d90b0 ??0VtBigD@exe_ae@@QAE@XZ size=52
 VtBigD::VtBigD() {
     m_vt = &g_vtbl_c0947c;

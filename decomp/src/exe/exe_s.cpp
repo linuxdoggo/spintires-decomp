@@ -870,6 +870,7 @@ void S651150::Set(float v) {
     m_z = v;
 }
 
+// Residue: target `mov edx, [ecx+0x8]` vs base `mov ecx, [ecx+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00651320 ?Set@S651320@exe_s@@QAEPAU12@PBHM@Z size=32
 S651320* S651320::Set(const int* src, float w) {
     m_a = src[0];
@@ -1110,12 +1111,14 @@ S64d710::S64d710(int n)
 S64d730::S64d730(int n)
     : m_first(m_buf), m_last(n), m_cap(0x80000008) {}
 
+// Residue: not yet classified
 // FUNCTION: SpinTires.exe 0x0065ffc0 ?Reset@S65ffc0@exe_s@@QAEPAU12@Z size=13
 S65ffc0* S65ffc0::Reset() {
     m_value = 0;
     return this;
 }
 
+// Residue: not yet classified
 // FUNCTION: SpinTires.exe 0x0065f760 ?Init@S65f760@exe_s@@QAEPAU12@Z size=9
 S65f760* S65f760::Init() {
     m_value = 0;
@@ -1146,6 +1149,7 @@ int S6519e0::Find(const int* value, int start, int end) const {
     return -1;
 }
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0064d070 ?PushBack@S64d070@exe_s@@QAEXPBH@Z size=22
 void S64d070::PushBack(const int* v) {
     int* p = &m_first[m_count];
@@ -1158,6 +1162,7 @@ int S64fc20::GetWord2(int index) const {
     return m_first[index].m_w[2];
 }
 
+// Residue: target `mov ecx, [ecx]` vs base `mov edx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0064fc30 ?SetWord2@S64fc30@exe_s@@QAEXHH@Z size=20
 void S64fc30::SetWord2(int index, int v) {
     m_first[index].m_w[2] = v;
@@ -1222,6 +1227,7 @@ void S654ea0::Set(int a, int b, int c, int d) {
     m_d = d;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x60]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00654f40 ?Get@S654f40@exe_s@@QBEPAHPAH@Z size=30
 int* S654f40::Get(int* out) const {
     out[0] = m_v0;
@@ -1231,6 +1237,7 @@ int* S654f40::Get(int* out) const {
     return out;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x70]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00654f60 ?Get@S654f60@exe_s@@QBEPAHPAH@Z size=30
 int* S654f60::Get(int* out) const {
     out[0] = m_v0;
@@ -1240,6 +1247,7 @@ int* S654f60::Get(int* out) const {
     return out;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x80]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00654fc0 ?Get@S654fc0@exe_s@@QBEPAHPAH@Z size=42
 int* S654fc0::Get(int* out) const {
     out[0] = m_v0;
@@ -1249,6 +1257,7 @@ int* S654fc0::Get(int* out) const {
     return out;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x60]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00655640 ?Get@S655640@exe_s@@QBEPAHPAH@Z size=30
 int* S655640::Get(int* out) const {
     out[0] = m_v0;
@@ -1258,6 +1267,7 @@ int* S655640::Get(int* out) const {
     return out;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [ecx+0x70]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00655660 ?Get@S655660@exe_s@@QBEPAHPAH@Z size=30
 int* S655660::Get(int* out) const {
     out[0] = m_v0;
@@ -1279,6 +1289,7 @@ void S655ec0::Set(const int* a, const int* b) {
     m_v7 = b[3];
 }
 
+// Residue: target `<nop>` vs base `fild st, dword ptr [ecx]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0065f7a0 ?Get@S65f7a0@exe_s@@QBEPAMPAM@Z size=29
 float* S65f7a0::Get(float* out) const {
     out[0] = m_i0;
@@ -1288,6 +1299,7 @@ float* S65f7a0::Get(float* out) const {
     return out;
 }
 
+// Residue: target `add ecx, 0x10` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0065fb10 ?CopyFrom@S65fb10@exe_s@@QAEPAU12@PBH@Z size=57
 S65fb10* S65fb10::CopyFrom(const int* src) {
     m_v[0] = src[0];
@@ -1301,6 +1313,7 @@ S65fb10* S65fb10::CopyFrom(const int* src) {
     return this;
 }
 
+// Residue: target `add ecx, 0x10` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0065ff40 ?CopyFrom@S65ff40@exe_s@@QAEPAU12@PBH@Z size=57
 S65ff40* S65ff40::CopyFrom(const int* src) {
     m_v[0] = src[0];
@@ -1325,6 +1338,7 @@ int S65fb50::Pop() {
 S65aa40::S65aa40()
     : m_tail(0) {}
 
+// Residue: target `<nop>` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0064fc70 ?RemoveAt@S64fc70@exe_s@@QAEXH@Z size=60
 void S64fc70::RemoveAt(int index) {
     --m_count;

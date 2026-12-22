@@ -4192,6 +4192,7 @@ extern "C" void __cdecl FUN_00bdb6a0() {
 // Three-float constant block: two component copies then a zero-product.
 // ---------------------------------------------------------------------------
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bda3c0 _FUN_00bda3c0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cccd0c
@@ -4205,6 +4206,7 @@ extern "C" void __cdecl FUN_00bda3c0() {
     g_00cccd14 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bda470 _FUN_00bda470 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cccd40
@@ -4218,6 +4220,7 @@ extern "C" void __cdecl FUN_00bda470() {
     g_00cccd48 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bda520 _FUN_00bda520 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cccd74
@@ -4231,6 +4234,7 @@ extern "C" void __cdecl FUN_00bda520() {
     g_00cccd7c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdac40 _FUN_00bdac40 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccdd44
@@ -4244,6 +4248,7 @@ extern "C" void __cdecl FUN_00bdac40() {
     g_00ccdd4c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb0b0 _FUN_00bdb0b0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccdeb0
@@ -4257,6 +4262,7 @@ extern "C" void __cdecl FUN_00bdb0b0() {
     g_00ccdeb8 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb1a0 _FUN_00bdb1a0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccdf1c
@@ -4270,6 +4276,7 @@ extern "C" void __cdecl FUN_00bdb1a0() {
     g_00ccdf24 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb400 _FUN_00bdb400 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccdfe0
@@ -4283,6 +4290,7 @@ extern "C" void __cdecl FUN_00bdb400() {
     g_00ccdfe8 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb530 _FUN_00bdb530 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce044
@@ -4296,6 +4304,7 @@ extern "C" void __cdecl FUN_00bdb530() {
     g_00cce04c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb710 _FUN_00bdb710 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce280
@@ -4309,6 +4318,7 @@ extern "C" void __cdecl FUN_00bdb710() {
     g_00cce288 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb860 _FUN_00bdb860 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce300
@@ -4322,6 +4332,7 @@ extern "C" void __cdecl FUN_00bdb860() {
     g_00cce308 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdb990 _FUN_00bdb990 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce36c
@@ -4335,6 +4346,7 @@ extern "C" void __cdecl FUN_00bdb990() {
     g_00cce374 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdba70 _FUN_00bdba70 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce3b4
@@ -4348,6 +4360,7 @@ extern "C" void __cdecl FUN_00bdba70() {
     g_00cce3bc = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdbb40 _FUN_00bdbb40 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce400
@@ -4361,6 +4374,7 @@ extern "C" void __cdecl FUN_00bdbb40() {
     g_00cce408 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdbbf0 _FUN_00bdbbf0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce434
@@ -4374,6 +4388,7 @@ extern "C" void __cdecl FUN_00bdbbf0() {
     g_00cce43c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdbca0 _FUN_00bdbca0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce464
@@ -4387,6 +4402,7 @@ extern "C" void __cdecl FUN_00bdbca0() {
     g_00cce46c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdbe10 _FUN_00bdbe10 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce534
@@ -4400,6 +4416,7 @@ extern "C" void __cdecl FUN_00bdbe10() {
     g_00cce53c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdbfb0 _FUN_00bdbfb0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce6dc
@@ -4413,6 +4430,7 @@ extern "C" void __cdecl FUN_00bdbfb0() {
     g_00cce6e4 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc290 _FUN_00bdc290 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce6ec
@@ -4426,6 +4444,7 @@ extern "C" void __cdecl FUN_00bdc290() {
     g_00cce6f4 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc310 _FUN_00bdc310 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce710
@@ -4439,6 +4458,7 @@ extern "C" void __cdecl FUN_00bdc310() {
     g_00cce718 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc390 _FUN_00bdc390 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce738
@@ -4452,6 +4472,7 @@ extern "C" void __cdecl FUN_00bdc390() {
     g_00cce740 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc440 _FUN_00bdc440 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce80c
@@ -4465,6 +4486,7 @@ extern "C" void __cdecl FUN_00bdc440() {
     g_00cce814 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc670 _FUN_00bdc670 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce81c
@@ -4478,6 +4500,7 @@ extern "C" void __cdecl FUN_00bdc670() {
     g_00cce824 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc7b0 _FUN_00bdc7b0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce870
@@ -4491,6 +4514,7 @@ extern "C" void __cdecl FUN_00bdc7b0() {
     g_00cce878 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc830 _FUN_00bdc830 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce898
@@ -4504,6 +4528,7 @@ extern "C" void __cdecl FUN_00bdc830() {
     g_00cce8a0 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc8b0 _FUN_00bdc8b0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce8c4
@@ -4517,6 +4542,7 @@ extern "C" void __cdecl FUN_00bdc8b0() {
     g_00cce8cc = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdc9a0 _FUN_00bdc9a0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce8e8
@@ -4530,6 +4556,7 @@ extern "C" void __cdecl FUN_00bdc9a0() {
     g_00cce8f0 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcac0 _FUN_00bdcac0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce95c
@@ -4543,6 +4570,7 @@ extern "C" void __cdecl FUN_00bdcac0() {
     g_00cce964 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcb40 _FUN_00bdcb40 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce984
@@ -4556,6 +4584,7 @@ extern "C" void __cdecl FUN_00bdcb40() {
     g_00cce98c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcc50 _FUN_00bdcc50 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cce9f4
@@ -4569,6 +4598,7 @@ extern "C" void __cdecl FUN_00bdcc50() {
     g_00cce9fc = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdccd0 _FUN_00bdccd0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccea1c
@@ -4582,6 +4612,7 @@ extern "C" void __cdecl FUN_00bdccd0() {
     g_00ccea24 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcde0 _FUN_00bdcde0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccea8c
@@ -4595,6 +4626,7 @@ extern "C" void __cdecl FUN_00bdcde0() {
     g_00ccea94 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcec0 _FUN_00bdcec0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccead8
@@ -4608,6 +4640,7 @@ extern "C" void __cdecl FUN_00bdcec0() {
     g_00cceae0 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcf40 _FUN_00bdcf40 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cceb00
@@ -4621,6 +4654,7 @@ extern "C" void __cdecl FUN_00bdcf40() {
     g_00cceb08 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdcfc0 _FUN_00bdcfc0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cceb24
@@ -4634,6 +4668,7 @@ extern "C" void __cdecl FUN_00bdcfc0() {
     g_00cceb2c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd0b0 _FUN_00bdd0b0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cceb50
@@ -4647,6 +4682,7 @@ extern "C" void __cdecl FUN_00bdd0b0() {
     g_00cceb58 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd150 _FUN_00bdd150 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cceb8c
@@ -4660,6 +4696,7 @@ extern "C" void __cdecl FUN_00bdd150() {
     g_00cceb94 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd2b0 _FUN_00bdd2b0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccec04
@@ -4673,6 +4710,7 @@ extern "C" void __cdecl FUN_00bdd2b0() {
     g_00ccec0c = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd3d0 _FUN_00bdd3d0 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccec50
@@ -4686,6 +4724,7 @@ extern "C" void __cdecl FUN_00bdd3d0() {
     g_00ccec58 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd500 _FUN_00bdd500 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cceca8
@@ -4699,6 +4738,7 @@ extern "C" void __cdecl FUN_00bdd500() {
     g_00ccecb0 = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd620 _FUN_00bdd620 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00ccecf4
@@ -4712,6 +4752,7 @@ extern "C" void __cdecl FUN_00bdd620() {
     g_00ccecfc = 0.0 * g_00c56e78;
 }
 
+// Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
 // FUNCTION: SpinTires.exe 0x00bdd710 _FUN_00bdd710 size=39
 // RELOC: 0x2 DIR32 _g_00c579c4
 // RELOC: 0x8 DIR32 _g_00cced1c

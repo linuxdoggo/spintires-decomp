@@ -509,6 +509,7 @@ VtblWideObj* VtblWideObj::Init_920330() {
 // ---------------------------------------------------------------------------
 // Reset a counted run of Extent3 (null-tolerant).
 // ---------------------------------------------------------------------------
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00921990 _ResetExtents_921990 size=46
 extern "C" void __cdecl ResetExtents_921990(exe_ap::Extent3* p, int count) {
     for (int i = 0; i < count; i++) {
@@ -521,6 +522,7 @@ extern "C" void __cdecl ResetExtents_921990(exe_ap::Extent3* p, int count) {
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009345f0 _ResetExtents_9345f0 size=46
 extern "C" void __cdecl ResetExtents_9345f0(exe_ap::Extent3* p, int count) {
     for (int i = 0; i < count; i++) {
@@ -536,6 +538,7 @@ extern "C" void __cdecl ResetExtents_9345f0(exe_ap::Extent3* p, int count) {
 // ---------------------------------------------------------------------------
 // Fill a counted run of 32-byte blocks from one source block.
 // ---------------------------------------------------------------------------
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009258d0 _Fill32_9258d0 size=48
 extern "C" void __cdecl Fill32_9258d0(exe_ap::Block32* dst, int count, const exe_ap::Block32* src) {
     for (int i = 0; i < count; i++) {
@@ -546,6 +549,7 @@ extern "C" void __cdecl Fill32_9258d0(exe_ap::Block32* dst, int count, const exe
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00925930 _Fill32_925930 size=48
 extern "C" void __cdecl Fill32_925930(exe_ap::Block32* dst, int count, const exe_ap::Block32* src) {
     for (int i = 0; i < count; i++) {
@@ -600,6 +604,7 @@ int Indexed4::Find_934cc0(const int* key, int start, int end) const {
 // ---------------------------------------------------------------------------
 // Highest value+1 among records carrying `tag` (0 when none).
 // ---------------------------------------------------------------------------
+// Residue: target `<nop>` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00939ac0 ?FindMax_939ac0@TaggedList@exe_ap@@QBEHE@Z size=51
 int TaggedList::FindMax_939ac0(u8 tag) const {
     int best = 0;
@@ -617,6 +622,7 @@ int TaggedList::FindMax_939ac0(u8 tag) const {
 // ---------------------------------------------------------------------------
 // Copy the live records.
 // ---------------------------------------------------------------------------
+// Residue: target `mov edx, [esp+0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009399c0 ?Assign_9399c0@TaggedListCopy@exe_ap@@QAEPAU12@PBU12@@Z size=56
 TaggedListCopy* TaggedListCopy::Assign_9399c0(const TaggedListCopy* other) {
     m_count = other->m_count;
@@ -630,6 +636,7 @@ TaggedListCopy* TaggedListCopy::Assign_9399c0(const TaggedListCopy* other) {
 // ---------------------------------------------------------------------------
 // Unordered remove: move the last 16-byte element into the hole.
 // ---------------------------------------------------------------------------
+// Residue: target `<nop>` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0092c950 ?RemoveAt_92c950@Vec16@exe_ap@@QAEXH@Z size=60
 void Vec16::RemoveAt_92c950(int index) {
     m_count--;
@@ -659,6 +666,7 @@ int Vec8::Find_9247a0(const Elem8* key, int start, int end) const {
 // ---------------------------------------------------------------------------
 // Five-byte inequality.
 // ---------------------------------------------------------------------------
+// Residue: target `test al, al` vs base `test eax, eax` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00939da0 ?NotEquals_939da0@Byte5@exe_ap@@QBE_NPBU12@@Z size=73
 bool Byte5::NotEquals_939da0(const Byte5* other) const {
     int equal = m0 == other->m0 && m1 == other->m1 && m2 == other->m2 && m3 == other->m3 && other->m4 == m4;
@@ -668,6 +676,7 @@ bool Byte5::NotEquals_939da0(const Byte5* other) const {
 // ---------------------------------------------------------------------------
 // Store three values twice and order the second triple.
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, ecx` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00926b80 ?Init_926b80@Triple3x2@exe_ap@@QAEPAU12@HHH@Z size=82
 Triple3x2* Triple3x2::Init_926b80(int a, int b, int c) {
     m0 = a;
@@ -807,6 +816,7 @@ extern "C" void __cdecl CopyWords_9388d0(s16* dst, const s16* src, int count) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00938930 _CopyWordsIf_938930 size=40
 extern "C" void __cdecl CopyWordsIf_938930(s16* dst, int count, const s16* src) {
     for (int i = 0; i < count; i++) {
@@ -819,6 +829,7 @@ extern "C" void __cdecl CopyWordsIf_938930(s16* dst, int count, const s16* src) 
 // ---------------------------------------------------------------------------
 // 8-byte element copy loop with a null destination check.
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00925900 _Copy8If_925900 size=41
 extern "C" void __cdecl Copy8If_925900(s32* dst, int count, const s32* src) {
     for (int i = 0; i < count; i++) {
@@ -860,6 +871,7 @@ extern "C" void __cdecl Copy24_92c580(exe_ap::Block24* dst, const exe_ap::Block2
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0092c600 _Copy24If_92c600 size=73
 extern "C" void __cdecl Copy24If_92c600(exe_ap::Block24* dst, int count, const exe_ap::Block24* src) {
     for (int i = 0; i < count; i++) {
@@ -872,6 +884,7 @@ extern "C" void __cdecl Copy24If_92c600(exe_ap::Block24* dst, int count, const e
 // ---------------------------------------------------------------------------
 // Convert four unsigned words to floats (x87 unsigned-int idiom).
 // ---------------------------------------------------------------------------
+// Residue: target `<nop>` vs base `fstp dword ptr [eax], st` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009223f0 ?Convert4_9223f0@QuadWords@exe_ap@@QAEXPAM@Z size=87
 // RELOC: 0xb DIR32 __real@4f800000
 // RELOC: 0x21 DIR32 __real@4f800000

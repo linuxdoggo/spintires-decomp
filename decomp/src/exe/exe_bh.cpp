@@ -68,6 +68,7 @@ extern "C" float __cdecl FUN_00b79930(float x) {
     return (float)sqrt(d);
 }
 
+// Residue: target `cmp dword ptr [eax], 0x0` vs base `mov eax, [eax]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b6ad70 _FUN_00b6ad70@8 size=24
 // RELOC: 0x1 REL32 _FUN_00414690
 extern "C" bool __stdcall FUN_00b6ad70(void* a, void* b) {
@@ -77,6 +78,7 @@ extern "C" bool __stdcall FUN_00b6ad70(void* a, void* b) {
     return false;
 }
 
+// Residue: target `cmp dword ptr [eax], 0x0` vs base `mov eax, [eax]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b796f0 _FUN_00b796f0@8 size=27
 // RELOC: 0x1 REL32 _FUN_004136d0
 extern "C" bool __stdcall FUN_00b796f0(void* a, void* b) {
@@ -87,6 +89,7 @@ extern "C" bool __stdcall FUN_00b796f0(void* a, void* b) {
     return false;
 }
 
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b6ac40 @FUN_00b6ac40@20 size=85
 // Same wide bounded copy as the WideCopier template in unit exe/exe_be
 // (0x00b1ec90 is an /OPT:ICF byte-identical twin of this VA). NEAR MISS:
@@ -116,6 +119,7 @@ extern "C" int __fastcall FUN_00b6ac40(unsigned int count, wchar_t* dst,
     return hr;
 }
 
+// Residue: target `mov ebx, [esp+0x8]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b798a0 @FUN_00b798a0@12 size=85
 extern "C" int __fastcall FUN_00b798a0(unsigned int count, wchar_t* dst,
                                        const wchar_t* src) {
@@ -172,6 +176,7 @@ extern "C" void __stdcall FUN_00b79860(const char* s, std::string* out) {
 extern "C" exe_bh::State** __cdecl FUN_0043e730();  // SpinTires.exe 0x0043e730
 extern "C" void** __cdecl FUN_00402c30();           // SpinTires.exe 0x00402c30
 
+// Residue: target `mov ecx, [esp+0x18]` vs base `mov eax, [esp+0x18]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b7b9f0 _FUN_00b7b9f0@36 size=61
 // RELOC: 0x1 REL32 _FUN_0043e730
 // RELOC: 0xe REL32 _FUN_00414690
@@ -199,6 +204,7 @@ extern "C" void __stdcall FUN_00b7b9f0(int a1, int a2, int a3, int a4, int a5,
 // ---------------------------------------------------------------------------
 extern "C" void __fastcall FUN_0040be70(exe_bh::BHV* self, const float* v);  // SpinTires.exe 0x0040be70
 
+// Residue: target `mov eax, [ebp+0x10]` vs base `mov edx, [ecx+0x48]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b7ece0 _FUN_00b7ece0@12 size=112
 // RELOC: 0x66 REL32 @FUN_0040be70@8
 extern "C" void __stdcall FUN_00b7ece0(int unused, exe_bh::BHV** objPtr, const float* scale) {
@@ -219,6 +225,7 @@ extern "C" void __stdcall FUN_00b7ece0(int unused, exe_bh::BHV** objPtr, const f
 // ---------------------------------------------------------------------------
 extern "C" void __cdecl FUN_00b741f0(void* p, int mode);  // SpinTires.exe 0x00b741f0
 
+// Residue: target `<nop>` vs base `mov eax, [eax]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b74dc0 _FUN_00b74dc0@8 size=56
 // RELOC: 0x2 REL32 _FUN_00414690
 // RELOC: 0x12 DIR32 _g_BH_CCC458
@@ -244,6 +251,7 @@ extern "C" u32 g_BH_CB36E8;  // SpinTires.exe 0x00cb36e8
 extern "C" u32 g_BH_CCC444;  // SpinTires.exe 0x00ccc444
 extern "C" void __stdcall FUN_00b3bc20(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f, u32 g, u32 h);
 
+// Residue: target `cmp dword ptr [eax], 0x0` vs base `mov eax, [eax]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b7ee50 _FUN_00b7ee50@8 size=99
 // RELOC: 0x1 REL32 _FUN_004136d0
 // RELOC: 0x17 DIR32 _g_BH_CB36E4
@@ -279,6 +287,7 @@ extern "C" exe_bh::Block64 g_BH_CCD520;  // SpinTires.exe 0x00ccd520
 extern "C" std::string g_BH_CCD560;      // SpinTires.exe 0x00ccd560
 extern "C" void __stdcall FUN_00b3bb10(u32 a, u32 b, u32 c, u32 d);
 
+// Residue: target `push esi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b7ede0 _FUN_00b7ede0@8 size=106
 // RELOC: 0x3 REL32 _FUN_004136d0
 // RELOC: 0x19 DIR32 _g_BH_CB36DC

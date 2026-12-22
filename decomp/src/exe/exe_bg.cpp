@@ -22,6 +22,7 @@ extern "C" __time64_t __cdecl FUN_00b529d0() {
     return _time64(0);
 }
 
+// Residue: target `<nop>` vs base `push eax` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b529a0 _FUN_00b529a0 size=22
 // RELOC: 0xc DIR32 _g_EB_Str
 // LTCG tail-call wall (44.0%): the target overwrites its own incoming argument
@@ -54,6 +55,7 @@ void Config::ResetB(int unused) {
     FUN_00a93890((const char*)0x00c457a8);
 }
 
+// Residue: target `push ecx` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b41f20 ?Enable@Config@exe_bg@@QAEXH@Z size=35
 // LTCG-ABI wall (43.6%): the target reserves a 4-byte local (`push ecx` at
 // entry, `pop ecx` at exit) that is never written, and calls 0x00b413f0 with
@@ -66,6 +68,7 @@ void Config::Enable(int unused) {
     FUN_00b413f0(this);
 }
 
+// Residue: target `mov edx, eax` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b423a0 ?Merge@Record@exe_bg@@QAEXPAUKeySource@2@@Z size=56
 // Register/schedule wall (94.5%): identical instruction stream except the
 // allocator's register choice around the log call. Target keeps the logged

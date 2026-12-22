@@ -3,7 +3,7 @@
 #endif
 #include "game/gameplay_medium.h"
 
-// Wave 8 polish notes (remaining functions are LTCG custom-cc/inlining blocked):
+// Wave 18 polish notes (remaining functions are LTCG custom-cc/inlining blocked):
 // - 0x1009bff0 SpringDamper clone (106B, 86.2%): target keeps base-ctor dead store
 //   `mov byte [eax+8], 0` at 0x1009c02c before `mov byte [eax+8], 3` at 0x1009c03b
 //   and schedules `mov [eax+6], dx` before the field copies; single-TU DSE removes
@@ -22,12 +22,18 @@
 // - 0x1000ff80 drawPreview (166B, 82.3%): target calls 0x10010030/0x10010270 with
 //   EAX=this, EDX=&pos, stack dev (0x1000ffec/0x1000fff9); standard __stdcall pushes
 //   all three args. Frame/stack alignment and tail now match.
-// - 0x1001f480 OnReceive (226B, 67.5%): target 0x10090ce0 remove_cargo_item uses
-//   ECX=truck + stack index, 0x1003b400 update_garage_station is preceded by an extra
-//   call through 0x4136d0 deref, 0x1001f830 refresh_locked_garage uses ECX=this; base
-//   helpers use stack args.
-// - 0x100279e0 CanReceive (107B, 71.5%): target calls 0x10072f20 with ECX=levelId +
-//   stack table, and 0x10059ca0 with ESI=list, EDI=&levelId; base helpers push args.
+// - 0x1001f480 OnReceive (226B, 72.8%): remove_cargo_item (0x10090ce0, ECX=truck +
+//   stack index) and update_garage_station (0x1003b400, stack args) already match.
+//   Fixed: detach 0xAEEE00 is __stdcall (0x1001f522 has no caller cleanup);
+//   refresh_locked_garage (0x1001f830) is ECX=this; m_rack is loaded once. Residual:
+//   target keeps `this` in EBP and the total in EBX (base: EBX/EDI), and at
+//   0x1001f533 has an extra unexpressible `mov ecx,0x4136d0; call ecx; mov eax,[eax];
+//   mov edi,eax` before update_garage_station whose EAX result is dead.
+// - 0x100279e0 CanReceive (107B, 77.0%): lookup_level_name (0x10072f20, `ret 4`) takes
+//   ONE argument, not two (fixed). check_objective_level (0x10059ca0) reads ESI=list,
+//   EDI=&levelId with `ret` (LTCG custom); modelled __fastcall (ECX/EDX), the closest
+//   real ABI. Residual is register choice only: target `mov eax,[0xccf03c]` after the
+//   levelId load and `push edi` save vs base `mov edx,[...]` hoisted.
 
 extern const char g_provingPrefix[]; // Game.dll 0x100fb950 ("level_proving")
 extern u32 g_levelNameTable;         // Game.dll 0x00ccf03c
@@ -38,9 +44,9 @@ void __stdcall draw_vehicle_preview_0(DEFAULT_VEHICLE_CONTROL* self, MediumPoint
 void __stdcall update_garage_station(void* station, u32 points);
 void* __stdcall get_achievement_ctx();
 void __stdcall notify_garage_unlocked(void* ctx);
-void __stdcall refresh_locked_garage(LockedGarageDialog* self);
-MediumString* __stdcall lookup_level_name(u32 table, const u32* levelId);
-bool __stdcall check_objective_level(void* list, const u32* levelId);
+void __fastcall refresh_locked_garage(LockedGarageDialog* self);
+MediumString* __stdcall lookup_level_name(u32 table);
+bool __fastcall check_objective_level(void* list, const u32* levelId);
 void* __stdcall get_proving_objective_list();
 } // namespace combine
 
@@ -151,7 +157,7 @@ void DEFAULT_VEHICLE_CONTROL::drawPreview() {
 // RELOC: 0xc5 REL32 ?update_garage_station@combine@@YGXPAXI@Z
 // RELOC: 0xca REL32 ?get_achievement_ctx@combine@@YGPAXXZ
 // RELOC: 0xd0 REL32 ?notify_garage_unlocked@combine@@YGXPAX@Z
-// RELOC: 0xd7 REL32 ?refresh_locked_garage@combine@@YGXPAVLockedGarageDialog@1@@Z
+// RELOC: 0xd7 REL32 ?refresh_locked_garage@combine@@YIXPAVLockedGarageDialog@1@@Z
 void LockedGarageDialog::OnReceive(MediumTruck* truck) {
     u32 totalPoints = 0;
     for (u32 i = 0; i < static_cast<u32>(truck->m_cargoLast - truck->m_cargoFirst); ) {
@@ -168,12 +174,13 @@ void LockedGarageDialog::OnReceive(MediumTruck* truck) {
         }
     }
 
-    if (truck->m_rack == 0 || static_cast<u32>(truck->m_rack->m_last - truck->m_rack->m_first) == 0) {
+    MediumRackInfo* rack = truck->m_rack;
+    if (rack == 0 || static_cast<u32>(rack->m_last - rack->m_first) == 0) {
         u32 pts = truck->m_body->m_garagePoints;
         if (pts != 0) {
             totalPoints += pts;
             if (truck->m_parent->m_trailer != 0) {
-                typedef void (__cdecl *DetachFn)(MediumTruckParent*);
+                typedef void (__stdcall *DetachFn)(MediumTruckParent*);
                 reinterpret_cast<DetachFn>(0x00AEEE00)(truck->m_parent);
             }
             truck->destroySelf(1);
@@ -188,15 +195,15 @@ void LockedGarageDialog::OnReceive(MediumTruck* truck) {
 }
 
 // FUNCTION: Game.dll 0x100279e0 ?CanReceive@ObjectiveDialog@combine@@UAE_NPAUMediumTruck@@@Z size=107
-// RELOC: 0x19 REL32 ?lookup_level_name@combine@@YGPAUMediumString@@IPBI@Z
+// RELOC: 0x19 REL32 ?lookup_level_name@combine@@YGPAUMediumString@@I@Z
 // RELOC: 0x2e DIR32 ?g_provingPrefix@@3QBDB
 // RELOC: 0x35 DIR32 __imp___strnicmp
 // RELOC: 0x41 REL32 ?get_proving_objective_list@combine@@YGPAXXZ
-// RELOC: 0x4c REL32 ?check_objective_level@combine@@YG_NPAXPBI@Z
-// RELOC: 0x62 REL32 ?check_objective_level@combine@@YG_NPAXPBI@Z
+// RELOC: 0x4c REL32 ?check_objective_level@combine@@YI_NPAXPBI@Z
+// RELOC: 0x62 REL32 ?check_objective_level@combine@@YI_NPAXPBI@Z
 bool ObjectiveDialog::CanReceive(MediumTruck* truck) {
     u32 levelId = truck->m_levelId;
-    MediumString* name = lookup_level_name(g_levelNameTable, &levelId);
+    MediumString* name = lookup_level_name(g_levelNameTable);
     if (_strnicmp(name->c_str(), g_provingPrefix, 13) == 0) {
         return check_objective_level(get_proving_objective_list(), &levelId);
     }

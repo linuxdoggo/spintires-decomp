@@ -558,6 +558,7 @@ bool exe_c::RefB::isZero() {
     return m_refs == 0;
 }
 
+// Residue: target `add eax, 0xffffffff` vs base `sub eax, 0x1` (register/schedule: instruction selection).
 // FUNCTION: SpinTires.exe 0x00453220 ?release@RefB@exe_c@@QAEXXZ size=23
 // (Same LTCG `add eax,-1` vs `sub eax,1` residue as RefA::release above.)
 void exe_c::RefB::release() {
@@ -726,6 +727,7 @@ extern "C" int __cdecl FUN_0045ab60(void) {
 // x87 u16 triple conversion
 // ===========================================================================
 
+// Residue: target `<nop>` vs base `mov eax, edx` (register/schedule: redundant move elided).
 // FUNCTION: SpinTires.exe 0x0044f740 ?convert@Converter@exe_c@@QAI?AUOut3@2@XZ size=92
 // RELOC: 0x10 DIR32 _g_ExeC56e38
 // RELOC: 0x1f DIR32 _g_ExeC56d68

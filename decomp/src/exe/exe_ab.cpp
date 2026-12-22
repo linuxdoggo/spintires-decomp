@@ -1115,6 +1115,7 @@ SmallInit* SmallInit::set_77ff80() {
     return this;
 }
 
+// Residue: target `mov byte ptr [eax+0x2], 0x1` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077ffa0 ?init_77ffa0@SmallInitA@exe_ab@@QAEPAU12@XZ
 SmallInitA* SmallInitA::init_77ffa0() {
     m_type = 0x12;
@@ -1475,6 +1476,7 @@ u8* WordRet::eq_7693b0(u8* out, u16 v) const {
 // Container/node shapes.
 // ---------------------------------------------------------------------------
 
+// Residue: target `movzx ax, byte ptr [esp+0x10]` vs base `mov eax, [esp+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0076eee0 ?init_76eee0@Word4Rec@exe_ab@@QAEXIIIG@Z
 void Word4Rec::init_76eee0(u32 a, u32 b, u32 c, u16 d) {
     m_0 = d + 1;
@@ -1579,6 +1581,7 @@ void QuadZero::init_77c990() {
     m_c = 0;
 }
 
+// Residue: target `mov [eax+0x10], ecx` vs base `mov edx, 0x80000000` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077d6e0 ?init_77d6e0@QuadTriple@exe_ab@@QAEPAU12@XZ
 QuadTriple* QuadTriple::init_77d6e0() {
     m_w[0] = 0;
@@ -1622,6 +1625,7 @@ VtZero* VtZero::init_776590() {
     return this;
 }
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077b880 ?push_77b880@Vector4@exe_ab@@QAEXPBI@Z
 void Vector4::push_77b880(const u32* v) {
     u32* p = m_data;
@@ -1630,6 +1634,7 @@ void Vector4::push_77b880(const u32* v) {
     m_size++;
 }
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0076f390 ?push_76f390@Vector4b@exe_ab@@QAEXPBI@Z
 void Vector4b::push_76f390(const u32* v) {
     u32* p = m_data + m_size;
@@ -1681,6 +1686,7 @@ void Node1C::set_767e20(u8 v) {
     }
 }
 
+// Residue: target `jne short 0xf` vs base `jne short 0x16` (control-flow).
 // FUNCTION: SpinTires.exe 0x00767fa0 ?get_767fa0@Owner18@exe_ab@@QBEPAUInnerC8@2@XZ
 InnerC8* Owner18::get_767fa0() const {
     InnerC8* p = m_a->m_kind == 5 ? m_b : m_a;
@@ -1696,6 +1702,7 @@ InnerC8* Holder48::get_767350() const {
     return p;
 }
 
+// Residue: target `sub al, cl` vs base `sub al, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00767be0 ?set_767be0@Sub10@exe_ab@@QAEXE@Z
 void Sub10::set_767be0(u8 v) {
     m_value = (u8)(v - m_base);
@@ -1708,6 +1715,7 @@ void Mix44::set_767d30(const Blk4* a, const Blk4* b, float f) {
     m_f = f;
 }
 
+// Residue: target `mov eax, [eax+0xc]` vs base `mov edx, [eax+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00769770 ?set_769770@Mix3C@exe_ab@@QAEXPBUBlk8@2@PBUBlk4@2@@Z
 void Mix3C::set_769770(const Blk8* a, const Blk4* b) {
     for (int i = 0; i < 8; i++) {
@@ -1716,6 +1724,7 @@ void Mix3C::set_769770(const Blk8* a, const Blk4* b) {
     *(Blk4*)((char*) this + 0x30) = *b;
 }
 
+// Residue: target `<nop>` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00767880 ?set_767880@FindTable@exe_ab@@QAEXHHH@Z
 void FindTable::set_767880(int key, int a, int b) {
     for (int i = 0; i < m_count; i++) {
@@ -1734,6 +1743,7 @@ void copy16_762680(Elem16* dst, const Elem16* src, int n) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007626c0 ?copy16_guarded_7626c0@exe_ab@@YAXPAUElem16@1@HPBU21@@Z
 void copy16_guarded_7626c0(Elem16* dst, int n, const Elem16* src) {
     for (int i = 0; i < n; i++) {
@@ -1796,16 +1806,19 @@ VtHalfBase::VtHalfBase(int arg) {
     }
 }
 
+// Residue: target `<nop>` vs base `mov dword ptr [eax], 0xbfe174` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00760010 ??0VtHalf_760010@exe_ab@@QAE@H@Z
 VtHalf_760010::VtHalf_760010(int arg) : VtHalfBase(arg) {
     m_vfptr = (void*) 0x00bfe174;
 }
 
+// Residue: target `<nop>` vs base `mov dword ptr [eax], 0xbfe1dc` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007600b0 ??0VtHalf_7600b0@exe_ab@@QAE@H@Z
 VtHalf_7600b0::VtHalf_7600b0(int arg) : VtHalfBase(arg) {
     m_vfptr = (void*) 0x00bfe1dc;
 }
 
+// Residue: target `<nop>` vs base `mov dword ptr [eax], 0xbfe244` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00760160 ??0VtHalf_760160@exe_ab@@QAE@H@Z
 VtHalf_760160::VtHalf_760160(int arg) : VtHalfBase(arg) {
     m_vfptr = (void*) 0x00bfe244;
@@ -1830,6 +1843,7 @@ Vt5* Vt5::init_77b600() {
     return this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc04fcc` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077b680 ?init_77b680@VtFloat80@exe_ab@@QAEPAU12@XZ
 VtFloat80* VtFloat80::init_77b680() {
     m_f80 = *(float*) 0x00beff60;
@@ -1838,6 +1852,7 @@ VtFloat80* VtFloat80::init_77b680() {
     return this;
 }
 
+// Residue: target `mov [eax], cx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00769950 ?init_769950@VtType@exe_ab@@QAEPAU12@XZ
 VtType* VtType::init_769950() {
     m_f = *(float*) 0x00c04af4;
@@ -2083,6 +2098,7 @@ void reset_vt_764a40(VtHalfBase* p, int arg) {
 // Remaining node/record helpers.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00779ea0 ?copy8_guarded_779ea0@exe_ab@@YAXPAUElem8@1@HPBU21@@Z
 void copy8_guarded_779ea0(Elem8* dst, int n, const Elem8* src) {
     for (int i = 0; i < n; i++) {
@@ -2094,6 +2110,7 @@ void copy8_guarded_779ea0(Elem8* dst, int n, const Elem8* src) {
     }
 }
 
+// Residue: target `add esi, 0x10` vs base `add edx, 0x10` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077bd30 ?copy_77bd30@Vec16At28@exe_ab@@QAEXHHPBUElem16@2@@Z
 void Vec16At28::copy_77bd30(int from, int n, const Elem16* src) {
     for (int i = from; i < from + n; i++) {
@@ -2150,6 +2167,7 @@ u8* Grid48::at_775150(s16 i) const {
     return (u8*) this + 0x30 + m_stride * 0x20 + i * m_elem;
 }
 
+// Residue: target `mov [eax], cl` vs base `mov [eax+0x2], dl` (referent).
 // FUNCTION: SpinTires.exe 0x00779730 ?init_779730@Rec10@exe_ab@@QAEPAU12@EEIE@Z
 Rec10* Rec10::init_779730(u8 a, u8 b, u32, u8 c) {
     m_0 = a;
@@ -2213,6 +2231,7 @@ void Dst50::set_760d50(const SrcD50* s) {
 
 
 
+// Residue: target `fld st, qword ptr [0xc56d70]` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0077f340 ?set_77f340@VecStore@exe_ab@@QAEXM@Z
 void VecStore::set_77f340(float x) {
     float v = (float)(x * *(double*) 0x00c56d70);
@@ -2222,6 +2241,7 @@ void VecStore::set_77f340(float x) {
 }
 
 
+// Residue: target `mov dx, [esp+0x8]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077b710 ?init_77b710@Rec8@exe_ab@@QAEPAU12@EG@Z
 Rec8* Rec8::init_77b710(u8 a, u16 b) {
     m_0 = a;
@@ -2236,6 +2256,7 @@ Rec8* Rec8::init_77b710(u8 a, u16 b) {
     return this;
 }
 
+// Residue: target `mov byte ptr [eax], 0x1` vs base `mov ecx, 0x50` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077b750 ?init_77b750@Rec8@exe_ab@@QAEPAU12@I@Z
 Rec8* Rec8::init_77b750(u32 p) {
     m_0 = 1;
@@ -2251,6 +2272,7 @@ Rec8* Rec8::init_77b750(u32 p) {
     return this;
 }
 
+// Residue: target `mov byte ptr [eax+0x1], 0x4` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0077b790 ?init_77b790@Rec8@exe_ab@@QAEPAU12@IPBU12@@Z
 Rec8* Rec8::init_77b790(u32 p, const Rec8* s) {
     m_1 = 4;
@@ -2268,6 +2290,7 @@ Rec8* Rec8::init_77b790(u32 p, const Rec8* s) {
 }
 
 
+// Residue: target `<nop>` vs base `mov ecx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007752c0 ?erase_7752c0@Vec112b@exe_ab@@QAEXH@Z
 void Vec112b::erase_7752c0(int i) {
     m_count--;
@@ -2281,6 +2304,7 @@ void Vec112b::erase_7752c0(int i) {
 }
 
 
+// Residue: target `<nop>` vs base `mov edx, 0x30` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00779770 ?init_779770@Rec10@exe_ab@@QAEPAU12@I@Z
 Rec10* Rec10::init_779770(u32 p) {
     m_0 = 0;
@@ -2351,6 +2375,7 @@ Rec10* Rec10::init_779770(u32 p) {
 // ---------------------------------------------------------------------------
 
 
+// Residue: target `<nop>` vs base `mov [eax+0x6], cx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0076c360 ?init_76c360@Rec65@exe_ab@@QAEPAU12@I@Z
 Rec65* Rec65::init_76c360(u32 c) {
     m_14 = 0.0f;

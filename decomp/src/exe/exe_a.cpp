@@ -586,6 +586,7 @@ void exe_a::Svec4d::Dot(float* out, const Svec4d* a) const {
     *out = s + m_w * a->m_w;
 }
 
+// Residue: target `fld st, dword ptr [ecx]` vs base `fld st, dword ptr [ecx+0x4]` (register/schedule: x87 evaluation order).
 // FUNCTION: SpinTires.exe 0x0040b370 ?LenSq@Svec4d@exe_a@@QBEXPAM@Z size=68
 // RELOC: 0x18 DIR32 _g_exe_00c56d58
 void exe_a::Svec4d::LenSq(float* out) const {
@@ -603,6 +604,7 @@ void exe_a::Svec3::Dot(float* out, const Svec3* a) const {
     *out = s + m_z * a->m_z;
 }
 
+// Residue: target `fld st, dword ptr [ecx]` vs base `fld st, dword ptr [ecx+0x4]` (register/schedule: x87 evaluation order).
 // FUNCTION: SpinTires.exe 0x00403cd0 ?LenSq@Svec3@exe_a@@QBEXPAM@Z size=51
 // RELOC: 0x15 DIR32 _g_exe_00c56d58
 void exe_a::Svec3::LenSq(float* out) const {
@@ -1091,6 +1093,7 @@ extern "C" void __cdecl FUN_00409840(int* dst, int n, const int* src) {
     }
 }
 
+// Residue: target `<nop>` vs base `push esi` (register/schedule: prologue scheduling).
 // FUNCTION: SpinTires.exe 0x0040fd50 @FUN_0040fd50@4 size=40
 // RELOC: 0x2 DIR32 _g_exe_00ccefa8
 // RELOC: 0xf DIR32 _g_exe_00ccefa4

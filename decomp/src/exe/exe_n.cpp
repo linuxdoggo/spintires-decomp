@@ -651,6 +651,7 @@ s32 GetValue(const Node12* node) {
     return node->m_value;
 }
 
+// Residue: target `sub al, 0x20` vs base `add al, 0xe0` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005a3620 ?ToUpper@exe_n@@YADD@Z size=17
 char ToUpper(char c) {
     if (c >= 'a' && c <= 'z') {
@@ -667,6 +668,7 @@ char ToLower(char c) {
     return c;
 }
 
+// Residue: target `lea edx, [eax+0x1]` vs base `lea ecx, [eax+0x1]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005a37e0 ?StrLen@exe_n@@YAHPBD@Z size=17
 int StrLen(const char* s) {
     const char* p = s + 1;
@@ -1033,6 +1035,7 @@ Ctor4A::Ctor4A(s32 a, s32 b, s32 c, s32 d) : m_00(a), m_04(b), m_08(c), m_0c(d) 
 // FUNCTION: SpinTires.exe 0x005aa650 ??0Ctor3A@exe_n@@QAE@HHH@Z size=25
 Ctor3A::Ctor3A(s32 a, s32 b, s32 c) : m_00(a), m_04(b), m_08(c) {}
 
+// Residue: target `mov edx, [esp+0x14]` vs base `mov edx, [esp+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005ac550 ??0Ctor12A@exe_n@@QAE@HHHHHHHHHHHH@Z size=88
 Ctor12A::Ctor12A(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
                  s32 a9, s32 a10, s32 a11) {
@@ -1110,6 +1113,7 @@ u8* ByteBuf::Alloc(s32 n) {
     return m_data + old;
 }
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005b3130 ?Push@IntVecA@exe_n@@QAEXPBH@Z size=22
 void IntVecA::Push(const s32* v) {
     s32* p = m_data + m_count;

@@ -211,6 +211,7 @@ void Span16::ReleaseGlobal() {
     m_size = 0x80000000;
 }
 
+// Residue: target `call dword ptr [__imp__TlsGetValue]` vs base `call dword ptr [__imp__TlsGetValue@4]` (control-flow).
 // FUNCTION: SpinTires.exe 0x00865760 _FUN_00865760 size=57
 // RELOC: 0x1 DIR32 _g_AJ_TlsIndex
 // RELOC: 0x33 REL32 _FUN_005a25a0
@@ -279,6 +280,7 @@ void Obj86::SplatZ(Vec4* out) const {
     out->w = v;
 }
 
+// Residue: target `push ebx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00865580 ?CopyIndexed@Table@exe_aj@@QAEXPBEHPAUQuad@2@@Z size=64
 //
 // BLOCKED (27.4%, register allocation): the loop shape, the 16-byte element
@@ -421,6 +423,7 @@ Floats16* Floats16::BroadcastFrom(const float* src) {
 // Small x87 helpers over 3-float vectors.
 // ---------------------------------------------------------------------------
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00865500 _FUN_00865500 size=53
 // RELOC: 0x15 DIR32 _g_AJ_Zero
 //

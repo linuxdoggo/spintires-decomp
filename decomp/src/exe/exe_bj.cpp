@@ -127,6 +127,7 @@ float ReciprocalOfMathWorker(float x) {
 extern "C" Holder* __cdecl FUN_0043f580();
 extern "C" void __stdcall FUN_00bb6080(void* p, int b, int a);
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00bb65a0 ?DispatchTwo@exe_bj@@YGXHH@Z size=33
 // RELOC: 0x2 REL32 _FUN_0043f580
 // RELOC: 0x19 REL32 _FUN_00bb6080
@@ -140,6 +141,7 @@ extern "C" bool __cdecl FUN_00bbb080();
 extern "C" void __cdecl FUN_00a93890(const char* msg);
 extern "C" const char g_BJ_00c3629c[];
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00bbc960 ?VerifyInit@exe_bj@@YAXXZ size=25
 // RELOC: 0x2 REL32 _FUN_00bbb080
 // RELOC: 0xb DIR32 g_BJ_00c3629c
@@ -149,6 +151,7 @@ void VerifyInit() {
         FUN_00a93890(g_BJ_00c3629c);
 }
 
+// Residue: target `<nop>` vs base `mov ecx, [_g_records]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00ba2e30 ?CompareRecords@exe_bj@@YA_NII@Z size=206
 // RELOC: 0x09 DIR32 g_checkHandler
 // RELOC: 0x10 DIR32 g_records

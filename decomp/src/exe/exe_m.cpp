@@ -235,6 +235,7 @@ void Vec4::setAbs(const Vec4* v) {
 // Transform storage / transpose.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `fld st, dword ptr [ecx]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00595f00 ?get4x4@HkTransform@exe_m@@QBEXPAM@Z size=99
 void HkTransform::get4x4(float* out) const {
     out[0] = m_col0.x;
@@ -255,6 +256,7 @@ void HkTransform::get4x4(float* out) const {
     out[15] = 1.0f;
 }
 
+// Residue: target `<nop>` vs base `fld st, dword ptr [ecx]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00595f70 ?get4x4Double@HkTransform@exe_m@@QBEXPAN@Z size=99
 void HkTransform::get4x4Double(double* out) const {
     out[0] = m_col0.x;
@@ -324,6 +326,7 @@ float __cdecl absFloatC(float x) {
 // Swapped halves + ones vector.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov [ecx+0xc], eax` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005990f0 ?setSwapped@HalfPair@exe_m@@QAEXABU12@@Z size=67
 void HalfPair::setSwapped(const HalfPair& in) {
     m_hi = in.m_lo;
@@ -855,6 +858,7 @@ void Vec4::setMulTranspose2(const Mat4& m, const Vec4& v) {
 // Transform stores.
 // ---------------------------------------------------------------------------
 
+// Residue: target `fst dword ptr [ecx+0x2c], st` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00595fe0 ?set4x4@HkTransform@exe_m@@QAEXPBM@Z size=96
 void HkTransform::set4x4(const float* m) {
     m_col0.x = m[0];
@@ -875,6 +879,7 @@ void HkTransform::set4x4(const float* m) {
     m_translation.w = 1.0f;
 }
 
+// Residue: target `fst dword ptr [ecx+0x2c], st` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00596040 ?set4x4Double@HkTransform@exe_m@@QAEXPBN@Z size=96
 void HkTransform::set4x4Double(const double* m) {
     m_col0.x = (float)m[0];
@@ -938,6 +943,7 @@ float* Vec4Ops::addTo(float* out, const float* b) const {
     return out;
 }
 
+// Residue: target `mov eax, [esp+0x8]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005986f0 ?subFrom@Vec4Ops@exe_m@@QBEPAMPAMPBM@Z size=17
 float* Vec4Ops::subFrom(float* out, const float* b) const {
     *out = x - *b;

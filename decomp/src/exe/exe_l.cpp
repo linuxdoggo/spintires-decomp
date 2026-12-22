@@ -75,6 +75,7 @@ int Arr4L::isEmpty() const {
 // Refcount releases (see the LTCG residue note on each function).
 // ---------------------------------------------------------------------------
 
+// Residue: target `add eax, 0xffffffff` vs base `sub eax, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00571aa0 ?release@RefL1@exe_l@@QAEXXZ size=23
 // LTCG isel residue (92.5%, same as exe/exe_c RefA/RefB::release): the target
 // decrements with `add eax, 0xffffffff` where every single-TU spelling emits
@@ -91,6 +92,7 @@ void RefL1::release() {
     }
 }
 
+// Residue: target `add eax, 0xffffffff` vs base `sub eax, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00571f00 ?release@RefL2@exe_l@@QAEXXZ size=23
 // (Same LTCG `add eax,-1` vs `sub eax,1` residue as RefL1::release above.)
 void RefL2::release() {
@@ -117,6 +119,7 @@ void RefL2::release() {
 // folds the provably-dead pair; see the per-function diff notes below.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005634d0 ?find@TableA@exe_l@@QBEHPBH@Z size=57
 int TableA::find(const s32* key) const {
     int n = m_count;
@@ -133,6 +136,7 @@ int TableA::find(const s32* key) const {
     return -1;
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00568450 ?find@TableB@exe_l@@QBEHPBH@Z size=57
 int TableB::find(const s32* key) const {
     int n = m_count;
@@ -149,6 +153,7 @@ int TableB::find(const s32* key) const {
     return -1;
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00568490 ?find@TableC@exe_l@@QBEHPBH@Z size=57
 int TableC::find(const s32* key) const {
     int n = m_count;
@@ -250,6 +255,7 @@ extern "C" s32 __fastcall FUN_00577df0(const exe_l::PairL* a,
 // struct-return slot.
 // ---------------------------------------------------------------------------
 
+// Residue: target `ret` vs base `ret 0x4` (LTCG-ABI).
 // FUNCTION: SpinTires.exe 0x0056b070 @FUN_0056b070@8 size=16
 extern "C" exe_l::RetB70 __fastcall FUN_0056b070(s32 a, s32 b) {
     exe_l::RetB70 r;
@@ -285,6 +291,7 @@ extern "C" exe_l::ObjE0* __fastcall FUN_0056b0e0(exe_l::ObjE0* p) {
 
 #pragma optimize("", off)
 
+// Residue: target `mov [ebp-0x4], eax` vs base `mov [ebp-0xc], eax` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0057b810 _FUN_0057b810 size=80
 // RELOC: 0x38 DIR32 _g_exe_00cb9b14 addend=0
 // RELOC: 0x48 DIR32 _g_exe_00cb9b14 addend=4
@@ -539,46 +546,55 @@ extern "C" int __stdcall FUN_00562ed0(int) {
 // it. Same source shape, one extra store - not reproducible in .obj mode.
 // ---------------------------------------------------------------------------
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00560be0 @FUN_00560be0@4 size=7
 extern "C" u8 __fastcall FUN_00560be0(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00560c30 @FUN_00560c30@4 size=7
 extern "C" u8 __fastcall FUN_00560c30(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00560cb0 @FUN_00560cb0@4 size=7
 extern "C" u8 __fastcall FUN_00560cb0(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00560d50 @FUN_00560d50@4 size=7
 extern "C" u8 __fastcall FUN_00560d50(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00577ba0 @FUN_00577ba0@4 size=7
 extern "C" u8 __fastcall FUN_00577ba0(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00577bd0 @FUN_00577bd0@4 size=7
 extern "C" u8 __fastcall FUN_00577bd0(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00577c10 @FUN_00577c10@4 size=7
 extern "C" u8 __fastcall FUN_00577c10(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00577cf0 @FUN_00577cf0@4 size=7
 extern "C" u8 __fastcall FUN_00577cf0(u32 v) {
     return ((const u8*)&v)[3];
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00577db0 @FUN_00577db0@4 size=7
 extern "C" u8 __fastcall FUN_00577db0(u32 v) {
     return ((const u8*)&v)[3];
@@ -600,6 +616,7 @@ struct LockedObj {
 };
 DECOMP_OFFSET_ASSERT(LockedObj, m_val, 0x15C);
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00564660 _FUN_00564660@8 size=57
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -770,6 +787,7 @@ extern "C" void __cdecl FUN_00577e90(void* p) {
 extern "C" void __cdecl FUN_00a41b00(void);
 extern "C" void __cdecl FUN_00593f9a(void* p);
 
+// Residue: target `<nop>` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00567e50 _FUN_00567e50 size=38
 // RELOC: 0x1 DIR32 _g_exe_00ccc700
 // RELOC: 0xd REL32 _FUN_00a41b00
@@ -1246,6 +1264,7 @@ extern "C" u8 __stdcall FUN_00564ae0(exe_l::Locked1a8* p) {
     return v;
 }
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00564aa0 _FUN_00564aa0@8 size=57
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -1263,6 +1282,7 @@ extern "C" void __stdcall FUN_00564aa0(exe_l::Locked1a8* p, u8 v) {
     }
 }
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005651d0 _FUN_005651d0@4 size=57
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -1280,6 +1300,7 @@ extern "C" void __stdcall FUN_005651d0(exe_l::Locked1e0* p) {
     }
 }
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00566be0 _FUN_00566be0@4 size=60
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -1334,6 +1355,7 @@ extern "C" float __stdcall FUN_00564e80(exe_l::Locked1c0f* p) {
     return v;
 }
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00564d20 _FUN_00564d20@12 size=57
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -1351,6 +1373,7 @@ extern "C" void __stdcall FUN_00564d20(exe_l::Locked1b0d* p, double v) {
     }
 }
 
+// Residue: target `cmp byte ptr [_g_exe_00caab17], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00564e40 _FUN_00564e40@8 size=57
 // RELOC: 0x2 DIR32 _g_exe_00caab17
 // RELOC: 0xa DIR32 _g_exe_00ccc2d0
@@ -3238,6 +3261,7 @@ extern "C" int __cdecl FUN_0057ba50(void** hmod);
 // except for the six [ebp-X] stack-slot numbers (the frame size is 0x18 in
 // both) - MSVC's /Od local-slot assignment cannot be steered from source.
 
+// Residue: target `mov dword ptr [ebp-0x8], 0x0` vs base `mov dword ptr [ebp-0x4], 0x0` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0057c050 _FUN_0057c050 size=334
 // RELOC: 0x19 REL32 _FUN_0057ba50
 // RELOC: 0x3f DIR32 _g_exe_00cb9b60
@@ -3434,6 +3458,7 @@ DECOMP_OFFSET_ASSERT(ListOwnerL, m_node, 0x14);
 extern "C" ListNodeL* __stdcall FUN_005622a0(ListNodeL* owner, ListNodeL* node);
 extern "C" void __fastcall FUN_005622f0(ListOwnerL* owner);
 
+// Residue: target `push ecx` vs base `push ebx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005615f0 @FUN_005615f0@4 size=47
 // RELOC: 0x13 REL32 _FUN_005622a0@8
 // RELOC: 0x1c REL32 @FUN_005622f0@4

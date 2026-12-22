@@ -741,6 +741,7 @@ s32 GridA::Get(s32 row, s32 column) const {
 // {pointer, count} vectors.
 // ---------------------------------------------------------------------------
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0078edc0 ?PushBack@VectorA@exe_ac@@QAEXPAH@Z size=22
 void VectorA::PushBack(s32* value) {
     s32* slot = m_data + m_count;
@@ -748,6 +749,7 @@ void VectorA::PushBack(s32* value) {
     m_count++;
 }
 
+// Residue: target `je short 0x14` vs base `je short 0x17` (control-flow).
 // FUNCTION: SpinTires.exe 0x0079cf30 ?PushBackChecked@VectorB@exe_ac@@QAEXPAH@Z size=26
 void VectorB::PushBackChecked(s32* value) {
     s32* slot = m_data + m_count;
@@ -761,6 +763,7 @@ void VectorB::PushBackChecked(s32* value) {
 // Byte count applied to a header.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `mov cl, [ecx+0x3]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007822b0 ?Apply@StrideCountA@exe_ac@@QBEXPAUHeaderA@2@@Z size=25
 void StrideCountA::Apply(HeaderA* header) const {
     u8 n = m_n;
@@ -773,6 +776,7 @@ void StrideCountA::Apply(HeaderA* header) const {
 // Tag + zero-word constructors.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov byte ptr [eax+0x2], 0x1` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00781d00 ??0Tag16Byte2A@exe_ac@@QAE@XZ size=27
 Tag16Byte2A::Tag16Byte2A() {
     m_tag = 0x13;
@@ -781,6 +785,7 @@ Tag16Byte2A::Tag16Byte2A() {
     m_w6 = 0;
 }
 
+// Residue: target `mov byte ptr [eax+0x2], 0x1` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00780bb0 ??0Tag16Byte2B@exe_ac@@QAE@XZ size=27
 Tag16Byte2B::Tag16Byte2B() {
     m_tag = 0x0b;
@@ -1239,6 +1244,7 @@ bool BothNonZero(s32 a, s32 b) {
     return a != 0 && b != 0;
 }
 
+// Residue: target `mov edx, [ecx]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00791930 ?IsMatch@OwnerNodeA@exe_ac@@QBEPA_NPA_N@Z size=23
 bool* OwnerNodeA::IsMatch(bool* out) const {
     *out = m_node->m_00 == -m_04;
@@ -1369,6 +1375,7 @@ void ClearEntries(Entry32A* p, s32 n) {
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00785f40 ?FillEntries@exe_ac@@YAXPAUBlock32@1@HPBU21@@Z size=48
 void FillEntries(Block32* dst, s32 n, const Block32* src) {
     if (n > 0) {
@@ -1394,6 +1401,7 @@ Copy32A::Copy32A(const Copy32A& src)
 // Twelve-word block getters.
 // ---------------------------------------------------------------------------
 
+// Residue: target `add ecx, 0x40` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00781410 ?Get@Block12A@exe_ac@@QBEXPAH@Z size=83
 void Block12A::Get(s32* out) const {
     out[0] = m_20;
@@ -1410,6 +1418,7 @@ void Block12A::Get(s32* out) const {
     out[11] = m_4c;
 }
 
+// Residue: target `sub ecx, 0xffffff80` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00781470 ?Get@Block12B@exe_ac@@QBEXPAH@Z size=86
 void Block12B::Get(s32* out) const {
     out[0] = m_60;
@@ -1441,6 +1450,7 @@ bool* Key3A::Equals(bool* out, const Key3A* other) const {
 // Checked forward copy.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0079ce00 ?CopyChecked@exe_ac@@YAXPAHHPBH@Z size=35
 void CopyChecked(s32* dst, s32 n, const s32* src) {
     if (n > 0) {
@@ -1470,6 +1480,7 @@ void InitItems(ItemA** items, s32 n) {
 // Pool reset / init.
 // ---------------------------------------------------------------------------
 
+// Residue: target `jle short 0x2a` vs base `jle short 0x31` (control-flow).
 // FUNCTION: SpinTires.exe 0x0079e1a0 ?Reset@PoolA@exe_ac@@QAEXXZ size=50
 void PoolA::Reset() {
     s32 n = m_count + 1;

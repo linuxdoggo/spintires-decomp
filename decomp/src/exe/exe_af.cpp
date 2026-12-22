@@ -992,6 +992,7 @@ TableObjJ::TableObjJ() : m_flag06(1) {
     m_table = (void*)0x00c0d9d4;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc0ab00` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007e2930 ??0WideObjA@exe_af@@QAE@XZ size=33
 WideObjA::WideObjA() : m_flag06(1) {
     m_table = (void*)0x00c0ab00;
@@ -1000,6 +1001,7 @@ WideObjA::WideObjA() : m_flag06(1) {
     m_field10 = 0x80000000;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc0b44c` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007eead0 ??0WideObjB@exe_af@@QAE@XZ size=33
 WideObjB::WideObjB() : m_flag06(1) {
     m_table = (void*)0x00c0b44c;
@@ -1008,6 +1010,7 @@ WideObjB::WideObjB() : m_flag06(1) {
     m_field10 = 0x80000000;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc0bc5c` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007ef830 ??0WideObjC@exe_af@@QAE@XZ size=33
 WideObjC::WideObjC() : m_flag06(1) {
     m_table = (void*)0x00c0bc5c;
@@ -1016,6 +1019,7 @@ WideObjC::WideObjC() : m_flag06(1) {
     m_field10 = 0x80000000;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc0bd80` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007f2930 ??0WideObjD@exe_af@@QAE@XZ size=33
 WideObjD::WideObjD() : m_flag06(1) {
     m_table = (void*)0x00c0bd80;
@@ -1179,6 +1183,7 @@ void Swap16(u8* p) {
 
 // Schedule residue: the target keeps each pair swap adjacent; cl sinks
 // the p[j] store past the next pair load.
+// Residue: target `<nop>` vs base `movzx edx, byte ptr [eax+0x2]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007f7300 ?Swap32A@exe_af@@YAXPAE@Z size=29
 void Swap32A(u8* p) {
     u8 t3 = p[3];
@@ -1193,6 +1198,7 @@ void Swap32A(u8* p) {
 
 // Schedule residue: the target keeps each pair swap adjacent; cl sinks
 // the p[j] store past the next pair load.
+// Residue: target `<nop>` vs base `movzx edx, byte ptr [eax+0x2]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007f7320 ?Swap32B@exe_af@@YAXPAE@Z size=29
 void Swap32B(u8* p) {
     u8 t3 = p[3];

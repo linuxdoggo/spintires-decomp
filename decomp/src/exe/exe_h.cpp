@@ -287,11 +287,13 @@ extern "C" s32 __cdecl FUN_004e6030() {
 // Byte-difference getters over wide spans.
 // ===========================================================================
 
+// Residue: target `mov ecx, [ecx+0x400]` vs base `<nop>` (register/schedule: target splits `sub eax, [ecx+0x400]`).
 // FUNCTION: SpinTires.exe 0x004fbb70 @FUN_004fbb70@4 size=15
 extern "C" s32 __fastcall FUN_004fbb70(Span400* self) {
     return self->m_end - self->m_begin;
 }
 
+// Residue: target `mov ecx, [ecx+0x100]` vs base `<nop>` (register/schedule: target splits `sub eax, [ecx+0x100]`).
 // FUNCTION: SpinTires.exe 0x004fbc80 @FUN_004fbc80@4 size=15
 extern "C" s32 __fastcall FUN_004fbc80(Span100* self) {
     return self->m_end - self->m_begin;
@@ -370,6 +372,7 @@ extern "C" s32 __cdecl FUN_004ec530(F4* a, F4* b) {
     return a->m_value < b->m_value;
 }
 
+// Residue: target `<nop>` vs base `fstp dword ptr [esp+0x8], st` (register/schedule: FP store scheduling).
 // FUNCTION: SpinTires.exe 0x004fb8a0 @FUN_004fb8a0@16 size=85
 // RELOC: 0x1a DIR32 _g_EH_Float05
 extern "C" void __fastcall FUN_004fb8a0(IntPair* src, Vec2* v, Out28* out, s32 arg2) {

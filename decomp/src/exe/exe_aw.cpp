@@ -330,6 +330,7 @@ extern "C" void __cdecl fill_dwords_b(u32* dst, int count, const u32* src) {
 // Copy loops; the source is not advanced, so the same 8/20-byte block is
 // replicated. A null destination skips the store but still advances.
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0eb80 _copy8_a size=41
 extern "C" void __cdecl copy8_a(int* dst, int count, int* src) {
     for (int i = 0; i < count; ++i) {
@@ -341,6 +342,7 @@ extern "C" void __cdecl copy8_a(int* dst, int count, int* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0ed30 _copy8_b size=41
 extern "C" void __cdecl copy8_b(int* dst, int count, const int* src) {
     for (int i = 0; i < count; ++i) {
@@ -352,6 +354,7 @@ extern "C" void __cdecl copy8_b(int* dst, int count, const int* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0ebf0 _copy20 size=59
 extern "C" void __cdecl copy20(int* dst, int count, const int* src) {
     const int* s = src;
@@ -367,6 +370,7 @@ extern "C" void __cdecl copy20(int* dst, int count, const int* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0e620 _copy2_a size=41
 extern "C" void __cdecl copy2_a(int* dst, const int* src, int count) {
     if (count > 0) {
@@ -379,6 +383,7 @@ extern "C" void __cdecl copy2_a(int* dst, const int* src, int count) {
     }
 }
 
+// Residue: target `mov edx, [esp+0x8]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0e650 _copy2_b size=45
 extern "C" void __cdecl copy2_b(int* dst, const int* src, int count) {
     if (count > 0) {
@@ -396,6 +401,7 @@ extern "C" void __cdecl copy2_b(int* dst, const int* src, int count) {
 // ---------------------------------------------------------------------------
 // 12-float vector accumulate (x87, unrolled 4x by the compiler).
 // ---------------------------------------------------------------------------
+// Residue: target `fld st, dword ptr [ecx+0x10]` vs base `fld st, dword ptr [eax+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a03500 ?Add@Float12@exe_aw@@QAEXPBM@Z size=112
 void Float12::Add(const float* src) {
     for (int i = 0; i < 4; ++i) {
@@ -715,6 +721,7 @@ extern "C" void __cdecl clear8(E8* dst, int count) {
 // ---------------------------------------------------------------------------
 // Three-field equality test.
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a05690 ?Equals@C48@exe_aw@@QBEXPA_NPBU12@@Z size=48
 void C48::Equals(bool* out, const C48* other) const {
     bool r = m_a == other->m_a && m_b == other->m_b && m_c == other->m_c;
@@ -724,11 +731,13 @@ void C48::Equals(bool* out, const C48* other) const {
 // ---------------------------------------------------------------------------
 // Float equality probes (x87 fcompp + fnstsw).
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a05a70 _cmp_f4 size=37
 extern "C" void __cdecl cmp_f4(bool* out, const FA4* a, const FA4* b) {
     *out = a->m_f < b->m_f;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a05aa0 _cmp_f16 size=37
 extern "C" void __cdecl cmp_f16(bool* out, const FA16* a, const FA16* b) {
     *out = a->m_f < b->m_f;
@@ -737,6 +746,7 @@ extern "C" void __cdecl cmp_f16(bool* out, const FA16* a, const FA16* b) {
 // ---------------------------------------------------------------------------
 // Sort three u16 keys by pointer.
 // ---------------------------------------------------------------------------
+// Residue: target `mov eax, [ecx+0x10]` vs base `mov edx, [ecx+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a05c40 ?Sort@Sort3@exe_aw@@QAEXXZ size=73
 void Sort3::Sort() {
     if (*m_p0 > *m_p1) {
@@ -807,6 +817,7 @@ extern "C" u32 __fastcall xor_fold(u32 mask, const u32* data) {
 // ---------------------------------------------------------------------------
 // Mix86 default constructor.
 // ---------------------------------------------------------------------------
+// Residue: target `fld st, dword ptr [_g_AW_C1]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a0e6a0 ??0Mix86@exe_aw@@QAE@XZ size=86
 // RELOC: 0x02 DIR32 _g_AW_C1
 // RELOC: 0x10 DIR32 _g_AW_C2
@@ -851,6 +862,7 @@ Vt26::Vt26() {
     m_0C = 0;
 }
 
+// Residue: target `mov [eax+0xc], cl` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a01e10 _update100 size=100
 extern "C" void __cdecl update100(State100* self) {
     if (self->m_state == 0x13) {
@@ -875,6 +887,7 @@ extern "C" void __cdecl update100(State100* self) {
     }
 }
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00a1afd0 @wcslen64@4 size=35
 extern "C" u64 __fastcall wcslen64(const u16* s) {
     u64 n = 0;

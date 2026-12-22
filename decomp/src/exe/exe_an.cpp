@@ -142,6 +142,7 @@ Elem8* Range8::At8_8e3380(int index) {
     return m_begin + index;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e3390 ?Copy8x2_8e3390@exe_an@@YAXPAHH0@Z
 void Copy8x2_8e3390(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -151,6 +152,7 @@ void Copy8x2_8e3390(s32* dst, s32 n, s32* src) {
     }
 }
 
+// Residue: target `mov dword ptr [eax], 0xc168e8` vs base `mov [eax+0x10], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e3740 ?Init136_8e3740@VtblWide@exe_an@@QAEAAU12@HHH@Z
 // RELOC: 0x1f DIR32 _g_AN_Vtbl_c168e8
 VtblWide& VtblWide::Init136_8e3740(s32 a, s32 b, s32 c) {
@@ -163,6 +165,7 @@ VtblWide& VtblWide::Init136_8e3740(s32 a, s32 b, s32 c) {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc168e8` vs base `mov [eax+0x10], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e37d0 ?Init137_8e37d0@VtblWide@exe_an@@QAEAAU12@HHH@Z
 // RELOC: 0x1f DIR32 _g_AN_Vtbl_c168e8
 VtblWide& VtblWide::Init137_8e37d0(s32 a, s32 b, s32 c) {
@@ -402,6 +405,7 @@ s32 Add2_8e6a50(s32 a, s32 b) {
     return a + b;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e6b20 ?Copy16Skip_8e6b20@exe_an@@YAXPAHH0@Z
 void Copy16Skip_8e6b20(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -536,6 +540,7 @@ void Range3::ClearSize_8e6ec0() {
     m_size = 0;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e7090 ?Copy16Checked_8e7090@exe_an@@YAXPAHH0@Z
 void Copy16Checked_8e7090(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -549,6 +554,7 @@ void Copy16Checked_8e7090(s32* dst, s32 n, s32* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e70d0 ?Copy8Checked_8e70d0@exe_an@@YAXPAHH0@Z
 void Copy8Checked_8e70d0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -629,6 +635,7 @@ Tail3& Tail3::Init800_8e7fb0() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], 0x80000000` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e8020 ?Init_8e8020@Wide7@exe_an@@QAEAAU12@XZ
 Wide7& Wide7::Init_8e8020() {
     m_0 = 0;
@@ -641,6 +648,7 @@ Wide7& Wide7::Init_8e8020() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], 0x80000000` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e8040 ?Init_8e8040@Wide7@exe_an@@QAEAAU12@XZ
 Wide7& Wide7::Init_8e8040() {
     m_0 = 0;
@@ -803,6 +811,7 @@ void Range3::SubSize_8ea6f0(s32 v) {
     m_size -= v;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ea780 ?Copy8Checked_8ea780@exe_an@@YAXPAHH0@Z
 void Copy8Checked_8ea780(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -814,6 +823,7 @@ void Copy8Checked_8ea780(s32* dst, s32 n, s32* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ea7b0 ?Copy8Checked_8ea7b0@exe_an@@YAXPAHH0@Z
 void Copy8Checked_8ea7b0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -825,6 +835,7 @@ void Copy8Checked_8ea7b0(s32* dst, s32 n, s32* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ea7e0 ?CopyRef_8ea7e0@exe_an@@YAXPAPAURefObj@1@H0@Z
 void CopyRef_8ea7e0(RefObj** dst, int n, RefObj** src) {
     for (; n > 0; n--) {
@@ -861,6 +872,7 @@ void Range3::ClearSize_8ea850() {
     m_size = 0;
 }
 
+// Residue: target `mov [eax], ecx` vs base `mov edx, 0x80000000` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008eb030 ?Init800x2_8eb030@Wide8@exe_an@@QAEAAU12@XZ
 Wide8& Wide8::Init800x2_8eb030() {
     m_v[0] = 0;
@@ -940,6 +952,7 @@ Elem52* Range52::At52_8ec8a0(int index) {
     return m_items + index;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ec8c0 ?Copy8x2_8ec8c0@exe_an@@YAXPAHH0@Z
 void Copy8x2_8ec8c0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -998,6 +1011,7 @@ Range3& Range3::Init800_8ecc70() {
     return *this;
 }
 
+// Residue: target `<nop>` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008eccd0 ?Erase_8eccd0@Elem16Vec@exe_an@@QAEXH@Z
 void Elem16Vec::Erase_8eccd0(int index) {
     m_count--;
@@ -1013,6 +1027,7 @@ SmallVec& SmallVec::Init80_8ed320(s32 size) {
     return *this;
 }
 
+// Residue: target `push edi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ed450 ?Fill34Zero_8ed450@exe_an@@YAXPAHH@Z
 void Fill34Zero_8ed450(s32* dst, s32 n) {
     for (; n > 0; n--) {
@@ -1074,6 +1089,7 @@ u32 Range3::Mask30_8ee5b0() const {
     return m_limit & 0x3FFFFFFF;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ee5c0 ?Copy8x2_8ee5c0@exe_an@@YAXPAHH0@Z
 void Copy8x2_8ee5c0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1122,6 +1138,7 @@ Range3& Range3::Init800_8ee750() {
     return *this;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008ee7b0 ?Copy24Checked_8ee7b0@exe_an@@YAXPAHH0@Z
 void Copy24Checked_8ee7b0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1160,6 +1177,7 @@ Range3& Range3::InitFF_8ee860() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], 0x80000000` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008eed70 ?Init_8eed70@Wide7@exe_an@@QAEAAU12@XZ
 Wide7& Wide7::Init_8eed70() {
     m_0 = 0;
@@ -1384,6 +1402,7 @@ Range3& Range3::Init800_8f0030() {
     return *this;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f01d0 ?Copy8Checked_8f01d0@exe_an@@YAXPAHH0@Z
 void Copy8Checked_8f01d0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1395,6 +1414,7 @@ void Copy8Checked_8f01d0(s32* dst, s32 n, s32* src) {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f0200 ?Fill4Checked_8f0200@exe_an@@YAXPAHH0@Z
 void Fill4Checked_8f0200(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1498,6 +1518,7 @@ Range3& Range3::InitOr_8f31b0(s32* begin, s32 size, u32 limit) {
     return *this;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f31d0 ?Copy8Checked_8f31d0@exe_an@@YAXPAHH0@Z
 void Copy8Checked_8f31d0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1645,6 +1666,7 @@ Elem8* Range8::At8_8f4010(int index) {
     return m_begin + index;
 }
 
+// Residue: target `mov edx, [esp+0x8]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f40a0 ?Set8C_8f40a0@Range16@exe_an@@QAEXHHH@Z
 void Range16::Set8C_8f40a0(int index, s32 a, s32 b) {
     Elem16* p = m_begin + index;
@@ -1722,6 +1744,7 @@ Elem12* Range12::At12_8f4600(int index) {
     return m_begin + index;
 }
 
+// Residue: target `mov eax, [esp+0x8]` vs base `mov ecx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f4650 ?Get16_8f4650@Range24@exe_an@@QAEXPAUOutPair@2@H@Z
 void Range24::Get16_8f4650(OutPair* out, int index) {
     s32* q = &m_begin[index].m_v[2];
@@ -1731,6 +1754,7 @@ void Range24::Get16_8f4650(OutPair* out, int index) {
     out->m_c = q[3];
 }
 
+// Residue: target `mov [eax], edx` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f4680 ?SetTail4_8f4680@Range24@exe_an@@QAEXHHHHH@Z
 void Range24::SetTail4_8f4680(int index, s32 a, s32 b, s32 c, s32 d) {
     s32* q = &m_begin[index].m_v[2];
@@ -1856,6 +1880,7 @@ void Range3::SubSize_8f5150(s32 v) {
     m_size -= v;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f52e0 ?Copy12Checked_8f52e0@exe_an@@YAXPAHH0@Z
 void Copy12Checked_8f52e0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {
@@ -1897,6 +1922,7 @@ void Fill12F_8f5970(s32* dst, s32 n) {
     }
 }
 
+// Residue: target `mov dword ptr [eax+0x8], 0x80000000` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008f61b0 ?Init_8f61b0@Wide7@exe_an@@QAEAAU12@XZ
 Wide7& Wide7::Init_8f61b0() {
     m_0 = 0;
@@ -2447,6 +2473,7 @@ u32 Range3::Mask30_8fd620() const {
     return m_limit & 0x3FFFFFFF;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc1799c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fdb80 ?Init130_8fdb80@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c1799c
 VtblWide& VtblWide::Init130_8fdb80(s32 a, s32 b) {
@@ -2504,6 +2531,7 @@ bool* Count8::CheckLE_8fe1a0(bool* result, s32 v) const {
     return result;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc17adc` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe1c0 ?Init131_8fe1c0@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c17adc
 VtblWide& VtblWide::Init131_8fe1c0(s32 a, s32 b) {
@@ -2518,6 +2546,7 @@ VtblWide& VtblWide::Init131_8fe1c0(s32 a, s32 b) {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc17b7c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe230 ?Init132_8fe230@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c17b7c
 VtblWide& VtblWide::Init132_8fe230(s32 a, s32 b) {
@@ -2532,6 +2561,7 @@ VtblWide& VtblWide::Init132_8fe230(s32 a, s32 b) {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc17c1c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe2a0 ?Init133_8fe2a0@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c17c1c
 VtblWide& VtblWide::Init133_8fe2a0(s32 a, s32 b) {
@@ -2546,6 +2576,7 @@ VtblWide& VtblWide::Init133_8fe2a0(s32 a, s32 b) {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc17cbc` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe310 ?Init134_8fe310@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c17cbc
 VtblWide& VtblWide::Init134_8fe310(s32 a, s32 b) {
@@ -2560,6 +2591,7 @@ VtblWide& VtblWide::Init134_8fe310(s32 a, s32 b) {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xc17d5c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe380 ?Init135_8fe380@VtblWide@exe_an@@QAEAAU12@HH@Z
 // RELOC: 0x1b DIR32 _g_AN_Vtbl_c17d5c
 VtblWide& VtblWide::Init135_8fe380(s32 a, s32 b) {
@@ -2649,6 +2681,7 @@ void Range3::ClearSize_8fe670() {
     m_size = 0;
 }
 
+// Residue: target `<nop>` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe940 ?Erase2_8fe940@Elem16VecB@exe_an@@QAEXH@Z
 void Elem16VecB::Erase2_8fe940(int index) {
     m_count--;
@@ -2656,6 +2689,7 @@ void Elem16VecB::Erase2_8fe940(int index) {
         m_items[index].m_a = m_items[m_count].m_a;
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008feac0 ?Erase_8feac0@Elem8Array@exe_an@@QAEXH@Z
 void Elem8Array::Erase_8feac0(int index) {
     m_count--;
@@ -2706,6 +2740,7 @@ void Range3::ClearSize_8fedb0() {
     m_size = 0;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fedc0 ?Copy24Skip_8fedc0@exe_an@@YAXPAHH0@Z
 void Copy24Skip_8fedc0(s32* dst, s32 n, s32* src) {
     for (s32 i = 0; i < n; i++) {

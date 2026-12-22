@@ -1,20 +1,25 @@
 #include "game/ui_medium.h"
 
-// Wave 8 polish notes (remaining functions are LTCG custom-ABI blocked):
-// - 0x10011930 DialogAchievementsMsg::MsgProc (92B, 91.4%): target calls 0x100dca80
-//   with ECX=scrollbar, EAX=delta, no stack args, and 0x100e0c00 with EAX=dialog +
-//   4 stack args; standard C++ declarations emit ECX/EDX/stack forms.
-// - 0x1001d050 DialogLanguageEvent::OnDialogEvent (96B, 74.5%): target calls
+// Wave 18 polish notes (remaining functions are LTCG custom-ABI blocked; walls.md §5):
+// Callee models: 0x100e0c00 is declared __fastcall(pDialog, hWnd, dummy, uMsg, wParam,
+// lParam) so the four stack args keep the target order (target still passes pDialog in
+// EAX, not ECX); 0x10027b30 is __fastcall(langData, idx) (target uses ESI/EDI).
+// - 0x10011930 DialogAchievementsMsg::MsgProc (92B, 94.1%): target calls 0x100dca80
+//   with ECX=scrollbar, EAX=delta, no stack args (single-TU emits `push eax; xor edx,edx`),
+//   and 0x100e0c00 with EAX=dialog + 4 stack args.
+// - 0x1001d050 DialogLanguageEvent::OnDialogEvent (96B, 80.3%): target calls
 //   0x100dbff0 with EAX=dialog, EDI=1, stack arg 4 (ret 4), and 0x10027b30 with
-//   ESI=&m_langData, EDI=index, no stack args.
-// - 0x10013a80 DialogChooseLevelMsg::MsgProc (177B, 68.8%): target calls 0x100da160
-//   with ESI=dialog, stack x/y (ret 8), 0x100dca80 and 0x100e0c00 as above; also has
-//   an unmodeled 8-byte-aligned frame (`push ebp; mov ebp,esp; and esp,-8; push ecx`).
-// - 0x100346d0 DialogChooseVehicleMsg::MsgProc (293B, 75.0%): same custom calls plus
-//   0x10085fd0 with ECX=y, EDX=x, stack orbit (no ret cleanup).
+//   ESI=&m_langData, EDI=index, no stack args; target also keeps EDI across the calls.
+// - 0x10013a80 DialogChooseLevelMsg::MsgProc (177B, 72.5%): target calls 0x100da160
+//   with ESI=dialog, stack x/y, 0x100dca80 and 0x100e0c00 as above; also has an
+//   unmodeled 8-byte-aligned frame (`push ebp; mov ebp,esp; and esp,-8; push ecx`,
+//   LTCG backend artifact documented as a wall in walls.md §6).
+// - 0x100346d0 DialogChooseVehicleMsg::MsgProc (293B, 75.9%): same custom calls plus
+//   0x10085fd0 with ECX=y, EDX=x, stack orbit (no ret cleanup); same aligned frame.
 // - 0x1002b2d0 DialogPlayUpdate::update (329B, 58.2%): target uses EAX=dialog for
 //   0x100dbff0, EDI=ctrl for 0x100e2170, ECX/EDX colors + 2 stack args (ret 8) for
-//   0x100dab80, EAX=this+0x48 for 0x1002de10, and EAX=-1/ESI=ctrl for 0x100df030.
+//   0x100dab80, EAX=this+0x48 for 0x1002de10, and EAX=-1/ESI=ctrl for 0x100df030;
+//   same aligned frame (this lives in EBX there, ESI here).
 // - 0x10086440 UpdateRects (194B, 96.2%): no custom calls; remaining delta is LTCG
 //   register coloring only (target ECX=count / EDX=cursor / EBP=cand / m_ID reloaded
 //   per iteration vs single-TU symmetric ECX<->EDX assignment).
@@ -33,7 +38,7 @@ bool combine::DialogAchievementsMsg::MsgProc(void* hWnd, UINT uMsg, WPARAM wPara
     if (m_bDisabled) {
         return false;
     }
-    return DXUTDialog_MsgProc_UIM(m_pDialog, 0, hWnd, uMsg, wParam, lParam);
+    return DXUTDialog_MsgProc_UIM(m_pDialog, hWnd, 0, uMsg, wParam, lParam);
 }
 
 // ---------------------------------------------------------------------------
@@ -51,7 +56,7 @@ bool combine::DialogLanguageEvent::OnDialogEvent(UINT nEvent, int nControlID, CD
     }
     LanguageComboBoxView* combo = reinterpret_cast<LanguageComboBoxView*>(DXUTDialog_GetControl(m_pDialog, 4));
     if (combo->m_selectedIdx != -1) {
-        UiMsvcStringView* code = Language_GetCode(&m_langData, 0, combo->m_selectedIdx);
+        UiMsvcStringView* code = Language_GetCode(&m_langData, combo->m_selectedIdx);
         if (code->m_res >= 0x10) {
             Language_Apply(code->m_bx.m_ptr);
         } else {
@@ -88,7 +93,7 @@ bool combine::DialogChooseLevelMsg::MsgProc(void* hWnd, UINT uMsg, WPARAM wParam
     if (m_bDisabled) {
         return false;
     }
-    return DXUTDialog_MsgProc_UIM(m_pDialog, 0, hWnd, uMsg, wParam, lParam);
+    return DXUTDialog_MsgProc_UIM(m_pDialog, hWnd, 0, uMsg, wParam, lParam);
 }
 
 // ---------------------------------------------------------------------------
@@ -140,7 +145,7 @@ bool combine::DialogChooseVehicleMsg::MsgProc(void* hWnd, UINT uMsg, WPARAM wPar
     if (m_bDisabled) {
         return false;
     }
-    return DXUTDialog_MsgProc_UIM(m_pDialog, 0, hWnd, uMsg, wParam, lParam);
+    return DXUTDialog_MsgProc_UIM(m_pDialog, hWnd, 0, uMsg, wParam, lParam);
 }
 
 // ---------------------------------------------------------------------------

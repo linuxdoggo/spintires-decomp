@@ -343,6 +343,7 @@ F18::F18() {
     m_v[12] = 0.0f; m_v[13] = 0.0f; m_v[14] = 0.0f; m_v[15] = 0.0f; m_v[16] = 0.0f; m_v[17] = 0.0f;
 }
 
+// Residue: target `<nop>` vs base `mov [ecx+0x30], eax` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00806620 ?Init@Mixed@exe_ag@@QAEXXZ size=67
 void Mixed::Init() {
     m_f[0] = 0.0f; m_f[1] = 0.0f; m_f[2] = 0.0f; m_f[3] = 0.0f;
@@ -390,6 +391,7 @@ void MatX::Init() {
 // Float comparison with an out parameter.
 // ===========================================================================
 
+// Residue: target `mov eax, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00800b50 ?Compare@FCmp@exe_ag@@QAEXPA_NPAU12@@Z size=37
 void FCmp::Compare(bool* result, FCmp* other) {
     bool less = m_f < other->m_f;
@@ -469,6 +471,7 @@ extern "C" void __cdecl FUN_008082d0(Item8* items, int count) {
     }
 }
 
+// Residue: target `mov eax, [ecx]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00808330 ?Clear@Pool64@exe_ag@@QAEXXZ size=56
 void Pool64::Clear() {
     for (s32 i = m_count - 1; i >= 0; --i) {
@@ -479,6 +482,7 @@ void Pool64::Clear() {
     m_count = 0;
 }
 
+// Residue: target `sub eax, 0x1` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00808370 ?Clear@Pool8@exe_ag@@QAEXXZ size=38
 void Pool8::Clear() {
     Item8* p = &m_items[m_count - 1];
@@ -604,6 +608,7 @@ void Pool2::Reset() {
 // Slot ring: Push() takes the next slot and clears its state dword.
 // ===========================================================================
 
+// Residue: target `mov edx, [ecx+0x8]` vs base `mov eax, [ecx+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008167f0 ?Push@SlotPool@exe_ag@@QAEXXZ size=24
 void SlotPool::Push() {
     Slot64* slot = &m_items[m_count++];
@@ -640,6 +645,7 @@ u32 HandleTable::Get(u32 handle, u32 extra) {
     return m_items[index].m_28;
 }
 
+// Residue: target `jne short 0x42` vs base `je short 0x51` (control-flow).
 // FUNCTION: SpinTires.exe 0x0081caa0 ?Get2@HandleTable@exe_ag@@QAEIII@Z size=105
 u32 HandleTable::Get2(u32 handle, u32 extra) {
     u16 index = (u16)(handle >> 16);
@@ -661,6 +667,7 @@ u32 HandleTable::Get2(u32 handle, u32 extra) {
     return node->m_18;
 }
 
+// Residue: target `mov eax, 0x1` vs base `mov al, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0081cca0 ?Set@HandleTable@exe_ag@@QAE_NII@Z size=136
 bool HandleTable::Set(u32 handle, u32 value) {
     u16 index = (u16)(handle >> 16);
@@ -690,6 +697,7 @@ bool HandleTable::Set(u32 handle, u32 value) {
 // Constructed object with a vtable.
 // ===========================================================================
 
+// Residue: target `fld st, dword ptr [_g_AG_F_800700]` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00800700 ??0Obj700@exe_ag@@QAE@XZ size=82
 // RELOC: 0x2 DIR32 _g_AG_F_800700
 // RELOC: 0xa DIR32 _g_AG_Vtbl_800700
@@ -735,6 +743,7 @@ Obj1330::Obj1330() {
 // array, skipping null slots.
 // ===========================================================================
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00801510 _FUN_00801510 size=48
 extern "C" void __cdecl FUN_00801510(Elem32* dst, int count, const Elem32* src) {
     if (count > 0) {
@@ -751,6 +760,7 @@ extern "C" void __cdecl FUN_00801510(Elem32* dst, int count, const Elem32* src) 
 // Threshold predicate.
 // ===========================================================================
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00816610 ?Check@Cmp37@exe_ag@@QAEXPA_N@Z size=16
 void Cmp37::Check(bool* out) {
     *out = m_value < 0x37;
@@ -784,6 +794,7 @@ extern "C" float __cdecl FUN_0081bc70(float x) {
 // Fill helper over 0xE0-byte elements.
 // ===========================================================================
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00806530 _FUN_00806530 size=53
 extern "C" void __cdecl FUN_00806530(Elem224* dst, int count, const Elem224* src) {
     if (count > 0) {

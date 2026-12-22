@@ -464,6 +464,7 @@ MultiInit* MultiInit::init() {
 }
 
 // Sixteen ones followed by three copies of a global float.
+// Residue: target `<nop>` vs base `push ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007bce70 ?init@FloatPairInit@exe_ad@@QAEPAU12@XZ size=67
 // RELOC: 0x35 DIR32 _g_AD_f_00C56DC8
 FloatPairInit* FloatPairInit::init() {
@@ -632,6 +633,7 @@ s32 BitReader::treeNext(BitOut* o) {
 
 
 // Vtable-storing initializers.
+// Residue: target `<nop>` vs base `fst dword ptr [eax+0x20], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x007a2370 ?init@VtblInitA@exe_ad@@QAEPAU12@XZ size=72
 // RELOC: 0xd DIR32 _g_AD_00C030E4
 VtblInitA* VtblInitA::init() {
@@ -652,6 +654,7 @@ VtblInitA* VtblInitA::init() {
     p->m_f44 = 0.0f;
     return p;
 }
+// Residue: target `<nop>` vs base `fst dword ptr [eax+0x20], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x007a3a10 ?init@VtblInitB@exe_ad@@QAEPAU12@XZ size=101
 // RELOC: 0xd DIR32 _g_AD_00C03274
 VtblInitB* VtblInitB::init() {
@@ -681,6 +684,7 @@ VtblInitB* VtblInitB::init() {
     p->m_f74 = 1.0f;
     return p;
 }
+// Residue: target `mov dword ptr [eax], _g_AD_00C032DC` vs base `mov ecx, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007a4e10 ?init@VtblInitC@exe_ad@@QAEPAU12@XZ size=71
 // RELOC: 0x2 DIR32 _g_AD_f_00BF0C8C
 // RELOC: 0xd DIR32 _g_AD_00C032DC
@@ -712,6 +716,7 @@ VtblInitD* VtblInitD::init() {
 }
 
 // Descriptor initializers.
+// Residue: target `mov byte ptr [eax], 0xc` vs base `mov ecx, 0x30` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b8000 ?init@DescA@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=78
 DescA* DescA::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -725,6 +730,7 @@ DescA* DescA::init(const DescSrc* src, s32 v) {
     p->m_20 = 1;
     return this;
 }
+// Residue: target `mov cl, [esp+0x8]` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b83e0 ?init@DescB@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=67
 DescB* DescB::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -740,6 +746,7 @@ DescB* DescB::init(const DescSrc* src, s32 v) {
     p->m_02 = 1;
     return this;
 }
+// Residue: target `mov byte ptr [eax], 0x2` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b8430 ?init@DescC@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=69
 DescC* DescC::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -755,6 +762,7 @@ DescC* DescC::init(const DescSrc* src, s32 v) {
     p->m_02 = 1;
     return this;
 }
+// Residue: target `mov byte ptr [eax], 0x4` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b9e60 ?init@DescD@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=85
 DescD* DescD::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -770,6 +778,7 @@ DescD* DescD::init(const DescSrc* src, s32 v) {
     p->m_02 = 1;
     return this;
 }
+// Residue: target `mov byte ptr [eax], 0x7` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b9ec0 ?init@DescE@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=78
 DescE* DescE::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -785,6 +794,7 @@ DescE* DescE::init(const DescSrc* src, s32 v) {
     p->m_02 = 1;
     return this;
 }
+// Residue: target `mov byte ptr [eax], 0x3` vs base `mov ecx, 0xffff` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007ba110 ?init@DescF@exe_ad@@QAEPAU12@PBUDescSrc@2@H@Z size=62
 DescF* DescF::init(const DescSrc* src, s32 v) {
     DescDst* p = &m_dst;
@@ -803,10 +813,12 @@ DescF* DescF::init(const DescSrc* src, s32 v) {
 
 
 // 16-byte copy loop / 8-byte fill loop.
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b59d0 ?copy16Loop@exe_ad@@YAXPAUV4@1@PBU21@H@Z size=52
 void copy16Loop(V4* dst, const V4* src, s32 n) {
     if (n > 0) do { *dst = *src; dst++; } while (--n);
 }
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b8370 ?fill8Loop@exe_ad@@YAXPAHHPBH@Z size=41
 void fill8Loop(s32* dst, s32 count, const s32* value) {
     if (count > 0) do {
@@ -868,6 +880,7 @@ void GlobalVec::reset() {
 
 
 // Self-relative sub-object initializer.
+// Residue: target `lea edx, [eax+0x10]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b9c10 ?init@RelObj@exe_ad@@QAEPAU12@H@Z size=29
 RelObj* RelObj::init(s32 v) {
     RelObj* p = this;
@@ -1067,6 +1080,7 @@ Zero2B* Zero2B::init() { Zero2B* p = this; p->m_00 = 0; p->m_0c = 0; return p; }
 Zero2C* Zero2C::init() { Zero2C* p = this; p->m_04 = 0; p->m_00 = 0; return p; }
 // FUNCTION: SpinTires.exe 0x007b43d0 ?init@Zero2D@exe_ad@@QAEPAU12@XZ size=16
 Zero2D* Zero2D::init() { Zero2D* p = this; p->m_04 = 0; p->m_00 = 0; return p; }
+// Residue: target `<nop>` vs base `xor edx, edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007b6550 ?init@ZeroBigA@exe_ad@@QAEPAU12@XZ size=19
 ZeroBigA* ZeroBigA::init() { ZeroBigA* p = this; p->m_00 = 0; p->m_1c = 0; p->m_1e = 0; p->m_20 = 0; return p; }
 // FUNCTION: SpinTires.exe 0x007b6570 ?init@ZeroBigB@exe_ad@@QAEPAU12@XZ size=13
@@ -1075,6 +1089,7 @@ ZeroBigB* ZeroBigB::init() { ZeroBigB* p = this; p->m_14 = 0; p->m_10 = 0; p->m_
 SetFieldsA* SetFieldsA::init() { SetFieldsA* p = this; p->m_00 = 0x10; p->m_04 = 0; p->m_08 = 0x200; return p; }
 
 // Float-tagged initializer.
+// Residue: target `<nop>` vs base `mov ecx, 0x1a` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007a7520 ?init@FloatTag@exe_ad@@QAEPAU12@XZ size=38
 // RELOC: 0x2 DIR32 _g_AD_f_00BF5570
 // RELOC: 0x12 DIR32 _g_AD_f_00C05390

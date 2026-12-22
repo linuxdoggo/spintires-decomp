@@ -165,6 +165,7 @@ extern "C" void __stdcall FUN_00b3a8b0(int unused) {
 
 extern "C" void __stdcall FUN_00b41870(void* record);
 
+// Residue: target `lea ecx, [esi+eax+0x274]` vs base `lea ecx, [eax+esi+0x274]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b3a3e0 _FUN_00b3a3e0 size=75
 // RELOC: 0x4 DIR32 _g_BF_pCCC4AC
 // RELOC: 0x1b REL32 _FUN_00b41870@4
@@ -211,6 +212,7 @@ extern "C" void __stdcall FUN_00b39da0(Int64Holder* holder) {
 // prints either the display name or the id fields.
 // ---------------------------------------------------------------------------
 
+// Residue: target `push ecx` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b34690 _FUN_00b34690@4 size=110
 // RELOC: 0x4 DIR32 __imp__SteamUtils@0
 // RELOC: 0x21 REL32 _FUN_0043e730
@@ -245,6 +247,7 @@ extern "C" void __stdcall FUN_00b34690(exe_bf::BfInfo* info) {
 // through the 0x00414c10 getter.
 // ---------------------------------------------------------------------------
 
+// Residue: target `cmp dword ptr [eax], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b2c3e0 _FUN_00b2c3e0@8 size=79
 // RELOC: 0x1 REL32 _FUN_00414c10
 // RELOC: 0x3f REL32 _FUN_00a44860
@@ -263,6 +266,7 @@ extern "C" u8 __stdcall FUN_00b2c3e0(int mode, int unused) {
     return 0;
 }
 
+// Residue: target `cmp dword ptr [eax], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b2c370 _FUN_00b2c370@8 size=103
 // RELOC: 0x1 REL32 _FUN_00414c10
 // RELOC: 0x38 REL32 _FUN_0043e730
@@ -348,11 +352,17 @@ extern "C" void __cdecl FUN_00b33fa0() {
 // six explicit instantiations.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b29010 ?CopyWide@?$WideCopy@UCopyTag0@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b2b930 ?CopyWide@?$WideCopy@UCopyTag1@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b2c130 ?CopyWide@?$WideCopy@UCopyTag2@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b2ddc0 ?CopyWide@?$WideCopy@UCopyTag3@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b32120 ?CopyWide@?$WideCopy@UCopyTag4@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b33cf0 ?CopyWide@?$WideCopy@UCopyTag5@exe_bf@@@exe_bf@@SIHIPA_WPAHPB_WI@Z size=85
 template <class Tag>
 int __fastcall exe_bf::WideCopy<Tag>::CopyWide(u32 count, wchar_t* dst, int* out, const wchar_t* src, u32 max) {
@@ -455,6 +465,7 @@ struct SteamUserObj {
     SteamUserVt* m_vt;  // +0x00
 };
 
+// Residue: target `sub esp, 0x14` vs base `sub esp, 0x8` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00b3aa00 _FUN_00b3aa00@8 size=193
 // RELOC: 0xd DIR32 __imp__SteamUser@0
 // RELOC: 0x41 DIR32 _g_BF_pCCC4AC

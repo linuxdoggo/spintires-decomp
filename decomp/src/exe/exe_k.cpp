@@ -120,6 +120,7 @@ bool exe_k::RefZ::isZero() {
 // Guarded refcount release.
 // ===========================================================================
 
+// Residue: target `add eax, 0xffffffff` vs base `sub eax, 0x1` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00540f50 ?release@RefDec@exe_k@@QAEXXZ size=23
 // LTCG isel residue (same as exe_c RefA::release / RefB::release): target
 // uses `add eax, 0xffffffff` for the decrement where every single-TU cl

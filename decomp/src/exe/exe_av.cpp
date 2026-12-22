@@ -405,6 +405,7 @@ extern "C" int __stdcall FUN_009fd300(const float* a, const float* b) {
     return (u8)r;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009fc9d0 _FUN_009fc9d0 size=47
 extern "C" void __cdecl FUN_009fc9d0(exe_av::Elem12* dst, int count, const exe_av::Elem12* src) {
     if (count <= 0) {
@@ -420,6 +421,7 @@ extern "C" void __cdecl FUN_009fc9d0(exe_av::Elem12* dst, int count, const exe_a
     } while (--count != 0);
 }
 
+// Residue: target `mov edx, [ecx+0x1c]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009fe600 _FUN_009fe600 size=48
 extern "C" void __cdecl FUN_009fe600(exe_av::LoopObjB* o, u8 force) {
     for (int i = 0; i < o->m_count; ++i) {
@@ -444,6 +446,7 @@ void Vec12F::Sub(const Vec12F* p) {
     }
 }
 
+// Residue: target symbol `?Dot@DotObj@exe_av@@QBEMPBU1@0@Z` vs base `?Dot@DotObj@exe_av@@QBEMPBUVec3F@2@0@Z` (referent: parameter type).
 // FUNCTION: SpinTires.exe 0x009f7690 ?Dot@DotObj@exe_av@@QBEMPBU1@0@Z size=125
 // RELOC: 0x37 DIR32 __real@0000000000000000
 float DotObj::Dot(const Vec3F* p, const Vec3F* q) const {
@@ -483,6 +486,7 @@ extern "C" void __cdecl FUN_009f3ca0(const u8* flags, exe_av::MaskObj* o) {
 
 namespace exe_av {
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009ecb60 ?Set@TimeBigA@exe_av@@QAEXPBUBlock48@2@0@Z size=171
 // RELOC: 0x9f DIR32 __real@3e80000000000000
 void TimeBigA::Set(const Block48* a, const Block48* b) {
@@ -494,6 +498,7 @@ void TimeBigA::Set(const Block48* a, const Block48* b) {
 
 } // namespace exe_av
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009f2390 _FUN_009f2390 size=178
 // RELOC: 0x3b DIR32 __real@0000000000000000
 extern "C" float __cdecl FUN_009f2390(const exe_av::VecAt50A* a, const exe_av::VecAt50B* b,
@@ -569,6 +574,7 @@ void Big48F::Clear() {
     m_f[47] = z;
 }
 
+// Residue: target `and esp, 0xfffffff0` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009f74b0 ?Dot@DotObj2@exe_av@@QBEMPBUDotA@2@PBUDotB@2@PBUDotC@2@@Z size=226
 // RELOC: 0xb6 DIR32 __real@0000000000000000
 #pragma optimize("y", off)
@@ -599,6 +605,7 @@ float DotObj2::Dot(const DotA* a, const DotB* b, const DotC* c) const {
 
 namespace exe_av {
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009ef6f0 ?DotC@MixThisA@exe_av@@QBEMPBUMixSrc2@2@PBUMixSrc1@2@@Z size=229
 // RELOC: 0xb9 DIR32 __real@0000000000000000
 float MixThisA::DotC(const MixSrc2* s2, const MixSrc1* s1) const {
@@ -624,6 +631,7 @@ float MixThisA::DotC(const MixSrc2* s2, const MixSrc1* s1) const {
     return s;
 }
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009fa650 ?DotB@MixThisA@exe_av@@QBEMPBUMixSrc2@2@PBUMixSrc1@2@@Z size=229
 // RELOC: 0xb9 DIR32 __real@0000000000000000
 float MixThisA::DotB(const MixSrc2* s2, const MixSrc1* s1) const {
@@ -651,6 +659,7 @@ float MixThisA::DotB(const MixSrc2* s2, const MixSrc1* s1) const {
 
 } // namespace exe_av
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009ea7a0 _FUN_009ea7a0 size=258
 // RELOC: 0xd8 DIR32 __real@0000000000000000
 extern "C" float __cdecl FUN_009ea7a0(const exe_av::FrmA* a, const exe_av::FrmB* b, const exe_av::FrmC* c) {

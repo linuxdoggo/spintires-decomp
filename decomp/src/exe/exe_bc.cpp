@@ -212,6 +212,7 @@ void Holder::Reset() {
 // the 113-byte size agree.
 // ---------------------------------------------------------------------------
 
+// Residue: target `push esi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00add300 ?FloatScale_d300@exe_bc@@YAHM@Z size=113
 s32 __cdecl FloatScale_d300(float x) {
     float f = x;

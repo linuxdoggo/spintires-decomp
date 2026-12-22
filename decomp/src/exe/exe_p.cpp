@@ -407,6 +407,7 @@ CtorPair::CtorPair(int a, int b) {
     m_10 = b;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x005e3140 ?Get@GetInfoA@exe_p@@QAEPAUInfo2@2@PAU32@@Z size=42
 Info2* GetInfoA::Get(Info2* out) {
     s32 word = m_block->m_items[m_count];
@@ -415,6 +416,7 @@ Info2* GetInfoA::Get(Info2* out) {
     return out;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x005e11c0 ?Get@GetInfoC@exe_p@@QAEPAUInfo2@2@PAU32@@Z size=42
 Info2* GetInfoC::Get(Info2* out) {
     s32 word = m_block->m_items[m_count];
@@ -423,6 +425,7 @@ Info2* GetInfoC::Get(Info2* out) {
     return out;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f4530 ?Set@SplatA@exe_p@@QAEXABUSrc4@2@@Z size=54
 void SplatA::Set(const Src4& s) {
     m_a = s.x;
@@ -431,6 +434,7 @@ void SplatA::Set(const Src4& s) {
     m_d = s.x;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f4570 ?Set@SplatB@exe_p@@QAEXABUSrc4@2@@Z size=58
 void SplatB::Set(const Src4& s) {
     m_a = s.y;
@@ -439,6 +443,7 @@ void SplatB::Set(const Src4& s) {
     m_d = s.y;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f45b0 ?Set@SplatC@exe_p@@QAEXABUSrc4@2@@Z size=58
 void SplatC::Set(const Src4& s) {
     m_a = s.z;
@@ -447,6 +452,7 @@ void SplatC::Set(const Src4& s) {
     m_d = s.z;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f4630 ?Set@Swz1@exe_p@@QAEXABU12@@Z size=57
 void Swz1::Set(const Swz1& o) {
     m_a = o.m_b;
@@ -455,6 +461,7 @@ void Swz1::Set(const Swz1& o) {
     m_d = o.m_d;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f46f0 ?Set@Swz2@exe_p@@QAEXABU12@@Z size=57
 void Swz2::Set(const Swz2& o) {
     m_a = o.m_c;
@@ -463,6 +470,7 @@ void Swz2::Set(const Swz2& o) {
     m_d = o.m_c;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f4730 ?Set@Swz3@exe_p@@QAEXABU12@@Z size=57
 void Swz3::Set(const Swz3& o) {
     m_a = o.m_b;
@@ -536,6 +544,7 @@ Wide14* Wide14::Copy(const Wide14* src) {
     return this;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005f8600 ?Get@Holder@exe_p@@QAEXPAUView@2@H@Z size=83
 void Holder::Get(View* out, int unused) {
     out->m_owner = this;
@@ -546,6 +555,7 @@ void Holder::Get(View* out, int unused) {
     out->m_vec.m_b = item->m_vec.m_b;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x005f55d0 ?Set@Mat12@exe_p@@QAEXABUF3@2@@Z size=146
 void Mat12::Set(const F3& v) {
     m_f[0] = v.x;
@@ -562,6 +572,7 @@ void Mat12::Set(const F3& v) {
     m_f[11] = v.z;
 }
 
+// Residue: target `push ecx` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005f53b0 ?Rand4@LcgF@exe_p@@QAEXPAM@Z size=177
 void LcgF::Rand4(float* out) {
     out[0] = Next();
@@ -602,6 +613,7 @@ extern "C" exe_p::F4* __cdecl LerpS(exe_p::F4* out, const exe_p::F4* a, const ex
     return out;
 }
 
+// Residue: target `fld st, dword ptr [eax+0x10]` vs base `fld st, dword ptr [eax]` (referent).
 // FUNCTION: SpinTires.exe 0x005f5770 _Split8@8 size=80
 extern "C" void __stdcall Split8(const exe_p::F8* in, exe_p::F8* out) {
     float t = in->hi.x;

@@ -642,6 +642,7 @@ Widget* Widget::Init(u8 v) {
     return this;
 }
 
+// Residue: target `xor edx, edx` vs base `xor ecx, ecx` (register/schedule: ecx/edx roles swapped).
 // FUNCTION: SpinTires.exe 0x00525680 ?Reset@Widget@exe_j@@QAEPAU12@XZ size=118
 // RELOC: 0x45 DIR32 _g_EJ_00BED130
 // RELOC: 0x50 DIR32 _g_EJ_00BED134
@@ -700,6 +701,7 @@ VTInit1* VTInit1::Init() {
     return this;
 }
 
+// Residue: target `mov dword ptr [eax], _g_EJ_00C0A294` vs base `<nop>` (register/schedule: store hoisted).
 // FUNCTION: SpinTires.exe 0x005258a0 ?Init@GGInit@exe_j@@QAEPAU12@XZ size=40
 // RELOC: 0x6 DIR32 _g_EJ_00C0A294
 GGInit* GGInit::Init() {

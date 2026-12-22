@@ -522,6 +522,7 @@ extern "C" int FUN_009c69f0(const s8* index) {
     return g_AU_caa3d4[*index];
 }
 
+// Residue: target `fld st, dword ptr [ecx+0x20]` vs base `fld st, dword ptr [eax+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009c7950 _FUN_009c7950 size=167
 // RELOC: 0x75 DIR32 _g_AU_c56d58
 // BLOCKED (register/schedule wall, 49.5%): the frame prologue

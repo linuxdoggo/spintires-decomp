@@ -437,6 +437,7 @@ void Copy12(Blob<12, 1>* dst, Blob<12, 1>* src, int count) {
         dst[i] = src[i];
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007190a0 ?Copy12If@exe_y@@YAXPAU?$Blob@$0M@$01@1@H0@Z size=52
 // BLOCKED (register/schedule, 80.2%): the target hoists `sub ecx, eax` and
 // indexes the source as [ecx+eax]; this source keeps two induction variables
@@ -787,6 +788,7 @@ ResetAt18* ResetAt18::Reset() {
     return this;
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0070d890 ?ToIndex@ScaleRange@exe_y@@QBEHM@Z size=52
 // BLOCKED (FP convention, 37.1%): the target inlines the truncating
 // `fnstcw / or 0xC00 / fldcw / fistp / fldcw` sequence; this source calls
@@ -818,6 +820,7 @@ int Grid::Lookup(int row, int col, int which) const {
     return m_table[index * 5];
 }
 
+// Residue: target `<nop>` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x007191e0 ?EraseAt@Elem12Vec@exe_y@@QAEXH@Z size=65
 // BLOCKED (inline/call-set, 46.5%): the target inlines the dword copy loop
 // (`dec eax; shr eax, 2; inc eax`); this source calls _memcpy because MSVC 9
@@ -828,6 +831,7 @@ void Elem12Vec::EraseAt(int index) {
     memmove(&m_data[index], &m_data[index + 1], bytes);
 }
 
+// Residue: target `xor cl, cl` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0071d8f0 ?Init@VtblObjA@exe_y@@QAEPAU12@XZ size=14
 // BLOCKED (register, 68.0%): the target clears the byte with
 // `xor cl, cl; mov [eax+4], cl`; this source emits `mov byte ptr [eax+4], 0`.
@@ -838,6 +842,7 @@ VtblObjA* VtblObjA::Init() {
     return this;
 }
 
+// Residue: target `fld st, dword ptr [0xc56dc8]` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0071d780 ?Init@VtblObjB@exe_y@@QAEPAU12@XZ size=28
 // BLOCKED (FP register, 48.6%): the target loads the constant once and keeps
 // it on the x87 stack (`flds K ... fsts [eax+0x2c]; fstps [eax+4]`); this source
@@ -849,6 +854,7 @@ VtblObjB* VtblObjB::Init() {
     return this;
 }
 
+// Residue: target `fld st, dword ptr [0xc56dc8]` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0071d970 ?Init@VtblObjC@exe_y@@QAEPAU12@XZ size=25
 // BLOCKED (FP register, 48.6%): same reload-vs-keep difference as VtblObjB.
 VtblObjC* VtblObjC::Init() {
@@ -1081,6 +1087,7 @@ void TripleSet::Set(int a, int b, int c) {
     m_c = c;
 }
 
+// Residue: target `mov [eax], ax` vs base `mov [eax+0x6], cx` (referent).
 // FUNCTION: SpinTires.exe 0x007054f0 ?Init@VtblSet2@exe_y@@QAEPAU12@XZ size=50
 // BLOCKED (dead-store, 65.3%): the target keeps both vtable stores at +0x08
 // (two inlined base initializers); this source's first `mov [eax+8], 0xbf7f18`

@@ -814,6 +814,7 @@ InitObj* InitObj::Init_1bf0() {
 // Quad
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `shr edx, 0x4` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00822360 ?Shr4_2360@Quad@exe_ah@@QAEXPAU12@@Z size=41
 void Quad::Shr4_2360(Quad* p) {
     m0 = p->m0 >> 4;
@@ -822,6 +823,7 @@ void Quad::Shr4_2360(Quad* p) {
     mc = p->mc >> 4;
 }
 
+// Residue: target `<nop>` vs base `shl edx, 0x1c` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00822390 ?Shl28_2390@Quad@exe_ah@@QAEXPAU12@@Z size=41
 void Quad::Shl28_2390(Quad* p) {
     m0 = p->m0 << 28;
@@ -830,6 +832,7 @@ void Quad::Shl28_2390(Quad* p) {
     mc = p->mc << 28;
 }
 
+// Residue: target `<nop>` vs base `shr edx, 0x1c` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008223c0 ?Shr28_23c0@Quad@exe_ah@@QAEXPAU12@@Z size=41
 void Quad::Shr28_23c0(Quad* p) {
     m0 = p->m0 >> 28;
@@ -1052,6 +1055,7 @@ u32* List80B::Get10_3730() {
     return &m_array[m_count - 1].m10;
 }
 
+// Residue: target `mov [eax+0x22], cx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00823770 ?Init_3770@Init53@exe_ah@@QAEPAU12@XZ size=53
 Init53* Init53::Init_3770() {
     m22 = 0xffff;
@@ -1133,6 +1137,7 @@ void SortDesc_d690(Item8* a, int n) {
 // Release helpers.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [ecx]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00837550 ?Clear_7550@List64Clear@exe_ah@@QAEXXZ size=70
 void List64Clear::Clear_7550() {
     int i = m_count - 1;
@@ -1146,6 +1151,7 @@ void List64Clear::Clear_7550() {
     mc = 0xffffffff;
 }
 
+// Residue: target `mov edx, [ecx]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008375a0 ?Clear_75a0@List8B@exe_ah@@QAEXXZ size=45
 void List8B::Clear_75a0() {
     int i = m_count - 1;
@@ -1417,6 +1423,7 @@ u32 Get_d890(u8* p) {
     return *(u32*)(p + 0x40);
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `dec dword ptr [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008284c0 ?Pop_84c0@Pop16@exe_ah@@QAEPAGXZ size=16
 u16* Pop16::Pop_84c0() {
     m_count--;
@@ -1436,6 +1443,7 @@ int MaxObj::Avail_2a270() {
     return n < 0 ? 0 : n;
 }
 
+// Residue: target `xor edx, edx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0082eef0 ?IsEmpty_2eef0@MaxObj@exe_ah@@QBE_NXZ size=27
 bool MaxObj::IsEmpty_2eef0() const {
     int n = m4 - 3;
@@ -1449,6 +1457,7 @@ u8* At2Arg::At_2aca0(int index, int unused) {
     return m_data + index * 6;
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0082f540 ?Last_f540@Last48@exe_ah@@QAEPAUElem48@2@XZ size=22
 Elem48* Last48::Last_f540() {
     Elem48* p = m_data + m_count - 1;
@@ -1456,6 +1465,7 @@ Elem48* Last48::Last_f540() {
     return p;
 }
 
+// Residue: target `lea eax, [eax+eax-0x1]` vs base `dec eax` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00821f90 ?Get_1f90@Off16@exe_ah@@QAEIXZ size=14
 u32 Off16::Get_1f90() {
     return (m10 - 1) * 0x40 + 0x3c;
@@ -1505,6 +1515,7 @@ u8* List12::At_6e00(int index) {
     return m_data + index * 0x0C;
 }
 
+// Residue: target `mov ecx, [esp+0x4]` vs base `fst dword ptr [eax+0x80], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00826e60 ?Init_6e60@FloatBlock@exe_ah@@QAEPAU12@II@Z size=85
 FloatBlock* FloatBlock::Init_6e60(u32 a, u32 b) {
     m80 = 0.0f;
@@ -1521,6 +1532,7 @@ FloatBlock* FloatBlock::Init_6e60(u32 a, u32 b) {
     return this;
 }
 
+// Residue: target `mov edx, [_g_AH_U_bed144]` vs base `fld st, dword ptr [eax+0x10]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0083d6e0 ?Init_3d6e0@FloatInit@exe_ah@@QAEPAU12@XZ size=91
 // RELOC: 0x18 DIR32 _g_AH_U_bed140
 // RELOC: 0x21 DIR32 _g_AH_U_bed144
@@ -1541,6 +1553,7 @@ FloatInit* FloatInit::Init_3d6e0() {
     return this;
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00824620 ?Build_4620@PlaneSource@exe_ah@@QBEXPAUPlane@2@@Z size=106
 void PlaneSource::Build_4620(Plane* out) const {
     Vec4 v(m8, m8, m8, m8);
@@ -1551,6 +1564,7 @@ void PlaneSource::Build_4620(Plane* out) const {
     out->m_lo.w = -v.w;
 }
 
+// Residue: target `fld st, dword ptr [esp+0xc]` vs base `fld st, dword ptr [esp+0x20]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00824000 ?Build_4000@PlaneSource@exe_ah@@QBEXPAUPlane@2@@Z size=242
 void PlaneSource::Build_4000(Plane* out) const {
     Vec4 t = m30 - m20;
@@ -1568,6 +1582,7 @@ void PlaneSource::Build_4000(Plane* out) const {
     out->m_hi = s;
 }
 
+// Residue: target `fld st, dword ptr [esp+0xc]` vs base `fld st, dword ptr [esp+0x20]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00824100 ?Build_4100@PlaneSource@exe_ah@@QBEXPAUPlane@2@@Z size=242
 void PlaneSource::Build_4100(Plane* out) const {
     Vec4 t = m30 - m20;
@@ -1585,6 +1600,7 @@ void PlaneSource::Build_4100(Plane* out) const {
     out->m_hi = s;
 }
 
+// Residue: target `<nop>` vs base `fst dword ptr [eax+0x40], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00837b60 ?Init_7b60@Camera@exe_ah@@QAEPAU12@XZ size=229
 // RELOC: 0xb DIR32 _g_AH_F_becfa0
 // RELOC: 0x17 DIR32 _g_AH_F_bed100

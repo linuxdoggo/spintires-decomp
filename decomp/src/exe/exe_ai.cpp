@@ -262,6 +262,7 @@ extern "C" void __cdecl FUN_008555d0(void*, void*, HolderD* holder, Arg30* arg) 
 // clear; returns its 24-bit id or -1.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [ecx+0x14]` vs base `mov edx, [ecx+0x14]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00853190 ?FindFirst@Find6@exe_ai@@QBEHXZ size=71
 int Find6::FindFirst() const {
     int n = m_count - 3;
@@ -282,6 +283,7 @@ int Find6::FindFirst() const {
 // two masks agree on the low three bits.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `fld st, dword ptr [ecx+0x10]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00853460 ?Test@Bounds@exe_ai@@QBEHPBUExtent@2@@Z size=249
 int Bounds::Test(const Extent* other) const {
     if (m_flag != 0) {
@@ -310,6 +312,7 @@ extern "C" u32 g_Alloc;      // SpinTires.exe 0x00c9d034 (allocator object)
 extern "C" u32 g_TlsIndex;   // SpinTires.exe 0x00cba834 (TLS slot index)
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
 
+// Residue: target `push ebp` vs base `push ebx` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00847360 ?Clear@Container32@exe_ai@@QAEXXZ size=115
 // RELOC: 0x33 DIR32 _g_Alloc
 // RELOC: 0x3c DIR32 _g_Alloc
@@ -368,6 +371,7 @@ ObjA* ObjA::Destroy(u32 flags) {
 // key's bits 2..11 index a record and the next free record's id is returned.
 // ---------------------------------------------------------------------------
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x008531e0 ?Lookup@Find6@exe_ai@@QBEHH@Z size=171
 int Find6::Lookup(int key) const {
     int idx = (key >> 2) & 0x3ff;

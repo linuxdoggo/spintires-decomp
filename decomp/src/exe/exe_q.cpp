@@ -211,6 +211,7 @@ void* NonNullGetA::Get() {
 // Copy the word pair to caller storage.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00610380 ?Get@PairOut@exe_q@@QBEPAHPAH@Z size=17
 s32* PairOut::Get(s32* out) const {
     Word2 tmp = m_val;
@@ -825,6 +826,7 @@ bool SentinelPair::IsSentinel() const {
 // 0x00612ae0: linear search.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `jl short 0x19` (control-flow).
 // FUNCTION: SpinTires.exe 0x00612ae0 ?Find@FindVec@exe_q@@QAEHPAHHH@Z size=51
 int FindVec::Find(s32* key, int start, int end) {
     if (end < 0) {
@@ -902,6 +904,7 @@ Pair2d::Pair2d(s32 a, s32 b) : m_a(a), m_b(b) {}
 // 0x00612d60 / 0x00612d80: five-word initialisers.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov [eax], ecx` vs base `mov [eax+0x10], ecx` (referent).
 // FUNCTION: SpinTires.exe 0x00612d60 ??0FiveZero@exe_q@@QAE@XZ size=19
 FiveZero::FiveZero() {
     m0 = m1 = m2 = m3 = m4 = 0;
@@ -996,6 +999,7 @@ u32 AndOp::And(u32 x) {
 // Float compare masks and arithmetic.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00613950 ?LessOut@CmpMask@exe_q@@QBEXPAHPAM@Z size=38
 void CmpMask::LessOut(int* out, float* v) const {
     if (m_val < *v) {
@@ -1005,6 +1009,7 @@ void CmpMask::LessOut(int* out, float* v) const {
     }
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00613980 ?LessEqOut@CmpMask@exe_q@@QBEXPAHPAM@Z size=38
 void CmpMask::LessEqOut(int* out, float* v) const {
     if (m_val <= *v) {
@@ -1014,6 +1019,7 @@ void CmpMask::LessEqOut(int* out, float* v) const {
     }
 }
 
+// Residue: target `<nop>` vs base `mov edx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006139b0 ?Max@FloatOps@exe_q@@QAEXPAM0@Z size=47
 void FloatOps::Max(float* a, float* b) {
     m_val = *a > *b ? *a : *b;
@@ -1034,6 +1040,7 @@ void FloatOps::MulEq(float* a) {
 // 0x00610d30: 8-byte element copy loop with a per-element null check.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00610d30 _FUN_00610d30 size=45
 extern "C" void __cdecl FUN_00610d30(void* dst, int n, void* src) {
     if (n <= 0) {
@@ -1133,6 +1140,7 @@ void Init11::Init() {
     m_b = 0x11;
 }
 
+// Residue: target `mov ecx, [ecx]` vs base `mov eax, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00613ab0 ?Put@StoreOut@exe_q@@QBEXPAH@Z size=11
 void StoreOut::Put(s32* out) const {
     *out = m_x;
@@ -1173,6 +1181,7 @@ Float1::Float1(float f) : m_f(f) {}
 // FUNCTION: SpinTires.exe 0x00613c20 ??0Ptr1l@exe_q@@QAE@PAX@Z size=11
 Ptr1l::Ptr1l(void* p) : m_p(p) {}
 
+// Residue: target `<nop>` vs base `fld st, dword ptr [eax]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00613c00 _FUN_00613c00 size=25
 extern "C" void __cdecl FUN_00613c00(float* a, float* b) {
     float t = *a;
@@ -1180,6 +1189,7 @@ extern "C" void __cdecl FUN_00613c00(float* a, float* b) {
     *b = t;
 }
 
+// Residue: target `<nop>` vs base `fstp dword ptr [eax+0x48], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00613c90 ??0Ctor48@exe_q@@QAE@XZ size=28
 // RELOC: 0x2 DIR32 _g_ExeQ_BF4D24
 // RELOC: 0x14 DIR32 _g_ExeQ_BED140
@@ -1224,12 +1234,14 @@ extern "C" s32* __cdecl FUN_00614d40() {
 // 0x00614d70 / 0x00614d90: copy a word and a two-bit state.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00614d70 ?Get@GetPairA@exe_q@@QBEXPAH@Z size=29
 void GetPairA::Get(s32* out) const {
     out[0] = m_a;
     out[1] = (9 >> (m_state * 2)) & 3;
 }
 
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00614d90 ?Get@GetPairB@exe_q@@QBEXPAH@Z size=29
 void GetPairB::Get(s32* out) const {
     out[0] = m_a;
@@ -1259,6 +1271,7 @@ s32* TagIndexD::Get() {
 // 0x00614ed0: store the word at +0x1C.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov ecx, [ecx+0x1c]` vs base `mov eax, [ecx+0x1c]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00614ed0 ?Get@StoreOut1c@exe_q@@QBEXPAH@Z size=12
 void StoreOut1c::Get(s32* out) const {
     *out = m_x;
@@ -1317,6 +1330,7 @@ void Sub4::Sub(s32 n) {
 // 0x00615480: push a pointed-to word.
 // ---------------------------------------------------------------------------
 
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00615480 ?Push@PushVec@exe_q@@QAEXPAH@Z size=22
 void PushVec::Push(s32* v) {
     m_data[m_count] = *v;
@@ -1451,12 +1465,14 @@ TaggedTripleG::TaggedTripleG(void* p, s32 n, u32 cap) : m_p(p), m_n(n), m_cap(ca
 // FUNCTION: SpinTires.exe 0x00617280 ??0TaggedTripleH@exe_q@@QAE@PAXHI@Z size=31
 TaggedTripleH::TaggedTripleH(void* p, s32 n, u32 cap) : m_p(p), m_n(n), m_cap(cap | 0x80000000) {}
 
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00616540 ?Get@GetPairC@exe_q@@QBEXPAH@Z size=29
 void GetPairC::Get(s32* out) const {
     out[0] = m_a;
     out[1] = (9 >> (m_state * 2)) & 3;
 }
 
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00616560 ?Get@GetPairD@exe_q@@QBEXPAH@Z size=29
 void GetPairD::Get(s32* out) const {
     out[0] = m_a;
@@ -1498,6 +1514,7 @@ VtCtorD::VtCtorD(s32* p) {
     m_x = *p;
 }
 
+// Residue: target `add ecx, 0x14` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00616710 ??0Copy8Fields@exe_q@@QAE@PAU01@@Z size=47
 Copy8Fields::Copy8Fields(Copy8Fields* src) {
     m_08 = src->m_08;
@@ -1514,6 +1531,7 @@ Copy8Fields::Copy8Fields(Copy8Fields* src) {
 // check (cdecl).
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00616900 _FUN_00616900 size=41
 extern "C" void __cdecl FUN_00616900(void* dst, int n, void* src) {
     if (n <= 0) {
@@ -1528,6 +1546,7 @@ extern "C" void __cdecl FUN_00616900(void* dst, int n, void* src) {
     } while (--n);
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00617540 _FUN_00617540 size=41
 extern "C" void __cdecl FUN_00617540(void* dst, int n, void* src) {
     if (n <= 0) {
@@ -1546,6 +1565,7 @@ extern "C" void __cdecl FUN_00617540(void* dst, int n, void* src) {
 // 0x00616a90 / 0x00617190: copy one source element into n destinations.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00616a90 _FUN_00616a90 size=48
 extern "C" void __cdecl FUN_00616a90(E70* dst, int n, E70* src) {
     if (n > 0) {
@@ -1558,6 +1578,7 @@ extern "C" void __cdecl FUN_00616a90(E70* dst, int n, E70* src) {
     }
 }
 
+// Residue: target `mov ecx, [esp+0x8]` vs base `mov edx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00617190 _FUN_00617190 size=48
 extern "C" void __cdecl FUN_00617190(E20x* dst, int n, E20x* src) {
     if (n > 0) {
@@ -1588,6 +1609,7 @@ extern "C" void __cdecl FUN_00617200(E12b* p, int n) {
     }
 }
 
+// Residue: target `add eax, 0x4` vs base `mov edi, edi` (control-flow).
 // FUNCTION: SpinTires.exe 0x00617660 _FUN_00617660 size=49
 extern "C" void __cdecl FUN_00617660(E20y* p, int n) {
     for (; n > 0; --n) {
@@ -1691,6 +1713,7 @@ Ctor12::Ctor12() {
     m_b = -1;
 }
 
+// Residue: target `<nop>` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00618a80 ?EraseAt@EraseVec16@exe_q@@QAEXH@Z size=53
 void EraseVec16::EraseAt(int i) {
     --m_count;
@@ -1727,6 +1750,7 @@ Vec7::Vec7(void* p, s32* v)
 // 0x0060fec0: bit-hash of three floats.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `fld st, dword ptr [eax+0x4]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0060fec0 ?Hash@HashPtr@exe_q@@QBEHXZ size=61
 int HashPtr::Hash() const {
     union {

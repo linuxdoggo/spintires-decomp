@@ -215,6 +215,7 @@ SmallVec2B::SmallVec2B(u32 value) {
     m_first[m_count++] = value;
 }
 
+// Residue: target `mov byte ptr [eax], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0063ac50 ??0SmallVec2C@exe_r@@QAE@XZ size=26
 SmallVec2C::SmallVec2C() {
     m_flag = 0;
@@ -241,6 +242,7 @@ BitPair TabGetB::Get() const {
     return r;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x00622bd0 ?Get@TabGetC@exe_r@@QBEXPAUBitPair@2@@Z size=42
 void TabGetC::Get(BitPair* out) const {
     u32 v = m_table[m_index + 5];
@@ -248,6 +250,7 @@ void TabGetC::Get(BitPair* out) const {
     out->m_flags = (9 >> ((v & 3) * 2)) & 3;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x00623aa0 ?Get@TabGetD@exe_r@@QBEXPAUBitPair@2@@Z size=42
 void TabGetD::Get(BitPair* out) const {
     u32 v = m_table[m_index + 5];
@@ -255,6 +258,7 @@ void TabGetD::Get(BitPair* out) const {
     out->m_flags = (9 >> ((v & 3) * 2)) & 3;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x00632590 ?Get@TabGetE@exe_r@@QBEXPAUBitPair@2@@Z size=42
 void TabGetE::Get(BitPair* out) const {
     u32 v = m_table[m_index + 5];
@@ -262,6 +266,7 @@ void TabGetE::Get(BitPair* out) const {
     out->m_flags = (0x12 >> ((v & 3) * 2)) & 3;
 }
 
+// Residue: target `and edx, 0x3` vs base `and edx, 0xfffffffc` (referent).
 // FUNCTION: SpinTires.exe 0x006325c0 ?Get@TabGetF@exe_r@@QBEXPAUBitPair@2@@Z size=42
 void TabGetF::Get(BitPair* out) const {
     u32 v = m_table[m_index + 5];
@@ -269,6 +274,7 @@ void TabGetF::Get(BitPair* out) const {
     out->m_flags = (9 >> ((v & 3) * 2)) & 3;
 }
 
+// Residue: target `mov edx, [ecx]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00623ad0 ?Get@TabGetG@exe_r@@QBE?AUBitPair@2@XZ size=43
 BitPair TabGetG::Get() const {
     u32 v = m_table[((0x12 >> (m_index * 2)) & 3) + 5];
@@ -278,6 +284,7 @@ BitPair TabGetG::Get() const {
     return r;
 }
 
+// Residue: target `mov edx, [ecx]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006325f0 ?Get@TabGetH@exe_r@@QBE?AUBitPair@2@XZ size=43
 BitPair TabGetH::Get() const {
     u32 v = m_table[((0x12 >> (m_index * 2)) & 3) + 5];
@@ -287,6 +294,7 @@ BitPair TabGetH::Get() const {
     return r;
 }
 
+// Residue: target `mov edx, [ecx]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00632620 ?Get@TabGetI@exe_r@@QBE?AUBitPair@2@XZ size=43
 BitPair TabGetI::Get() const {
     u32 v = m_table[((9 >> (m_index * 2)) & 3) + 5];
@@ -311,6 +319,7 @@ void Packed30B::Next() {
     m_table = (u32*)(v & ~3u);
 }
 
+// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx]` (referent).
 // FUNCTION: SpinTires.exe 0x00623020 ?Release@FreeListA@exe_r@@QAEXXZ size=46
 void FreeListA::Release() {
     u32 v = m_table[m_index + 5];
@@ -321,6 +330,7 @@ void FreeListA::Release() {
     m_table[m_index + 5] = 0;
 }
 
+// Residue: target `je short 0x24` vs base `jne short 0x19` (control-flow).
 // FUNCTION: SpinTires.exe 0x0062a450 ?SameOwner@exe_r@@YG_NPAXPAUTabGetC@1@@Z size=44
 bool __stdcall SameOwner(void* unused, TabGetC* tab) {
     u32 v = tab->m_table[tab->m_index + 5];
@@ -333,6 +343,7 @@ bool __stdcall SameOwner(void* unused, TabGetC* tab) {
     return false;
 }
 
+// Residue: target `push edi` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006217e0 ?Clear@LoopClearA@exe_r@@QAEXXZ size=38
 void LoopClearA::Clear() {
     for (s32 i = 0; i < m_count; ++i) {
@@ -386,7 +397,9 @@ void __cdecl ClearTriC(Elem12* p, int n) {
     } while (--n);
 }
 
+// Residue: target `<nop>` vs base `lea edx, [eax+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0063caa0 ??0Pair2@exe_r@@QAE@XZ size=41
+// Residue: target `mov edx, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00620590 ?Call@WrapA@exe_r@@QAEXII@Z size=23
 // RELOC: 0xb DIR32 _g_exe_r_alloc
 // RELOC: 0x10 REL32 _FUN_006153c0@12
@@ -394,6 +407,7 @@ void WrapA::Call(u32 a, u32 b) {
     FUN_006153c0(g_exe_r_alloc, a, b);
 }
 
+// Residue: target `mov edx, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006205b0 ?Call@WrapB@exe_r@@QAEXII@Z size=23
 // RELOC: 0xb DIR32 _g_exe_r_alloc
 // RELOC: 0x10 REL32 _FUN_00615250@12
@@ -401,6 +415,7 @@ void WrapB::Call(u32 a, u32 b) {
     FUN_00615250(g_exe_r_alloc, a, b);
 }
 
+// Residue: target `mov edx, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00620900 ?Call@WrapC@exe_r@@QAEXII@Z size=23
 // RELOC: 0xb DIR32 _g_exe_r_alloc
 // RELOC: 0x10 REL32 _FUN_00616370@12
@@ -454,6 +469,7 @@ int Vec4F::Reserve(int n) {
     return 0;
 }
 
+// Residue: target `mov esi, [eax+0x10]` vs base `mov ecx, [edx+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00621740 ??4PackedBits@exe_r@@QAEAAU01@ABU01@@Z size=65
 PackedBits& PackedBits::operator=(const PackedBits& o) {
     m_d8 = o.m_d8;
@@ -464,6 +480,7 @@ PackedBits& PackedBits::operator=(const PackedBits& o) {
     return *this;
 }
 
+// Residue: target `<nop>` vs base `mov esi, [edx+eax*0x4+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00621b00 ?Cross@exe_r@@YAHPAUOrient@1@PAUVec2i@1@@Z size=75
 s32 __cdecl Cross(Orient* o, Vec2i* p) {
     Vec2i* a = o->m_table[o->m_index + 2];
@@ -598,6 +615,7 @@ Pair2::Pair2() {
     m_capB = 0x80000002;
 }
 
+// Residue: target `mov edx, [esi]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006205d0 ?Push@Vec4A@exe_r@@QAEXPBI@Z size=55
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460
@@ -628,6 +646,7 @@ Elem70* Vec70A::MakeRoom() {
     return &m_first[m_count++];
 }
 
+// Residue: target `mov edx, [esi]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006206e0 ?Push@Vec4B@exe_r@@QAEXPBI@Z size=55
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460
@@ -638,6 +657,7 @@ void Vec4B::Push(const u32* v) {
     m_first[m_count++] = *v;
 }
 
+// Residue: target `mov edx, [esi]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006207c0 ?Push@Vec4C@exe_r@@QAEXPBM@Z size=55
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460
@@ -648,6 +668,7 @@ void Vec4C::Push(const float* v) {
     m_first[m_count++] = *(const u32*)v;
 }
 
+// Residue: target `mov edx, [esi]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00620840 ?Push@Vec4D@exe_r@@QAEXPBI@Z size=55
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460
@@ -668,6 +689,7 @@ Elem32* Vec32A::MakeRoom() {
     return &m_first[m_count++];
 }
 
+// Residue: target `mov edx, [esi]` vs base `mov eax, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006208c0 ?Push@Vec4E@exe_r@@QAEXPBI@Z size=55
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460

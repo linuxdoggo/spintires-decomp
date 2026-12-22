@@ -129,6 +129,7 @@ s32 __fastcall ValidateWString(const wchar_t* str, unsigned int count) {
 // 0x00a4c3b0: unpack a colour into a record: four integer fields, the raw
 // colour, and four byte-derived floats.
 // ---------------------------------------------------------------------------
+// Residue: target `<nop>` vs base `mov [eax+0x8], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00a4c3b0 ?InitColorOut@exe_ay@@YIXIHPAUColorOut@1@H@Z size=146
 // RELOC: 0x33 DIR32 _g_AY_Scale
 void __fastcall InitColorOut(u32 color, s32 a2, ColorOut* out, s32 a4) {

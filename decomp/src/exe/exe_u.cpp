@@ -565,6 +565,7 @@ C2::C2(int flag) : C1(flag) {
     }
 }
 
+// Residue: target `xor eax, eax` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c020 ?MakeCtorA@exe_u@@YAIXZ size=28
 u32 __cdecl MakeCtorA() {
     __declspec(align(16)) C2 local(0);
@@ -633,6 +634,7 @@ void C170::Method(void* p) {
     m_obj8->Some(p, 0);
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov eax, [esp+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c190 ?F190@exe_u@@YAXPAUC190@1@HHH@Z size=28
 // RELOC: 0x17 REL32 ?Some@I190@exe_u@@QAEXHHH@Z
 void __cdecl F190(C190* a, int b, int c, int d) {
@@ -644,6 +646,7 @@ void __cdecl F190(C190* a, int b, int c, int d) {
 // Object initialised through a base constructor call and a held-object call.
 // ---------------------------------------------------------------------------
 
+// Residue: target `mov eax, [esp+0x8]` vs base `mov ecx, [esp+0x8]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c1f0 ?Init@C1F0@exe_u@@QAEPAU12@PAUC230Obj@2@@Z size=50
 // RELOC: 0x8 REL32 ?BaseCtor@Base1F0@exe_u@@QAEXHH@Z
 // RELOC: 0x28 REL32 ?Some@C230Obj@exe_u@@QAEXXZ
@@ -667,6 +670,7 @@ C230::~C230() throw() {
 // Vector-of-records destroy.
 // ---------------------------------------------------------------------------
 
+// Residue: target `<nop>` vs base `push edi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00691170 ?Destroy@Vec64A@exe_u@@QAEXPAUAlloc2@2@@Z size=134
 // RELOC: 0x35 DIR32 _g_exe_u_alloc
 // RELOC: 0x3e DIR32 _g_exe_u_alloc
@@ -706,6 +710,7 @@ void Vec64A::Destroy(Alloc2* a) {
 // against 0x00691170 is exactly `ret` vs `ret 4`.
 
 
+// Residue: target `mov ecx, [ecx+0x18]` vs base `mov eax, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c140 ?Method@C140@exe_u@@QAEXHMH@Z size=46
 // RELOC: 0xa REL32 ?First@I140@exe_u@@QAEXH@Z
 // RELOC: 0x23 REL32 ?Second@X140@exe_u@@QAEXHHPAMH@Z
@@ -750,6 +755,7 @@ void __cdecl EraseRangeA(Elem64* elems, int last) {
     }
 }
 
+// Residue: target `<nop>` vs base `push edi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00698b10 ?Destroy@Vec64C@exe_u@@QAEXXZ size=137
 // RELOC: 0x35 DIR32 _g_exe_u_alloc
 // RELOC: 0x3e DIR32 _g_exe_u_alloc
@@ -782,6 +788,7 @@ void Vec64C::Destroy() {
     m_cap = 0x80000000;
 }
 
+// Residue: target `<nop>` vs base `push edi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00688130 ?Clear@Vec64D@exe_u@@QAEXXZ size=103
 // RELOC: 0x35 DIR32 _g_exe_u_alloc
 // RELOC: 0x3e DIR32 _g_exe_u_alloc
@@ -827,6 +834,7 @@ DelObj3* DelObj3::ScalarDelete(u32 flags) {
     return this;
 }
 
+// Residue: target `<nop>` vs base `mov edx, [edi]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00682a80 ?Push@Vec32P@exe_u@@QAEXIPAUElem32V@2@@Z size=80
 // RELOC: 0x10 REL32 ?Grow@Vec32P@exe_u@@QAEIIPAUElem32V@2@@Z
 // RELOC: 0x46 REL32 ?Commit@Vec32P@exe_u@@QAEXIG@Z
@@ -842,6 +850,7 @@ void Vec32P::Push(u32 index, Elem32V* src) {
     Commit(index, slot);
 }
 
+// Residue: target `mov ecx, [ecx+0x18]` vs base `mov edx, [ecx+0x18]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c1b0 ?F1B0@exe_u@@YAXPAUObj1B0@1@HHHH@Z size=60
 // RELOC: 0x24 REL32 _FUN_00820df0
 void __cdecl F1B0(Obj1B0* a, int b, int c, int d, int e) {

@@ -493,8 +493,10 @@ template struct ShortNe<1>;
 template struct ShortNe<2>;
 
 // Append a word to a vector-like container.
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005dcd40 ?PushBack@?$DynArray@$00@exe_o@@QAEXABH@Z size=22
 template void DynArray<1>::PushBack(const s32&);
+// Residue: target `lea eax, [edx+eax*0x4]` vs base `push esi` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005dd570 ?PushBack@?$DynArray@$01@exe_o@@QAEXABH@Z size=22
 template void DynArray<2>::PushBack(const s32&);
 
@@ -575,8 +577,10 @@ template struct PtrAssign<1>;
 template struct PtrAssign<2>;
 
 // Walk a singly-linked list to its last node.
+// Residue: target `mov ecx, [eax]` vs base `mov ecx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005da860 ?Get@?$FindLast@$00@exe_o@@QBEPAULinkNode@2@XZ size=25
 template struct FindLast<1>;
+// Residue: target `mov ecx, [eax]` vs base `mov ecx, [ecx]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005da8a0 ?Get@?$FindLast@$01@exe_o@@QBEPAULinkNode@2@XZ size=25
 template struct FindLast<2>;
 
@@ -849,6 +853,7 @@ Vt_bf17ac::Vt_bf17ac() { m_flags = 1; m_vtbl = VT_bf17ac; m_index = -1; }
 Vt_bf18d0::Vt_bf18d0(int a, int b, u8 d) { m_flags = 1; m_c = b; m_vtbl = VT_bf18d0; m_a = a; m_b = -1; m_d = d; }
 
 // Install table 0x00bf4774 and initialize the range triple.
+// Residue: target `mov dword ptr [eax], 0xbf4774` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005ce640 ??0Vt_bf4774@exe_o@@QAE@XZ size=33
 Vt_bf4774::Vt_bf4774() { m_flags = 1; m_vtbl = VT_bf4774; m_a = m_b = 0; m_c = 0x80000000u; }
 
@@ -857,6 +862,7 @@ Vt_bf4774::Vt_bf4774() { m_flags = 1; m_vtbl = VT_bf4774; m_a = m_b = 0; m_c = 0
 Vt_bf4774::Vt_bf4774(int) : m_vtbl(VT_bf4774) {}
 
 // Install table 0x00bf4780 and initialize the range triple.
+// Residue: target `mov dword ptr [eax], 0xbf4780` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005cee60 ??0Vt_bf4780@exe_o@@QAE@XZ size=33
 Vt_bf4780::Vt_bf4780() { m_flags = 1; m_vtbl = VT_bf4780; m_a = 0; m_b = 0; m_c = 0x80000000u; }
 
@@ -949,6 +955,7 @@ template struct CmpZeroOutC<1>;
 template struct PtrFloatInit<1>;
 
 // Divide four floats into an out vector (__stdcall).
+// Residue: target `mov eax, [esp+0x8]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005da390 ?Div@?$Vec4Div@$00@exe_o@@QBEXPAMPBM@Z size=17
 template struct Vec4Div<1>;
 
@@ -977,6 +984,7 @@ template bool ComputedIndex<1>::Test() const;
 template struct AddElem16<1>;
 
 // Float table lookup.
+// Residue: target `mov eax, [esp+0x8]` vs base `mov eax, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005da370 ??$GetTable@$00@exe_o@@YAXHPAM@Z size=20
 template void GetTable<1>(int, float*);
 
@@ -993,10 +1001,12 @@ template struct AbsStore<1>;
 template bool __stdcall Less38<1>(u8*, u8*);
 
 // Float minimum.
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005d4630 ??$Min@$00@exe_o@@YAMMM@Z size=23
 template float Min<1>(float, float);
 
 // Float maximum.
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005d4650 ??$Max@$00@exe_o@@YAMMM@Z size=23
 template float Max<1>(float, float);
 
@@ -1005,6 +1015,7 @@ template float Max<1>(float, float);
 template struct SpanSet<1>;
 
 // Initialize word/short/short/word.
+// Residue: target `<nop>` vs base `xor edx, edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005d0740 ?Init@?$MixedInit@$00@exe_o@@QAEPAU12@XZ size=24
 template struct MixedInit<1>;
 
@@ -1013,6 +1024,7 @@ template struct MixedInit<1>;
 template struct SelfPtrInit<1>;
 
 // Split a value into payload and tag.
+// Residue: target `mov edx, [ecx]` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005de670 ?Split@?$TagSplit@$00@exe_o@@QAEPAU12@I@Z size=24
 template struct TagSplit<1>;
 
@@ -1021,6 +1033,7 @@ template struct TagSplit<1>;
 template bool PairSum<1>::operator!=(const PairSum<1>&) const;
 
 // Set two words and a stride, return this.
+// Residue: target `mov edx, [ecx+0x4]` vs base `mov edx, [ecx]` (referent).
 // FUNCTION: SpinTires.exe 0x005dd950 ?Set@?$SetPairRet@$00@exe_o@@QAEPAU12@PBI@Z size=26
 template struct SetPairRet<1>;
 
@@ -1029,14 +1042,17 @@ template struct SetPairRet<1>;
 template struct TwoRanges<1>;
 
 // Mixed float/int initializer.
+// Residue: target `mov dword ptr [eax], 0xffffffff` vs base `xor cl, cl` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005d4750 ?Init@?$FloatMixInit@$00@exe_o@@QAEPAU12@XZ size=29
 template struct FloatMixInit<1>;
 
 // Pair copy with tagged second word (constant 0x12).
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005dc8e0 ?Get12@?$PairTagOut@$00@exe_o@@QBEXPAU12@@Z size=29
 template struct PairTagOut<1>;
 
 // Pair copy with tagged second word (constant 9).
+// Residue: target `mov ecx, [ecx+0x4]` vs base `mov [eax], edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x005dc900 ?Get9@?$PairTagOut@$00@exe_o@@QBEXPAU12@@Z size=29
 template void PairTagOut<1>::Get9(PairTagOut<1>*) const;
 

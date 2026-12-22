@@ -546,6 +546,7 @@ S_004bee20* S_004bee20::clear() {
     return this;
 }
 
+// Residue: target `and esp, 0xfffffff0` vs base `<nop>` (FP/frame/EH: aligned frame).
 // FUNCTION: SpinTires.exe 0x004b0560 ?project@S_004b0560@exe_f@@QAEXPBMPAM@Z size=202
 // RELOC: 0xbd DIR32 _g_exe_f_00C56D58
 // (Target prologue `and esp,-0x10; sub esp,0x20` with esp-relative float temps
@@ -568,6 +569,7 @@ void S_004b0560::project(const float* p, float* out) {
     out[3] = m_origin[3] + g_exe_f_00C56D58;
 }
 
+// Residue: target `and esp, 0xfffffff0` vs base `<nop>` (FP/frame/EH: aligned frame).
 // FUNCTION: SpinTires.exe 0x004b0700 ?project@S_004b0700@exe_f@@QAEXPBMPAM@Z size=211
 // RELOC: 0xc6 DIR32 _g_exe_f_00C56D58
 void S_004b0700::project(const float* p, float* out) {

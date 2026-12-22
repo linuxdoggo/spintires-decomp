@@ -25,10 +25,15 @@ void __stdcall Empty2(int a, int b) {}
 // bounded wide copy body is instantiated for five different element types in
 // the original build. Modelled as one template with five instantiations.
 //
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b00160 ?Copy@?$WideCopier@$00@exe_be@@SIHIPA_WPAIPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b04750 ?Copy@?$WideCopier@$01@exe_be@@SIHIPA_WPAIPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b0db50 ?Copy@?$WideCopier@$02@exe_be@@SIHIPA_WPAIPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b1ad20 ?Copy@?$WideCopier@$03@exe_be@@SIHIPA_WPAIPB_WI@Z size=85
+// Residue: target `mov ebx, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b1ec90 ?Copy@?$WideCopier@$0A@@exe_be@@SIHIPA_WPAIPB_WI@Z size=85
 template <int Tag>
 s32 __fastcall WideCopier<Tag>::Copy(u32 count, wchar_t* dst, u32* out, const wchar_t* src, u32 max) {
@@ -180,6 +185,7 @@ bool __fastcall Different(RecBE* p, RecBE* q) {
     return false;
 }
 
+// Residue: target `mov eax, [esp+0xc]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00b04aa0 ?Find@exe_be@@YA_NPAUContainerBE@1@AAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAH_N@Z size=234
 bool __cdecl Find(ContainerBE* c, std::string& name, int* out, bool alt) {
     if (out) {

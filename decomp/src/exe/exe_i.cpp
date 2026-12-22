@@ -516,6 +516,7 @@ void Copy48::Set() {
     m_t.m_d[11] = g_Tpl48.m_d[11];
 }
 
+// Residue: target `mov [ecx+0x2c], edx` vs base `<nop>` (register/schedule: store moved after the first fst pair).
 // FUNCTION: SpinTires.exe 0x00505980 ?Init@Copy64@exe_i@@QAEXXZ size=116
 // RELOC: 0x1 DIR32 _g_Tpl48 addend=0
 // RELOC: 0xb DIR32 _g_Tpl48 addend=4
@@ -552,6 +553,7 @@ void Copy64::Init() {
 // Clamp-to-[0,1] setter returning this.
 // ---------------------------------------------------------------------------
 
+// Residue: target `sub esp, 0x8` vs base `<nop>`, then x87 select `fcomp`/`lea [esp]` (98B) vs base `fcom`/`jp` (62B) (FP/frame/EH: x87 min/max select).
 // FUNCTION: SpinTires.exe 0x005057b0 ?Set@ClampA@exe_i@@QAEPAU12@M@Z size=98
 ClampA* ClampA::Set(float v) {
     float lo = 0.0f;

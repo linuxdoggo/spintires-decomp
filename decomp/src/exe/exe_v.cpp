@@ -56,6 +56,7 @@ void Four4::Set(s32 a, s32 b, s32 c, s32 d) {
     m_d = d;
 }
 
+// Residue: target `add ecx, 0x40` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006a4050 ?CopyTo@Mat12@exe_v@@QBEXPAUTwelve@2@@Z size=83
 void Mat12::CopyTo(Twelve* out) const {
     out->m_w[0] = m_v.m_w[0];
@@ -72,6 +73,7 @@ void Mat12::CopyTo(Twelve* out) const {
     out->m_w[11] = m_v.m_w[11];
 }
 
+// Residue: target `add ecx, 0x20` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006a4190 ?CopyTo@Mat12b@exe_v@@QBEXPAUTwelve@2@@Z size=82
 void Mat12b::CopyTo(Twelve* out) const {
     out->m_w[0] = m_v.m_w[0];
@@ -222,6 +224,7 @@ CtorA* CtorA::Init(s32 arg) {
     return this;
 }
 
+// Residue: target `mov edx, [esp+0x4]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006a5710 ?Init@CtorB@exe_v@@QAEPAU12@HM@Z size=41
 // RELOC: 0x22 DIR32 _g_Exe_V_BF60FC
 CtorB* CtorB::Init(s32 arg, float f) {
@@ -294,6 +297,7 @@ Clear3* Clear3::Clear() {
 // FUNCTION: SpinTires.exe 0x006b3950 ?Set@Set1c@exe_v@@QAEXH@Z size=10
 void Set1c::Set(s32 v) { m_v = v; }
 
+// Residue: target `not al` vs base `not eax` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006ba7f0 ?IsPositive@SignCheck@exe_v@@QBE_NXZ size=11
 bool SignCheck::IsPositive() const { return !(bool)(m_v >> 31); }
 
@@ -358,6 +362,7 @@ void SumVec::Sum(Vec4* out) const {
     out->m_c = m_hi.m_c + m_lo.m_c;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x006ba950 ?RotL1@Rot4@exe_v@@QAEXPBUVec4@2@@Z size=57
 void Rot4::RotL1(const Vec4* p) {
     m_v.m_0 = p->m_4;
@@ -366,6 +371,7 @@ void Rot4::RotL1(const Vec4* p) {
     m_v.m_c = p->m_0;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x006ba990 ?RotR1@Rot4@exe_v@@QAEXPBUVec4@2@@Z size=57
 void Rot4::RotR1(const Vec4* p) {
     m_v.m_0 = p->m_c;
@@ -374,6 +380,7 @@ void Rot4::RotR1(const Vec4* p) {
     m_v.m_c = p->m_8;
 }
 
+// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x006baab0 ?RotL2@Rot4@exe_v@@QAEXPBUVec4@2@@Z size=57
 void Rot4::RotL2(const Vec4* p) {
     m_v.m_0 = p->m_8;
@@ -405,6 +412,7 @@ CondInit* CondInit::Init2(s32 p) {
     return this;
 }
 
+// Residue: target `mov dword ptr [eax], 0xbf605c` vs base `mov dword ptr [eax], _g_Exe_V_BF605C` (referent).
 // FUNCTION: SpinTires.exe 0x006a5390 ?Init@TwoArgInit@exe_v@@QAEPAU12@HPAX@Z size=43
 // RELOC: 0x1f DIR32 _g_Exe_V_BF605C
 TwoArgInit* TwoArgInit::Init(s32 a, void* b) {
@@ -446,12 +454,14 @@ CtorC* CtorC::Init(s32 arg) {
     return this;
 }
 
+// Residue: target `sub esp, 0xc` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x006a4ca0 ?Get@RowExtract@exe_v@@QBE?AUVec4@2@XZ size=61
 // RELOC: 0x5 DIR32 _g_Exe_V_BECFA0
 Vec4 RowExtract::Get() const {
     return Vec4(m_0c, m_1c, m_2c, g_Exe_V_BECFA0);
 }
 
+// Residue: target `fld st, dword ptr [edx+0x10]` vs base `fld st, dword ptr [eax+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x006a46d0 ?Mul@MulVec@exe_v@@QAEXPBU12@0@Z size=116
 void MulVec::Mul(const MulVec* a, const MulVec* b) {
     m_r0.m_0 = a->m_r0.m_0 * b->m_r0.m_0;
@@ -476,6 +486,7 @@ void SignApply::Apply(const Vec4* v, const s32* mask) {
     m_v.m_c = (mask[0] & 8) ? -v->m_c : v->m_c;
 }
 
+// Residue: target `mov dword ptr [eax+0x10], _g_Exe_V_BF5F2C` vs base `mov dword ptr [eax], _g_Exe_V_BF6088` (referent).
 // FUNCTION: SpinTires.exe 0x006a5510 ?Init@MultiVtbl@exe_v@@QAEPAU12@H@Z size=61
 // RELOC: 0x8 DIR32 _g_Exe_V_BF5FDC
 // RELOC: 0x1a DIR32 _g_Exe_V_BF5F2C

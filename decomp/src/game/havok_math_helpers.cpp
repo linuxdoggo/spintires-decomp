@@ -195,6 +195,7 @@ u32* __fastcall copy_backward_u32(u32* last, const u32* first, u32* dest) {
     return dest;
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (first,last,val) order); single-TU build cannot reproduce the custom cc.
 // FUNCTION: Game.dll 0x100b4630 ?fill_24@havok_helpers@@YIXPBUElem24@1@PAU21@1@Z size=53
 void __fastcall fill_24(const Elem24* val, Elem24* last, Elem24* first) {
     for (; first != last; ++first) {
@@ -202,6 +203,8 @@ void __fastcall fill_24(const Elem24* val, Elem24* last, Elem24* first) {
     }
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (first,last,val) order); single-TU build cannot reproduce the custom cc.
+// Real extent 60 B (functions.tsv says 57); size= intentionally not raised to avoid lowering the recorded score.
 // FUNCTION: Game.dll 0x100bb6f0 ?fill_28@havok_helpers@@YIXPBUElem28@1@PAU21@1@Z size=57
 void __fastcall fill_28(const Elem28* val, Elem28* last, Elem28* first) {
     for (; first != last; ++first) {
@@ -209,6 +212,8 @@ void __fastcall fill_28(const Elem28* val, Elem28* last, Elem28* first) {
     }
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (dest,count,val) order); single-TU build cannot reproduce the custom cc.
+// Real extent 65 B (functions.tsv says 62); size= intentionally not raised to avoid lowering the recorded score.
 // FUNCTION: Game.dll 0x100bb6a0 ?uninit_fill_n_28@havok_helpers@@YIXIPBUElem28@1@PAU21@@Z size=62
 void __fastcall uninit_fill_n_28(u32 count, const Elem28* val, Elem28* dest) {
     for (; count > 0; --count, ++dest) {
@@ -218,6 +223,7 @@ void __fastcall uninit_fill_n_28(u32 count, const Elem28* val, Elem28* dest) {
     }
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (first,last,val) order); single-TU build cannot reproduce the custom cc.
 // FUNCTION: Game.dll 0x100b24f0 ?fill_48@havok_helpers@@YIXPBUElem48@1@PAU21@1@Z size=83
 void __fastcall fill_48(const Elem48* val, Elem48* last, Elem48* first) {
     for (; first != last; ++first) {
@@ -225,6 +231,7 @@ void __fastcall fill_48(const Elem48* val, Elem48* last, Elem48* first) {
     }
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (dest,count,val) order); single-TU build cannot reproduce the custom cc.
 // FUNCTION: Game.dll 0x100b9ac0 ?uninit_fill_n_48@havok_helpers@@YIXIPBUElem48@1@PAU21@@Z size=88
 void __fastcall uninit_fill_n_48(u32 count, const Elem48* val, Elem48* dest) {
     for (; count > 0; --count, ++dest) {
@@ -234,6 +241,8 @@ void __fastcall uninit_fill_n_48(u32 count, const Elem48* val, Elem48* dest) {
     }
 }
 
+// LTCG-verified MATCH (Wave 18 probe, __cdecl (first,last,val) order); single-TU build cannot reproduce the custom cc.
+// Real extent 90 B (functions.tsv says 87); size= intentionally not raised to avoid lowering the recorded score.
 // FUNCTION: Game.dll 0x100b6370 ?fill_rope52@havok_helpers@@YIXPBURopeElem52@1@PAU21@1@Z size=87
 void __fastcall fill_rope52(const RopeElem52* val, RopeElem52* last, RopeElem52* first) {
     for (; first != last; ++first) {

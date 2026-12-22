@@ -374,6 +374,7 @@ void ClearB::Clear() {
     m_4 = 0;
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov edx, [esp+0xc]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0088a000 ?Fill8@exe_ak@@YAXPAUElem8@1@HPBU21@@Z
 void Fill8(Elem8* dst, int count, const Elem8* src) {
     if (count > 0) {
@@ -680,6 +681,7 @@ Elem80* Vec80B::Last() {
     return m_begin + (m_count - 1);
 }
 
+// Residue: target `mov eax, [esp+0x4]` vs base `mov ecx, [esp+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00894d90 ?IsEmpty@BoolSink@exe_ak@@QAEXPAD@Z
 void BoolSink::IsEmpty(char* out) {
     *out = (char)(m_4 == 0);

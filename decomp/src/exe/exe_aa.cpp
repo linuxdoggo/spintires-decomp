@@ -1564,6 +1564,7 @@ TagSetA& TagSetA::Set_ac00(char a, short b) {
     return *this;
 }
 
+// Residue: target `mov dx, [esp+0x8]` vs base `mov eax, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0075add0 ?Set_add0@TagSetB@exe_aa@@QAEAAU12@DF@Z size=52
 TagSetB& TagSetB::Set_add0(char a, short b) {
     m0 = a;
@@ -1623,6 +1624,7 @@ FloatInit& FloatInit::Init_8690() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0075aa20 ?Init_aa20@FloatInit2@exe_aa@@QAEAAU12@XZ size=19
 // RELOC: 0x2 DIR32 _g_exe_00beff60
 FloatInit2& FloatInit2::Init_aa20() {
@@ -1668,6 +1670,7 @@ VtWord6b& VtWord6b::Init_8560() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], _g_exe_00bfdb80` vs base `mov dword ptr [eax], _g_exe_00bfdbb8` (referent).
 // FUNCTION: SpinTires.exe 0x00758850 ?Init_8850@TwoVtA@exe_aa@@QAEAAU12@XZ size=32
 // RELOC: 0xe DIR32 _g_exe_00bfdb80
 // RELOC: 0x14 DIR32 _g_exe_00bfdbb8
@@ -1680,6 +1683,7 @@ TwoVtA& TwoVtA::Init_8850() {
     return *this;
 }
 
+// Residue: target `mov dword ptr [eax+0x8], _g_exe_00bfdb80` vs base `mov dword ptr [eax], _g_exe_00bfdbd4` (referent).
 // FUNCTION: SpinTires.exe 0x00758880 ?Init_8880@TwoVtB@exe_aa@@QAEAAU12@XZ size=32
 // RELOC: 0xe DIR32 _g_exe_00bfdb80
 // RELOC: 0x14 DIR32 _g_exe_00bfdbd4
@@ -1692,6 +1696,7 @@ TwoVtB& TwoVtB::Init_8880() {
     return *this;
 }
 
+// Residue: target `mov [eax+0x6], cx` vs base `mov edx, ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0075a7e0 ?Init_a7e0@VtWordE@exe_aa@@QAEAAU12@XZ size=38
 // RELOC: 0xd DIR32 _g_exe_00bfdc10
 // RELOC: 0x21 DIR32 _g_exe_00bfdb48
@@ -1812,6 +1817,7 @@ char* Eq5::IsFive_b250(char* out) {
     return out;
 }
 
+// Residue: target `mov byte ptr [ecx+0x22], 0x0` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00745290 ?RemoveAt_5290@ByteCount@exe_aa@@QAEXH@Z size=25
 void ByteCount::RemoveAt_5290(int index) {
     m_flag2 = 0;
@@ -1820,6 +1826,7 @@ void ByteCount::RemoveAt_5290(int index) {
     m_count--;
 }
 
+// Residue: target `je short 0x19` vs base `je short 0x18` (control-flow).
 // FUNCTION: SpinTires.exe 0x0075fe10 ?IsSpecial_fe10@SpecialE8@exe_aa@@QAEPADPAD@Z size=36
 char* SpecialE8::IsSpecial_fe10(char* out) {
     if (m_e8 == 5 || m_e8 == 4) {
@@ -1840,6 +1847,7 @@ char* PtrC8::Get_e660(char* out) {
     return out;
 }
 
+// Residue: target `<nop>` vs base `fstp dword ptr [eax+0x4], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0075fb10 ?Init_fb10@FloatBits3@exe_aa@@QAEAAU12@XZ size=38
 // RELOC: 0xa DIR32 _g_exe_00bf48a8
 // RELOC: 0x1d DIR32 _g_exe_00bfa4b8
@@ -1865,6 +1873,7 @@ VtPtr11e& VtPtr11e::Init_fbe0(int count) {
     return *this;
 }
 
+// Residue: target `je short 0x23` vs base `je short 0x2d` (control-flow).
 // FUNCTION: SpinTires.exe 0x0075fcb0 ?Init_fcb0@VtPtr11eB@exe_aa@@QAEAAU12@H@Z size=44
 // RELOC: 0x9 DIR32 _g_exe_00bfe02c
 // RELOC: 0x25 DIR32 _g_exe_00bfdf4c
@@ -1879,6 +1888,7 @@ VtPtr11eB& VtPtr11eB::Init_fcb0(int count) {
     return *this;
 }
 
+// Residue: target `je short 0x23` vs base `je short 0x2d` (control-flow).
 // FUNCTION: SpinTires.exe 0x0075fd50 ?Init_fd50@VtPtr11eC@exe_aa@@QAEAAU12@H@Z size=44
 // RELOC: 0x9 DIR32 _g_exe_00bfe02c
 // RELOC: 0x25 DIR32 _g_exe_00bfdfbc
@@ -1893,6 +1903,7 @@ VtPtr11eC& VtPtr11eC::Init_fd50(int count) {
     return *this;
 }
 
+// Residue: target `je short 0x23` vs base `je short 0x2d` (control-flow).
 // FUNCTION: SpinTires.exe 0x0075feb0 ?Init_feb0@VtPtr11eD@exe_aa@@QAEAAU12@H@Z size=44
 // RELOC: 0x9 DIR32 _g_exe_00bfe02c
 // RELOC: 0x25 DIR32 _g_exe_00bfe094
@@ -1907,6 +1918,7 @@ VtPtr11eD& VtPtr11eD::Init_feb0(int count) {
     return *this;
 }
 
+// Residue: target `je short 0x23` vs base `je short 0x2d` (control-flow).
 // FUNCTION: SpinTires.exe 0x0075ff60 ?Init_ff60@VtPtr11eE@exe_aa@@QAEAAU12@H@Z size=44
 // RELOC: 0x9 DIR32 _g_exe_00bfe02c
 // RELOC: 0x25 DIR32 _g_exe_00bfe10c
@@ -1977,6 +1989,7 @@ void Byte9D::Set_87f0(char value) {
     m9d = value;
 }
 
+// Residue: target `mov dword ptr [eax], 0x2c` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0075ab70 ?Init_ab70@VtFloat80@exe_aa@@QAEAAU12@XZ size=28
 // RELOC: 0x2 DIR32 _g_exe_00beff60
 // RELOC: 0xb DIR32 _g_exe_00bfdc2c
@@ -1987,6 +2000,7 @@ VtFloat80& VtFloat80::Init_ab70() {
     return *this;
 }
 
+// Residue: target `<nop>` vs base `xor edx, edx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00745200 ?Clear_5200@WideClear@exe_aa@@QAEAAU12@XZ size=50
 WideClear& WideClear::Clear_5200() {
     m2 = 0;
@@ -2003,6 +2017,7 @@ WideClear& WideClear::Clear_5200() {
     return *this;
 }
 
+// Residue: target `push ecx` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00741660 _dot3_1660 size=57
 float dot3_1660(const float* a, const float* b) {
     return a[1] * b[1] + a[0] * b[0] + a[2] * b[2];
@@ -2024,6 +2039,7 @@ int SplitArray::At_e7d0(int index) {
     return m_extra[index - m_inlineCount];
 }
 
+// Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x0074b5d0 _unpackColor_b5d0 size=119
 // RELOC: 0x1f DIR32 _g_exe_00bfbdc0
 void unpackColor_b5d0(u32 color, float* out) {

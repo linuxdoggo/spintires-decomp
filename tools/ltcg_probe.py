@@ -128,11 +128,101 @@ TARGETS = [
         "unit_decl": "__thiscall Wave8CLuaValue::iscleared(int iskey) const",
         "order_decl": "__cdecl iscleared(const Wave8CLuaValue* self, int iskey)",
     },
+    # --- Wave 19 candidate set (inventory order: 0x00505980, 0x00bda3c0,
+    # 0x004fb8a0, 0x10032710/0x10014f80, 0x10011930, 0x004c31e0) -------------
+    {
+        "key": "copy64_init",
+        "base": "Init",
+        "module": "SpinTires.exe",
+        "va": 0x00505980,
+        "size": 116,
+        "symbol": "?Init@Copy64@exe_i@@QAEXXZ",
+        "unit": "exe/exe_i",
+        "documented_before": 93.3,
+        "unit_decl": "void Copy64::Init()  (__thiscall)",
+        "order_decl": "void __cdecl Init(Copy64* self)",
+    },
+    {
+        "key": "FUN_00bda3c0",
+        "module": "SpinTires.exe",
+        "va": 0x00BDA3C0,
+        "size": 39,
+        "symbol": "_FUN_00bda3c0",
+        "unit": "exe/exe_bk",
+        "documented_before": 92.5,
+        "unit_decl": "extern \"C\" void __cdecl FUN_00bda3c0()",
+        "order_decl": "(no parameters -- nothing to correct)",
+    },
+    {
+        "key": "FUN_004fb8a0",
+        "module": "SpinTires.exe",
+        "va": 0x004FB8A0,
+        "size": 85,
+        "symbol": "@FUN_004fb8a0@16",
+        "unit": "exe/exe_h",
+        "documented_before": 92.3,
+        "unit_decl": "extern \"C\" void __fastcall FUN_004fb8a0(IntPair* src, Vec2* v, Out28* out, s32 arg2)",
+        "order_decl": "extern \"C\" void __cdecl FUN_004fb8a0(Out28* out, IntPair* src, Vec2* v, s32 arg2)",
+    },
+    {
+        "key": "del_dtor_controls",
+        "base": "?_GDIALOG_CONTROLS",
+        "module": "Game.dll",
+        "va": 0x10014F80,
+        "size": 31,
+        "symbol": "??_GDIALOG_CONTROLS@combine@@UAEPAXI@Z",
+        "unit": "game/wave9_a",
+        "documented_before": 91.7,
+        "unit_decl": "combine::DIALOG_CONTROLS::~DIALOG_CONTROLS() (virtual; deleting dtor generated)",
+        "order_decl": "(compiler-generated -- no declaration to correct)",
+    },
+    {
+        "key": "del_dtor_settings",
+        "base": "?_GDIALOG_SETTINGS",
+        "module": "Game.dll",
+        "va": 0x10032710,
+        "size": 31,
+        "symbol": "??_GDIALOG_SETTINGS@combine@@UAEPAXI@Z",
+        "unit": "game/wave9_a",
+        "documented_before": 91.7,
+        "unit_decl": "combine::DIALOG_SETTINGS::~DIALOG_SETTINGS() (virtual; deleting dtor generated)",
+        "order_decl": "(compiler-generated -- no declaration to correct)",
+    },
+    {
+        "key": "msgproc_ach",
+        "base": "MsgProc",
+        "module": "Game.dll",
+        "va": 0x10011930,
+        "size": 92,
+        "symbol": "?MsgProc@DialogAchievementsMsg@combine@@UAE_NPAXIIJ@Z",
+        "unit": "game/ui_medium",
+        "documented_before": 91.4,
+        "unit_decl": "virtual bool combine::DialogAchievementsMsg::MsgProc(void* hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)",
+        "order_decl": "bool __cdecl MsgProc(DialogAchievementsMsg* self, void* hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)",
+    },
+    {
+        "key": "FUN_004c31e0",
+        "module": "SpinTires.exe",
+        "va": 0x004C31E0,
+        "size": 20,
+        "symbol": "@FUN_004c31e0@12",
+        "unit": "exe/exe_g",
+        "documented_before": 90.0,
+        "unit_decl": "extern \"C\" void __fastcall FUN_004c31e0(Vec2* a, Vec2* b, Vec2* out)",
+        "order_decl": "extern \"C\" void __cdecl FUN_004c31e0(Vec2* out, Vec2* a, Vec2* b)",
+    },
 ]
 TARGET_BY_KEY = {t["key"]: t for t in TARGETS}
 
-# Base name of a mangled symbol -> probe target key (longest names first).
-TARGET_NAMES = sorted(TARGET_BY_KEY, key=len, reverse=True)
+# Mangled-symbol base name -> probe target key. `base` defaults to the key
+# (fill_48, iscleared, ...); the decorated C / deleting-dtor symbols need an
+# explicit entry. Later targets with the same base are rejected at import.
+BASE_TO_KEY: dict[str, str] = {}
+for _t in TARGETS:
+    _base = _t.get("base", _t["key"])
+    if _base in BASE_TO_KEY:
+        raise SystemExit(f"duplicate probe base name {_base!r}: {BASE_TO_KEY[_base]} / {_t['key']}")
+    BASE_TO_KEY[_base] = _t["key"]
 
 # Source variants (all live in decomp/build/ltcg_probe/). Each variant is one
 # translation unit; a variant may cover only a subset of the targets.
@@ -177,6 +267,136 @@ VARIANTS = [
         "src": "probe_multi.cpp",
         "desc": "__cdecl callee with several callers of different register shapes",
     },
+    # --- Wave 19: isolated TU per target / declaration experiment -----------
+    {
+        "key": "c64_exact",
+        "src": "w19_c64_exact.cpp",
+        "only": "copy64_init",
+        "fp": "/fp:precise",
+        "desc": "Copy64::Init as the __thiscall member (unit declaration)",
+    },
+    {
+        "key": "c64_cdecl",
+        "src": "w19_c64_cdecl.cpp",
+        "only": "copy64_init",
+        "fp": "/fp:precise",
+        "desc": "Copy64::Init rewritten as a __cdecl free function (self first)",
+    },
+    {
+        "key": "c64_x87",
+        "src": "w19_c64_exact.cpp",
+        "only": "copy64_init",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "Copy64::Init member compiled for x87 (target zero-stores are fldz/fsts)",
+    },
+    {
+        "key": "bk_exact",
+        "src": "w19_bk_exact.cpp",
+        "only": "FUN_00bda3c0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_00bda3c0 verbatim (no parameters -- nothing to correct)",
+    },
+    {
+        "key": "fh_exact",
+        "src": "w19_fh_exact.cpp",
+        "only": "FUN_004fb8a0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004fb8a0 as the unit's __fastcall(src, v, out, arg2)",
+    },
+    {
+        "key": "fh_cdecl",
+        "src": "w19_fh_cdecl.cpp",
+        "only": "FUN_004fb8a0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004fb8a0 with the same order declared __cdecl",
+    },
+    {
+        "key": "fh_order",
+        "src": "w19_fh_order.cpp",
+        "only": "FUN_004fb8a0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004fb8a0 __cdecl with out first (target keeps out at [esp+4])",
+    },
+    {
+        "key": "dd_exact",
+        "src": "w19_dd_exact.cpp",
+        "only": ["del_dtor_controls", "del_dtor_settings"],
+        "no_rtti": True,
+        "desc": "virtual dtors of the two DIALOG classes; deleting dtors generated",
+    },
+    {
+        "key": "msg_exact",
+        "src": "w19_msg_exact.cpp",
+        "only": "msgproc_ach",
+        "no_rtti": True,
+        "desc": "MsgProc as the virtual member; callees modelled as the unit declares them",
+    },
+    {
+        "key": "msg_cdecl",
+        "src": "w19_msg_cdecl.cpp",
+        "only": "msgproc_ach",
+        "no_rtti": True,
+        "desc": "MsgProc as a __cdecl free function (self first); same callee models",
+    },
+    {
+        "key": "msg_natural",
+        "src": "w19_msg_natural.cpp",
+        "only": "msgproc_ach",
+        "no_rtti": True,
+        "desc": "MsgProc member with the two callees defined as natural __cdecl functions",
+    },
+    {
+        "key": "msg_natural2",
+        "src": "w19_msg_natural2.cpp",
+        "only": "msgproc_ach",
+        "no_rtti": True,
+        "desc": "natural callees, MsgProc_UIM declared (hWnd, dialog, ...) instead of (dialog, hWnd, ...)",
+    },
+    {
+        "key": "g_exact",
+        "src": "w19_g_exact.cpp",
+        "only": "FUN_004c31e0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004c31e0 as the unit's __fastcall(a, b, out)",
+    },
+    {
+        "key": "g_cdecl",
+        "src": "w19_g_cdecl.cpp",
+        "only": "FUN_004c31e0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004c31e0 same order declared __cdecl",
+    },
+    {
+        "key": "g_order",
+        "src": "w19_g_order.cpp",
+        "only": "FUN_004c31e0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004c31e0 __cdecl(out, a, b) -- out stays on the stack like the target",
+    },
+    {
+        "key": "g_swap",
+        "src": "w19_g_swap.cpp",
+        "only": "FUN_004c31e0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004c31e0 __fastcall(b, a, out) -- target register assignment, callee-clean ret",
+    },
+    {
+        "key": "g_expr",
+        "src": "w19_g_expr.cpp",
+        "only": "FUN_004c31e0",
+        "no_sse2": True,
+        "fp": "/fp:precise",
+        "desc": "FUN_004c31e0 __fastcall(a, b, out) with the multiply written a*b (right operand scheduled first)",
+    },
 ]
 
 # /OPT experiments are run on this variant (the declaration-corrected one).
@@ -187,7 +407,8 @@ OPT_EXPERIMENTS = [
     ("noref_noicf", ["/OPT:NOREF", "/OPT:NOICF"]),
 ]
 
-# Mirrors decomp_build.py defaults; /GS- and /Oy- (pragma) match the targets.
+# Mirrors decomp_build.py defaults (/GS- matches the targets; /Oy is per source,
+# see the individual probe TUs).
 CL_FLAGS = [
     "/nologo",
     "/c",
@@ -202,17 +423,41 @@ CL_FLAGS = [
     "/GS-",
 ]
 
+
+def variant_flags(v: dict) -> list[str]:
+    """CL flags for a variant, honouring the owning unit's no_sse2 / /fp choice."""
+    flags = list(CL_FLAGS)
+    if v.get("no_sse2"):
+        flags = [f for f in flags if f != "/arch:SSE2"]
+    if v.get("fp"):
+        flags = [f for f in flags if not f.startswith("/fp:")]
+        flags.append(v["fp"])
+    if v.get("no_rtti"):
+        # The probe links /NODEFAULTLIB; a polymorphic class would otherwise
+        # pull in the CRT's type_info vftable. RTTI does not affect codegen of
+        # the destructor bodies being probed.
+        flags = [f for f in flags if f != "/GR"]
+        flags.append("/GR-")
+    flags += v.get("extra_flags", [])
+    return flags
+
 MAP_RE = re.compile(r"^\s+([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8})\s")
 SEC_SYM_RE = re.compile(r"^\s*[0-9a-f]{8} <(.+)>:")
 INSN_RE = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}\s+)+)")
 
 
 def func_key(symbol: str) -> str | None:
-    """Map a mangled symbol to a probe target key by its undecorated base name."""
-    if not symbol.startswith("?"):
-        return None
-    name = symbol[1:].split("@", 1)[0]
-    return name if name in TARGET_BY_KEY else None
+    """Map a decorated symbol to a probe target key by its undecorated base name.
+
+    Handles MSVC C++ (`?name@...`), __cdecl C (`_name`), __stdcall
+    (`_name@N`) and __fastcall (`@name@N`) decoration. Deleting destructors
+    normalize to `?_G<Class>` and are matched via an explicit `base` entry.
+    """
+    base = symbol
+    if base.startswith(("?", "_", "@")):
+        base = base[1:]
+    base = base.split("@", 1)[0]
+    return BASE_TO_KEY.get(base)
 
 
 def run(cmd: list[str], cwd: Path, env: dict, timeout: int = 600) -> tuple[str, float]:
@@ -237,8 +482,8 @@ def msvc_env() -> tuple[dict, Path, Path]:
     return env, cl, cl.parent / "link.exe"
 
 
-def compile_obj(cl: Path, src: str, out: str, gl: bool, env: dict) -> float:
-    cmd = [str(WIBO), str(cl), *CL_FLAGS]
+def compile_obj(cl: Path, src: str, out: str, gl: bool, env: dict, flags: list[str] | None = None) -> float:
+    cmd = [str(WIBO), str(cl), *(flags or CL_FLAGS)]
     if gl:
         cmd.append("/GL")
     cmd += [f"/Fo{out}", src]
@@ -292,6 +537,14 @@ def craft_obj(out: Path, symbol: str, data: bytes) -> None:
     out.write_bytes(decomp_extract.build_coff_obj([(symbol, data)], [[]]))
 
 
+def target_module(t: dict) -> str:
+    return t.get("module", "Game.dll")
+
+
+def target_obj(key: str) -> Path:
+    return PROBE_DIR / f"target_{key}.obj"
+
+
 def objdiff(target_obj: Path, base_obj: Path, symbol: str) -> dict:
     proc = subprocess.run(
         [str(OBJDIFF), "diff", "-1", str(target_obj), "-2", str(base_obj),
@@ -325,9 +578,10 @@ def objdiff(target_obj: Path, base_obj: Path, symbol: str) -> dict:
     }
 
 
-def compare_single(cl: Path, src: str, prefix: str, keys: set[str], env: dict) -> tuple[dict, float]:
+def compare_single(cl: Path, src: str, prefix: str, keys: set[str], env: dict,
+                   flags: list[str] | None = None) -> tuple[dict, float]:
     """Compile one TU without /GL and diff each probe function against the target."""
-    dt = compile_obj(cl, src, f"{prefix}_st.obj", False, env)
+    dt = compile_obj(cl, src, f"{prefix}_st.obj", False, env, flags)
     funcs = extract_obj_functions(PROBE_DIR / f"{prefix}_st.obj")
     per: dict = {}
     for sym, data in funcs.items():
@@ -336,7 +590,7 @@ def compare_single(cl: Path, src: str, prefix: str, keys: set[str], env: dict) -
             continue
         tgt = TARGET_BY_KEY[k]
         craft_obj(PROBE_DIR / f"{prefix}_st_{k}.obj", tgt["symbol"], data)
-        per[k] = objdiff(PROBE_DIR / "target.obj", PROBE_DIR / f"{prefix}_st_{k}.obj", tgt["symbol"])
+        per[k] = objdiff(target_obj(k), PROBE_DIR / f"{prefix}_st_{k}.obj", tgt["symbol"])
     return per, dt
 
 
@@ -346,17 +600,19 @@ def compare_ltcg(link: Path, obj: str, dll: str, mapfile: str, opts: list[str],
     dt, cmdline = link_dll(link, obj, dll, mapfile, opts, env)
     symbols = parse_map(PROBE_DIR / mapfile)
     pe = decomp_extract.PEImage(PROBE_DIR / dll)
-    addrs = sorted(symbols.values())
+    addrs = sorted(set(symbols.values()))
     per: dict = {}
     for sym, addr in symbols.items():
         k = func_key(sym)
         if k is None or k not in keys:
             continue
-        nxt = addrs[addrs.index(addr) + 1] if addr in addrs[:-1] else None
+        # The map can list several symbols at one address (ICF aliases such as
+        # ??_G / ??_E); the function ends at the next *distinct* address.
+        nxt = next((a for a in addrs if a > addr), None)
         data = read_linked_function(pe, addr, nxt)
         tgt = TARGET_BY_KEY[k]
         craft_obj(PROBE_DIR / f"{prefix}_ltcg_{k}.obj", tgt["symbol"], data)
-        r = objdiff(PROBE_DIR / "target.obj", PROBE_DIR / f"{prefix}_ltcg_{k}.obj", tgt["symbol"])
+        r = objdiff(target_obj(k), PROBE_DIR / f"{prefix}_ltcg_{k}.obj", tgt["symbol"])
         r["linked_va"] = f"0x{addr:08x}"
         r["linked_size"] = len(data)
         per[k] = r
@@ -395,18 +651,19 @@ def main() -> None:
         "runtimes": {},
     }
 
-    # --- target object once -------------------------------------------------
-    entries = [
-        {"address": f"0x{t['va']:x}", "symbol": t["symbol"], "size": t["size"]}
-        for t in TARGETS if t["key"] in keys
-    ]
-    decomp_extract.extract_unit("Game.dll", entries, PROBE_DIR / "target.obj")
-    target_pe = decomp_extract.PEImage(ROOT / "Spintires" / "Game.dll")
+    # --- target object per target (module-aware) ----------------------------
+    target_pes: dict[str, decomp_extract.PEImage] = {}
     for t in TARGETS:
         if t["key"] not in keys:
             continue
+        module = target_module(t)
+        entry = {"address": f"0x{t['va']:x}", "symbol": t["symbol"], "size": t["size"]}
+        decomp_extract.extract_unit(module, [entry], target_obj(t["key"]))
+        if module not in target_pes:
+            target_pes[module] = decomp_extract.PEImage(ROOT / "Spintires" / module)
         results["targets"][t["key"]] = {
             "va": f"0x{t['va']:08x}",
+            "module": module,
             "size": t["size"],
             "tsv_size": t.get("tsv_size", t["size"]),
             "symbol": t["symbol"],
@@ -414,22 +671,33 @@ def main() -> None:
             "documented_before_percent": t["documented_before"],
             "unit_decl": t["unit_decl"],
             "order_decl": t["order_decl"],
-            "bytes": target_pe.read_va(t["va"], t["size"]).hex(),
+            "bytes": target_pes[module].read_va(t["va"], t["size"]).hex(),
         }
 
     # --- per variant: single-TU baseline + /GL+/LTCG link --------------------
     for v in variants:
         vkey, src = v["key"], v["src"]
+        # A variant may target specific functions (its TU defines only those
+        # bodies); the rest of the selected targets are simply not compared.
+        only = v.get("only")
+        if isinstance(only, str):
+            only = [only]
+        vkeys = keys & set(only) if only else keys
+        if not vkeys:
+            continue
         entry: dict = {"desc": v["desc"], "src": src, "single": {}, "ltcg": {}}
+        entry["only"] = only
+        flags = variant_flags(v)
+        entry["cl_flags"] = flags
 
-        entry["single"], dt = compare_single(cl, src, vkey, keys, env)
+        entry["single"], dt = compare_single(cl, src, vkey, vkeys, env, flags)
         results["runtimes"][f"{vkey}:compile_single"] = round(dt, 2)
 
-        dt = compile_obj(cl, src, f"{vkey}_gl.obj", True, env)
+        dt = compile_obj(cl, src, f"{vkey}_gl.obj", True, env, flags)
         results["runtimes"][f"{vkey}:compile_gl"] = round(dt, 2)
         entry["ltcg"], dt, cmdline = compare_ltcg(
             link, f"{vkey}_gl.obj", f"{vkey}.dll", f"{vkey}.map", ["/OPT:REF", "/OPT:NOICF"],
-            vkey, keys, env)
+            vkey, vkeys, env)
         results["runtimes"][f"{vkey}:link_ltcg"] = round(dt, 2)
         entry["link_command"] = cmdline
 
@@ -489,10 +757,10 @@ def build_report(results: dict) -> str:
     add = lines.append
     add("# LTCG probe -- /GL + link.exe /LTCG whole-program pipeline")
     add("")
-    add("Wave 18 research probe for `PROJECT.md` sections 5.5 / 8 item 3. "
+    add("Wave 18/19 research probe for `PROJECT.md` sections 5.5 / 8 item 3. "
         "`REPORT.md` and `results.json` are generated by `python3 tools/ltcg_probe.py`; "
-        "the `probe_*.cpp` sources are hand-written copies of the owning units' bodies "
-        "(the units themselves are untouched).")
+        "the `probe_*.cpp` / `w19_*.cpp` sources are hand-written copies of the owning "
+        "units' bodies (the units themselves are untouched).")
     add("")
     add("Per-function verification mode: `python3 tools/ltcg_probe.py --target <key>` "
         "(repeatable, add `--variant <key>` to narrow further). A filtered run writes "
@@ -507,8 +775,8 @@ def build_report(results: dict) -> str:
     all_matches = [k for k in results["targets"] if _best(results, k)[1] and _best(results, k)[1].get("percent") == 100.0]
     add("## Verdict")
     add("")
-    add("**LTCG is now a usable per-function verification mode for the caller-clean "
-        "`ret` family, once the declaration is corrected.**")
+    add("**LTCG stays a narrow verification mode: it recovers argument order for caller-clean "
+        "`ret` helpers, and Wave 19 finds no MATCH outside that family.**")
     add("")
     add("- The Wave 9 residual on `fill_*` was **parameter order**, not register "
         "allocation. The units had reverse-engineered the declaration from the target "
@@ -536,33 +804,68 @@ def build_report(results: dict) -> str:
     add("- `copy_backward_u32` remains a source-body problem (count-based ESI/EDI loop), "
         "not an LTCG problem; it is kept only as a documented negative control.")
     add("")
+    add("### Wave 19 candidate set -- none reaches MATCH")
     add("")
-    add("## Recommended policy for Wave 19")
+    add("- `iscleared` (0x100d4770, sanity check): MATCH in `cdecl` -- the Wave 9 positive "
+        "still holds with the current script.")
+    add("- `copy64_init` (0x00505980): best single-TU is 92.9% compiled for x87 "
+        "(`c64_x87`, target zero-stores are `fldz`/`fsts`); LTCG is 43.8% at best and "
+        "moves `this` from ECX to EAX, so it is not addressable.")
+    add("- `FUN_00bda3c0` (0x00bda3c0): 91.8% single-TU and 91.8% LTCG -- no parameters, "
+        "so LTCG has nothing to rewrite; the residual is x87 load/store scheduling.")
+    add("- `FUN_004fb8a0` (0x004fb8a0): best is 92.3% single-TU (`fh_exact`); LTCG drops "
+        "to 73.9% by removing the stack argument. The target is callee-clean `ret 8`, "
+        "outside the caller-clean family; one x87 issue slot remains.")
+    add("- `del_dtor_controls` / `del_dtor_settings` (0x10014f80 / 0x10032710): confirmed "
+        "blocked. LTCG keeps `this` in ECX for the complete destructor, so the deleting "
+        "destructor is `call ??1` without the target's `push esi` / `push esi`; the "
+        "target's `push esi; mov esi,ecx; push esi` needs the callee rewritten to "
+        "stack-`this`, which does not happen for the reconstructed (stub) dtors.")
+    add("- `msgproc_ach` (0x10011930): best 94.5% (`msg_natural2`). LTCG reproduces the "
+        "scroll call's ECX=scrollbar / EAX=delta, but not the MsgProc_UIM call (target "
+        "EAX=dialog + four stack args; probe registers three args and cleans 0xc). The "
+        "real callee is 1000 B and not reconstructed, so this is a lower bound.")
+    add("- `FUN_004c31e0` (0x004c31e0): best 90.0% single-TU (`g_exact` / `g_swap` / "
+        "`g_expr`); LTCG is 87.5% and moves all three pointers into registers "
+        "(ECX/EDX/EAX) while the target keeps `out` on the stack. No reference to the "
+        "target VA exists anywhere in the exe, so LTCG could not have derived its "
+        "convention from call sites -- this is an orphaned custom-ABI leaf.")
+    add("- A lower LTCG score is useful evidence too: it refutes a proposed declaration "
+        "correction (`fh_cdecl`, `fh_order`, `msg_cdecl`, `g_order` are all worse than "
+        "the unit declaration or its natural variant).")
+    add("")
+    add("## Recommended policy for Wave 20")
     add("")
     add("1. Keep single-TU matching as the default and the only byte gate.")
-    add("2. For a target whose epilogue is caller-clean `ret` and whose single-TU code is "
-        "close but register-argument blocked, run "
-        "`python3 tools/ltcg_probe.py --target <key>` with the natural declaration before "
-        "declaring it blocked. A MATCH here verifies the source.")
-    add("3. If the probe MATCHes with the natural order, record the evidence in the owning "
+    add("2. Probe only when the target epilogue is a plain caller-clean `ret`, the body is "
+        "close, and the hypothesis is **parameter order / convention**. A MATCH verifies "
+        "the source; a worse score refutes the hypothesis.")
+    add("3. Do not probe callee-clean `ret N` targets (`FUN_004fb8a0`), parameterless x87 "
+        "helpers (`FUN_00bda3c0`), or compiler-generated deleting dtors: LTCG has no "
+        "declaration to rewrite and the result only repeats (or worsens) the single-TU "
+        "residual.")
+    add("4. For call-site-driven conventions whose callees are large and not reconstructed "
+        "(`msgproc_ach`), treat the probe as a lower bound -- do not declare the function "
+        "blocked on a non-MATCH alone.")
+    add("5. If the probe MATCHes with the natural order, record the evidence in the owning "
         "unit's blocked note -- do not change the unit's declared symbol (the annotated "
         "mangled name is what pairs the function).")
-    add("4. Do not add /GL+/LTCG to the build or the gate: its bytes depend on the whole "
+    add("6. Do not add /GL+/LTCG to the build or the gate: its bytes depend on the whole "
         "link set and it is not reproducible per unit.")
-    add("5. When a target size is a `functions.tsv` truncation, use an explicit `size=` "
+    add("7. When a target size is a `functions.tsv` truncation, use an explicit `size=` "
         "in the unit backed by `tools/decomp_inspect.py` output.")
     add("")
 
     # ---- targets -----------------------------------------------------------
     add("## Target functions")
     add("")
-    add("| key | VA | size | owning unit | documented single-TU % |")
-    add("| --- | --- | ---: | --- | ---: |")
+    add("| key | VA | module | size | owning unit | documented single-TU % |")
+    add("| --- | --- | --- | ---: | --- | ---: |")
     for k, t in results["targets"].items():
         size = f"{t['size']}"
         if t["tsv_size"] != t["size"]:
             size += f" (tsv {t['tsv_size']})"
-        add(f"| `{k}` | `{t['va']}` | {size} | `{t['unit']}` | {t['documented_before_percent']}% |")
+        add(f"| `{k}` | `{t['va']}` | `{t['module']}` | {size} | `{t['unit']}` | {t['documented_before_percent']}% |")
     add("")
     truncated = [f"`{k}` ({t['tsv_size']} -> {t['size']})" for k, t in results["targets"].items()
                  if t["tsv_size"] != t["size"]]
@@ -575,21 +878,29 @@ def build_report(results: dict) -> str:
 
     # ---- per-function tables ----------------------------------------------
     variant_keys = list(results["variants"])
+    shared_variants = [v for v in variant_keys if not results["variants"][v].get("only")]
     add("## Per-function results -- single-TU baseline (objdiff fuzzy match)")
     add("")
-    add("| function | documented 1-TU | " + " | ".join(f"{v}" for v in variant_keys) + " |")
-    add("| --- | ---: | " + " | ".join("---:" for _ in variant_keys) + " |")
+    add("Shared Wave 18 variants (the Wave 19 variants are scoped to one function each "
+        "and appear in the Wave 19 table below):")
+    add("")
+    add("| function | documented 1-TU | " + " | ".join(f"{v}" for v in shared_variants) + " |")
+    add("| --- | ---: | " + " | ".join("---:" for _ in shared_variants) + " |")
     for k in results["targets"]:
+        if not any(results["variants"][v]["single"].get(k) for v in shared_variants):
+            continue
         t = results["targets"][k]
-        cells = [_pct(results["variants"][v]["single"].get(k)) for v in variant_keys]
+        cells = [_pct(results["variants"][v]["single"].get(k)) for v in shared_variants]
         add(f"| `{k}` | {t['documented_before_percent']}% | " + " | ".join(cells) + " |")
     add("")
     add("## Per-function results -- linked /LTCG chunk (objdiff fuzzy match)")
     add("")
-    add("| function | " + " | ".join(f"{v}" for v in variant_keys) + " | best LTCG |")
-    add("| --- | " + " | ".join("---:" for _ in variant_keys) + " | ---: |")
+    add("| function | " + " | ".join(f"{v}" for v in shared_variants) + " | best LTCG |")
+    add("| --- | " + " | ".join("---:" for _ in shared_variants) + " | ---: |")
     for k in results["targets"]:
-        cells = [_pct(results["variants"][v]["ltcg"].get(k)) for v in variant_keys]
+        if not any(results["variants"][v]["single"].get(k) for v in shared_variants):
+            continue
+        cells = [_pct(results["variants"][v]["ltcg"].get(k)) for v in shared_variants]
         bk, bv = _best(results, k)
         best = _pct(bv) + (f" (`{bk}`)" if bk and bv and bv.get("percent") != 100.0 else "")
         add(f"| `{k}` | " + " | ".join(cells) + f" | {best} |")
@@ -599,6 +910,32 @@ def build_report(results: dict) -> str:
         "`(first, last, val)` / `(dest, count, val)` order; `ordermulti` = `order` with "
         "several caller shapes; `orderexport` = `order` with the callee exported; "
         "`ctx`/`ctxexport`/`multi` = caller-shape experiments from Wave 9.")
+    add("")
+
+    # ---- Wave 19 compact table --------------------------------------------
+    add("## Wave 19 candidates -- before -> LTCG best")
+    add("")
+    add("| function | documented 1-TU | exact 1-TU | best 1-TU (variant) | exact LTCG | best LTCG (variant) |")
+    add("| --- | ---: | ---: | ---: | ---: | ---: |")
+    for k, t in results["targets"].items():
+        applicable = [v for v in variant_keys
+                      if (o := results["variants"][v].get("only")) is None or k in o]
+        # Only the targets that have a scoped Wave 19 variant belong here.
+        if not any(results["variants"][v].get("only") for v in applicable):
+            continue
+        if not any(results["variants"][v]["single"].get(k) for v in applicable):
+            continue
+        exact_key = next((v for v in applicable if v.endswith("_exact")), None)
+        sb = max(((v, results["variants"][v]["single"].get(k)) for v in applicable
+                  if results["variants"][v]["single"].get(k)),
+                 key=lambda p: p[1]["percent"], default=(None, None))
+        lb = max(((v, results["variants"][v]["ltcg"].get(k)) for v in applicable
+                  if results["variants"][v]["ltcg"].get(k)),
+                 key=lambda p: p[1]["percent"], default=(None, None))
+        exact_single = _pct(results["variants"][exact_key]["single"].get(k)) if exact_key else "n/a"
+        exact_ltcg = _pct(results["variants"][exact_key]["ltcg"].get(k)) if exact_key else "n/a"
+        add(f"| `{k}` | {t['documented_before_percent']}% | {exact_single} "
+            f"| {_pct(sb[1])} (`{sb[0]}`) | {exact_ltcg} | {_pct(lb[1])} (`{lb[0]}`) |")
     add("")
 
     # ---- declaration corrections ------------------------------------------
@@ -614,7 +951,10 @@ def build_report(results: dict) -> str:
     add("`copy_backward_u32`'s natural declaration is listed for completeness but is not "
         "probed in `order`: the target body is a count-based loop the current source does "
         "not produce, so LTCG cannot help until the body is fixed. `iscleared`'s correction "
-        "is verified in `cdecl` (the member rewritten as a free function).")
+        "is verified in `cdecl` (the member rewritten as a free function). For the Wave 19 "
+        "targets `order_decl` is the tested correction where one exists; `FUN_00bda3c0` "
+        "and the deleting destructors have no source declaration to correct.")
+    add("")
 
     # ---- per-function detail ----------------------------------------------
     add("## Per-function detail")
@@ -684,6 +1024,13 @@ def build_report(results: dict) -> str:
         "member-style body with one ordinary caller reproduces the target's 54 bytes "
         "(`this` in ECX, `iskey` on the stack, caller-clean `ret`).")
     add("")
+    add("Wave 19 shows the other side of the same mechanism: without a declaration-order "
+        "ambiguity LTCG can move further away from the target. `Copy64::Init` gets `this` "
+        "in EAX instead of ECX, `FUN_004fb8a0` loses its stack argument, `FUN_004c31e0` "
+        "gets all three pointers in registers, and the deleting destructors keep the "
+        "complete destructor in ECX. The target bytes only appear when the source "
+        "declaration constrains LTCG to the same assignment (the `order` family).")
+    add("")
 
     # ---- commands ----------------------------------------------------------
     add("## Commands (run by the script, cwd = `decomp/build/ltcg_probe`)")
@@ -701,6 +1048,11 @@ def build_report(results: dict) -> str:
         "(`PATH` -> VC/bin, `INCLUDE` -> VC/include + WinSDK/Include, `LIB` -> VC/lib + "
         "WinSDK/Lib). `/NOENTRY` + `/NODEFAULTLIB` link cleanly because the probe bodies "
         "import nothing (the float copy defines the CRT's `_fltused` flag itself).")
+    add("")
+    add("`/arch:SSE2` + `/fp:fast` are the project defaults. A variant whose owning unit "
+        "is `no_sse2` or `/fp:precise` (the exe FP helpers) is compiled with that unit's "
+        "flags instead; the exact per-variant list is stored as `cl_flags` in "
+        "`results.json`.")
     add("")
     add("Runtimes (wibo is fast here because the probe is tiny; a real multi-TU chunk will scale):")
     add("")
@@ -721,10 +1073,14 @@ def build_report(results: dict) -> str:
         "registers give no such evidence.")
     add("3. `copy_backward_u32`'s low score is a source-body problem (the target is a "
         "count-based ESI/EDI loop); it should not be read as an LTCG result.")
-    add("4. `/arch:SSE2` is used for every variant; `iscleared` contains no FP code, so "
-        "this is inert for it. `/Oy-` is applied globally via pragma, matching the "
-        "targets' frame-pointer prologues.")
-    add("5. Only one TU is linked per variant, so these numbers are a lower bound on "
+    add("4. Each variant uses its owning unit's `/arch` and `/fp` flags; `/Oy-` is applied "
+        "per source (the Wave 18 targets keep a frame pointer, the Wave 19 leaf helpers do "
+        "not).")
+    add("5. The deleting-destructor probe models the complete destructors as empty "
+        "`noinline` bodies (the real ones are 309 B / 132 B) and is compiled `/GR-` to "
+        "link against `/NODEFAULTLIB`. It can only show whether LTCG chooses stack-`this` "
+        "for the callee; it does not reproduce the real destructor bodies.")
+    add("6. Only one TU is linked per variant, so these numbers are a lower bound on "
         "what a full-program link could do, not a guarantee.")
     add("")
     return "\n".join(lines)
