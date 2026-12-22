@@ -1,0 +1,16 @@
+{
+  "units": [
+    {
+      "name": "game/wheel_listener",
+      "module": "Game.dll",
+      "source": "src/game/wheel_listener.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/Oy-",
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

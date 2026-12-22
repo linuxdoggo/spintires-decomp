@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "rea_engine": {
+        "type": "local",
+        "command": ["bash", "tools/rea.sh", "SpinTires.exe", "mcp"]
+      },
+      "rea_game": {
+        "type": "local",
+        "command": ["bash", "tools/rea.sh", "Game.dll", "mcp"]
+      }
+    }
+  }
+}

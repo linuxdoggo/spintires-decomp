@@ -1,0 +1,14 @@
+{
+  "units": [
+    {
+      "name": "game/dxut_lists",
+      "module": "Game.dll",
+      "source": "src/game/dxut_lists.cpp",
+      "no_sse2": true,
+      "flags": {
+        "msvc9": ["/Oy-", "/GS-"]
+      },
+      "complete": false
+    }
+  ]
+}

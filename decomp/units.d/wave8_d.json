@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/wave8_d",
+      "module": "Game.dll",
+      "source": "src/game/wave8_d.cpp",
+      "complete": false
+    }
+  ]
+}

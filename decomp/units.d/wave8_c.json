@@ -1,0 +1,14 @@
+{
+  "units": [
+    {
+      "name": "game/wave8_c",
+      "module": "Game.dll",
+      "source": "src/game/wave8_c.cpp",
+      "no_sse2": true,
+      "flags": {
+        "msvc9": ["/Oy-", "/GS-"]
+      },
+      "complete": false
+    }
+  ]
+}

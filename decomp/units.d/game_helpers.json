@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/game_helpers",
+      "module": "Game.dll",
+      "source": "src/game/game_helpers.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "units": [
+    {
+      "name": "exe/exe_f",
+      "module": "SpinTires.exe",
+      "source": "src/exe/exe_f.cpp",
+      "complete": false,
+      "base_flags": {
+        "msvc9": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Oi",
+          "/Gy",
+          "/GR",
+          "/EHsc",
+          "/MD",
+          "/fp:precise"
+        ]
+      }
+    }
+  ]
+}

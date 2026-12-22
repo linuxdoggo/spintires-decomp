@@ -1,0 +1,259 @@
+# Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
+
+> Last updated after **Wave 10** (audited; first **`SpinTires.exe`** wave: 6 units bootstrapped the exe matching decompilation). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` now runs through the same `msvc9` pipeline.
+
+This repository focuses on one effort:
+
+1. **`decomp/`** — **Byte-exact matching C++ decompilation** of the original 32-bit x86 `Game.dll`, compiled with **exact MSVC 9.0 SP1 (`cl.exe 15.00.30729.01`)** under `wibo` and verified function-by-function with `objdiff-cli`. The same pipeline now also covers `SpinTires.exe` (see §1).
+
+---
+
+## 1. Pinned Target Binaries
+
+| Binary | SHA-256 | Size | Arch / Linker | CRT / Key Imports | `.reloc` | Status |
+| --- | --- | ---: | --- | --- | --- | --- |
+| `Spintires/Game.dll` | `41b430bb4bd163fdfa6a8ac94b819491a6775870c27d6b5ef33b7381797df119` | 1,360,384 B | PE32 x86, Linker `9.0`, Base `0x10000000` | `MSVCR90.dll`, `MSVCP90.dll`, `d3dx9_43.dll`, `steam_api.dll`, `DINPUT8.dll` | Present | **Active** |
+| `Spintires/SpinTires.exe` | `30a68bf819f9f88e769d3c01b5142b800af918b31037aab35d7ecf23a65c9257` | 9,526,272 B | PE32 x86, Linker `9.0`, Base `0x00400000` | `MSVCR90.dll`, `MSVCP90.dll` | Stripped | **Active** (Wave 10: 6 units, 393 MATCH, 11,631 B) |
+
+- **`Game.dll` Rich Header fingerprint:** `Utc1500_CPP` build `30729` (207 C++ objects), `link.exe 9.00.30729.01` (**Visual Studio 2008 SP1 / MSVC 9.0 SP1**).
+- **`Game.dll` PDB path (debug dir):** `H:\Work_Spintires\Spintires Source\SpintiresDLL\Game\Game.pdb`.
+- **`Game.dll` code totals:**
+  - `analysis/Game.dll/functions.tsv`: **5,925** indexed functions, **944,552 B**
+  - PE `.text` `VirtualSize`: **984,743 B** (`0x000f06a7`)
+- **`SpinTires.exe` code totals:**
+  - `analysis/SpinTires.exe/functions.tsv`: **68,355** indexed functions, **7,704,027 B**
+  - PE `.text` `VirtualSize`: **8,298,496 B**
+- **Pre-built static analysis** under `analysis/Game.dll/` (and `analysis/SpinTires.exe/`): `functions.tsv`, `rtti.json` (140 types, 153 vtables, 895 slots), `unwind.tsv`, `pseudocode/<rva>.c`, `ranges.tsv`, `gaps.tsv`, `coverage.json`, `analysis/functions.sqlite`.
+
+---
+
+## 2. Installed Toolchain (Local to `.tools/`)
+
+| Tool | Path | Version / Origin |
+| --- | --- | --- |
+| MSVC 9.0 SP1 | `.tools/msvc9/VC/bin/cl.exe` (+ `link.exe`, `c1xx.dll`, `c2.dll`, `mspdb80.dll`, `VC/include`, `VC/lib`, `WinSDK/`) | `15.00.30729.01 for 80x86`, extracted from official archived `VCForPython27.msi` (3,196 files, 0 missing; SHA-256 `070474db76a2e625513a5835df4595df9324d820f9cc97eab2a596dcbc2f5cbf`) |
+| `wibo` | `.tools/decomp/wibo` | `1.3.0` (Linux x86_64) — runs 32-bit `cl.exe` / `link.exe` natively on Linux |
+| `objdiff-cli` | `.tools/decomp/objdiff-cli` | `3.8.3` — headless COFF diffing & progress reports |
+| `objdiff` GUI | `.tools/decomp/objdiff` | Linux x86_64 visual diff UI |
+| `llvm-objdump` | `.tools/llvm-mingw/bin/llvm-objdump` | Used by `tools/decomp_inspect.py` & `tools/find_abi_leaves.py` |
+
+*(No Wine required for `decomp/`. `tools/decomp_build.py` auto-detects `.tools/msvc9/VC/bin/cl.exe` or `$MSVC9_DIR` and falls back to `clang++ --target=i386-pc-windows-msvc` only if MSVC 9.0 is absent.)*
+
+---
+
+## 3. Decompilation Scripts & Commands
+
+| Script | Purpose |
+| --- | --- |
+| [tools/decomp_build.py](tools/decomp_build.py) | Extracts target `.obj`s, compiles base `.obj`s with `wibo` + `cl.exe`, writes `decomp/objdiff.json`, runs `objdiff-cli report generate`, prints per-unit match table + **deduplicated** `Game.dll` progress + duplicate-VA warnings. |
+| [tools/decomp_extract.py](tools/decomp_extract.py) | Slices functions from `Spintires/Game.dll` (or `SpinTires.exe`) into 32-bit x86 COFF `.obj` files (one `.text` section per function, matching `/Gy`). Emits `IMAGE_REL_I386_DIR32` (`0x06`) and `IMAGE_REL_I386_REL32` (`0x14`) relocations with zeroed operands (auto-resolving `ff 15`/`ff 25` IAT calls, `e8`/`e9`/`0f 8x` calls/jumps, and PE `.reloc` `HIGHLOW` fixups). |
+| [tools/decomp_inspect.py](tools/decomp_inspect.py) | Disassembles a function (`--func <VA> [--size N]`) or RTTI vtable (`--vtable <Class>`) with inline IAT (`USER32.dll!SetRect`, etc.) and `functions.tsv` callee annotations. |
+| [tools/find_abi_leaves.py](tools/find_abi_leaves.py) | Read-only scanner listing clean, unmatched, non-vtable leaf functions in a VA range (`--range 0xSTART 0xEND`), filtering out vtable slots, non-leaf calls, and obvious LTCG custom-reg (`eax`/`esi`/`edi`/`ebx` read-before-write) inputs. |
+| [tools/find.py](tools/find.py) | Searches `analysis/functions.sqlite` (FTS5 index across both binaries). |
+
+### Common Commands
+
+```sh
+# Full build + deduplicated progress report across all 34 units
+python3 tools/decomp_build.py
+
+# Build & report a single unit in isolation (safe during parallel edits)
+python3 tools/decomp_build.py --unit game/dxut_control
+
+# Side-by-side readable assembly diff for one symbol
+python3 tools/decomp_build.py --diff-text game/dxut_widgets '?UpdateRects@CDXUTSlider@@UAEXXZ'
+
+# Machine-readable JSON diff for one symbol
+python3 tools/decomp_build.py --diff game/dxut_control '?SetEnabled@CDXUTControl@@UAEX_N@Z'
+
+# Launch live auto-rebuilding visual diff GUI
+.tools/decomp/objdiff -p decomp
+
+# Inspect a Game.dll vtable or function
+python3 tools/decomp_inspect.py --module Game.dll --vtable CDXUTControl
+python3 tools/decomp_inspect.py --module Game.dll --func 0x100da0e0 --size 33
+
+# Find clean unmatched standard-ABI non-vtable leaf functions
+python3 tools/find_abi_leaves.py --range 0x10050000 0x10070000 --min-size 8 --max-size 260 --limit 80
+```
+
+---
+
+## 4. Unit Registration & Annotation Format
+
+- Base manifest: `decomp/units.json` (contains `game/dxut_control`).
+- Drop-in per-unit manifests: **`decomp/units.d/*.json`** (loaded automatically in sorted order so parallel workers never conflict editing a shared manifest). Example:
+
+```json
+{
+  "units": [
+    {
+      "name": "game/my_unit",
+      "module": "Game.dll",
+      "source": "src/game/my_unit.cpp",
+      "no_sse2": false,
+      "flags": { "msvc9": ["/GS-"] },
+      "complete": false
+    }
+  ]
+}
+```
+
+- Supported unit options: `"no_sse2": true` (omits `/arch:SSE2`), `"flags": {"msvc9": [...]}` (appended flags), `"base_flags": {"msvc9": [...]}` (replaces default flags).
+- Function annotations inside `decomp/src/game/*.cpp`:
+
+```cpp
+// FUNCTION: Game.dll 0x1000fed0 ?ContainsPoint@CDXUTControl@@UAEHUtagPOINT@@@Z size=23
+// RELOC: 0x0e DIR32 __imp__PtInRect@12
+int CDXUTControl::ContainsPoint(POINT pt) { ... }
+```
+
+  - `size=<N>` is optional (defaults to `analysis/Game.dll/functions.tsv`); specify it explicitly when `functions.tsv` stops early before `retl` / `int3` padding.
+  - `// RELOC: <offset> <DIR32|REL32> <symbol> [addend]` overrides an auto-detected COFF relocation symbol (required when `objdiff-cli` checks strict mangled/stdcall names like `__imp__SetRect@20` vs `__imp__SetRect`).
+- Struct verification macros in [decomp/include/decomp_macros.h](decomp/include/decomp_macros.h): `DECOMP_SIZE_ASSERT(type, expected)` and `DECOMP_OFFSET_ASSERT(type, field, expected)` (MSVC 9.0-compatible, since VS 2008 predates C++11 `static_assert`).
+
+---
+
+## 5. Critical Compiler Flag & LTCG Findings
+
+These findings are empirically verified against `Spintires/Game.dll`:
+
+1. **Default MSVC 9.0 SP1 flags** (`tools/decomp_build.py`):
+   `/nologo /c /O2 /Oi /Gy /GR /EHsc /MD /arch:SSE2 /fp:fast`
+2. **Frame pointer omission split (`/Oy` vs `/Oy-`):**
+   - `0x1000xxxx..0x1007xxxx` (most game/UI code) uses **`/Oy`** (default under `/O2`, ~15–20% `push ebp; mov ebp, esp`).
+   - `0x1009xxxx..0x100dxxxx` (Havok listeners, DXUT, STL/library objects) uses **`/Oy-`** (~65–80% `push ebp; mov ebp, esp`).
+   - Within a single `.cpp` spanning both ranges, wrap sections with `#pragma optimize("y", off)` / `#pragma optimize("y", on)`.
+3. **DXUT & Lua 5.1.4 use x87 (`"no_sse2": true`):**
+   - `0x100d0000..0x100e7000` has **0 SSE2 `xmm` instructions** (587 x87 instructions, 6 `__ftol2_sse` calls) vs 17,374 `xmm` instructions in `0x10001000..0x100d9fff`.
+   - MSVC 9.0 has no `/arch:IA32` flag to negate `/arch:SSE2`; pass `"no_sse2": true` in `units.d/*.json`.
+4. **`/GS-`:** Used by several game/dialog/DXUT units (already set in their `units.d/*.json`).
+5. **`/GL` + `link.exe /LTCG` confirmed in `Game.dll` (Wave 5 finding):**
+   - Both `cl.exe /GL` and `link.exe /LTCG` run cleanly under `wibo` (`rc=0`).
+   - `Game.dll` was built with Whole Program Optimization (`/GL` + `/LTCG`), which rewrites internal helper calling conventions to custom registers (`eax`/`edx`/`esi`/`edi`) or stack-passed `this` (`ret 4`).
+   - In particular, **all 10 identical `91.7%` (31 B) and `93.3%` (34 B) deleting destructors** differ by literally **one instruction**: `push esi; call <inner_dtor>` instead of `mov ecx, esi; call <inner_dtor>`. Standard single-TU `cl.exe /c` (COFF `.obj` mode for `objdiff`) never runs `/LTCG`, so do not waste time chasing compiler flags on those deleting dtors.
+6. **RB-tree `dec` trap tail-merge solved (Wave 7):**
+    - Every `std::_Tree` iterator `dec` (106 B) has three `__debugbreak()` traps; the target keeps **two separate** `int3; ret` blocks, but single-TU MSVC 9 tail-merges the last trap into the first (`jne` backwards, 104 B) — the entire 93.8% diff at 7 sites (`game_helpers` ×3, `wave7_a` ×2, `wave7_b` ×1, `wave7_c` ×1).
+    - Fix (pure C++, zero emitted bytes): add `_ReadWriteBarrier()` (`<intrin.h>`) after the third `__debugbreak()` in the `dec` body. This prevents the tail-merge and yields exact 106 B at all 7 sites. It is the one sanctioned compiler-barrier use in `decomp/`; do not generalize it to `volatile`/asm scheduling hacks.
+7. **Wave 8 matching tricks (verified):**
+    - **`Unwind@` guard stubs** (13 matched, `0x100e..0x100f`): body is `mov eax,[g]; and eax,-2; mov [g],eax; ret`. Spell as a value-returning `return g &= 0xFFFFFFFEu;`; a void `g &= ~1u;` lets MSVC fold to a single `and [g],-2`. Declare `g` as an `extern` global pinned by `// RELOC:` (several stubs share one guard global).
+    - **UTF-16 length helpers** (`0x100bff20`, `0x100c0350`): put `++src` inside each BMP branch and the surrogate `else` branch instead of one shared increment after the chain; MSVC then lays out the `add eax,3` tail inline exactly like the target.
+    - **Non-CSE field reloads**: two pointer-to-pointer views derived from the same field address (no `volatile`, no barriers) reproduce target reloads, e.g. `0x1006b740`.
+    - **`/Oy-` via pragma before the include**: a compiler-generated deleting dtor takes the frame-pointer prologue only if `#pragma optimize("y", off)` precedes the header include (`hkMotorReferencedObject` 53 B MATCH).
+    - **Switch-table functions**: a function's COMDAT section includes its `mov edi,edi` alignment plus jump/byte tables, so `size=` must cover them (e.g. `CDXUTComboBox::HandleKeyboard`, 326 B code → 451 B section MATCH) and the tables' DIR32 entries need `RELOC:` lines naming `cl.exe`'s `$LN...` labels.
+    - **`/EHa` vs `/EHsc`**: set via `base_flags` when the target's EH state stores/scheduling only match with `/EHa` (e.g. `DIALOG_PLAY::ServerResponded`, 97.3%).
+
+8. **`SpinTires.exe` (Wave 10 findings, no PE `.reloc`):**
+    - Call/jmp (`e8`/`e9`/`0f 8x`) and IAT (`ff 15`/`ff 25`) references are auto-resolved by `tools/decomp_extract.py`; **data references are raw immediates**. Fix per site with an explicit `// RELOC: <off> DIR32 <symbol>` line (explicit RELOCs can *add* relocs) plus an `extern` global of the matching type, or a literal-address dereference (`*reinterpret_cast<T*>(0x00c12345)`) for one-offs.
+    - **`/fp:precise` is required in the early exe ranges** (`0x0040..0x004b`), unlike the `/fp:fast` default for `Game.dll`: the target keeps source-order FP math, `fld/fdivrp` reciprocal forms and float roundtrips (`fstps/flds`). Set via `base_flags` in `units.d/exe_*.json`.
+    - **No `/arch:SSE2` in x87-heavy exe ranges**: omit the arch flag (or `"no_sse2": true`) when target code is x87.
+    - Exe-wide backend traits observed: `add eax,-1` instead of `sub eax,1` (136 sites in the exe vs 0 in `Game.dll`); abundant LTCG custom-register copy loops (`src` ECX / `end` EDX / `dst` EAX, caller-clean `ret`).
+    - `/OPT:ICF` duplicates exist in the exe too (e.g. `0x40b5c0≡0x40b300`, 5 noted in `exe_a`): dedupe VAs by grep before claiming.
+
+---
+
+## 6. Current Status (After Wave 10 — Audited)
+
+### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
+
+| Wave | Focus | Unique 100% MATCH | Exact Bytes | Total Reconstructed |
+| --- | --- | ---: | ---: | ---: |
+| W1 | Toolchain + `CDXUTControl`, widgets, collision, wheel listener | 40 / 48 | 915 B | 1,692 B |
+| W2 | `scene_objects`, `game_controls`, extended DXUT controls | 75 / 104 | 2,349 B | 4,300 B |
+| W3 | `dxut_lists`, `dialogs_menu`, `dialogs_gameplay` | 106 / 162 | 3,368 B | 7,141 B |
+| W4 | Medium/large DXUT, Havok motors, dialogs (+4,367 B) | 106 / 185 | 3,368 B | 11,508 B |
+| W5 | Pure C++ polish + `/GL` `/LTCG` probe | 112 / 185 | 3,826 B | 11,511 B |
+| **W6** | **Non-vtable leaf/helper blocks (`0x1007..0x100e`)** | **155 / 251** | **6,225 B** | **16,263 B** |
+| **W7** | **Low leaves (`0x1000..0x1006`, `0x100a`) + polish (`dec` barrier fix, solver clamps)** | **197 / 290** | **9,240 B** | **18,910 B** |
+| **W8** | **High leaves (`0x1007..0x100f`) + near-match polish (UTF, `wave7_c`, `ui_medium`, `gameplay_medium`)** | **251 / 339** | **11,207 B** | **20,251 B** |
+| **W9** | **Large vtable methods (`DIALOG_*`, `CDXUT*`) + `/GL` `/LTCG` probe** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W10** | **`SpinTires.exe` bootstrap (`0x0040..0x004b`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
+
+### Aggregate Coverage
+
+- **Raw (all 34 units):** `650 / 757` functions MATCH, `23,324 / 35,816 B` (`65.1%`)
+- **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,142 B` (`50.5%`)**, 1 expected duplicate VA
+  - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
+    - Exact 100.0% match: **`11,690 / 944,552 B` (`1.238%`)**, **`256 / 5,925` functions (`4.32%`)**
+    - Reconstructed (exact + near-match): **`23,142 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
+  - vs PE `.text` `VirtualSize` (984,743 B): `11,690 / 984,743 B` (`1.187%`) exact
+- **Unique (`SpinTires.exe`):** **`393 / 405` functions MATCH, `11,631 / 12,671 B` (`91.8%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `11,631 / 7,704,027 B` (`0.151%`) exact, `393 / 68,355` functions (`0.57%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `11,631 / 8,298,496 B` (`0.140%`) exact
+- **Layout assertions across 34 headers (excl. `decomp_macros.h`):** **992 `DECOMP_OFFSET_ASSERT`**, **217 `DECOMP_SIZE_ASSERT`**
+
+### Per-Unit Breakdown
+
+| Unit | Config | Exact / Total B | Exact % | MATCH | Header Asserts (O/S) | Contents |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `game/dxut_control` | default | 180 / 180 B | **100.0%** | 17 / 17 | 29 / 4 | `CDXUTControl` base methods |
+| `game/scene_objects` | default | 698 / 888 B | **78.6%** | 17 / 21 | 14 / 14 | `FLARE`, `MODEL_ATTACHMENT`, `OCCLUSION_QUERY`, `ROPE_*`, `RESOURCE_TEXTURE`, `DRIVE_NAVIGATION`, `TRUCK_STATION`, `VIDEOMEMORY_OBJECT` |
+| `game/game_helpers` | `/GS-` | 1,243 / 1,243 B | **100.0%** | 18 / 18 | 19 / 6 | Non-vtable `0x1007..0x1009`: `OrbitCamera_OnMouseMove`, `isInsideFrustum`, 5 RB-tree rotates, 3 RB-tree `dec` iters (**MATCH** Wave 7 via `_ReadWriteBarrier`, §5.6) |
+| `game/dxut_helpers` | `no_sse2`, `/Oy- /GS-` | 1,175 / 1,876 B | **62.6%** | 19 / 25 | 43 / 11 | Non-vtable `0x100d..0x100e`: Lua 5.1.4 (`lua_cleartable` 231B, `luaD_correctstack` 142B, `lua_computesizes` 125B), DXUT helpers, `CDXUTScrollBar::cap` |
+| `game/dxut_widgets` | `no_sse2`, `/Oy-` | 429 / 760 B | **56.4%** | 9 / 11 | 16 / 5 | `CDXUTSlider`, `CDXUTButton`, `CDXUTCheckBox`, `CDXUTControlScroller` |
+| `game/dxut_lists` | `no_sse2`, `/Oy- /GS-` | 671 / 1,262 B | **53.2%** | 10 / 17 | 23 / 5 | `CDXUTStatic`, `ProgressBar*`, `ListBox*`, `ComboBox` (`OnHotkey` 95B), `EditBox` (`UpdateRects` **342B MATCH**) |
+| `game/game_controls` | `/GS-` | 545 / 1,043 B | **52.3%** | 15 / 28 | 24 / 11 | `PICTURE_CONTROL_WITH_TOOLTIP`, `VEHICLE_PREVIEW_*`, `GAME_LEVEL_CONTROL`, `GUI_DIALOG`, `DIALOG_LANGUAGE`/`ADS`/`MESSAGEBOX` |
+| `game/dialogs_menu` | `/GS-` | 465 / 907 B | **51.3%** | 21 / 28 | 18 / 11 | `STAR_CONTROL`, `DIALOG_ACHIEVEMENT*`, `DIALOG_CHOOSE_*`, `DIALOG_GAME_MENU`, `DIALOG_MOD_PICKER`, `DIALOG_MAIN_MENU`, `DIALOG_PLAY` |
+| `game/collision` | default | 154 / 302 B | **51.0%** | 5 / 7 | 16 / 7 | `hkpCdBodyPairCollector`, `SINGLE_COLISION_DETECTOR`, `COLLISION_DETECTOR_WITH_SYSTEM_ID_WHITELIST` |
+| `game/dialogs_gameplay` | default | 272 / 675 B | **40.3%** | 5 / 13 | 18 / 9 | `DIALOG_RECEIVING_STATION`, `DIALOG_LOCKED_GARAGE`, `DIALOG_FUEL_STATION`, `DIALOG_CARGO_SOURCE_BASE`, `DIALOG_KIOSK`, `DIALOG_LOAD_AREA` |
+| `game/dxut_controls_ext` | `no_sse2`, `/Oy- /GS-` | 263 / 680 B | **38.7%** | 5 / 8 | 23 / 4 | `CDXUTPictureButton`, `CDXUT3StatePictureButton`, `CDXUTScrollBar` |
+| `game/wheel_listener` | `/Oy- /GS-` | 152 / 450 B | **33.8%** | 9 / 13 | 47 / 14 | `combineWheelListener` (MI `0x7c`B + 3 adjustor thunks), `EXE_VEHICLE_WHEEL_PARAMS` (`0x134`B), `VEHICLE_WHEEL_PARAMS` (`0x188`B) |
+| `game/havok_math_helpers` | default | 875 / 1,633 B | **53.6%** | 13 / 23 | 18 / 7 | Non-vtable `0x100b..0x100c`: `zlib_init_block` (117B), `zlib_bi_reverse` (23B), `utf32_to_utf8_len` (67B), `utf16le/be_to_utf8_len` (**MATCH** Wave 8, §5.7), `emit_rel_jmp`, 5 vtable inits, solver helpers (`clamp_solver_material`, `solve_friction_clamp` **MATCH**); remaining `fill_*` are `ret` vs `ret 4` LTCG-blocked |
+| `game/wave7_a` | `/GS-` | 878 / 878 B | **100.0%** | 12 / 12 | 19 / 4 | `0x1000..0x1001` leaves: RB rotates/`dec`/`inc` (nodes `+0x0F/+0x11/+0x1D`), `set_two_fields`, `WaveException` copy ctor, `debug_output` |
+| `game/wave7_b` | default | 809 / 809 B | **100.0%** | 12 / 12 | 39 / 8 | `0x1003..0x1005` leaves: RB Node11/15 pair, `@FUN_*` fastcall leaves, `DeletingDtor` |
+| `game/wave7_c` | `/GS-`, `/Oy-` pragma (`0x100a`) | 960 / 960 B | **100.0%** | 15 / 15 | 49 / 22 | `0x1006`+`0x100a` leaves/helpers: RB Node45 pair, `CreateEventW` wrapper, stdcall shim; `0x1006b740` and `0x100a9c90` **MATCH** Wave 8 (non-CSE views, §5.7) |
+| `game/wave8_a` | `/GS-` | 320 / 320 B | **100.0%** | 6 / 6 | 21 / 3 | `0x1007..0x1009` leaves/helpers: 3 RB `inc` iterators (88B, tsv 87), 3 non-leaf helpers; other leaves in range are LTCG custom-reg blocked |
+| `game/wave8_b` | `/Oy-` | 189 / 189 B | **100.0%** | 10 / 10 | 14 / 3 | `0x100b..0x100c`: stdcall `E_NOTIMPL` stubs, zlib init/malloc/free thunks, CRT commit helper; `__SEH_epilog4` documented blocked (fs:[0] asm) |
+| `game/wave8_c` | `no_sse2`, `/Oy- /GS-` | 193 / 247 B | **78.1%** | 14 / 15 | 1 / 1 | `0x100d..0x100e`: 13 `Unwind@` guard stubs + global store (**MATCH**, §5.7); `0x100d4770` 94.8% (caller-clean `ret` epilogue); 2 `CDXUTListBox` helpers LTCG-blocked |
+| `game/wave8_d` | default | 585 / 585 B | **100.0%** | 18 / 18 | 4 / 4 | `0x100f` `.text` tail: 8 `Unwind@` stubs, global pair/block copies, bitfield clear |
+| `game/wave9_a` | `/GS-` | 16 / 78 B | **20.5%** | 2 / 4 | 10 / 0 | `DIALOG_CONTROLS`/`DIALOG_SETTINGS` adjustor thunks **MATCH**; deleting dtors 91.7% (LTCG stack-`this`); 5 large methods blocked (`0x100dbff0`, `0x100e0c00`, `0x1005e1a0` custom cc) |
+| `game/wave9_b` | `no_sse2`, `/Oy- /GS-` | 451 / 896 B | **50.3%** | 1 / 2 | 28 / 1 | `CDXUTComboBox::HandleKeyboard` **MATCH** (451 B section incl. switch tables, §5.7); `CDXUTComboBox::OnHotkey` 84.6%; 5 blocked (DXUT custom-cc callees) |
+| `game/wave9_c` | `no_sse2`, `/Oy- /GS-` | 0 / 652 B | 0.0% | 0 / 2 | 12 / 1 | `CDXUTListBox::HandleKeyboard` 48.9%, `CDXUTControl::Refresh` 74.2%; `ListBox::Render`/`HandleMouse`, `STAR_CONTROL::Render` blocked |
+| `game/wave9_d` | `/GS-`, `/EHa` | 16 / 261 B | **6.1%** | 2 / 3 | 7 / 2 | `DIALOG_PLAY` adjustor thunks **MATCH**; `ServerResponded` 97.3%; 4 blocked (`0x100dbff0` EAX-this/EDI/ret 4) |
+| `game/wave9_e` | `/GS-` | 0 / 1,004 B | 0.0% | 0 / 1 | 17 / 0 | `DIALOG_LOAD_AREA::OnConfirm` 52.4%; `OnSelectionChanged` + `contactPointCallback` blocked (hidden wstring ESI return, XMM/EDI custom inputs) |
+| `exe/exe_a` | `no_sse2`, `/fp:precise` | 3,316 / 3,475 B | **95.4%** | 144 / 147 | 118 / 15 | `0x0040..0x0041`: RB rotates, x87 Vec4 ops, magic-division accessors, quaternion init, hk vtable stores, 21 span accessors |
+| `exe/exe_b` | `no_sse2`, `/fp:precise` | 1,795 / 1,795 B | **100.0%** | 53 / 53 | 55 / 5 | `0x0042..0x0043`: 14 RB rotates, container accessors, magic-div counters, x87 `set_scale` (double divisor) |
+| `exe/exe_c` | `no_sse2`, `/fp:precise` | 1,873 / 2,011 B | **93.1%** | 48 / 51 | 89 / 6 | `0x0044..0x0045`: 16 RB rotates, guarded counters, s64 setters, bitfield clears, vtable inits |
+| `exe/exe_d` | `no_sse2`, no `/fp:fast` | 2,170 / 2,500 B | **86.8%** | 57 / 61 | 34 / 6 | `0x0046..0x0047`: 16 RB rotates, x87 Vec4 math (`add/sub/msub/fma/cross`), magic-div family, span shifts |
+| `exe/exe_e` | default | 1,032 / 1,032 B | **100.0%** | 33 / 33 | 46 / 0 | `0x0048..0x0049`: magic-div `GetCount` family, intrusive-list splices, guarded globals with RELOC pins |
+| `exe/exe_f` | `no_sse2`, `/fp:precise` | 1,445 / 1,858 B | **77.8%** | 58 / 60 | 44 / 11 | `0x004a..0x004b`: fastcall leaves, pool count getters, RB rotates, thiscall setters/inits |
+| `game/dxut_medium` | `no_sse2`, `/Oy- /GS-` | 0 / 1,981 B | 0.0% | 0 / 8 | 1 / 1 | Medium DXUT render/input (57.9–98.6% fuzzy; `CheckBox::HandleMouse` 98.6%, `Button::HandleMouse` 97.6%; Wave 7: all 8 verified LTCG custom-cc blocked — see header note in `dxut_medium.cpp`) |
+| `game/ui_medium` | `/GS-` | 101 / 1,282 B | **7.9%** | 1 / 7 | 36 / 7 | Medium dialog `MsgProc`/updates; `ModPickerUpdate::updateButtons` **MATCH** (101B, `ret 4` signature), `VehiclePreviewAnimatedLayout::UpdateRects` 96.2% (register coloring only); rest LTCG custom-cc-blocked |
+| `game/gameplay_medium` | default | 53 / 1,104 B | **4.8%** | 1 / 8 | 39 / 9 | `hkMotorReferencedObject` deleting dtor **MATCH** (53B, `/Oy-` before include, §5.7); 4 `hkp*ConstraintMotor::clone` (70.2–93.5%), `drawPreview` 82.3%, `OnReceive` 67.5%, `CanReceive` 71.5% |
+
+### Known Exceptions & Verified `functions.tsv` Truncations
+
+- **1 expected duplicate VA (`/OPT:ICF` fold):** `0x100b8a40` (3 B `ret 4`) shared by `game/dxut_control` (`CDXUTControl::Render`) and `game/wheel_listener` (`hkpContactListener::collisionAddedCallback`). Zero accidental duplicates anywhere else.
+- **16 verified `functions.tsv` size truncations** (explicit `size=` overrides in `.cpp`, confirmed via `llvm-objdump` / `tools/decomp_inspect.py` before `int3` padding):
+  - `0x10010bf0` (`DIALOG_ACHIEVEMENT_ENTRY::UpdateRects`): real **116 B** (`functions.tsv` says `113`)
+  - RB-tree `dec` iterators (7 sites: `0x1007c430`, `0x10081580`, `0x1008dce0`, `0x100094c0`, `0x10009530`, `0x1004be10`, `0x100624d0`): real **106 B** (`functions.tsv` says `104`)
+  - RB-tree `inc` iterators `0x100095a0`, `0x10009620`, `0x10081700`, `0x1008daf0`, `0x1008db50` and fastcall leaves `0x10061670`, `0x100650d0`, `0x1004b9c0`: real **88 B** (`functions.tsv` says `87`)
+
+---
+
+## 7. Quality Rules & Conventions
+
+When adding or editing units in `decomp/`:
+
+1. **Pure clean C++ only:** Zero `__asm`/`_asm`, `__declspec(naked)`, `__emit`, `__declspec(allocate)`, hardcoded code byte arrays, `volatile` scheduling hacks, or fake stubs.
+2. **Real ABIs only:** Only annotate functions matching standard C++ calling conventions (`__cdecl`, `__stdcall`, `__thiscall`, `__fastcall`). Skip LTCG custom-reg (`eax`/`esi`/`edi`/`ebx` input) functions in single-TU `.obj` mode unless documenting them as evidence.
+3. **Deduplicate VAs:** Before adding a `// FUNCTION: Game.dll 0x...`, verify no other `.cpp` under `decomp/src/` already owns that VA.
+4. **Assert layouts:** Add `DECOMP_OFFSET_ASSERT` and `DECOMP_SIZE_ASSERT` for every new/updated struct or class field verified from disassembly.
+5. **Isolate new units:** Add new translation units via `decomp/units.d/<name>.json` rather than editing `decomp/units.json`.
+6. **Verify before committing:** Run `python3 tools/decomp_build.py` (must succeed cleanly with `msvc9`, zero warnings, and zero unexpected duplicate VAs).
+7. **Git note:** This workspace is not currently a git repo; `/decomp/build/` is already listed in `.gitignore`.
+
+---
+
+## 8. Suggested Next Steps (Wave 8+)
+
+1. **Remaining clean non-vtable leaves** (use `tools/find_abi_leaves.py`; re-scanned after Wave 8, 8–260 B):
+   - `0x10070000..0x1009ffff`: 8 leaves, 672 B — all documented LTCG custom-reg / mixed-ABI in `wave8_a.cpp`
+   - `0x100b0000..0x100cffff`: 10 leaves, 823 B — all documented LTCG custom-reg in `wave8_b.cpp`/`wave8_c.cpp`
+   - `0x100d0000..0x100effff`: 2 leaves, 110 B — `0x100d4770` is annotated at 94.8% (caller-clean `ret` epilogue, blocked); the other is LTCG
+   - `0x100f0000..0x100fffff`: **0 leaves** (Wave 8 exhausted the range at 100%)
+   - `0x1000..0x1006`, `0x100a`, `0x100f` are exhausted; every remaining scanner leaf outside these is documented LTCG-blocked in its owning `.cpp`.
+   - Closest remaining non-MATCH in owned units: `0x100d4770` (94.8%, epilogue convention), `0x100ba230 Velocity::clone` (93.5%, block ordering), `VehiclePreviewAnimatedLayout::UpdateRects` (96.2%, register coloring).
+2. **Large vtable methods (Wave 9: mostly LTCG-blocked):** the 1–3 KB `DIALOG_*`/`CDXUT*`/`STAR_CONTROL`/`contactPointCallback` bodies are saturated with LTCG custom-convention callees (`0x100dbff0` EAX-this/EDI/`ret 4`, `0x100e0c00`, `0x100daac0` ESI/EAX, hidden `std::wstring` ESI returns). Wave 9 salvaged the small methods (thunks, `HandleKeyboard` 451 B MATCH, one 97.3%) and documented every blocker with instruction + callee VA in `wave9_a..e.cpp`. Remaining realistic non-LTCG targets are near-matches with register-coloring or scheduling residue only (`0x100d4770` 94.8%, `Velocity::clone` 93.5%, `VehiclePreviewAnimatedLayout::UpdateRects` 96.2%, `ServerResponded` 97.3%).
+3. **Whole-program `/GL` + `link.exe /LTCG` pipeline (probed in Wave 9, not adopted):** `tools/ltcg_probe.py` builds linked `/GL`+`/LTCG` chunks and diffs them against `Game.dll` (`decomp/build/ltcg_probe/REPORT.md`). Findings: LTCG does rewrite conventions, and with `__cdecl` bodies it turned `wave8_c 0x100d4770` into a byte-exact MATCH (`fill_48`/`fill_24` reached 99.8%/99.7% vs 97.4%/96.5% single-TU); but it never converts callee-clean to caller-clean, `copy_backward_u32` is not LTCG-blocked at all (wrong loop shape), and matching becomes non-hermetic. Recommendation: keep single-TU matching as default; use the probe to justify declaration fixes (`ret` vs `ret 4`) and explain residual LTCG diffs. The remaining LTCG-blocked residue in `dxut_medium`, `fill_*`, `wave9_*` etc. is documented per-site.
+4. **`SpinTires.exe` (active since Wave 10):** six units cover `0x0040..0x004b` (393/405 MATCH, 11,631 B). Continue with new disjoint 128 KB ranges (`0x004c0000+`) using the same per-unit recipe: new `decomp/{include/exe,src/exe}/exe_<x>` files + `units.d/exe_<x>.json`, `base_flags` with `/fp:precise`, no `/arch:SSE2` in x87 ranges, explicit `// RELOC:` pins for data references, and VA dedup by grep. The exe is 68,355 functions / 7.7 MB, so breadth-first continuation is the highest-yield frontier.

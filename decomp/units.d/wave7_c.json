@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/wave7_c",
+      "module": "Game.dll",
+      "source": "src/game/wave7_c.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

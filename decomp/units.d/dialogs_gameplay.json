@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/dialogs_gameplay",
+      "module": "Game.dll",
+      "source": "src/game/dialogs_gameplay.cpp",
+      "complete": false
+    }
+  ]
+}

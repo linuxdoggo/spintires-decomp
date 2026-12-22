@@ -1,0 +1,29 @@
+{
+  "units": [
+    {
+      "name": "game/wave9_d",
+      "module": "Game.dll",
+      "source": "src/game/wave9_d.cpp",
+      "complete": false,
+      "base_flags": {
+        "msvc9": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Oi",
+          "/Gy",
+          "/GR",
+          "/MD",
+          "/arch:SSE2",
+          "/fp:fast",
+          "/EHa"
+        ]
+      },
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

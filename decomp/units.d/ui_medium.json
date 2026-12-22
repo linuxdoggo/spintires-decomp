@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/ui_medium",
+      "module": "Game.dll",
+      "source": "src/game/ui_medium.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

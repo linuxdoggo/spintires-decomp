@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/game_controls",
+      "module": "Game.dll",
+      "source": "src/game/game_controls.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

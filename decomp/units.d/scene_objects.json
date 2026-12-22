@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/scene_objects",
+      "module": "Game.dll",
+      "source": "src/game/scene_objects.cpp",
+      "complete": false
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "$schema": "https://raw.githubusercontent.com/encounter/objdiff/main/config.schema.json",
+  "min_version": "2.0.0",
+  "custom_make": "python3",
+  "custom_args": [
+    "/home/riley/Documents/Spintires SlopComp/tools/decomp_build.py",
+    "--no-report"
+  ],
+  "build_target": false,
+  "build_base": true,
+  "watch_patterns": [
+    "src/**/*.cpp",
+    "include/**/*.h",
+    "units.json",
+    "units.d/*.json"
+  ],
+  "units": [
+    {
+      "name": "game/dxut_control",
+      "target_path": "build/target/game/dxut_control.obj",
+      "base_path": "build/base/game/dxut_control.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_control.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/collision",
+      "target_path": "build/target/game/collision.obj",
+      "base_path": "build/base/game/collision.obj",
+      "metadata": {
+        "source_path": "src/game/collision.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dialogs_gameplay",
+      "target_path": "build/target/game/dialogs_gameplay.obj",
+      "base_path": "build/base/game/dialogs_gameplay.obj",
+      "metadata": {
+        "source_path": "src/game/dialogs_gameplay.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dialogs_menu",
+      "target_path": "build/target/game/dialogs_menu.obj",
+      "base_path": "build/base/game/dialogs_menu.obj",
+      "metadata": {
+        "source_path": "src/game/dialogs_menu.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dxut_controls_ext",
+      "target_path": "build/target/game/dxut_controls_ext.obj",
+      "base_path": "build/base/game/dxut_controls_ext.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_controls_ext.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dxut_helpers",
+      "target_path": "build/target/game/dxut_helpers.obj",
+      "base_path": "build/base/game/dxut_helpers.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_helpers.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dxut_lists",
+      "target_path": "build/target/game/dxut_lists.obj",
+      "base_path": "build/base/game/dxut_lists.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_lists.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dxut_medium",
+      "target_path": "build/target/game/dxut_medium.obj",
+      "base_path": "build/base/game/dxut_medium.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_medium.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/dxut_widgets",
+      "target_path": "build/target/game/dxut_widgets.obj",
+      "base_path": "build/base/game/dxut_widgets.obj",
+      "metadata": {
+        "source_path": "src/game/dxut_widgets.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_a",
+      "target_path": "build/target/exe/exe_a.obj",
+      "base_path": "build/base/exe/exe_a.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_b",
+      "target_path": "build/target/exe/exe_b.obj",
+      "base_path": "build/base/exe/exe_b.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_c",
+      "target_path": "build/target/exe/exe_c.obj",
+      "base_path": "build/base/exe/exe_c.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_d",
+      "target_path": "build/target/exe/exe_d.obj",
+      "base_path": "build/base/exe/exe_d.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_d.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_e",
+      "target_path": "build/target/exe/exe_e.obj",
+      "base_path": "build/base/exe/exe_e.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_e.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_f",
+      "target_path": "build/target/exe/exe_f.obj",
+      "base_path": "build/base/exe/exe_f.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_f.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_g",
+      "target_path": "build/target/exe/exe_g.obj",
+      "base_path": "build/base/exe/exe_g.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_g.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_h",
+      "target_path": "build/target/exe/exe_h.obj",
+      "base_path": "build/base/exe/exe_h.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_h.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_i",
+      "target_path": "build/target/exe/exe_i.obj",
+      "base_path": "build/base/exe/exe_i.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_i.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_j",
+      "target_path": "build/target/exe/exe_j.obj",
+      "base_path": "build/base/exe/exe_j.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_j.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_k",
+      "target_path": "build/target/exe/exe_k.obj",
+      "base_path": "build/base/exe/exe_k.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_k.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_l",
+      "target_path": "build/target/exe/exe_l.obj",
+      "base_path": "build/base/exe/exe_l.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_l.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/game_controls",
+      "target_path": "build/target/game/game_controls.obj",
+      "base_path": "build/base/game/game_controls.obj",
+      "metadata": {
+        "source_path": "src/game/game_controls.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/game_helpers",
+      "target_path": "build/target/game/game_helpers.obj",
+      "base_path": "build/base/game/game_helpers.obj",
+      "metadata": {
+        "source_path": "src/game/game_helpers.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/gameplay_medium",
+      "target_path": "build/target/game/gameplay_medium.obj",
+      "base_path": "build/base/game/gameplay_medium.obj",
+      "metadata": {
+        "source_path": "src/game/gameplay_medium.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/havok_math_helpers",
+      "target_path": "build/target/game/havok_math_helpers.obj",
+      "base_path": "build/base/game/havok_math_helpers.obj",
+      "metadata": {
+        "source_path": "src/game/havok_math_helpers.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/scene_objects",
+      "target_path": "build/target/game/scene_objects.obj",
+      "base_path": "build/base/game/scene_objects.obj",
+      "metadata": {
+        "source_path": "src/game/scene_objects.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/ui_medium",
+      "target_path": "build/target/game/ui_medium.obj",
+      "base_path": "build/base/game/ui_medium.obj",
+      "metadata": {
+        "source_path": "src/game/ui_medium.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave7_a",
+      "target_path": "build/target/game/wave7_a.obj",
+      "base_path": "build/base/game/wave7_a.obj",
+      "metadata": {
+        "source_path": "src/game/wave7_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave7_b",
+      "target_path": "build/target/game/wave7_b.obj",
+      "base_path": "build/base/game/wave7_b.obj",
+      "metadata": {
+        "source_path": "src/game/wave7_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave7_c",
+      "target_path": "build/target/game/wave7_c.obj",
+      "base_path": "build/base/game/wave7_c.obj",
+      "metadata": {
+        "source_path": "src/game/wave7_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave8_a",
+      "target_path": "build/target/game/wave8_a.obj",
+      "base_path": "build/base/game/wave8_a.obj",
+      "metadata": {
+        "source_path": "src/game/wave8_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave8_b",
+      "target_path": "build/target/game/wave8_b.obj",
+      "base_path": "build/base/game/wave8_b.obj",
+      "metadata": {
+        "source_path": "src/game/wave8_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave8_c",
+      "target_path": "build/target/game/wave8_c.obj",
+      "base_path": "build/base/game/wave8_c.obj",
+      "metadata": {
+        "source_path": "src/game/wave8_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave8_d",
+      "target_path": "build/target/game/wave8_d.obj",
+      "base_path": "build/base/game/wave8_d.obj",
+      "metadata": {
+        "source_path": "src/game/wave8_d.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave9_a",
+      "target_path": "build/target/game/wave9_a.obj",
+      "base_path": "build/base/game/wave9_a.obj",
+      "metadata": {
+        "source_path": "src/game/wave9_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave9_b",
+      "target_path": "build/target/game/wave9_b.obj",
+      "base_path": "build/base/game/wave9_b.obj",
+      "metadata": {
+        "source_path": "src/game/wave9_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave9_c",
+      "target_path": "build/target/game/wave9_c.obj",
+      "base_path": "build/base/game/wave9_c.obj",
+      "metadata": {
+        "source_path": "src/game/wave9_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave9_d",
+      "target_path": "build/target/game/wave9_d.obj",
+      "base_path": "build/base/game/wave9_d.obj",
+      "metadata": {
+        "source_path": "src/game/wave9_d.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave9_e",
+      "target_path": "build/target/game/wave9_e.obj",
+      "base_path": "build/base/game/wave9_e.obj",
+      "metadata": {
+        "source_path": "src/game/wave9_e.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wheel_listener",
+      "target_path": "build/target/game/wheel_listener.obj",
+      "base_path": "build/base/game/wheel_listener.obj",
+      "metadata": {
+        "source_path": "src/game/wheel_listener.cpp",
+        "complete": false
+      }
+    }
+  ]
+}

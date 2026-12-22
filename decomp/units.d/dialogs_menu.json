@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/dialogs_menu",
+      "module": "Game.dll",
+      "source": "src/game/dialogs_menu.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}
