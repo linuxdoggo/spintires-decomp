@@ -331,11 +331,65 @@
       }
     },
     {
+      "name": "exe/exe_az",
+      "target_path": "build/target/exe/exe_az.obj",
+      "base_path": "build/base/exe/exe_az.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_az.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "exe/exe_b",
       "target_path": "build/target/exe/exe_b.obj",
       "base_path": "build/base/exe/exe_b.obj",
       "metadata": {
         "source_path": "src/exe/exe_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_ba",
+      "target_path": "build/target/exe/exe_ba.obj",
+      "base_path": "build/base/exe/exe_ba.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_ba.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_bb",
+      "target_path": "build/target/exe/exe_bb.obj",
+      "base_path": "build/base/exe/exe_bb.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_bb.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_bc",
+      "target_path": "build/target/exe/exe_bc.obj",
+      "base_path": "build/base/exe/exe_bc.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_bc.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_bd",
+      "target_path": "build/target/exe/exe_bd.obj",
+      "base_path": "build/base/exe/exe_bd.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_bd.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_be",
+      "target_path": "build/target/exe/exe_be.obj",
+      "base_path": "build/base/exe/exe_be.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_be.cpp",
         "complete": false
       }
     },
