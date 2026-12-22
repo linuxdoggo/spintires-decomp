@@ -206,7 +206,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 - **Unique (`SpinTires.exe`):** **`8,499 / 9,107` functions MATCH, `173,905 / 205,557 B` (`84.6%`)**, 0 duplicate VAs
   - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `173,905 / 7,704,027 B` (`2.257%`) exact, `8,499 / 68,355` functions (`12.43%`)
   - vs PE `.text` `VirtualSize` (8,298,496 B): `173,905 / 8,298,496 B` (`2.096%`) exact
-- **Layout assertions across 92 headers (excl. `decomp_macros.h`):** **6,600 `DECOMP_OFFSET_ASSERT`**, **418 `DECOMP_SIZE_ASSERT`**
+- **Layout assertions across 92 headers (excl. `decomp_macros.h`):** **6,659 `DECOMP_OFFSET_ASSERT`**, **427 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
