@@ -259,6 +259,60 @@
       }
     },
     {
+      "name": "exe/exe_s",
+      "target_path": "build/target/exe/exe_s.obj",
+      "base_path": "build/base/exe/exe_s.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_s.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_t",
+      "target_path": "build/target/exe/exe_t.obj",
+      "base_path": "build/base/exe/exe_t.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_t.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_u",
+      "target_path": "build/target/exe/exe_u.obj",
+      "base_path": "build/base/exe/exe_u.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_u.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_v",
+      "target_path": "build/target/exe/exe_v.obj",
+      "base_path": "build/base/exe/exe_v.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_v.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_w",
+      "target_path": "build/target/exe/exe_w.obj",
+      "base_path": "build/base/exe/exe_w.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_w.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_x",
+      "target_path": "build/target/exe/exe_x.obj",
+      "base_path": "build/base/exe/exe_x.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_x.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/game_controls",
       "target_path": "build/target/game/game_controls.obj",
       "base_path": "build/base/game/game_controls.obj",

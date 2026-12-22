@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 12** (audited; 6 more **`SpinTires.exe`** units covering `0x0058..0x0063`). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
+> Last updated after **Wave 13** (audited; 6 more **`SpinTires.exe`** units covering `0x0064..0x006f`). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
 
 This repository focuses on one effort:
 
@@ -157,7 +157,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 12 — Audited)
+## 6. Current Status (After Wave 13 — Audited)
 
 ### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
 
@@ -175,19 +175,20 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | **W10** | **`SpinTires.exe` bootstrap (`0x0040..0x004b`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W11** | **`SpinTires.exe` breadth (`0x004c..0x0057`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W12** | **`SpinTires.exe` breadth (`0x0058..0x0063`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W13** | **`SpinTires.exe` breadth (`0x0064..0x006f`, 6 units; Game.dll unchanged)** | **256 / 351** | **11,690 B** | **23,142 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 46 units):** `2,365 / 2,590` functions MATCH, `60,986 / 78,914 B` (`77.3%`)
+- **Raw (all 52 units):** `3,603 / 3,949` functions MATCH, `79,961 / 102,464 B` (`78.0%`)
 - **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,142 B` (`50.5%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
     - Exact 100.0% match: **`11,690 / 944,552 B` (`1.238%`)**, **`256 / 5,925` functions (`4.32%`)**
     - Reconstructed (exact + near-match): **`23,142 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
   - vs PE `.text` `VirtualSize` (984,743 B): `11,690 / 984,743 B` (`1.187%`) exact
-- **Unique (`SpinTires.exe`):** **`2,108 / 2,238` functions MATCH, `49,293 / 55,769 B` (`88.4%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `49,293 / 7,704,027 B` (`0.640%`) exact, `2,108 / 68,355` functions (`3.08%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `49,293 / 8,298,496 B` (`0.594%`) exact
-- **Layout assertions across 46 headers (excl. `decomp_macros.h`):** **2,522 `DECOMP_OFFSET_ASSERT`**, **254 `DECOMP_SIZE_ASSERT`**
+- **Unique (`SpinTires.exe`):** **`3,346 / 3,597` functions MATCH, `68,268 / 79,319 B` (`86.1%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `68,268 / 7,704,027 B` (`0.886%`) exact, `3,346 / 68,355` functions (`4.90%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `68,268 / 8,298,496 B` (`0.823%`) exact
+- **Layout assertions across 52 headers (excl. `decomp_macros.h`):** **3,334 `DECOMP_OFFSET_ASSERT`**, **288 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -236,6 +237,12 @@ These findings are empirically verified against `Spintires/Game.dll`:
 | `exe/exe_p` | `no_sse2`, `/fp:precise` | 2,139 / 3,050 B | **70.1%** | 81 / 93 | 169 / 0 | `0x005e..0x005f`: LCG steps, SSO ctors, x87 vector helpers, 16-byte block copies, `RangeInit` clones; `FUCOMI`/`FCMOV` selects blocked |
 | `exe/exe_q` | `no_sse2`, `/fp:precise` | 4,399 / 5,256 B | **83.7%** | 245 / 269 | 378 / 0 | `0x0060..0x0061`: tagged triples, 30+ element accessors, erase-at-index, hash selectors, static-init guards, bulk copy/fill |
 | `exe/exe_r` | `no_sse2`, `/fp:precise` | 1,751 / 2,727 B | **64.2%** | 60 / 82 | 188 / 5 | `0x0062..0x0063`: vector helpers over global allocator, intrusive-list `Pop` + refcount release, TLS dispatchers, deleting-dtor shapes |
+| `exe/exe_s` | `no_sse2`, `/fp:precise` | 4,207 / 4,668 B | **90.1%** | 238 / 252 | 448 / 0 | `0x0064..0x0065`: float/word setters, `PushBack`, table getters, 16-byte copies; 2 functions mis-paired by duplicate `.text` names (base bytes identical) |
+| `exe/exe_t` | `no_sse2`, `/fp:precise` | 1,890 / 2,880 B | **65.6%** | 92 / 105 | 73 / 19 | `0x0066..0x0067`: float accessors, cache fill/update, chain/node accessors, `MulAdd2`; `fcmov` minimum blocked |
+| `exe/exe_u` | `no_sse2`, `/fp:precise /GS-` | 2,383 / 3,049 B | **78.2%** | 71 / 80 | 118 / 7 | `0x0068..0x0069`: vector destroys/ctors, forwarder wrappers, scalar deleting dtors, polymorphic inheritance chains |
+| `exe/exe_v` | `no_sse2`, `/fp:precise` | 1,462 / 2,131 B | **68.6%** | 84 / 95 | 121 / 1 | `0x006a..0x006b`: matrix ops (99%), vtable inits, tag-word getters/setters, table accessors; 11 `fcmov` selects blocked |
+| `exe/exe_w` | `no_sse2`, `/fp:precise` | 6,580 / 8,036 B | **81.9%** | 539 / 603 | 9 / 3 | `0x006c..0x006d`: dense standard-ABI leaf/template families; recovered from a worker with an empty report (2 unfinished functions dropped) |
+| `exe/exe_x` | `no_sse2`, `/fp:precise` | 2,453 / 2,786 B | **88.0%** | 214 / 224 | 43 / 4 | `0x006e..0x006f`: container/bit-span/field-view families, out-pointer helpers; 14 `fcmov` selects blocked |
 | `game/dxut_medium` | `no_sse2`, `/Oy- /GS-` | 0 / 1,981 B | 0.0% | 0 / 8 | 1 / 1 | Medium DXUT render/input (57.9–98.6% fuzzy; `CheckBox::HandleMouse` 98.6%, `Button::HandleMouse` 97.6%; Wave 7: all 8 verified LTCG custom-cc blocked — see header note in `dxut_medium.cpp`) |
 | `game/ui_medium` | `/GS-` | 101 / 1,282 B | **7.9%** | 1 / 7 | 36 / 7 | Medium dialog `MsgProc`/updates; `ModPickerUpdate::updateButtons` **MATCH** (101B, `ret 4` signature), `VehiclePreviewAnimatedLayout::UpdateRects` 96.2% (register coloring only); rest LTCG custom-cc-blocked |
 | `game/gameplay_medium` | default | 53 / 1,104 B | **4.8%** | 1 / 8 | 39 / 9 | `hkMotorReferencedObject` deleting dtor **MATCH** (53B, `/Oy-` before include, §5.7); 4 `hkp*ConstraintMotor::clone` (70.2–93.5%), `drawPreview` 82.3%, `OnReceive` 67.5%, `CanReceive` 71.5% |
@@ -275,4 +282,4 @@ When adding or editing units in `decomp/`:
    - Closest remaining non-MATCH in owned units: `0x100d4770` (94.8%, epilogue convention), `0x100ba230 Velocity::clone` (93.5%, block ordering), `VehiclePreviewAnimatedLayout::UpdateRects` (96.2%, register coloring).
 2. **Large vtable methods (Wave 9: mostly LTCG-blocked):** the 1–3 KB `DIALOG_*`/`CDXUT*`/`STAR_CONTROL`/`contactPointCallback` bodies are saturated with LTCG custom-convention callees (`0x100dbff0` EAX-this/EDI/`ret 4`, `0x100e0c00`, `0x100daac0` ESI/EAX, hidden `std::wstring` ESI returns). Wave 9 salvaged the small methods (thunks, `HandleKeyboard` 451 B MATCH, one 97.3%) and documented every blocker with instruction + callee VA in `wave9_a..e.cpp`. Remaining realistic non-LTCG targets are near-matches with register-coloring or scheduling residue only (`0x100d4770` 94.8%, `Velocity::clone` 93.5%, `VehiclePreviewAnimatedLayout::UpdateRects` 96.2%, `ServerResponded` 97.3%).
 3. **Whole-program `/GL` + `link.exe /LTCG` pipeline (probed in Wave 9, not adopted):** `tools/ltcg_probe.py` builds linked `/GL`+`/LTCG` chunks and diffs them against `Game.dll` (`decomp/build/ltcg_probe/REPORT.md`). Findings: LTCG does rewrite conventions, and with `__cdecl` bodies it turned `wave8_c 0x100d4770` into a byte-exact MATCH (`fill_48`/`fill_24` reached 99.8%/99.7% vs 97.4%/96.5% single-TU); but it never converts callee-clean to caller-clean, `copy_backward_u32` is not LTCG-blocked at all (wrong loop shape), and matching becomes non-hermetic. Recommendation: keep single-TU matching as default; use the probe to justify declaration fixes (`ret` vs `ret 4`) and explain residual LTCG diffs. The remaining LTCG-blocked residue in `dxut_medium`, `fill_*`, `wave9_*` etc. is documented per-site.
-4. **`SpinTires.exe` (active since Wave 10):** eighteen units cover `0x0040..0x0063` (2,108/2,238 MATCH, 49,293 B). Continue with new disjoint 128 KB ranges (`0x00580000+`) using the same per-unit recipe: new `decomp/{include/exe,src/exe}/exe_<x>` files + `units.d/exe_<x>.json`, `base_flags` with `/fp:precise`, no `/arch:SSE2` in x87 ranges, explicit `// RELOC:` pins for data references, and VA dedup by grep. The exe is 68,355 functions / 7.7 MB, so breadth-first continuation is the highest-yield frontier. Gate every wave with `python3 tools/byte_gate.py` (baseline in `decomp/gate_baseline.json`).
+4. **`SpinTires.exe` (active since Wave 10):** twenty-four units cover `0x0040..0x006f` (3,346/3,597 MATCH, 68,268 B). Continue with new disjoint 128 KB ranges (`0x00580000+`) using the same per-unit recipe: new `decomp/{include/exe,src/exe}/exe_<x>` files + `units.d/exe_<x>.json`, `base_flags` with `/fp:precise`, no `/arch:SSE2` in x87 ranges, explicit `// RELOC:` pins for data references, and VA dedup by grep. The exe is 68,355 functions / 7.7 MB, so breadth-first continuation is the highest-yield frontier. Gate every wave with `python3 tools/byte_gate.py` (baseline in `decomp/gate_baseline.json`).
