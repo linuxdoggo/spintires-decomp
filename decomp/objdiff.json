@@ -448,6 +448,15 @@
       }
     },
     {
+      "name": "exe/exe_bl",
+      "target_path": "build/target/exe/exe_bl.obj",
+      "base_path": "build/base/exe/exe_bl.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_bl.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "exe/exe_c",
       "target_path": "build/target/exe/exe_c.obj",
       "base_path": "build/base/exe/exe_c.obj",

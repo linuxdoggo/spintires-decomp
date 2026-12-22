@@ -45,6 +45,12 @@ combine::DIALOG_PLAY::~DIALOG_PLAY() {
 }
 
 // FUNCTION: Game.dll 0x100285f0 ?ServerResponded@DIALOG_PLAY@combine@@UAEXPAXH@Z size=245
+// 97.3% residual (245B): EH-cleanup schedule swap only. Target 0x100286c0 emits
+//   lea ecx,[esp+0xc] ; mov dword ptr [esp+0x34],-1 ; call ??1basic_string
+// while single-TU emits the state store before the lea:
+//   mov dword ptr [esp+0x34],-1 ; lea ecx,[esp+0xc] ; call ??1basic_string
+// Not source-controllable here: block-scoping the string or reordering the
+// aligned local both change the frame to 0x28/247B (91.2%).
 // RELOC: 0x0f DIR32 __ehhandler$?ServerResponded@DIALOG_PLAY@combine@@UAEXPAXH@Z
 // RELOC: 0x24 DIR32 __imp__SteamMatchmakingServers
 // RELOC: 0x45 DIR32 __imp__SteamUtils
