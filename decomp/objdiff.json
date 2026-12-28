@@ -1042,6 +1042,24 @@
       }
     },
     {
+      "name": "exe/w51_havok59",
+      "target_path": "build/target/exe/w51_havok59.obj",
+      "base_path": "build/base/exe/w51_havok59.obj",
+      "metadata": {
+        "source_path": "src/exe/w51_havok59.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w51_leaves8c",
+      "target_path": "build/target/exe/w51_leaves8c.obj",
+      "base_path": "build/base/exe/w51_leaves8c.obj",
+      "metadata": {
+        "source_path": "src/exe/w51_leaves8c.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/wave37_vtables",
       "target_path": "build/target/game/wave37_vtables.obj",
       "base_path": "build/base/game/wave37_vtables.obj",
