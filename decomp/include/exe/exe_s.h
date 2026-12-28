@@ -1910,4 +1910,2054 @@ struct S654320 {
 DECOMP_OFFSET_ASSERT(S654320, m_vtbl, 0x00);
 DECOMP_OFFSET_ASSERT(S654320, m_w6, 0x06);
 
+// ---------------------------------------------------------------------------
+// Recurring compact shapes (bulk-claimed).
+// ---------------------------------------------------------------------------
+struct S644650 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S644650, m_value, 0x04);
+
+struct S644680 {
+    void F();
+};
+
+struct S6446a0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6446a0, m_value, 0x04);
+
+struct S6446d0 {
+    void F();
+};
+
+struct S6446e0 {
+    void F();
+};
+
+struct S644730 {
+    void F();
+};
+
+struct S646690 {
+    void F();
+};
+
+struct S6466d0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6466d0, m_value, 0x04);
+
+struct S6466f0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6466f0, m_value, 0x04);
+
+struct S646720 {
+    void F();
+};
+
+struct S646740 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S646740, m_value, 0x04);
+
+struct S646770 {
+    void F();
+};
+
+struct S646790 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S646790, m_value, 0x04);
+
+struct S646800 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S646800, m_value, 0x04);
+
+struct S646830 {
+    void F();
+};
+
+struct S646850 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S646850, m_value, 0x04);
+
+struct S646870 {
+    void F();
+};
+
+struct S646880 {
+    void F();
+};
+
+struct S6468a0 {
+    void F();
+};
+
+struct S6468d0 {
+    void F();
+};
+
+struct S6468f0 {
+    void F();
+};
+
+struct S646ae0 {
+    void F();
+};
+
+struct S649d20 {
+    void* Self();
+};
+
+struct S649d50 {
+    void F();
+};
+
+struct S649d70 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S649d70, m_value, 0x04);
+
+struct S649dd0 {
+    void F();
+};
+
+struct S64a1a0 {
+    void* Self();
+};
+
+struct S64a1d0 {
+    void F();
+};
+
+struct S64a1f0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64a1f0, m_value, 0x04);
+
+struct S64aae0 {
+    void F();
+};
+
+struct S64ba70 {
+    u8  m_pad00[0x08];
+    int m_value;    // +0x08
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ba70, m_value, 0x08);
+
+struct S64ba90 {
+    u8  m_pad00[0x50];
+    int m_value;    // +0x50
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ba90, m_value, 0x50);
+
+struct S64bab0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64bab0, m_value, 0x04);
+
+struct S64bb40 {
+    void* Self();
+};
+
+struct S64bb50 {
+    void* Self();
+};
+
+struct S64bb80 {
+    void F();
+};
+
+struct S64bb90 {
+    void F();
+};
+
+struct S64d020 {
+    void* Self();
+};
+
+struct S64d0f0 {
+    void* Self();
+};
+
+struct S64d100 {
+    void* Self();
+};
+
+struct S64df60 {
+    void F();
+};
+
+struct S64df70 {
+    void F();
+};
+
+struct S64fa70 {
+    void F();
+};
+
+struct S64faa0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64faa0, m_value, 0x04);
+
+struct S64faf0 {
+    void F();
+};
+
+struct S64fb70 {
+    void F();
+};
+
+struct S64fef0 {
+    void* Self();
+};
+
+struct S64ff00 {
+    u8  m_pad00[0x70];
+    int m_value;    // +0x70
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ff00, m_value, 0x70);
+
+struct S64ff10 {
+    u8  m_pad00[0x74];
+    int m_value;    // +0x74
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ff10, m_value, 0x74);
+
+struct S64ff60 {
+    u8  m_pad00[0x88];
+    int m_value;    // +0x88
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ff60, m_value, 0x88);
+
+struct S64ff70 {
+    u8  m_pad00[0x84];
+    int m_value;    // +0x84
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ff70, m_value, 0x84);
+
+struct S64ffb0 {
+    u8  m_pad00[0x88];
+    int m_value;    // +0x88
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ffb0, m_value, 0x88);
+
+struct S64ffc0 {
+    u8  m_pad00[0x84];
+    int m_value;    // +0x84
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ffc0, m_value, 0x84);
+
+struct S650010 {
+    u8  m_pad00[0x8c];
+    int m_value;    // +0x8c
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S650010, m_value, 0x8c);
+
+struct S650020 {
+    u8  m_pad00[0x88];
+    int m_value;    // +0x88
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S650020, m_value, 0x88);
+
+struct S6519b0 {
+    void F();
+};
+
+struct S6519d0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6519d0, m_value, 0x04);
+
+struct S651a30 {
+    void F();
+};
+
+struct S651d10 {
+    u8  m_pad00[0x4c];
+    int m_value;    // +0x4c
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S651d10, m_value, 0x4c);
+
+struct S6527a0 {
+    void F();
+};
+
+struct S6527c0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6527c0, m_value, 0x04);
+
+struct S6527e0 {
+    void F();
+};
+
+struct S6527f0 {
+    void F();
+};
+
+struct S652cd0 {
+    void F();
+};
+
+struct S652db0 {
+    void F();
+};
+
+struct S653f00 {
+    u8  m_pad00[0x08];
+    int m_value;    // +0x08
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S653f00, m_value, 0x08);
+
+struct S653f70 {
+    void F();
+};
+
+struct S653f90 {
+    u8  m_pad00[0x68];
+    int m_value;    // +0x68
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S653f90, m_value, 0x68);
+
+struct S653fa0 {
+    u8  m_pad00[0x64];
+    int m_value;    // +0x64
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S653fa0, m_value, 0x64);
+
+struct S653fb0 {
+    u8  m_pad00[0x60];
+    int m_value;    // +0x60
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S653fb0, m_value, 0x60);
+
+struct S654fb0 {
+    u8  m_pad00[0x9c];
+    int m_value;    // +0x9c
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S654fb0, m_value, 0x9c);
+
+struct S6556a0 {
+    u8  m_pad00[0x80];
+    int m_value;    // +0x80
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6556a0, m_value, 0x80);
+
+struct S658d80 {
+    void F();
+};
+
+struct S659060 {
+    void* Self();
+};
+
+struct S6590e0 {
+    void F();
+};
+
+struct S659100 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S659100, m_value, 0x04);
+
+struct S659130 {
+    void F();
+};
+
+struct S659160 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S659160, m_value, 0x04);
+
+struct S659190 {
+    void F();
+};
+
+struct S6591c0 {
+    void F();
+};
+
+struct S6591f0 {
+    void F();
+};
+
+struct S659220 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S659220, m_value, 0x04);
+
+struct S659270 {
+    void F();
+};
+
+struct S659290 {
+    void F();
+};
+
+struct S6592b0 {
+    void F();
+};
+
+struct S6592c0 {
+    void F();
+};
+
+struct S6592d0 {
+    void F();
+};
+
+struct S6592e0 {
+    void F();
+};
+
+struct S6592f0 {
+    void F();
+};
+
+struct S65f8a0 {
+    u8  m_pad00[0x30];
+    int m_value;    // +0x30
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f8a0, m_value, 0x30);
+
+struct S65f8b0 {
+    u8  m_pad00[0x30];
+    int m_value;    // +0x30
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f8b0, m_value, 0x30);
+
+struct S65f910 {
+    void F();
+};
+
+struct S65f920 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f920, m_value, 0x04);
+
+struct S65f960 {
+    void F();
+};
+
+struct S65f990 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f990, m_value, 0x04);
+
+struct S65fa10 {
+    void F();
+};
+
+struct S65fa30 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fa30, m_value, 0x04);
+
+struct S65fa70 {
+    void F();
+};
+
+struct S65fa90 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fa90, m_value, 0x04);
+
+struct S65faf0 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65faf0, m_value, 0x04);
+
+struct S65fba0 {
+    void* Self();
+};
+
+struct S65fd30 {
+    void F();
+};
+
+struct S65fd60 {
+    u8  m_pad00[0x04];
+    int m_value;    // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fd60, m_value, 0x04);
+
+struct S65fd90 {
+    void F();
+};
+
+struct S65fde0 {
+    void F();
+};
+
+struct S65fe70 {
+    void F();
+};
+
+struct S65fec0 {
+    void F();
+};
+
+struct S65ff00 {
+    void F();
+};
+
+struct S65ff30 {
+    void F();
+};
+
+struct S65ff80 {
+    void* Self();
+};
+
+struct S65ff90 {
+    void* Self();
+};
+
+struct S65ffa0 {
+    void* Self();
+};
+
+struct S65ffd0 {
+    void F();
+};
+
+struct S65ffe0 {
+    void F();
+};
+
+// ---------------------------------------------------------------------------
+// Global-pointer getters and tail-call forwarders.
+// ---------------------------------------------------------------------------
+struct S646660 {
+    int* Get();
+};
+
+struct S64b530 {
+    int* Get();
+};
+
+struct S651140 {
+    int* Get();
+};
+
+struct S6515a0 {
+    int* Get();
+};
+
+struct S651c70 {
+    int* Get();
+};
+
+struct S652c00 {
+    int* Get();
+};
+
+struct S653b20 {
+    int* Get();
+};
+
+struct S653e30 {
+    int* Get();
+};
+
+struct S6590b0 {
+    int* Get();
+};
+
+struct S64a240 {
+    void F();
+};
+
+struct S64ab60 {
+    void F();
+};
+
+struct S64b610 {
+    void F();
+};
+
+struct S64b620 {
+    void F();
+};
+
+struct S64bad0 {
+    void F();
+};
+
+struct S64fa40 {
+    void F();
+};
+
+struct S652750 {
+    void F();
+};
+
+struct S654ec0 {
+    void F();
+};
+
+struct S6555c0 {
+    void F();
+};
+
+struct S655d40 {
+    void F();
+};
+
+struct S656ad0 {
+    void F();
+};
+
+struct S657470 {
+    void F();
+};
+
+struct S657fc0 {
+    void F();
+};
+
+struct S658150 {
+    void F();
+};
+
+struct S6582c0 {
+    void F();
+};
+
+struct S658d00 {
+    void F();
+};
+
+struct S658fe0 {
+    void F();
+};
+
+// TLS-dispatch template: read the thread-local block, then call the second
+// virtual slot on its +0x2c owner with (arg->word4, arg).
+struct S_Arg {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+};
+DECOMP_OFFSET_ASSERT(S_Arg, m_w4, 0x04);
+
+struct S_Ret {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+};
+DECOMP_OFFSET_ASSERT(S_Ret, m_w4, 0x04);
+
+struct S_VtblOwner {
+    virtual void Slot0();
+    virtual S_Ret* Slot1(void* p);
+    virtual void Slot2(S_Arg* b, int a);
+};
+
+struct S647660 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S647660* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S647660, m_w4, 0x04);
+
+struct S_Alloc {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void Free(void* p, int size);
+};
+
+struct S644fd0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S644fd0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S644fd0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S644fd0, m_cap, 0x08);
+
+struct S644790 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S644de0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S644de0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S644de0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S644de0, m_cap, 0x08);
+
+struct S644d80 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void PushBack(S_Alloc* alloc, const int* v);
+};
+DECOMP_OFFSET_ASSERT(S644d80, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S644d80, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S644d80, m_cap, 0x08);
+
+struct S_Header {
+    void* m_owner;  // +0x00 (located 8 bytes before the secondary this)
+};
+
+struct S653bb0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void M();
+    void F();
+};
+
+struct S64b550 {
+    void F();
+};
+
+struct S_TlsBlock {
+    u8          m_pad00[0x2c];
+    S_VtblOwner* m_owner;   // +0x2c
+};
+DECOMP_OFFSET_ASSERT(S_TlsBlock, m_owner, 0x2c);
+
+void __cdecl F_641e30(S_Arg* arg);
+void __cdecl F_646c30(void* p);
+
+void __cdecl F_0064a130(S_Arg* arg);
+void __cdecl F_0064aa00(S_Arg* arg);
+void __cdecl F_0064b450(S_Arg* arg);
+void __cdecl F_0064b560(S_Arg* arg);
+void __cdecl F_0064dd10(S_Arg* arg);
+void __cdecl F_0064fe80(S_Arg* arg);
+void __cdecl F_006506b0(S_Arg* arg);
+void __cdecl F_006513f0(S_Arg* arg);
+void __cdecl F_00651600(S_Arg* arg);
+void __cdecl F_00651c90(S_Arg* arg);
+void __cdecl F_00652c20(S_Arg* arg);
+void __cdecl F_00653b40(S_Arg* arg);
+void __cdecl F_00653e90(S_Arg* arg);
+void __cdecl F_006542f0(S_Arg* arg);
+void __cdecl F_00654340(S_Arg* arg);
+void __cdecl F_006544f0(S_Arg* arg);
+void __cdecl F_006545a0(S_Arg* arg);
+void __cdecl F_00654ed0(S_Arg* arg);
+void __cdecl F_006555d0(S_Arg* arg);
+void __cdecl F_00655d50(S_Arg* arg);
+void __cdecl F_00656ae0(S_Arg* arg);
+void __cdecl F_00657480(S_Arg* arg);
+void __cdecl F_00657fd0(S_Arg* arg);
+void __cdecl F_00658160(S_Arg* arg);
+void __cdecl F_006582d0(S_Arg* arg);
+void __cdecl F_00658d10(S_Arg* arg);
+void __cdecl F_00658ff0(S_Arg* arg);
+
+void __cdecl F_00646c60(void* p);
+void __cdecl F_00649f40(void* p);
+void __cdecl F_0064a2d0(void* p);
+void __cdecl F_0064b2f0(void* p);
+void __cdecl F_0064b3c0(void* p);
+void __cdecl F_0064b480(void* p);
+void __cdecl F_0064d8a0(void* p);
+void __cdecl F_00651170(void* p);
+void __cdecl F_006511a0(void* p);
+void __cdecl F_006511d0(void* p);
+void __cdecl F_00651200(void* p);
+void __cdecl F_00651230(void* p);
+void __cdecl F_00651260(void* p);
+void __cdecl F_00651290(void* p);
+void __cdecl F_006512c0(void* p);
+void __cdecl F_006512f0(void* p);
+void __cdecl F_00651340(void* p);
+void __cdecl F_00651370(void* p);
+void __cdecl F_006515d0(void* p);
+void __cdecl F_00651b80(void* p);
+void __cdecl F_00652910(void* p);
+void __cdecl F_00652940(void* p);
+void __cdecl F_00652dc0(void* p);
+void __cdecl F_00653e60(void* p);
+
+struct S64a160 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S64a160* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64a160, m_w4, 0x04);
+
+struct S64aa30 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S64aa30* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64aa30, m_w4, 0x04);
+
+struct S64b5b0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S64b5b0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64b5b0, m_w4, 0x04);
+
+struct S64def0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S64def0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64def0, m_w4, 0x04);
+
+struct S64feb0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S64feb0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64feb0, m_w4, 0x04);
+
+struct S650700 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S650700* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S650700, m_w4, 0x04);
+
+struct S651420 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S651420* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S651420, m_w4, 0x04);
+
+struct S651cc0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S651cc0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S651cc0, m_w4, 0x04);
+
+struct S652c50 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S652c50* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S652c50, m_w4, 0x04);
+
+struct S653b70 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S653b70* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S653b70, m_w4, 0x04);
+
+struct S653ec0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S653ec0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S653ec0, m_w4, 0x04);
+
+struct S654520 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S654520* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S654520, m_w4, 0x04);
+
+struct S654630 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S654630* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S654630, m_w4, 0x04);
+
+struct S654f00 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S654f00* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S654f00, m_w4, 0x04);
+
+struct S655600 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S655600* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S655600, m_w4, 0x04);
+
+struct S655d80 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S655d80* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S655d80, m_w4, 0x04);
+
+struct S656b10 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S656b10* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S656b10, m_w4, 0x04);
+
+struct S6574b0 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S6574b0* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S6574b0, m_w4, 0x04);
+
+struct S658000 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S658000* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S658000, m_w4, 0x04);
+
+struct S658190 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S658190* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S658190, m_w4, 0x04);
+
+struct S658300 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S658300* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S658300, m_w4, 0x04);
+
+struct S658d40 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S658d40* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S658d40, m_w4, 0x04);
+
+struct S659020 {
+    u8  m_pad00[0x04];
+    u16 m_w4;       // +0x04
+    S659020* F(int flags);
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S659020, m_w4, 0x04);
+
+
+struct S645010 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S645010, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S645010, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S645010, m_cap, 0x08);
+
+struct S6450b0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S6450b0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6450b0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6450b0, m_cap, 0x08);
+
+struct S645110 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S645110, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S645110, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S645110, m_cap, 0x08);
+
+struct S645150 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S645150, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S645150, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S645150, m_cap, 0x08);
+
+struct S647360 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647360, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647360, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647360, m_cap, 0x08);
+
+struct S6473a0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S6473a0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6473a0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6473a0, m_cap, 0x08);
+
+struct S647510 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647510, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647510, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647510, m_cap, 0x08);
+
+struct S647550 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647550, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647550, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647550, m_cap, 0x08);
+
+struct S647590 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647590, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647590, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647590, m_cap, 0x08);
+
+struct S647620 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647620, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647620, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647620, m_cap, 0x08);
+
+struct S649fb0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S649fb0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S649fb0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S649fb0, m_cap, 0x08);
+
+struct S64a060 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64a060, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64a060, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64a060, m_cap, 0x08);
+
+struct S64d3d0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64d3d0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64d3d0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64d3d0, m_cap, 0x08);
+
+struct S64d6d0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64d6d0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64d6d0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64d6d0, m_cap, 0x08);
+
+struct S64d750 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64d750, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64d750, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64d750, m_cap, 0x08);
+
+struct S64d790 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64d790, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64d790, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64d790, m_cap, 0x08);
+
+struct S651bf0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S651bf0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S651bf0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S651bf0, m_cap, 0x08);
+
+struct S651c30 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S651c30, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S651c30, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S651c30, m_cap, 0x08);
+
+struct S653100 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S653100, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S653100, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S653100, m_cap, 0x08);
+
+struct S653190 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S653190, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S653190, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S653190, m_cap, 0x08);
+
+struct S6472e0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S6472e0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6472e0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6472e0, m_cap, 0x08);
+
+struct S647490 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647490, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647490, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647490, m_cap, 0x08);
+
+struct S652b80 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S652b80, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S652b80, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S652b80, m_cap, 0x08);
+
+struct S652bc0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S652bc0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S652bc0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S652bc0, m_cap, 0x08);
+
+struct S65a780 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a780, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a780, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a780, m_cap, 0x08);
+
+struct S65a800 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a800, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a800, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a800, m_cap, 0x08);
+
+struct S65a840 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a840, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a840, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a840, m_cap, 0x08);
+
+struct S65a880 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a880, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a880, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a880, m_cap, 0x08);
+
+struct S65a900 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a900, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a900, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a900, m_cap, 0x08);
+
+struct S65a980 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a980, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a980, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a980, m_cap, 0x08);
+
+struct S65a9c0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a9c0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a9c0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a9c0, m_cap, 0x08);
+
+struct S65aa00 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65aa00, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65aa00, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65aa00, m_cap, 0x08);
+
+
+struct S646860 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S646860, m_a, 0x00);
+
+struct S64bac0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64bac0, m_a, 0x00);
+
+struct S64baf0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64baf0, m_a, 0x00);
+
+struct S64bb00 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64bb00, m_a, 0x00);
+
+struct S64bb20 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64bb20, m_a, 0x00);
+
+struct S64bb30 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64bb30, m_a, 0x00);
+
+struct S64d0a0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64d0a0, m_a, 0x00);
+
+struct S64d0c0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64d0c0, m_a, 0x00);
+
+struct S6542b0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S6542b0, m_a, 0x00);
+
+struct S654400 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S654400, m_a, 0x00);
+
+struct S65f930 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f930, m_a, 0x00);
+
+struct S65f9a0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f9a0, m_a, 0x00);
+
+struct S65f9b0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65f9b0, m_a, 0x00);
+
+struct S65fae0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fae0, m_a, 0x00);
+
+struct S65fb00 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fb00, m_a, 0x00);
+
+struct S65fcb0 {
+    int m_a;        // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(S65fcb0, m_a, 0x00);
+
+struct S646630 {
+    u8  m_pad00[0x3c];
+    int m_field;    // +0x3c
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S646630, m_field, 0x3c);
+
+struct S64ba80 {
+    u8  m_pad00[0x10];
+    int m_field;    // +0x10
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ba80, m_field, 0x10);
+
+struct S64d030 {
+    u8  m_pad00[0x10];
+    int m_field;    // +0x10
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64d030, m_field, 0x10);
+
+struct S64ff20 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ff20, m_field, 0x60);
+
+struct S64ff30 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ff30, m_field, 0x60);
+
+struct S64ff40 {
+    u8  m_pad00[0x70];
+    int m_field;    // +0x70
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ff40, m_field, 0x70);
+
+struct S64ff80 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ff80, m_field, 0x60);
+
+struct S64ff90 {
+    u8  m_pad00[0x70];
+    int m_field;    // +0x70
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ff90, m_field, 0x70);
+
+struct S64ffd0 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ffd0, m_field, 0x60);
+
+struct S64ffe0 {
+    u8  m_pad00[0x70];
+    int m_field;    // +0x70
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S64ffe0, m_field, 0x70);
+
+struct S651d00 {
+    u8  m_pad00[0x28];
+    int m_field;    // +0x28
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S651d00, m_field, 0x28);
+
+struct S654670 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S654670, m_field, 0x60);
+
+struct S654680 {
+    u8  m_pad00[0x70];
+    int m_field;    // +0x70
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S654680, m_field, 0x70);
+
+struct S654690 {
+    u8  m_pad00[0x80];
+    int m_field;    // +0x80
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S654690, m_field, 0x80);
+
+struct S6546a0 {
+    u8  m_pad00[0x90];
+    int m_field;    // +0x90
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S6546a0, m_field, 0x90);
+
+struct S655ea0 {
+    u8  m_pad00[0x60];
+    int m_field;    // +0x60
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S655ea0, m_field, 0x60);
+
+struct S655eb0 {
+    u8  m_pad00[0x70];
+    int m_field;    // +0x70
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S655eb0, m_field, 0x70);
+
+struct S65fa40 {
+    u8  m_pad00[0x28];
+    int m_field;    // +0x28
+    int* Get();
+};
+DECOMP_OFFSET_ASSERT(S65fa40, m_field, 0x28);
+
+
+struct S6447c0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S646a50 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S646ac0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S649e10 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S64bbf0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S651a80 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S646980 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S6528d0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S659300 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S659340 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S659370 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+struct S6593b0 {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void M(int a, int b);
+    void F(int a, int b);
+};
+
+
+struct S644e60 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S644e60, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S644e60, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S644e60, m_cap, 0x08);
+
+struct S647030 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S647030, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647030, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647030, m_cap, 0x08);
+
+struct S6473e0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S6473e0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6473e0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6473e0, m_cap, 0x08);
+
+struct S649ec0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S649ec0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S649ec0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S649ec0, m_cap, 0x08);
+
+struct S64d110 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S64d110, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64d110, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64d110, m_cap, 0x08);
+
+struct S651b40 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S651b40, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S651b40, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S651b40, m_cap, 0x08);
+
+struct S646ee0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S646ee0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S646ee0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S646ee0, m_cap, 0x08);
+
+struct S652af0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S652af0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S652af0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S652af0, m_cap, 0x08);
+
+struct S65a4e0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S65a4e0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a4e0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a4e0, m_cap, 0x08);
+
+struct S65a560 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S65a560, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a560, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a560, m_cap, 0x08);
+
+struct S65a5a0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S65a5a0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a5a0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a5a0, m_cap, 0x08);
+
+struct S65a5e0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D(S_Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(S65a5e0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a5e0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a5e0, m_cap, 0x08);
+
+
+extern "C" void* FUN_00646640();
+extern "C" void* FUN_00646650();
+struct S64aa90 {
+    void* m_vtbl;   // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64aa90, m_vtbl, 0x00);
+
+extern "C" int FUN_0064aaa0();
+struct S64aad0 {
+    void F(int a0);
+};
+
+struct S64aaf0 {
+    void F(int a0);
+};
+
+struct S64ab00 {
+    void* m_vtbl;   // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64ab00, m_vtbl, 0x00);
+
+extern "C" void* FUN_0064d040();
+struct S64df30 {
+    void* m_vtbl;   // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S64df30, m_vtbl, 0x00);
+
+struct S64df40 {
+    int F(int a0, int a1, int a2);
+};
+
+struct S64df50 {
+    int F(int a0, int a1, int a2, int a3, int a4);
+};
+
+struct S64df80 {
+    int F(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
+};
+struct S64fbb0 {
+    void F(bool* p);
+};
+
+extern "C" int FUN_0064fe50();
+struct S64ff50 {
+    u8    m_pad00[0x80];
+    float m_f;      // +0x80
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ff50, m_f, 0x80);
+
+struct S64ffa0 {
+    u8    m_pad00[0x80];
+    float m_f;      // +0x80
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64ffa0, m_f, 0x80);
+
+struct S64fff0 {
+    u8    m_pad00[0x80];
+    float m_f;      // +0x80
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S64fff0, m_f, 0x80);
+
+struct S650000 {
+    u8    m_pad00[0x84];
+    float m_f;      // +0x84
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S650000, m_f, 0x84);
+
+extern "C" void* FUN_00651470();
+extern "C" void* FUN_00651d20();
+extern "C" void* FUN_00652c90();
+struct S653f80 {
+    void F(int a0, int a1);
+};
+
+struct S654260 {
+    void* m_vtbl;   // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S654260, m_vtbl, 0x00);
+
+struct S654370 {
+    void* m_vtbl;   // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(S654370, m_vtbl, 0x00);
+
+struct S654f80 {
+    u8    m_pad00[0x90];
+    float m_f;      // +0x90
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S654f80, m_f, 0x90);
+
+struct S654f90 {
+    u8    m_pad00[0x94];
+    float m_f;      // +0x94
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S654f90, m_f, 0x94);
+
+struct S654fa0 {
+    u8    m_pad00[0x98];
+    float m_f;      // +0x98
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S654fa0, m_f, 0x98);
+
+struct S655680 {
+    u8    m_pad00[0x88];
+    float m_f;      // +0x88
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S655680, m_f, 0x88);
+
+struct S655690 {
+    u8    m_pad00[0x84];
+    float m_f;      // +0x84
+    float Get() const;
+};
+DECOMP_OFFSET_ASSERT(S655690, m_f, 0x84);
+
+struct S6574f0 {
+    void F(int a0, int a1);
+};
+
+struct S658040 {
+    void F(int a0, int a1);
+};
+
+struct S6581d0 {
+    void F(int a0, int a1);
+};
+
+struct S658340 {
+    void F(int a0, int a1);
+};
+
+extern "C" int FUN_0065f750(int a, int b);
+
+struct S647320 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S647320, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S647320, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S647320, m_cap, 0x08);
+
+struct S6474d0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S6474d0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6474d0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6474d0, m_cap, 0x08);
+
+struct S64b690 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64b690, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64b690, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64b690, m_cap, 0x08);
+
+struct S64fdd0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64fdd0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64fdd0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64fdd0, m_cap, 0x08);
+
+struct S64fe10 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S64fe10, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S64fe10, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S64fe10, m_cap, 0x08);
+
+struct S653140 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S653140, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S653140, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S653140, m_cap, 0x08);
+
+struct S6531d0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S6531d0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S6531d0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S6531d0, m_cap, 0x08);
+
+struct S655e40 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S655e40, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S655e40, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S655e40, m_cap, 0x08);
+
+struct S65a7c0 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a7c0, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a7c0, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a7c0, m_cap, 0x08);
+
+struct S65a940 {
+    int* m_first;   // +0x00
+    int  m_count;   // +0x04
+    int  m_cap;     // +0x08
+    void D();
+};
+DECOMP_OFFSET_ASSERT(S65a940, m_first, 0x00);
+DECOMP_OFFSET_ASSERT(S65a940, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(S65a940, m_cap, 0x08);
+
+
 } // namespace exe_s

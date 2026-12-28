@@ -1,0 +1,14 @@
+{
+  "units": [
+    {
+      "name": "exe/w45_solo3",
+      "module": "SpinTires.exe",
+      "source": "src/exe/w45_solo3.cpp",
+      "no_sse2": true,
+      "base_flags": {
+        "msvc9": ["/nologo", "/c", "/O2", "/Oi", "/Gy", "/GR", "/EHsc", "/MD", "/fp:precise", "/GS-"]
+      },
+      "complete": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 20** (audited; 6 crews refilled weak exe units and remaining `fill_*` residue: +1,845 B exact, no new Game.dll exacts). `Spintires/Game.dll` remains the primary verified target and `SpinTires.exe` runs through the same `msvc9` pipeline.
+> Last updated after **Wave 48** (audited; all Wave 21–48 work committed, gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
 
 This repository focuses on one effort:
 
@@ -54,7 +54,7 @@ This repository focuses on one effort:
 ### Common Commands
 
 ```sh
-# Full build + deduplicated progress report across all 34 units
+# Full build + deduplicated progress report across all 121 units
 python3 tools/decomp_build.py
 
 # Build & report a single unit in isolation (safe during parallel edits)
@@ -168,7 +168,15 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 20 — Audited)
+## 6. Current Status (After Wave 48 — Audited; Dec 20–25 Campaign Summary Below)
+
+### December 20–25 Campaign (Waves 21–37)
+
+Systematic shape-twin scanning (`tools/` scripts + `/tmp/opencode/twin_scan.py`), family-fix propagation, descending-size large-body analysis, and Wave 37 unclaimed-cluster mining raised the exe from `173,905` to **`568,859` exact bytes** (`2.096%` → **`6.855%`** of `.text`; `8,499` → **`25,230`** matched functions), and Wave 37 opened `game/wave37_vtables` to lift `Game.dll` from `11,690 B` / `256` functions to **`12,753 B` / `287` functions** (`1.295%` of `.text`, `1.350%` of `functions.tsv`). All 93 unit builds and `python3 tools/byte_gate.py` pass with no regressions or unexpected duplicate VAs.
+
+Key verified source idioms that cracked whole families: `AllocVtbl` external-symbol view of `0x00c9d034`, non-CSE `T* const* slotView = &slot; **slotView = ...;` (refuted the 55 B push-family "LTCG wall" — 85+ functions), explicit int-returning `__thiscall` vtable slot dispatch, polymorphic `__thiscall` TLS `+0x2c` allocator context, `fill8Loop` guard-clause + named loop pointers, zero-initialized 4-byte struct by value (`xor eax,eax; mov [g],eax`), named `bool` local before out-store, reversed trailing stores, and `float* p1 = m1->m;` pointer aliases for x87 commutes.
+
+The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC 9 under project rules: `FUCOMI`/`FCMOV` selects, `__alloca_probe` + multi-KB opaque scratch layouts, `/GS-` cookie-free FS:[0] EH frames, and LTCG custom-register callees (EAX/ECX/EDX/ESI/EDI live-ins). The largest repeated family (2,335 × 10 B `_CxxFrameHandler3` stubs, 23,350 B) is linker-emitted `.xdata$x` code with an EAX FuncInfo protocol unreachable from legal C++.
 
 ### Wave-by-Wave Progress (`Game.dll`, `msvc9` `15.00.30729.01`)
 
@@ -197,16 +205,16 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ### Aggregate Coverage
 
-- **Raw (all 92 units):** `8,756 / 9,459` functions MATCH, `185,598 / 228,705 B` (`81.2%`)
-- **Unique (`Game.dll`):** **`256 / 351` functions MATCH, `11,690 / 23,145 B` (`50.5%`)**, 1 expected duplicate VA
+- **Raw (all 120 units):** `26,673 / 28,146` functions MATCH, `675,244 / 806,857 B` (`83.7%`)
+- **Unique (`Game.dll`):** **`428 / 542` functions MATCH, `20,247 / 32,834 B` (`61.7%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
-    - Exact 100.0% match: **`11,690 / 944,552 B` (`1.238%`)**, **`256 / 5,925` functions (`4.32%`)**
-    - Reconstructed (exact + near-match): **`23,145 / 944,552 B` (`2.450%`)**, **`351 / 5,925` functions (`5.92%`)**
-  - vs PE `.text` `VirtualSize` (984,743 B): `11,690 / 984,743 B` (`1.187%`) exact
-- **Unique (`SpinTires.exe`):** **`8,499 / 9,107` functions MATCH, `173,905 / 205,557 B` (`84.6%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `173,905 / 7,704,027 B` (`2.257%`) exact, `8,499 / 68,355` functions (`12.43%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `173,905 / 8,298,496 B` (`2.096%`) exact
-- **Layout assertions across 92 headers (excl. `decomp_macros.h`):** **6,659 `DECOMP_OFFSET_ASSERT`**, **427 `DECOMP_SIZE_ASSERT`**
+    - Exact 100.0% match: **`20,247 / 944,552 B` (`2.144%`)**, **`428 / 5,925` functions (`7.22%`)**
+    - Reconstructed (exact + near-match): **`32,834 / 944,552 B` (`3.476%`)**, **`542 / 5,925` functions (`9.15%`)**
+  - vs PE `.text` `VirtualSize` (984,743 B): `20,247 / 984,743 B` (`2.056%`) exact
+- **Unique (`SpinTires.exe`):** **`26,244 / 27,603` functions MATCH, `654,994 / 774,020 B` (`84.6%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `654,994 / 7,704,027 B` (`8.502%`) exact, `26,244 / 68,355` functions (`38.39%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `654,994 / 8,298,496 B` (`7.893%`) exact
+- **Layout assertions across 114 headers (excl. `decomp_macros.h`):** **8,345 `DECOMP_OFFSET_ASSERT`**, **610 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -329,7 +337,7 @@ When adding or editing units in `decomp/`:
 
 ---
 
-## 8. Suggested Next Steps (Wave 8+)
+## 8. Suggested Next Steps
 
 1. **Remaining clean non-vtable leaves** (use `tools/find_abi_leaves.py`; re-scanned after Wave 8, 8–260 B):
    - `0x10070000..0x1009ffff`: 8 leaves, 672 B — all documented LTCG custom-reg / mixed-ABI in `wave8_a.cpp`
@@ -341,3 +349,85 @@ When adding or editing units in `decomp/`:
 2. **Large vtable methods (Wave 9: mostly LTCG-blocked):** the 1–3 KB `DIALOG_*`/`CDXUT*`/`STAR_CONTROL`/`contactPointCallback` bodies are saturated with LTCG custom-convention callees (`0x100dbff0` EAX-this/EDI/`ret 4`, `0x100e0c00`, `0x100daac0` ESI/EAX, hidden `std::wstring` ESI returns). Wave 9 salvaged the small methods (thunks, `HandleKeyboard` 451 B MATCH, one 97.3%) and documented every blocker with instruction + callee VA in `wave9_a..e.cpp`. Remaining realistic non-LTCG targets are near-matches with register-coloring or scheduling residue only (`0x100d4770` 94.8%, `Velocity::clone` 93.5%, `VehiclePreviewAnimatedLayout::UpdateRects` 96.2%, `ServerResponded` 97.3%).
 3. **Whole-program `/GL` + `link.exe /LTCG` pipeline (verification mode since Wave 18; never the build or gate):** `python3 tools/ltcg_probe.py --target <key>` builds linked `/GL`+`/LTCG` chunks and diffs them against `Game.dll` (`decomp/build/ltcg_probe/REPORT.md`). Run it before declaring a caller-clean-`ret` near-match blocked; a MATCH verifies the source even when the owning unit's single-TU build cannot. Record the evidence in the unit's blocked note without changing its declared symbol. Keep `/GL`/`/LTCG` out of the build and the byte gate, and use verified `size=` overrides for `functions.tsv` truncations.
 4. **`SpinTires.exe` (active since Wave 10):** sixty-four units cover **every code range** of the exe (`0x0040..0x00bf`; 8,475/9,079 MATCH, 172,060 B). Remaining exe work is inside already-owned ranges: LTCG-blocked bodies, large multi-KB methods, and documented near-matches. Gate every wave with `python3 tools/byte_gate.py` (baseline in `decomp/gate_baseline.json`).
+
+---
+
+## 9. Agent Communication Style
+
+When reporting progress on this project, use a **paleontologist's field-report voice**: talk about excavating strata, opening beds, surfacing specimens, classifying walls as fossil impressions vs. real species, and so on. Keep it light — one or two metaphors per update, not a thesaurus.
+
+The metaphor is never allowed to replace evidence:
+
+- Every MATCH percentage, byte count, RVA and file path stays literal and exact.
+- Never call a function "matched" or "a species" when it is only fuzzy-matched or documented as blocked; say "near-match" or "impression" and give the number.
+- Blockers keep their exact classification (LTCG-ABI, register/schedule, DSE, referent, …) with the first differing instruction.
+- Hypotheses stay labelled as hypotheses, in the fossil voice or out of it.
+
+**Subagent model preference:** use `opencode/hy4-flash-free#high` ("Hy4.1 flash Free", high variant) for decompilation subagents; fall back to `opencode-go/hy4-flash#high` if the free quota is exhausted.
+
+**File safety:** never let a subagent run `git checkout --`, `git restore`, or any whole-file truncation/rewrite on `decomp/src/` or `decomp/include/`. All edits must be targeted `edit` operations that preserve existing annotations; require a full build + byte gate after any file-recovery incident.
+
+---
+
+## 10. Handoff for the Next Harness (Dec 25, 2026 — After Wave 37)
+
+### Current state (all numbers from `decomp/build/report.json`, gate GREEN)
+
+- `SpinTires.exe`: **25,230 / 26,459 annotated functions MATCH**, **568,859 / 673,045 annotated bytes (84.5%)**; **6.855% of PE `.text`**, **7.384% of `functions.tsv`**, **36.91% of indexed functions**. 0 duplicate VAs.
+- `Game.dll`: **287 / 386 functions MATCH**, **12,753 / 24,397 annotated bytes (52.3%)**, **1.295% of `.text`** (`1.350%` of `functions.tsv`), 1 known expected `/OPT:ICF` fold at `0x100b8a40`.
+- Wave 37 gains (**+130 exact functions, +24,809 exact bytes**, 100.0% match rate on every added function):
+  - `SpinTires.exe` (**+99 MATCH, +23,746 B**): shared Havok headers `decomp/include/exe/hk_symmetric_agent.h` (`hkpSymmetricAgentLinearCast`/`hkpSymmetricAgent` `staticLinearCast` 252B×15, `linearCast` 225B×11, `processCollision` 357B×16, `construct` 42B×7, `getPenetrations` 54B×11, `getClosestPoints` 59B×11, owned-buffer dtors 73B×3 & 113B×3 across `exe_w`, `exe_y`, `exe_z` = +77 funcs, +14,062 B) and `decomp/include/exe/hk_aabb_query.h` (`hkAabb::overlaps` tree queries: `queryAabbPair10` 511B×12, `queryAabbPair00` 510B×4, `overlapsTwo` 254B×3, `overlapsOne` 250B×3 across `exe_q`, `exe_t`, `exe_ah` = +22 funcs, +9,684 B).
+  - `Game.dll` (**+31 MATCH, +1,063 B**): new unit `game/wave37_vtables` (`decomp/units.d/wave37_vtables.json`, `decomp/include/game/wave37_vtables.h`, `decomp/src/game/wave37_vtables.cpp` — 31/31 MATCH, 100.0%): `std::bad_alloc`/`std::length_error`/`std::logic_error::what`, 10 `SINGLETON_OBJECT<T>` deleting dtors (9×42B `/Oy` + 1×45B `/Oy-`), `INTRO::OnLostDevice`/`OnDestroyDevice`, 5 Steamworks `CCallback`/`CCallResult` dispatch methods, and 11 standard-ABI `/Oy` and `/Oy-` scalar deleting destructors.
+- `python3 tools/byte_gate.py`: PASSED across all 93 units (hash contract, fresh report, no regressions vs `decomp/gate_baseline.json`, duplicate VAs, coverage).
+- **Convergence update (Wave 37b / 38, latest gate GREEN):** concurrent work from both harnesses now stands at **`SpinTires.exe` 25,454 / 26,666 functions MATCH, 594,340 / 703,220 B (84.5%) = 7.162% of `.text` (7.715% of `functions.tsv`, 37.24% of indexed functions)**; **`Game.dll` 386 / 485 functions MATCH, 19,427 / 31,071 B = 1.973% of `.text` (2.057% of `functions.tsv`)**; no regressions across 27,151 annotated functions, 0 duplicate VAs. The second harness added `game/wave38_helpers` (+6,674 B Game.dll exact); its two duplicate annotations at `0x100c1720`/`0x100c1840` were left unannotated there so `game/dxut_widgets` and `game/dxut_lists` retain ownership.
+- **Convergence update (Wave 38b, gate GREEN):** **`SpinTires.exe` 25,770 / 26,982 functions MATCH, 614,389 / 723,352 annotated B (84.9%) = 7.404% of `.text` (7.975% of `functions.tsv`, 37.70% of indexed functions)**; **`Game.dll` 421 / 519 functions MATCH, 19,671 / 31,274 annotated B (62.9%) = 1.998% of `.text` (2.083% of `functions.tsv`)**; no regressions across 27,501 annotated functions, 0 unexpected duplicate VAs (only the known expected `/OPT:ICF` fold `0x100b8a40`). Wave 38b gains over Wave 37b/38: **+316 exe functions (+20,049 B)** and **+35 Game.dll functions (+244 B)**. Key breakthrough: `exe_w38::AllocChecked<Stride, Tag>::Alloc` (`decomp/include/exe/exe_w38_misc.h`) with `throw std::bad_alloc((const char*)0)` cracked 186 overflow-check allocator twins in the low VA band (+14,864 B) that earlier waves had classed as EH walls; new `game/wave39_leaves` unit added 34 singleton/sizeof getters (203 B) and `dxut_timer_get_abs_time` cracked via packed 12 B `TimerQuery` local (+41 B).
+- **Convergence update (Wave 48, gate GREEN):** **`SpinTires.exe` 26,244 / 27,603 functions MATCH, 654,994 / 774,020 annotated B (84.6%) = 7.893% of `.text` (8.502% of `functions.tsv`, 38.39% of indexed functions)**; **`Game.dll` 428 / 542 functions MATCH, 20,247 / 32,834 annotated B (61.7%) = 2.056% of `.text` (2.144% of `functions.tsv`, 7.22% of indexed functions)**; no regressions across 28,145 annotated functions, 0 unexpected duplicate VAs. Wave 48 closed the >=99% near-match ledger with **+5 exe functions (+553 B)**: `_FUN_0057c050` (334 B `/Od` template cracked via local-name-hash order learned from its 41 twins, correcting an old "cannot be steered" note), `AoPoolRefill` (110 B, `OFF + 0x10` header), `SignCheck::IsPositive` (11 B, `bool negative = !((m_v & 0x80000000u) == 0); return !negative;`), and two hoisted-local-declaration-order fixes in `exe_q`. All remaining >=99% near-matches are documented invariant (commutative x87 FADD, SIB order, C2 coalescing, `__fastcall` arg-register store order). Wave 47 gains over Wave 46: **+6 Game.dll functions (+382 B)** (`game/w47_a..c`: `/Oy-` helpers, `InterlockedCompareExchange` spin, recursive matrix-walk with `rep movsl`, identity-matrix + `D3DXMatrixInverse` chain). The 582 unannotated standard-prologue Game.dll functions and 35 clean ABI leaves were swept with the Wave 40–46 idiom catalog; ~99% confirmed LTCG custom-register live-ins / callees, FS:[0] EH frames, or `__readfsdword`-into-ECX/EDX TLS walls, including both large shape families (14 × 113 B `0x1000d670`, 6 × 128 B `0x10006e50`), with exact first differing instructions in `decomp/src/game/w47_*.cpp`. Wave 46 gains over Wave 45: **+23 exe functions (+1,327 B)** from fresh twins spawned by Waves 40–45 templates; new idioms include raw `*(void**)((char*)TlsGetValue(g) + 0x2c)` forcing `mov eax,[eax+0x2c]`, `(v+v)*2` / `(v+v+v+v)*2` multiplier spellings for `add eax,eax` TLS virtual dispatch, and `__thiscall` member instantiation for `AkVecVec::Clear` 139 B twins. Wave 45 gains over Wave 44: **+50 exe functions (+3,260 B)** from solo unannotated standard-prologue functions (`exe/w45_solo0..3`), chiefly the `/Od` Win32 command-line/image-path bed `0x591d30..0x5932f0` (15 MATCH, 1,435 B) and `/GS-` aligned scratch + `__thiscall` ctor families (14 MATCH, 762 B). New idiom: `/Od` local slot assignment is a **name-hash artifact** (local names `result`/`wide` reproduce target `[ebp-X]` slot order); `W45_Zero4` zero-initialized 4-byte struct by value emits `xor eax,eax; push eax`. Wave 44 gains over Wave 43: **+71 exe functions (+5,059 B)** from 183 unannotated small families (2–4 members): 31 families cracked in `exe/w44_fam0..2`. New verified idioms: `/GS-` for cookie-free aligned frames, operand-order comparison flip (`h->m_14 == end`), non-CSE `slotView` to hoist an ECX load before a branch, reversed trailing stores, per-site `extern` RELOC aliases to defeat `/Gy` COMDAT folding, explicit unrolled field assignments for alternating ECX/EDX copies, and `__declspec(align(8/16/64))` locals. Wave 43 gains over Wave 42: **+89 exe functions (+4,273 B)** from `tools/find_abi_leaves.py` clean-ABI leaves (`exe/w43_leaf0..3`): unrolled x87 `Vec12`/`Vec16`/matrix add/sub/dot/transpose/cross-product templates, 15-argument ctors and large record init/copy twins, RELOC-pinned tagged vtable ctors, and `unsigned __int64` EAX:EDX returns. New idiom: callee-clean `ret N` with ECX receiver must be modeled as a `__thiscall` member function (MSVC 9 `__fastcall` is caller-clean); parameter-order flips steer x87 spill slots. Wave 42 gains over Wave 41: **+13 exe functions (+517 B)** (`exe/w42_grp0` 6 × 71 B `__thiscall` allocator-release twins = 426 B; `exe/w42_grp1` 7 × 13 B self-initializer twins = 91 B). A new **unannotated-family propagation** survey found 2,977 unannotated functions (113,864 B) in 100 standard-prologue families ≥5 members; 98 of 100 were confirmed LTCG custom-register ABI walls with exact first differing instructions in `decomp/src/exe/w42_grp*.cpp`, and `0x005fc560` (5 × 254 B) reached 99.7% with a 5-byte C2 coloring residue. Wave 41 gains over Wave 40: **+32 exe functions (+2,186 B)** (`exe/w41_lo_twins` 24/24 MATCH 1,200 B; `ReleaseBuf` 88 B and `Camera::Init` 229 B families cracked via hoisted locals + pointer aliases). Game.dll's ten largest remaining bodies (58–1004 B) were all confirmed LTCG custom-register / `and esp,-8` aligned-frame walls with exact first differing instructions. Wave 40 gains over Wave 39: **+114 exe functions (+19,126 B)**. The breakthrough was a scanner bug fix: all earlier twin scanners capped bodies at **128 B**, hiding 78 large-body twins (19,591 B), chiefly **41 × 334 B NVAPI entry-point twins of `FUN_0057c050` (13,694 B)** reconstructed via one parameterized `NVAPI_ENTRY_DEF` macro in `decomp/src/exe/exe_wave40_nvapi.cpp` (per-site RELOC symbols and query immediates lifted from target bytes; local names chosen to reproduce `/Od` `[ebp-X]` slot assignment). The permanent scanner `tools/twin_scan.py` now caps at 4096 B. New cracked idioms: 1-byte struct pass-by-value forwarders (37 B), one-past-end pointer + negative indexing cursor writers (85 B), `extern "C" void* g` global pointer to flip `push imm32` into `mov ecx,[g]; push ecx`, constructor `this`-in-EAX, hoisted member read before a loop to flip C2's ECX↔EDX coloring (`VehiclePreviewAnimatedLayout::UpdateRects` 194 B), `(float)fmod((double)x,(double)y)` `_CIfmod` wrapper, and proper `size=30` sentinel `Count` twins whose `functions.tsv` rows were truncated to 27 B. Raw `.text` signature scan confirms all 289 `AllocChecked` bodies are now annotated.
+- All Wave 21–48 work is committed; `decomp/gate_baseline.json` covers 28,145 annotated functions and the byte gate is GREEN.
+- **Not a defect:** `kirovets700` XML was deliberately removed from this build over licensing (Saber Interactive) and is supplied separately; its slots being skipped is expected, not an analysis gap.
+- **Project direction:** decompilation is the only track. The retired from-scratch C++23 `src/` port, its native binaries in `build/`, and `tools/build.sh` were removed; `docs/*` references to `src/` are historical recovery evidence only.
+
+### Commands
+
+```sh
+python3 tools/decomp_build.py                       # full build + report.json (from repo root)
+python3 tools/decomp_build.py --unit exe/exe_x      # single-unit inner loop
+python3 tools/decomp_build.py --diff-text exe/exe_x '<mangled symbol>'
+python3 tools/byte_gate.py                          # must stay green after every wave
+python3 tools/find_abi_leaves.py --module SpinTires.exe --range 0xSTART 0xEND
+```
+
+**Coordinate convention:** `analysis/SpinTires.exe/functions.tsv` columns are `rva` (pseudocode filename = `<rva>.c`), `address` = **VA** (`rva + 0x400000`), `bytes`, `status`, `callees`, `heuristic`. PE `.text` RVA `0x1000`, image base `0x400000`, so file offset = `VA - 0x400c00`; **valid VAs end at `0xbfa200`** (higher `functions.tsv` entries are heuristic data outside `.text`, not functions).
+
+### Proven production method (waves 28–36)
+
+1. **Shape-twin scanner** (`tools/twin_scan.py`; permanent replacement for the old `/tmp/opencode/twin_scan.py` which had a 128 B body cap): given `<lo_va> <hi_va> [out.tsv]`, indexes already-100%-MATCH annotated templates up to 4096 B and lists unclaimed VAs with identical raw bytes, REL32-masked bytes, or ≥10 B identical prefix; columns `candidate_VA size template_VA hex_body`. Use `python3 /tmp/opencode/unit_cands.py <out.tsv> <unit_stem>... '<scan_glob.tsv>'` for per-unit lists (`argv[3]` is the glob). Filter candidates with `decomp_inspect.py` / `functions.tsv` to exclude mid-instruction split fragments, IAT/jmp thunk runs, and `/OPT:ICF` duplicates; pin every RELOC from the **target** instruction stream; claim only 100.000% MATCH. This converted 2,096 exacts in Wave 30 and 421 in Wave 31.
+2. **Family-fix propagation:** find near-match families in `decomp/build/report.json` grouped by `(size, fuzzy_match_percent)`, crack one member to 100% with a pure C++ source shape, then propagate to all siblings with per-site RELOCs. Cracked ~600+ exacts across waves 32–36.
+3. **Verified source idioms** (copy from the owning `.cpp`/`.h`, adapt RELOCs):
+   - `AllocVtbl` external-symbol view of `0x00c9d034`/`0x00c9d02c`: `AllocVtblO* vt = *(AllocVtblO**)&g_O_alloc0; vt->m_free(&g_O_alloc0, ...)` with `void (__thiscall* m_free)(void*,void*,int)` at `+0x10` — external-symbol addressing (not raw literal) is essential.
+   - Non-CSE push slot (refuted a supposed LTCG wall): `s32* slot = ...; s32* const* slotView = &slot; **slotView = value;` avoids placement-new's `test eax,eax; je`.
+   - Explicit int-returning `__thiscall` vtable dispatch: `typedef int (__thiscall *Fn)(T*); void** const vt = *reinterpret_cast<void***>(this); return ((Fn)vt[4])(this);` (int return forces EAX for `jmp eax`).
+   - Polymorphic `__thiscall` TLS `+0x2c` allocator context (`h->m2c->v1/v2(...)`), not a `__stdcall` function-pointer table.
+   - `fill8Loop` guard-clause return + named loop pointers (`if (count <= 0) return; T* d = dst; ... do { if (d) *d = *s; ++d; } while (--count);`).
+   - Zero-initialized 4-byte struct passed by value to a helper → `xor eax,eax; mov [g],eax` instead of `mov [g],0`.
+   - Named `bool` local before out-store (`bool eq = ...; *result = eq;` → `movb $1,%cl`); index-derived struct-copy destination (`s32* d = dst + i*STRIDE; if (d) *(ElemN*)d = ...`); reversed trailing stores (`m_data=0; m_cap=0x80000000u;`); hoisted `float o = *out;` and `float* p1 = m1->m;` pointer aliases for x87 load order; named `float t1 = b[1];` before FADD.
+   - `__declspec(align(16))` scratch for aligned frames; `__forceinline`/`__declspec(noinline)` on tiny helpers where call/frame shape matters.
+   - Wave 39 additions: hoist a member read into a local before a loop (`int id = m_ID;`) to flip C2 ECX↔EDX coloring; 1-byte POD struct by value for 37 B forwarders; `T* end = base + n; end[-1] = v;` one-past-end negative indexing for 85 B cursor writers; `extern "C" void* g` global pointer to turn `push imm32` into `mov ecx,[g]; push ecx`; `(float)fmod((double)a,(double)b)` for the 22 B `_CIfmod` x87 wrapper.
+   - Waves 40–46 additions: `/GS-` for cookie-free aligned frames; `/Od` local slot order is a local-name-hash artifact (`result`/`wide` reproduce target `[ebp-X]` order); zero-initialized 4-byte struct by value emits `xor eax,eax; push eax`; `__thiscall` member instantiation for callee-clean `ret N` with ECX receiver; operand-order comparison flips; `slotView` non-CSE aliases; per-site `extern` aliases to defeat `/Gy` folding; `align(8/16/64)` x87 scratch; raw `*(void**)((char*)TlsGetValue(g) + 0x2c)` to force `mov eax,[eax+0x2c]`; `(v+v)*2` multiplier spelling to force `add eax,eax` TLS scale dispatch; `NVAPI_ENTRY_DEF` parameterized `/Od` macro with local-name ranked search.
+
+### Proven walls — do NOT re-litigate without new evidence
+
+- **Largest bodies (18–45 KB)** in `0x009a..0x009d`, `0x0084..0x0087`, `0x0061..0x0063`, `0x00b6..0x00b7`: `__alloca_probe` + multi-KB opaque scratch frames, `FUCOMI`+`FCMOV` selects, `/GS-` cookie-free FS:[0] EH frames (`extern "C"` under `/EHsc` emits no EH node), and LTCG custom-register callees (EAX/ECX/EDX/ESI/EDI live-ins). Timed descending-size experiment (~47 min, 5 crews): 19/19 giants walled at entry; exact gains came only from smaller bodies.
+- **2,335 × 10 B `_CxxFrameHandler3` stubs at `0x00bc0000..0x00bdffff` (23,350 B):** linker-emitted `.xdata$x` EH thunks with `mov eax,<FuncInfo>; jmp [__imp___CxxFrameHandler3]`. Exhaustive legal declaration/flag probe proved impossible in single-TU MSVC 9 (only banned `__asm`/`naked` could emit EAX input). Full census/proof in `decomp/src/exe/exe_bk.cpp`.
+- **41 × 39 B `_FUN_00bda3c0` (`exe_bk`, 92.5%):** `fldz; fmull` vs `fldl [0.0]; fmull`, class-6 FP convention under `/O2 /fp:precise` (9 zero spellings proven inert).
+- **540 × 7 B `push ecx; mov al,[esp+3]; pop ecx; ret` (`0x005243e0` [45.0%] + ICF copies, 3,780 B):** high byte of ECX via stack spill; single-TU MSVC 9 emits `mov eax,ecx; shr eax,24; ret` (5 B), and address-taken parameter / by-value struct probes add an extra `mov [esp],ecx` (10 B) or shift. Register/schedule wall.
+- **207 × 23 B `fucomi`+`fcmovb`/`fcmovnb` float min/max (`0x005d4630`/`0x005d4650` [98.57%] + twins, ~4.8 KB):** MSVC 9 under `/O1`/`/O2`, `/arch:SSE`/`SSE2`/none, `/fp:fast`/`precise`, and ternary / `std::min`/`std::max` / `double` / const-ref shapes emits only `fcom`, `fcomip`, or `comiss`, never `fucomi`+`fcmov` (plus the `push ecx` scratch slot). FP/isel wall; `0x00bda3c0` and this family are distinct.
+- **Game.dll 36 alloc-check twins (98–112 B, e.g. `0x1000e720`):** identical `std::exception((const char*)0)` ctor/throw-info shape, but count input arrives in EAX (`mov eax,%esi` vs exe's `__fastcall` ECX `div ecx`) — LTCG custom-register ABI wall, no standard C++ entry ABI.
+- **55 B `GrowVec::PushB` / `HolderVec::PushValue` / `S_PushBack*` / `PushBackU32`:** largely cracked via `slotView`; any remaining are per-unit invariant.
+- **C2/LTCG isel residue (invariant under 20–70 source permutations):** SIB `[esi+eax]` vs `[eax+esi]`, void-returning `jmp eax` vs `jmp edx`, `mov edx,[esp+4]` vs `mov ecx,[esp+4]`, `add eax,-1` vs `sub eax,1`, `/Od` stack-slot numbering, and commutative x87 `fld/fmul` pairs in `Mat4::Eval` (418 B, 99.77%), `_FUN_009c7fc0` (390 B, 99.92%), `TestFit8` ×2 (510 B, 97.42%), `WideCopier`/`CopyWide` ×12 (85 B, 90.0%), `PlaneSource::Build` ×2 (242 B, 94.04%), `Copy16N`/`_copy20`/`_Split8` (now MATCH). Each has an exact first differing instruction in its unit's blocked note.
+- **Game.dll:** untouched since Wave 20 (11,690 B exact, 256/355 functions); 1004 B `CDXUTDialog::MsgProc` at `0x100e0c00` is still unowned, and most remaining near-matches are LTCG custom-ABI walls documented in `game/wave9_*.cpp`, `game/dxut_medium.cpp`, `game/gameplay_medium.cpp`.
+
+### What is left / recommended next steps
+
+1. Only ~27 KB of near-match code remains across ~450 annotated functions, nearly all invariant LTCG/C2 walls with documented first differing instructions; ~211 residual twin-scan candidates (mostly already-documented split fragments/thunks). A final sweep of the ~31 functions at 99–100% (2,638 B) is possible but low yield.
+2. If more exact coverage is wanted, the only untapped volume is **Game.dll** (972 KB `.text`, 1.187% exact) and the **large unclaimed exe bodies** — both require changing policy (whole-program `/GL`+`/LTCG` reconstruction or full RTTI/scratch-layout recovery), which is currently out of scope for the byte gate.
+3. Keep `python3 tools/byte_gate.py` green after any edit; subagent model/file-safety/communication rules are in §9.

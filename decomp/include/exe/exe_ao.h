@@ -1217,4 +1217,412 @@ struct VtF : VtBaseF2 {
     VtF(s32 a, s32 b);
 };
 
+// ---------------------------------------------------------------------------
+// Coverage batch: single-field getters, identity returns, empty bodies,
+// stack-argument readers and indexed views. Every class owns exactly one VA.
+// ---------------------------------------------------------------------------
+struct FG01 { u8 m_pad[0x0C]; s32 m_v; int Get() const; };
+struct DG01 { s32 m_v; int Get() const; };
+struct SG01 { SG01* Self(); };
+int AG01(int a, int b);
+int __stdcall CR01(int a);
+struct CS01 { s32 m_v; void Reset(); };
+struct WG01 { u16 m_0; u16 m_v; u16 Get() const; };
+int ZR01();
+struct AS01 { s32 m_0; s32 m_4; int Get() const; };
+struct LG01 { u8 m_pad[0x18]; s32 m_v; s32* At(); };
+struct SR01 { SR01* Self(int a); };
+struct MG01 { u32 m_v; u32 Get() const; };
+void ER01();
+struct IA01 { u8 m_pad[0x0C]; s32* m_data; s32 At(int i) const; };
+struct BS01 { u8 m_pad[0x0C]; s32 m_off; void Store(u8* p, u8 v); };
+
+struct FA01 { u8 m_pad[0x14]; s32 m_v; int Get() const; };
+struct FA02 { u8 m_pad[0x2C]; s32 m_v; int Get() const; };
+struct FA03 { u8 m_pad[0x18]; s32 m_v; int Get() const; };
+struct FA04 { u8 m_pad[0x1C]; s32 m_v; int Get() const; };
+struct FA05 { u8 m_pad[0x24]; s32 m_v; int Get() const; };
+struct FA06 { u8 m_pad[0x20]; s32 m_v; int Get() const; };
+struct FA07 { u8 m_pad[0x18]; s32 m_v; int Get() const; };
+struct FA08 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA09 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA10 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA11 { u8 m_pad[0x10]; s32 m_v; int Get() const; };
+struct FA12 { u8 m_pad[0x10]; s32 m_v; int Get() const; };
+struct FA13 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA14 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA15 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA16 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA17 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA18 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA19 { u8 m_pad[0x0C]; s32 m_v; int Get() const; };
+struct FA20 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA21 { u8 m_pad[0x1C]; s32 m_v; int Get() const; };
+struct FA22 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA23 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA24 { u8 m_pad[0x08]; s32 m_v; int Get() const; };
+struct FA25 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA26 { u8 m_pad[0x08]; s32 m_v; int Get() const; };
+struct FA27 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA28 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA29 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA30 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA31 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct FA32 { u8 m_pad[0x04]; s32 m_v; int Get() const; };
+struct DB01 { s32 m_v; int Get() const; };
+struct DB02 { s32 m_v; int Get() const; };
+struct DB03 { s32 m_v; int Get() const; };
+struct DB04 { s32 m_v; int Get() const; };
+struct DB05 { s32 m_v; int Get() const; };
+struct DB06 { s32 m_v; int Get() const; };
+struct DB07 { s32 m_v; int Get() const; };
+struct DB08 { s32 m_v; int Get() const; };
+struct DB09 { s32 m_v; int Get() const; };
+struct DB10 { s32 m_v; int Get() const; };
+struct DB11 { s32 m_v; int Get() const; };
+struct DB12 { s32 m_v; int Get() const; };
+struct SC01 { SC01* Self(); };
+struct SC02 { SC02* Self(); };
+struct SC03 { SC03* Self(); };
+struct SC04 { SC04* Self(); };
+struct SC05 { SC05* Self(); };
+struct SC06 { SC06* Self(); };
+struct SC07 { SC07* Self(); };
+struct SC08 { SC08* Self(); };
+struct SC09 { SC09* Self(); };
+struct SC10 { SC10* Self(); };
+struct SC11 { SC11* Self(); };
+void __stdcall RD01(int a0, int a1);
+void __stdcall RD02(int a0);
+void __stdcall RD03(int a0, int a1);
+void __stdcall RD04(int a0, int a1);
+void __stdcall RD05(int a0, int a1, int a2);
+void __stdcall RD06(int a0, int a1);
+void __stdcall RD07(int a0, int a1);
+void __stdcall RD08(int a0, int a1);
+void __stdcall RD09(int a0, int a1);
+void __stdcall RD10(int a0, int a1, int a2);
+void __stdcall RD11(int a0, int a1, int a2, int a3);
+void __stdcall RD12(int a0, int a1);
+int AE01(int a, int b);
+int AE02(int a, int b);
+int AE03(int a, int b);
+int AE04(int a);
+int AE05(int a, int b);
+int AE06(int a, int b);
+int AE07(int a, int b);
+int AE08(int a, int b);
+int AE09(int a, int b);
+int __stdcall CF01(int a);
+int __stdcall CF02(int a);
+int __stdcall CF03(int a);
+struct CG01 { s32 m_v; void Reset(); };
+struct CG02 { s32 m_v; void Reset(); };
+struct WH01 { u16 m_0; u16 m_1; u16 m_v; u16 Get() const; };
+struct WH02 { u16 m_0; u16 m_1; u16 m_2; u16 m_v; u16 Get() const; };
+int ZI01();
+struct AJ01 {
+    s32 m_0;
+    s32 m_4;
+    int Get() const;
+};
+struct AJ02 {
+    u8 m_pad00[0x08];
+    s32 m_8;
+    s32 m_c;
+    int Get() const;
+};
+struct AJ03 {
+    u8 m_pad00[0x10];
+    s32 m_10;
+    s32 m_14;
+    int Get() const;
+};
+struct AJ04 {
+    u8 m_pad00[0x0C];
+    s32 m_c;
+    u8 m_pad10[0x04];
+    s32 m_14;
+    int Get() const;
+};
+struct LK01 { u8 m_pad[0x30]; s32 m_v; s32* At(); };
+struct SL01 { SL01* Self(int a); };
+struct MB01 { u8 m_v; int Get() const; };
+struct InnerM { u8 m_pad[0x08]; s32 m_v; };
+struct MP01 { u8 m_pad[0x10]; InnerM* m_p; int Get() const; };
+void EN01();
+void EN02();
+void EN03();
+void EN04();
+void EN05();
+void EN06();
+void EN07();
+void EN08();
+void EN09();
+void EN10();
+void EN11();
+void EN12();
+void EN13();
+void EN14();
+void EN15();
+void EN16();
+void EN17();
+void EN18();
+void EN19();
+void EN20();
+void EN21();
+void EN22();
+void EN23();
+void EN24();
+void EN25();
+void EN26();
+void EN27();
+void EN28();
+void EN29();
+void EN30();
+void EN31();
+void EN32();
+void EN33();
+void EN34();
+void EN35();
+struct IB01 { u8 m_pad[0x0C]; s32* m_data; s32 At(int i) const; };
+struct BT01 { u8 m_pad[0x0C]; s32 m_off; void Store(u8* p, u8 v, int unused); };
+
+// --- second coverage batch ---
+struct OutM { void* m_p; s32 m_v; };
+struct InnerN { u8 m_pad[0x10]; s32 m_v; };
+struct FL01 { u8 m_pad[0x0C]; InnerN* m_p; int Less(int v) const; };
+int __stdcall IN01(int a);
+int Dbl01(int a);
+struct WO01 { u16 m_0; u16 m_off; u8* At(); };
+struct PC01 { InnerM* m_p; int Get() const; };
+struct SH01 { s32 m_0; void Get(OutM* out); };
+
+// --- third coverage batch: virtual-slot wrappers ---
+struct CallBase {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual s32 V3(s32* p);
+};
+struct WrapEC01 { s32 Run(s32* io); };
+struct WrapEC02 { s32 Run(s32* io); };
+struct WrapEC03 { s32 Run(s32* io); };
+struct WrapEC04 { s32 Run(s32* io); };
+struct WrapEC05 { s32 Run(s32* io); };
+struct WrapEC06 { s32 Run(s32* io); };
+struct WrapEC07 { s32 Run(s32* io); };
+struct WrapEC08 { s32 Run(s32* io); };
+struct WrapEC09 { s32 Run(s32* io); };
+struct WrapEC10 { s32 Run(s32* io); };
+struct WrapEC11 { s32 Run(s32* io); };
+struct WrapEC12 { s32 Run(s32* io); };
+struct WrapEC13 { s32 Run(s32* io); };
+struct WrapEC14 { s32 Run(s32* io); };
+struct WrapEC15 { s32 Run(s32* io); };
+
+// --- fourth coverage batch: linear find / erase-at on 8-byte records ---
+struct InnerPair8 { s32 m_a; s32 m_b; };
+struct Find8C { u8 m_pad[0x0C]; InnerPair8* m_data; s32 m_count; int Find(int key) const; };
+struct Find8D { u8 m_pad[0x0C]; InnerPair8* m_data; s32 m_count; int Find(const s32* key) const; };
+struct Erase8A { InnerPair8* m_data; s32 m_count; void Erase(s32 index); };
+struct Erase8B { InnerPair8* m_data; s32 m_count; void Erase(s32 index); };
+
+// --- fifth coverage batch: virtual-slot dispatch through a stored object ---
+struct FwdBase {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void V11(int v);
+    virtual void V12();
+    virtual void V13();
+    virtual void V14(int a, int b);
+};
+
+struct VCall01 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall02 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall03 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall04 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall05 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall06 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall07 { FwdBase* m_sub; s32 m_val; void Release(); };
+struct VCall08 { FwdBase* m_sub; s32 m_val; void ReleaseShort(); };
+
+// --- sixth coverage batch: allocator release on a (data, count, capacity) ---
+struct AllocBase {
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4(void* p, unsigned n);
+};
+extern "C" AllocBase g_Alloc;   // 0x00c9d034
+extern "C" AllocBase g_Alloc2;  // 0x00c9d02c
+struct AllocView {
+    virtual void W0();
+    virtual void W1();
+    virtual void W2();
+    virtual void W3();
+    virtual void W4(void* p, unsigned n);
+};
+
+struct FreeVecA {
+    void* m_data;
+    s32 m_count;
+    u32 m_cap;
+    void Tidy();
+};
+struct FreeVecB {
+    void* m_data;
+    s32 m_count;
+    u32 m_cap;
+    void Tidy();
+};
+struct FreeVecC {
+    void* m_data;
+    s32 m_count;
+    u32 m_cap;
+    void Tidy();
+};
+struct FreeVecD {
+    void* m_data;
+    s32 m_count;
+    u32 m_cap;
+    void Tidy();
+};
+struct FreeVecE {
+    void* m_data;
+    s32 m_count;
+    u32 m_cap;
+    void Tidy(AllocView* a);
+};
+
+struct G8_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_4 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_5 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_6 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_7 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_8 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_9 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G8_10 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_4 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_5 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_6 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G4_7 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G16_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G16_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G16_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G12_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G12_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G12_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct A8_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_4 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_5 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_6 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A8_7 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A4_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A4_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A4_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A16_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A16_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A16_3 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+
+struct FwdBase2 {
+    virtual void W0();
+    virtual void W1();
+    virtual void W2();
+    virtual void W3();
+    virtual void W4(int a, int b);
+};
+struct Fwd21 {
+    virtual void W0();
+    virtual void W1();
+    virtual void W2();
+    virtual void W3();
+    virtual void W4(int a, int b);
+    void Run(int a, int b);
+};
+struct Fwd22 : FwdBase2 { void Run(int a, int b); };
+struct Fwd23 : FwdBase2 { void Run(int a, int b); };
+struct Fwd24 : FwdBase2 { void Run(int a, int b); };
+struct Fwd25 : FwdBase2 { void Run(int a, int b); };
+struct SqrtA { static float F(float x); };
+struct SqrtB { static float F(float x); };
+struct InvSqrtA { static float F(float x); };
+struct InvSqrtB { static float F(float x); };
+
+// --- seventh coverage batch ---
+struct VCall09 { FwdBase* m_sub; s32 m_val; void ReleaseShort(); };
+struct ByteViewA { u8 m_pad[0x0C]; u8* m_data; int At(int i) const; };
+struct FloatViewA { u8 m_pad[0x0C]; float* m_data; float At(int i) const; };
+struct Rec8 { s32 m_a; s32 m_b; };
+struct Rec8Table { u8 m_pad[0x0C]; Rec8* m_data; };
+struct Rec8Owner { u8 m_pad[0x0C]; Rec8Table* m_p; s32 GetA(int i) const; };
+
+struct InitA { void Init(); InitA* Run(); };
+struct InitB { void Init(); void Tail(); void Run(); };
+struct Elem74 { u8 m_pad[0x74]; s32 m_74; void Update(); s32 Compute(); };
+struct Sub8 { void Run(); };
+struct Holder8 { u8 m_pad[8]; Sub8 m_sub; void Run(); };
+struct InnerC { void Run(); };
+struct HolderC { u8 m_pad[0x0C]; InnerC* m_p; void Run(); };
+
+struct Fwd26 : FwdBase2 { void Run(int a, int b); };
+struct Fwd27 : FwdBase2 { void Run(int a, int b); };
+struct Fwd28 : FwdBase2 { void Run(int a, int b); };
+struct Fwd29 : FwdBase2 { void Run(int a, int b); };
+struct Fwd30 : FwdBase2 { void Run(int a, int b); };
+struct Fwd31 : FwdBase2 { void Run(int a, int b); };
+struct G16b_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct G16b_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(); };
+struct A12_1 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct A12_2 { void* m_data; s32 m_count; u32 m_cap; void Tidy(AllocView* a); };
+struct WalkNode { u8 m_pad[0x18]; WalkNode* m_next; u8 m_pad2[0x10]; s32 m_value; };
+struct WalkA { u8 m_pad[0x18]; WalkNode* m_head; u8 m_pad2[0x10]; s32 m_value; int Sum() const; };
+struct FloatViewB { u8 m_pad[0x0C]; float* m_data; void Set(int i, float v) const; };
+
+// Per-thread allocator views (CRT heap blocks).
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+extern "C" unsigned long g_Ao_TlsIndex;   // 0x00cba834
+
+struct CrAlloc {
+    virtual void S0();
+    virtual void S1(void* p);
+    virtual void Release(void* p, u32 n);
+    virtual int S3(int* p);
+};
+struct CrHeap { u8 m_pad[0x2C]; CrAlloc* m_alloc; };
+DECOMP_OFFSET_ASSERT(CrHeap, m_alloc, 0x2C);
+struct Block { u32 m_0; u16 m_size; };
+DECOMP_OFFSET_ASSERT(Block, m_size, 0x04);
+
+void __cdecl ReleaseBlock01(Block* block);
+void __cdecl ReleaseBlock02(Block* block);
+void __cdecl ReleaseBlock03(Block* block);
+void __cdecl ReleaseBlock04(Block* block);
+void __cdecl ReleaseBlock05(Block* block);
+void __cdecl ReleaseBlock06(Block* block);
+void __cdecl ReleaseBlock07(Block* block);
+void __cdecl ReleaseBlock08(Block* block);
+void PeekAlloc01(void* p);
+void PeekAlloc02(void* p);
+void CondRelease01(void* p);
+void CondRelease02(void* p);
+int __cdecl Scale01(int* io);
+
 } // namespace exe_ao

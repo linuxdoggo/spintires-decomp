@@ -1320,8 +1320,8 @@ DECOMP_OFFSET_ASSERT(Ctor3A, m_08, 0x08);
 
 struct Ctor12A {
     s32 m_value[12];  // +0x00..+0x2F
-    Ctor12A(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9,
-            s32 a10, s32 a11);
+    Ctor12A(s32 a0, s32 a1, s32 a2, s32, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8,
+            s32 a9, s32 a10, s32 a11);
 };
 
 // 0x18-byte record initialized by a one-argument initializer that stores the
@@ -1538,6 +1538,325 @@ struct Block16 {
 };
 
 // ---------------------------------------------------------------------------
+// Coverage wave: word getter at +0x04 (26 ICF-identical copies).
+// ---------------------------------------------------------------------------
+struct Get04A { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04A, m_value, 0x04);
+struct Get04B { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04B, m_value, 0x04);
+struct Get04C { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04C, m_value, 0x04);
+struct Get04D { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04D, m_value, 0x04);
+struct Get04E { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04E, m_value, 0x04);
+struct Get04F { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04F, m_value, 0x04);
+struct Get04G { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04G, m_value, 0x04);
+struct Get04H { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04H, m_value, 0x04);
+struct Get04I { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04I, m_value, 0x04);
+struct Get04J { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04J, m_value, 0x04);
+struct Get04K { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04K, m_value, 0x04);
+struct Get04L { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04L, m_value, 0x04);
+struct Get04M { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04M, m_value, 0x04);
+struct Get04N { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04N, m_value, 0x04);
+struct Get04O { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04O, m_value, 0x04);
+struct Get04P { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04P, m_value, 0x04);
+struct Get04Q { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04Q, m_value, 0x04);
+struct Get04R { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04R, m_value, 0x04);
+struct Get04S { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04S, m_value, 0x04);
+struct Get04T { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04T, m_value, 0x04);
+struct Get04U { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04U, m_value, 0x04);
+struct Get04V { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04V, m_value, 0x04);
+struct Get04W { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04W, m_value, 0x04);
+struct Get04X { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04X, m_value, 0x04);
+struct Get04Y { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04Y, m_value, 0x04);
+struct Get04Z { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get04Z, m_value, 0x04);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: word getter at +0x08 (5 ICF-identical copies).
+// ---------------------------------------------------------------------------
+struct Get08A { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get08A, m_value, 0x08);
+struct Get08B { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get08B, m_value, 0x08);
+struct Get08C { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get08C, m_value, 0x08);
+struct Get08D { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get08D, m_value, 0x08);
+struct Get08E { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get08E, m_value, 0x08);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: word getter at +0x0C (3 ICF-identical copies).
+// ---------------------------------------------------------------------------
+struct Get0CA { u8 m_pad00[0x0C]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get0CA, m_value, 0x0C);
+struct Get0CB { u8 m_pad00[0x0C]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get0CB, m_value, 0x0C);
+struct Get0CC { u8 m_pad00[0x0C]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get0CC, m_value, 0x0C);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: word getter at +0x10 / +0x14 (2 ICF-identical copies each).
+// ---------------------------------------------------------------------------
+struct Get10A { u8 m_pad00[0x10]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get10A, m_value, 0x10);
+struct Get10B { u8 m_pad00[0x10]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get10B, m_value, 0x10);
+struct Get14A { u8 m_pad00[0x14]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get14A, m_value, 0x14);
+struct Get14B { u8 m_pad00[0x14]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get14B, m_value, 0x14);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: address getter `this + N` (3 copies at +0x10, 2 at +0x28).
+// ---------------------------------------------------------------------------
+struct Addr10A { u8* Addr(); };
+struct Addr10B { u8* Addr(); };
+struct Addr10C { u8* Addr(); };
+struct Addr28A { u8* Addr(); };
+struct Addr28B { u8* Addr(); };
+
+// ---------------------------------------------------------------------------
+// Coverage wave: free functions returning their second argument
+// (17 ICF-identical copies).
+// ---------------------------------------------------------------------------
+int SecondA(int a, int b);
+int SecondB(int a, int b);
+int SecondC(int a, int b);
+int SecondD(int a, int b);
+int SecondE(int a, int b);
+int SecondF(int a, int b);
+int SecondG(int a, int b);
+int SecondH(int a, int b);
+int SecondI(int a, int b);
+int SecondJ(int a, int b);
+int SecondK(int a, int b);
+int SecondL(int a, int b);
+int SecondM(int a, int b);
+int SecondN(int a, int b);
+int SecondO(int a, int b);
+int SecondP(int a, int b);
+int SecondQ(int a, int b);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: constructors storing the same vtable pointer
+// (11 ICF-identical copies; global 0x00bece58 pinned by RELOC).
+// ---------------------------------------------------------------------------
+struct VtsA { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsA, m_vtbl, 0x00);
+struct VtsB { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsB, m_vtbl, 0x00);
+struct VtsC { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsC, m_vtbl, 0x00);
+struct VtsD { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsD, m_vtbl, 0x00);
+struct VtsE { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsE, m_vtbl, 0x00);
+struct VtsF { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsF, m_vtbl, 0x00);
+struct VtsG { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsG, m_vtbl, 0x00);
+struct VtsH { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsH, m_vtbl, 0x00);
+struct VtsI { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsI, m_vtbl, 0x00);
+struct VtsJ { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsJ, m_vtbl, 0x00);
+struct VtsK { u32* m_vtbl; void Install(); };
+DECOMP_OFFSET_ASSERT(VtsK, m_vtbl, 0x00);
+
+// ---------------------------------------------------------------------------
+// Coverage wave: `mov eax,ecx; ret 4` methods returning this
+// (8 ICF-identical copies; one ignored stack argument).
+// ---------------------------------------------------------------------------
+struct RetThisA { RetThisA* Ret(int); };
+struct RetThisB { RetThisB* Ret(int); };
+struct RetThisC { RetThisC* Ret(int); };
+struct RetThisD { RetThisD* Ret(int); };
+struct RetThisE { RetThisE* Ret(int); };
+struct RetThisF { RetThisF* Ret(int); };
+struct RetThisG { RetThisG* Ret(int); };
+struct RetThisH { RetThisH* Ret(int); };
+
+// ---------------------------------------------------------------------------
+// Coverage wave 2: small repeated leaf shapes.
+// ---------------------------------------------------------------------------
+// swap two words (4 copies)
+void SwapA(s32* a, s32* b);
+void SwapB(s32* a, s32* b);
+void SwapC(s32* a, s32* b);
+void SwapD(s32* a, s32* b);
+
+// `mov eax,1; ret 4` (4 copies)
+int __stdcall Ret1A(int);
+int __stdcall Ret1B(int);
+int __stdcall Ret1C(int);
+int __stdcall Ret1D(int);
+
+// `mov byte [arg],1; ret 4` (4 copies)
+void __stdcall SetTrueA(bool* p);
+void __stdcall SetTrueB(bool* p);
+void __stdcall SetTrueC(bool* p);
+void __stdcall SetTrueD(bool* p);
+
+// `mov eax,1; ret 8` (3 copies)
+int __stdcall Ret1x8A(int, int);
+int __stdcall Ret1x8B(int, int);
+int __stdcall Ret1x8C(int, int);
+
+// `xor eax,eax; ret 4` (3 copies)
+int __stdcall Ret0A(int);
+int __stdcall Ret0B(int);
+int __stdcall Ret0C(int);
+
+// `mov byte [arg],0; ret 4` (2 copies)
+void __stdcall SetFalseA(bool* p);
+void __stdcall SetFalseB(bool* p);
+
+// power-of-two test (2 copies)
+bool IsPow2A(int n);
+bool IsPow2B(int n);
+
+// `mov eax,[ecx+4]; and eax,0x7fffffff; ret` (2 copies)
+struct Mask31A { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Mask31A, m_value, 0x04);
+struct Mask31B { u8 m_pad00[0x04]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Mask31B, m_value, 0x04);
+
+// `mov eax,[ecx+8]; inc eax; and eax,0x7fffffff; ret` (2 copies)
+struct IncMaskA { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(IncMaskA, m_value, 0x08);
+struct IncMaskB { u8 m_pad00[0x08]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(IncMaskB, m_value, 0x08);
+
+// `movzx eax,[ecx+0xd]; ret` (2 copies)
+struct Byte0DA { u8 m_pad00[0x0D]; u8 m_value; u32 Get() const; };
+DECOMP_OFFSET_ASSERT(Byte0DA, m_value, 0x0D);
+struct Byte0DB { u8 m_pad00[0x0D]; u8 m_value; u32 Get() const; };
+DECOMP_OFFSET_ASSERT(Byte0DB, m_value, 0x0D);
+
+// global word getter (2 copies; global 0x00cc0bcc pinned by RELOC)
+s32 GlobalGetA();
+s32 GlobalGetB();
+
+// `or eax,-1; ret` (2 copies)
+int Neg1A();
+int Neg1B();
+
+// `mov al,1; ret 4` (2 copies)
+bool __stdcall BoolTrueA(int);
+bool __stdcall BoolTrueB(int);
+
+// stride-5 element accessor, base at +0x00 (2 copies)
+struct At5A { s32* m_data; s32* At(int i); };
+DECOMP_OFFSET_ASSERT(At5A, m_data, 0x00);
+struct At5B { s32* m_data; s32* At(int i); };
+DECOMP_OFFSET_ASSERT(At5B, m_data, 0x00);
+
+// x87 fabs wrappers (2 copies)
+float Fabs2A(float x);
+float Fabs2B(float x);
+
+// ---------------------------------------------------------------------------
+// Coverage wave 3: multi-copy record shapes.
+// ---------------------------------------------------------------------------
+// 3-word swap between two records (3 copies).
+struct Swap3A { s32 m_00; s32 m_04; s32 m_08; void Swap(Swap3A* o); };
+struct Swap3B { s32 m_00; s32 m_04; s32 m_08; void Swap(Swap3B* o); };
+struct Swap3C { s32 m_00; s32 m_04; s32 m_08; void Swap(Swap3C* o); };
+
+// ctor: m_b = b | INT_MIN, m_c = c - 1 (2 copies).
+struct CTriDecA { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c); };
+struct CTriDecB { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c); };
+
+// ctor: m_c = c | INT_MIN (2 copies).
+struct CTriOrA { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c); };
+struct CTriOrB { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c); };
+
+// 4-argument initializer storing 3 words (2 copies).
+struct Ctor4ArgA { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c, s32 d); };
+struct Ctor4ArgB { s32 m_a; s32 m_b; s32 m_c; void Init(s32 a, s32 b, s32 c, s32 d); };
+
+// Singly-linked-list push: head at +0x04, count at +0x38 (2 copies).
+struct ListPushA {
+    s32 m_pad00;        // +0x00
+    ListNode* m_head;   // +0x04
+    u8 m_pad08[0x30];   // +0x08..+0x37
+    s32 m_count;        // +0x38
+    void Push(ListNode* node, int unused);
+};
+DECOMP_OFFSET_ASSERT(ListPushA, m_head, 0x04);
+DECOMP_OFFSET_ASSERT(ListPushA, m_count, 0x38);
+struct ListPushB {
+    s32 m_pad00;        // +0x00
+    ListNode* m_head;   // +0x04
+    u8 m_pad08[0x30];   // +0x08..+0x37
+    s32 m_count;        // +0x38
+    void Push(ListNode* node, int unused);
+};
+DECOMP_OFFSET_ASSERT(ListPushB, m_head, 0x04);
+DECOMP_OFFSET_ASSERT(ListPushB, m_count, 0x38);
+
+// Equality result written through an out pointer (2 copies).
+struct EqualsA { s32 m_value; bool* Equals(bool* out, s32 v) const; };
+struct EqualsB { s32 m_value; bool* Equals(bool* out, s32 v) const; };
+
+// ---------------------------------------------------------------------------
+// Coverage wave 4: single-field getters at assorted offsets.
+// ---------------------------------------------------------------------------
+struct Get1CA { u8 m_pad00[0x1C]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get1CA, m_value, 0x1C);
+struct Get2CA { u8 m_pad00[0x2C]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get2CA, m_value, 0x2C);
+struct Get30A { u8 m_pad00[0x30]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get30A, m_value, 0x30);
+struct Get34A { u8 m_pad00[0x34]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get34A, m_value, 0x34);
+struct Get38A { u8 m_pad00[0x38]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get38A, m_value, 0x38);
+struct Get54A { u8 m_pad00[0x54]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get54A, m_value, 0x54);
+struct GetD4A { u8 m_pad00[0xD4]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(GetD4A, m_value, 0xD4);
+struct Get250A { u8 m_pad00[0x250]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(Get250A, m_value, 0x250);
+struct GetAB4A { u8 m_pad00[0xAB4]; s32 m_value; s32 Get() const; };
+DECOMP_OFFSET_ASSERT(GetAB4A, m_value, 0xAB4);
+struct Addr20A { u8* Addr(); };
+struct Addr30A { u8* Addr(); };
+struct Next08A { u8 m_pad00[0x08]; s32 m_value; s32 Next() const; };
+DECOMP_OFFSET_ASSERT(Next08A, m_value, 0x08);
+
+// x87 square-root wrappers (3 copies) and reciprocal square-root (2 copies).
+float SqrtA(float x);
+float SqrtB(float x);
+float SqrtC(float x);
+float InvSqrtA(float x);
+float InvSqrtB(float x);
+
+// ---------------------------------------------------------------------------
 // Free helpers.
 // ---------------------------------------------------------------------------
 int Half(int x);
@@ -1551,6 +1870,8 @@ char ToUpper(char c);
 char ToLower(char c);
 int StrLen(const char* s);
 float FabsF(float x);
+int Ret1NoArg();
+void Forward5a6980(void* a, void* b);
 
 void FillA(s32* dst, int count, const s32* value);
 void FillB(s32* dst, int count, const s32* value);

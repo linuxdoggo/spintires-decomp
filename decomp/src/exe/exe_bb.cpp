@@ -210,6 +210,14 @@ void Chain::ReleaseAll() {
 //   0x00aa9880 106 B   0x00aac8b0 524 B   0x00aacac0 16565 B
 //   0x00ab2ee0 693 B   0x00ab3e30 177 B   0x00ab2d60/2e20 183 B each
 //   0x00abe000 131 B   0x00abe090 2514 B
+//
+// 0x00aacac0 (16,565 B) - LTCG-ABI wall (class 5). Standard __stdcall entry
+//   (`aacae3: movl 0x8(%ebp),%esi`, epilogue `ab0b73: retl $0x4`) and EH frame,
+//   but at `ab0a66: leal 0x110(%esp),%ecx; ab0a6d: leal 0x25c(%esp),%eax;
+//   ab0a74: calll 0x5045a0` the callee 0x005045a0 reads two pointer inputs in
+//   ECX and EAX live-in (`5045a3: flds (%ecx)`, `5045bc: movl %ecx,(%eax)`),
+//   which no standard C++ ABI expresses in single-TU .obj mode. Documented,
+//   not forced.
 // Several are constructors/destructors of classes with multiple inheritance
 // (e.g. 0x00aa85e0 stores vtable 0x00c52e48 = combine::TRUCK_WHEEL_PARAMS and
 // finally 0x00c50c14 = combine::REFERENCED_OBJECT) whose subobjects and

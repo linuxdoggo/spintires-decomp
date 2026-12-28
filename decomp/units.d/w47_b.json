@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/w47_b",
+      "module": "Game.dll",
+      "source": "src/game/w47_b.cpp",
+      "complete": false
+    }
+  ]
+}

@@ -2169,4 +2169,44 @@ struct HashPtr {
 };
 DECOMP_OFFSET_ASSERT(HashPtr, m_p, 0x00);
 
+
+// ---------------------------------------------------------------------------
+// Virtual tail-forwarders (0x00611420..0x00612c30): the second stack argument
+// is scaled by the element size and forwarded, unchanged otherwise, to the
+// virtual slot at vtable offset +0x10. One shape, one site per element size;
+// where two sites share a size they are still separate functions.
+// ---------------------------------------------------------------------------
+struct VtFwd {
+    virtual void s0();
+    virtual void s1();
+    virtual void s2();
+    virtual void s3();
+    virtual void slot(s32 a, s32 b);
+};
+
+#define EXEQ_SCALE_FWD(Name)          \
+    struct Name {                      \
+        void Forward(s32 a, s32 b);    \
+    };
+EXEQ_SCALE_FWD(Scale8a)
+EXEQ_SCALE_FWD(Scale4a)
+EXEQ_SCALE_FWD(Scale8b)
+EXEQ_SCALE_FWD(Scale64a)
+EXEQ_SCALE_FWD(Scale112a)
+EXEQ_SCALE_FWD(Scale4b)
+EXEQ_SCALE_FWD(Scale4c)
+EXEQ_SCALE_FWD(Scale12a)
+EXEQ_SCALE_FWD(Scale12b)
+EXEQ_SCALE_FWD(Scale4d)
+EXEQ_SCALE_FWD(Scale32a)
+EXEQ_SCALE_FWD(Scale12c)
+EXEQ_SCALE_FWD(Scale4e)
+EXEQ_SCALE_FWD(Scale8c)
+EXEQ_SCALE_FWD(Scale12d)
+EXEQ_SCALE_FWD(Scale8e)
+EXEQ_SCALE_FWD(Scale20a)
+EXEQ_SCALE_FWD(Scale8f)
+EXEQ_SCALE_FWD(Scale16a)
+#undef EXEQ_SCALE_FWD
+
 }  // namespace exe_q

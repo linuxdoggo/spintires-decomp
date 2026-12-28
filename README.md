@@ -1,116 +1,73 @@
-# Spintires native reconstruction
+# Spintires byte-exact decompilation
 
-**Status: partial but playable reconstruction.** `analysis/` holds Ghidra/
-REA decompiler output for both original modules; `src/` is a from-scratch
-C++23 port that reads the supplied game files at runtime. Generated listings
-are evidence, not compilable source. No original Windows module is loaded
-into either build. This is not the completed original game: vehicle physics,
-the Havok solver, menus and several gameplay systems are faithful where
-recovered and explicitly provisional where noted below.
+**Goal:** reconstruct the original MSVC 9.0 SP1 source of `Spintires/SpinTires.exe`
+(base `0x00400000`) and `Spintires/Game.dll` (base `0x10000000`) so `cl.exe
+15.00.30729.01` with the original flags emits byte-identical object code,
+function by function. `analysis/` holds Ghidra/REA decompiler output and RTTI
+indexes for both retail modules; `decomp/` holds the reconstructed C++ source,
+headers, unit manifests, and build reports. There is no separate from-scratch
+playable port — decompilation is the project.
 
-![Ural-4320 with crane, cistern and trailer_cart on Coast](build/linux/haul.png)
-
-## Run
-
-With no arguments the game opens the stage-selection menu (original menu
-artwork, stage list, casual/hardcore fuel toggle). From this directory, with
-the supplied `Spintires/` folder in place:
+## Build and verify
 
 ```sh
-./build/linux/spin-native
-./build/linux/spin-native --truck b131 --level coast --addon kraz_carriage --addon load_logs_short
-./build/linux/spin-native --level proving            # KrAZ-255 fallback spawn
-./build/linux/spin-native --level coast --spawn 2    # Ural-4320 + trailer_cart
-./build/linux/spin-native --level coast --at fuel_station --map
-```
-
-On Windows put `SDL3.dll` next to the executable, then from PowerShell:
-
-```powershell
-.\build\windows\spin-native.exe --truck b131 --level proving
-```
-
-The last argument may be a different game directory containing
-`User/MediaPaths.xml` and the archives. Both builds are x86-64; Linux needs
-SDL3, a modern glibc and libstdc++.
-
-**Controls:** WASD drive/steer, Space brake, mouse-drag orbit, wheel zoom,
-Q front winch (Shift+Q rear), hold F to pull, T attach/detach trailer,
-E service at stations (Shift+E fill tank), M map (click sets a waypoint;
-right-click an available truck to switch), Tab/Shift+Tab switch truck while
-stopped, R reset to spawn, F5 native checkpoint save, F9 load, Esc quit.
-
-CLI: `--level`, `--spawn N`, `--truck`, repeated `--addon`, `--trailer`,
-`--at <locator>`, `--map`, `--hardcore`, `--menu`, `--once`, `--verify`
-(media/Lua/render checks, writes `native-frame.bmp`), `--verify-route`
-(Coast gameplay fixture). Stages: `proving`, `coast`, `flood`, `hill`,
-`plains`, `river`, `volcano`, `chernobyl`, `proving_chernobyl`, `aftermath`.
-
-## Scope
-
-Recovered and integrated:
-
-- Media mounting (loose dirs + stored ZIPs, first mount wins), DDS decoding,
-  multi-stream meshes with frame hierarchies and weighted skinning, material
-  groups, collision geometry, glass/foliage/additive effects.
-- STG parsing: truck spawns (with wheel sets, addons, trailers, lock flags),
-  terrain heights and material blending, overlays, water grids, mud blocks
-  with 128×128 tread/offset channels, scenery placement, locators.
-- Truck XML inheritance, wheel sets, addon sockets/requirements/conflicts,
-  mass, winch sockets, occlusion-map ground shadows, steering tuning
-  (`SteerSpeed`, `BackSteerSpeed`, `SteerResponsiveness`, `SteeringAngle` /
-  `SteeringAngleCasual`) with the recovered rate limit, responsiveness
-  filter and auto-return shape.
-- Trailer hitches: STG `szTrailer` matched by XML socket names; initial
-  placement from the tractor/trailer pivot offsets (SpinTires.exe `00765af0`);
-  planar follow constraint, detach rules, trailer mass and mud stamping.
-- Missions: log pickup/delivery with per-objective 8-point clamping,
-  garage points (target 4) consuming `GaragePoints` addons and whole
-  trailers, initial garage unlock within 64 m of the active truck
-  (`level_proving` creates its truck after that check), fuel stations,
-  unlocked-garage repair/refuel, 20 m truck-proximity unlocking, per-truck
-  fleet state and Tab/map switching.
-- Recovered drivetrain torque windows, RPM/load smoothing and shift timing;
-  fuel consumption; original Lua 5.1.4 scripts (neutral gear, engine fan,
-  turbo) and SDL engine/winch/effect audio.
-- Native F5/F9 checkpoints (own format in the SDL preference directory):
-  fleet, cargo, fuel, damage, locks, objectives, garages, consumed
-  addons/trailers and modified mud blocks, validated before commit.
-
-Still provisional or missing: Havok-accurate suspension/contact physics and
-dynamic obstacles, full articulated animation, cloaking/radiation gameplay,
-complete advanced-action HUD prompts, networking/multiplayer, SteamLeaderboards,
-original `.sts` save compatibility, and faithful Direct3D shaders (the CPU
-rasterizer is an approximation). The `kirovets700` XML is absent from the
-supplied archives, so its inactive slots are skipped.
-
-## Rebuild
-
-```sh
-python3 tools/bootstrap.py     # pinned tools into .tools/ (once)
-bash tools/build.sh linux
-bash tools/build.sh windows
-env -u LD_LIBRARY_PATH .tools/python/cmake/data/bin/ctest --test-dir build/linux --output-on-failure
-env SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy ./build/linux/spin-native --once --level coast
-```
-
-`--verify` on Linux and Windows produces byte-identical `native-frame.bmp`
-(SHA-256 `6d0d8381…edb8` for the current proving-grounds frame).
-
-## Explore the decompilation
-
-```sh
-python3 tools/find.py 'cornerHeights'
+python3 tools/decomp_build.py                        # compile all units, refresh decomp/build/report.json
+python3 tools/byte_gate.py                           # hash contract, report, no regressions, duplicate VAs, coverage
+python3 tools/decomp_build.py --unit exe/exe_x        # single-unit inner loop
+python3 tools/decomp_build.py --diff-text exe/exe_x '<mangled symbol>'
+python3 tools/decomp_inspect.py --module SpinTires.exe --func 0x00401000 --size 64
+python3 tools/find_abi_leaves.py --module Game.dll --range 0x10001000 0x100e7000
 python3 tools/find.py --class-name 'combine::TRUCK'
-python3 tools/find.py SpinTires.exe:006dd6e0
-python3 tools/find.py Game.dll:000a9e70
 ```
 
-See [analysis workflow](docs/analysis.md), [coverage and switch recovery](docs/analysis.md),
-[formats](docs/formats.md), [spawn records](docs/spawn.md),
-[trailer hitches](docs/hitch.md), [objectives](docs/objectives.md),
-[garages](docs/garage.md), [unlocks](docs/unlocks.md),
-[steering](docs/steering.md), [fuel](docs/fuel.md),
+Toolchain: MSVC 9.0 SP1 `cl`/`link` under `wibo` (`.tools/msvc9`,
+`.tools/decomp/wibo`) plus `objdiff-cli` 3.8.3. `python3 tools/bootstrap.py`
+pins the tools into `.tools/` once. `/GL`+`/LTCG` is a verification mode only,
+never part of the build or gate.
+
+## Gated coverage (Wave 48, gate GREEN)
+
+| Module | Exact functions | Exact bytes | % of PE `.text` | % of `functions.tsv` |
+|---|---:|---:|---:|---:|
+| `SpinTires.exe` | 26,244 / 27,603 annotated | 654,994 / 774,020 | **7.893%** | **8.502%** (38.39% of indexed functions) |
+| `Game.dll` | 428 / 542 annotated | 20,247 / 32,834 | **2.056%** | **2.144%** (7.22% of indexed functions) |
+
+Zero regressions against `decomp/gate_baseline.json` across 28,145 annotated
+functions; zero unexpected duplicate VAs (one known expected `/OPT:ICF` fold at
+`0x100b8a40`). All exacts come from pure clean C++ with real ABIs and
+`DECOMP_OFFSET_ASSERT` layouts — no `__asm`, `naked`, `__emit`, hardcoded code
+byte arrays, or `volatile` carriers. See `AGENTS.md` for the full rules and
+`PROJECT.md` §10 for the handoff, idiom catalog, and proven wall ledger.
+
+## Layout
+
+- `decomp/units.d/*.json` — single-TU build manifests (module, source, flags, RELOCs).
+- `decomp/src/{game,exe}/*.cpp` — annotated reconstructed source
+  (`// FUNCTION: <module> 0x<VA> <mangled symbol> [size=N]`, optional
+  `// RELOC: <offset> <DIR32|REL32> <symbol>` lines).
+- `decomp/include/{game,exe}/` — reconstructed headers and verified layouts.
+- `decomp/build/report.json` — authoritative per-unit MATCH and byte counts.
+- `analysis/{module}/` — `functions.tsv` (RVA = pseudocode filename, `address`
+  = VA = `rva + 0x400000`), `rtti.json`, and Ghidra listings.
+- `tools/` — build, gate, inspection, twin/leaf discovery, and index utilities.
+
+`analysis/SpinTires.exe/functions.tsv` coordinate convention: `.text` RVA
+`0x1000`, image base `0x400000`, so PE file offset = `VA - 0x400c00`; valid
+VAs end at `0xbfa200` (higher entries are heuristic data outside `.text`).
+
+## Recovery evidence
+
+[Analysis workflow & coverage](docs/analysis.md), [formats](docs/formats.md),
+[spawn records](docs/spawn.md), [trailer hitches](docs/hitch.md),
+[objectives](docs/objectives.md), [garages](docs/garage.md),
+[unlocks](docs/unlocks.md), [steering](docs/steering.md), [fuel](docs/fuel.md),
 [drivetrain](docs/drivetrain.md), [terrain materials](docs/terrain-materials.md),
-[mesh groups](docs/mesh-groups.md), [class inventory](docs/rtti.md) and
-[module boundaries](docs/game-interface.md).
+[mesh groups](docs/mesh-groups.md), [class inventory](docs/rtti.md),
+[module boundaries](docs/game-interface.md), [save format](docs/save-format.md).
+
+Historical note: several docs still cite a retired from-scratch C++23 `src/`
+port. Those files no longer exist; the recovered constants, layouts, and
+format evidence they record remain reference material for the decompilation.
+The `kirovets700` XML was removed from this build for licensing reasons
+(Saber Interactive) and can be supplied separately; its inactive slots are
+skipped when absent.

@@ -1,5 +1,7 @@
 # Recovered mesh material groups
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and layouts remain evidence for the byte-exact decompilation in `decomp/`.
+
 `src/model.cpp` / `src/model.hpp` decode all render streams and separate
 collision shapes in the mounted caches. Each stream has `Mesh::groups`:
 

@@ -4,7 +4,21 @@
       "name": "exe/exe_e",
       "module": "SpinTires.exe",
       "source": "src/exe/exe_e.cpp",
-      "complete": false
+      "complete": false,
+      "no_sse2": true,
+      "base_flags": {
+        "msvc9": [
+          "/nologo",
+          "/c",
+          "/O2",
+          "/Oi",
+          "/Gy",
+          "/GR",
+          "/EHsc",
+          "/MD",
+          "/fp:precise"
+        ]
+      }
     }
   ]
 }

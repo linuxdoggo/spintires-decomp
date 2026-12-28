@@ -1107,6 +1107,587 @@ DECOMP_OFFSET_ASSERT(Holder, m_data, 0x00);
 DECOMP_OFFSET_ASSERT(Holder, m_index, 0x18);
 
 // ---------------------------------------------------------------------------
+// Second-pass compact families (0x005e0000..0x005fffff).
+//
+// One shape per template / struct, with a distinct type per VA where the
+// target emitted identical bytes at several addresses (each VA has one owner).
+// ---------------------------------------------------------------------------
+
+// Destructor pair forwarding to two subobject cleanups (0x005e12f0).
+struct DtorPairA {
+    u8 m_pad00[0x08];
+    u8 m_a[0x10];       // +0x08
+    u8 m_b[0x10];       // +0x18
+    void Destroy();
+};
+DECOMP_OFFSET_ASSERT(DtorPairA, m_a, 0x08);
+DECOMP_OFFSET_ASSERT(DtorPairA, m_b, 0x18);
+
+// Four-call cleanup with two vtable stores (0x005e1280).
+struct DtorPairB {
+    s32 m_vtbl;         // +0x00
+    u8 m_pad04[0x04];
+    u8 m_a[0x10];       // +0x08
+    u8 m_b[0x10];       // +0x18
+    void Destroy();
+};
+DECOMP_OFFSET_ASSERT(DtorPairB, m_a, 0x08);
+DECOMP_OFFSET_ASSERT(DtorPairB, m_b, 0x18);
+
+// 1-byte `ret` empty methods (13 distinct owners).
+struct Empty01 { void Touch(); };
+struct Empty02 { void Touch(); };
+struct Empty03 { void Touch(); };
+struct Empty04 { void Touch(); };
+struct Empty05 { void Touch(); };
+struct Empty06 { void Touch(); };
+struct Empty07 { void Touch(); };
+struct Empty08 { void Touch(); };
+struct Empty09 { void Touch(); };
+struct Empty10 { void Touch(); };
+struct Empty11 { void Touch(); };
+struct Empty12 { void Touch(); };
+struct Empty13 { void Touch(); };
+
+// 3-byte `mov eax, ecx; ret` placeholder constructors (4 owners).
+struct CtorEmptyA { CtorEmptyA(); };
+struct CtorEmptyB { CtorEmptyB(); };
+struct CtorEmptyC { CtorEmptyC(); };
+struct CtorEmptyD { CtorEmptyD(); };
+
+// Dword getters: `mov eax, [ecx+Off]; ret`.
+struct GetPtr00A {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00A, m_value, 0x00);
+
+struct GetPtr00B {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00B, m_value, 0x00);
+
+struct GetPtr00C {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00C, m_value, 0x00);
+
+struct GetPtr00D {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00D, m_value, 0x00);
+
+struct GetPtr00E {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00E, m_value, 0x00);
+
+struct GetPtr00F {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00F, m_value, 0x00);
+
+struct GetPtr00G {
+    s32 m_value;   // +0x00
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr00G, m_value, 0x00);
+
+struct GetInt04A {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    s32 m_value;   // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt04A, m_value, 0x04);
+
+struct GetInt04B {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    s32 m_value;   // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt04B, m_value, 0x04);
+
+struct GetInt04C {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    s32 m_value;   // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt04C, m_value, 0x04);
+
+struct GetInt04D {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    s32 m_value;   // +0x04
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt04D, m_value, 0x04);
+
+struct GetInt20 {
+    u8 m_pad00[0x20];   // +0x00..+0x1f
+    s32 m_value;   // +0x20
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt20, m_value, 0x20);
+
+struct GetInt24 {
+    u8 m_pad00[0x24];   // +0x00..+0x23
+    s32 m_value;   // +0x24
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt24, m_value, 0x24);
+
+struct GetInt28 {
+    u8 m_pad00[0x28];   // +0x00..+0x27
+    s32 m_value;   // +0x28
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt28, m_value, 0x28);
+
+struct GetInt30 {
+    u8 m_pad00[0x30];   // +0x00..+0x2f
+    s32 m_value;   // +0x30
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetInt30, m_value, 0x30);
+
+struct GetPtr6C {
+    u8 m_pad00[0x6c];   // +0x00..+0x6b
+    s32 m_value;   // +0x6c
+    int Get() const;
+};
+DECOMP_OFFSET_ASSERT(GetPtr6C, m_value, 0x6c);
+
+struct AddrGet28 {
+    u8 m_pad00[0x28];   // +0x00..+0x27
+    s32 m_value;   // +0x28
+    s32* Get();
+};
+DECOMP_OFFSET_ASSERT(AddrGet28, m_value, 0x28);
+
+struct DwordGet24Arg {
+    u8 m_pad00[0x24];   // +0x00..+0x23
+    s32 m_value;   // +0x24
+    int Get(int) const;
+};
+DECOMP_OFFSET_ASSERT(DwordGet24Arg, m_value, 0x24);
+
+struct FloatGet04Arg {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    float m_value;   // +0x04
+    float Get(int) const;
+};
+DECOMP_OFFSET_ASSERT(FloatGet04Arg, m_value, 0x04);
+
+// Static address getters: `mov eax, <global>; ret`.
+struct StaticAddrA { static s32* Get(); };
+struct StaticAddrB { static s32* Get(); };
+struct StaticAddrC { static s32* Get(); };
+struct StaticAddrD { static s32* Get(); };
+
+// Vtable installers: `mov dword ptr [ecx], <global>; ret`.
+struct VtblStoreA { s32 m_vtbl; void Store(); };
+DECOMP_OFFSET_ASSERT(VtblStoreA, m_vtbl, 0x00);
+struct VtblStoreB { s32 m_vtbl; void Store(); };
+DECOMP_OFFSET_ASSERT(VtblStoreB, m_vtbl, 0x00);
+
+// Flag setters: `movb $1, [ecx+0x70]; ret N`.
+struct FlagSet8A {
+    u8 m_pad00[0x70];   // +0x00..+0x6f
+    u8 m_flag;          // +0x70
+    void Mark(int, int);
+};
+DECOMP_OFFSET_ASSERT(FlagSet8A, m_flag, 0x70);
+struct FlagSet8B {
+    u8 m_pad00[0x70];   // +0x00..+0x6f
+    u8 m_flag;          // +0x70
+    void Mark(int, int);
+};
+DECOMP_OFFSET_ASSERT(FlagSet8B, m_flag, 0x70);
+struct FlagSet8C {
+    u8 m_pad00[0x70];   // +0x00..+0x6f
+    u8 m_flag;          // +0x70
+    void Mark(int, int);
+};
+DECOMP_OFFSET_ASSERT(FlagSet8C, m_flag, 0x70);
+struct FlagSet12A {
+    u8 m_pad00[0x70];   // +0x00..+0x6f
+    u8 m_flag;          // +0x70
+    void Mark(int, int, int);
+};
+DECOMP_OFFSET_ASSERT(FlagSet12A, m_flag, 0x70);
+
+// TLS allocator shared with exe_j (key at 0x00cba834, TLS slot +0x2c).
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+extern "C" u32 g_EP_00CBA834;
+
+struct ExePAllocVtbl {
+    u8 m_pad00[0x04];
+    void* (__stdcall* m_alloc)(u32 size);       // +0x04
+    void (__stdcall* m_free)(void* p, u32 size); // +0x08
+};
+DECOMP_OFFSET_ASSERT(ExePAllocVtbl, m_alloc, 0x04);
+DECOMP_OFFSET_ASSERT(ExePAllocVtbl, m_free, 0x08);
+
+struct ExePAllocCtx { ExePAllocVtbl* m_vtbl; };
+struct ExePTls {
+    u8 m_pad00[0x2c];
+    ExePAllocCtx* m_alloc;
+};
+DECOMP_OFFSET_ASSERT(ExePTls, m_alloc, 0x2c);
+
+static inline ExePAllocVtbl* ExePAlloc() {
+    return ((ExePTls*)TlsGetValue(g_EP_00CBA834))->m_alloc->m_vtbl;
+}
+
+// Tagged-capacity buffers whose Ensure() grows through FUN_005973d0.
+// The two impls are the verified source shape shared by all instantiations.
+extern "C" void* __cdecl FUN_005973d0(void*, void*, int, int);
+
+template<int Elem>
+__forceinline void* EnsureImpl(u32* capacity, void* self, void* alloc, int n) {
+    if ((int)(*capacity & 0x3fffffffu) < n) {
+        return FUN_005973d0(alloc, self, n, Elem);
+    }
+    return 0;
+}
+
+template<int Elem>
+__forceinline void* EnsureDoubledImpl(u32* capacity, void* self, void* alloc, int n) {
+    int cap = (int)(*capacity & 0x3fffffffu);
+    if (cap < n) {
+        int want = cap + cap;
+        if (n >= want) want = n;
+        return FUN_005973d0(alloc, self, want, Elem);
+    }
+    return 0;
+}
+
+struct Ensure30 {
+    u8 m_pad00[0x08];   // +0x00..+0x07
+    u32 m_capacity;     // +0x08 (bit 31 = empty sentinel)
+    void* Ensure(void* alloc, int n);
+    void* EnsureDoubled(void* alloc, int n);
+};
+DECOMP_OFFSET_ASSERT(Ensure30, m_capacity, 0x08);
+
+// Instantiations with `void Ensure(void* alloc, int n)` (ret 8).
+struct EnsureDoubled30A {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(void* alloc, int n);
+};
+DECOMP_OFFSET_ASSERT(EnsureDoubled30A, m_capacity, 0x08);
+
+struct EnsureDoubled40A {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(void* alloc, int n);
+};
+DECOMP_OFFSET_ASSERT(EnsureDoubled40A, m_capacity, 0x08);
+
+struct EnsureDoubled04A {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(void* alloc, int n);
+};
+DECOMP_OFFSET_ASSERT(EnsureDoubled04A, m_capacity, 0x08);
+
+// LCG step returning a normalized float (0x005ef7f0).
+struct LcgFloat {
+    u8 m_pad00[0x04];
+    s32 m_seed;                     // +0x04
+    float Next();
+};
+DECOMP_OFFSET_ASSERT(LcgFloat, m_seed, 0x04);
+
+// External __thiscall callees modelled as member declarations.
+struct ReleaseIfPtr {
+    s32 m_ptr;
+    void Release();             // FUN_005e5210
+    ReleaseIfPtr* Check();
+};
+DECOMP_OFFSET_ASSERT(ReleaseIfPtr, m_ptr, 0x00);
+
+struct CallTarget6620 {
+    void Call(void* ctx, int zero); // FUN_005e6620
+};
+
+struct ForwardCallA {
+    u8 m_pad00[0x1c];
+    void* m_ctx;                // +0x1c
+    void* Forward(CallTarget6620* dst);
+};
+DECOMP_OFFSET_ASSERT(ForwardCallA, m_ctx, 0x1c);
+
+struct ChainNode {
+    u8* m_data;                 // +0x00
+    u8 m_pad04[0x08];
+    s32 m_next;                 // +0x0c
+    void Grow(int n);           // FUN_005fabd0
+    void Advance();
+    void GrowTwice(int n);
+};
+DECOMP_OFFSET_ASSERT(ChainNode, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(ChainNode, m_next, 0x0c);
+
+// Buffers cleared through a free function in the argument's vtable +0x10.
+struct ArgFreeVtbl {
+    u8 m_pad00[0x10];
+    void (__thiscall* m_free)(void* ctx, void*, u32);  // +0x10
+};
+DECOMP_OFFSET_ASSERT(ArgFreeVtbl, m_free, 0x10);
+
+template<int Elem>
+__forceinline void ClearViaArgImpl(void** data, u32* count, u32* cap, void* ctx) {
+    u32 capacity = *cap;
+    *count = 0;
+    if ((capacity & 0x80000000u) == 0) {
+        ArgFreeVtbl* vtbl = *(ArgFreeVtbl**)ctx;
+        u32 bytes = (capacity & 0x3fffffffu) * Elem;
+        void* block = *data;
+        vtbl->m_free(ctx, block, bytes);
+    }
+    *cap = 0x80000000u;
+    *data = 0;
+}
+
+template<int Tag, int Elem>
+struct ClearViaArg {
+    void* m_data;       // +0x00
+    u32 m_count;        // +0x04
+    u32 m_capacity;     // +0x08
+    void Clear(void* ctx);
+};
+typedef ClearViaArg<0, 4> ClearViaArg04;
+DECOMP_OFFSET_ASSERT(ClearViaArg04, m_capacity, 0x08);
+
+// Vtable installers that conditionally delete `this` (0x005f44e0, 0x005f5b20).
+template<int Tag>
+struct CtorCondDel {
+    s32 m_vtbl;
+    CtorCondDel* Init(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(CtorCondDel<0>, m_vtbl, 0x00);
+
+// Four-word vector add (0x005f4310).
+struct Vec4I { s32 m_a[4]; };
+struct Add4I {
+    Vec4I m_value;
+    void Add(const Vec4I& a, const Vec4I& b);
+};
+DECOMP_OFFSET_ASSERT(Add4I, m_value, 0x00);
+
+// Masked four-word select (0x005f4340): bit i chooses a[i] (1) or b[i] (0).
+struct MaskSelect4 {
+    Vec4I m_out;
+    void Select(const u32* mask, const Vec4I* a, const Vec4I* b);
+};
+DECOMP_OFFSET_ASSERT(MaskSelect4, m_out, 0x00);
+
+// 48-byte-stride slot store (0x005f4e00).
+struct StoreAt48 {
+    u8* m_data;         // +0x00
+    u8 m_pad04[0x08];
+    s32 m_index;        // +0x0c
+    void Store(int index);
+};
+DECOMP_OFFSET_ASSERT(StoreAt48, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(StoreAt48, m_index, 0x0c);
+
+// 48-byte-stride conditional grid write (0x005f7920).
+struct GridWrite48 {
+    u8* m_data;
+    void Write(int index, int key, int value);
+};
+DECOMP_OFFSET_ASSERT(GridWrite48, m_data, 0x00);
+
+// Tagged-capacity arrays whose Add(n) grows via FUN_005973d0.
+struct Elem16 { u8 m_a[0x10]; };
+
+template<class T>
+__forceinline T* ReserveAddImpl(T** data, u32* count, u32* cap, void* alloc, int elem_size, int n) {
+    u32 c = *count;
+    int need = (int)c + n;
+    int capacity = (int)(*cap & 0x3fffffffu);
+    if (capacity < need) {
+        int want = capacity + capacity;
+        if (need >= want) want = need;
+        FUN_005973d0(alloc, data, want, elem_size);
+    }
+    *count += n;
+    return *data + c;
+}
+
+struct ReserveAdd16A {
+    Elem16* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    Elem16* Add(int n);
+};
+DECOMP_OFFSET_ASSERT(ReserveAdd16A, m_capacity, 0x08);
+
+struct ReserveAdd48A {
+    Elem48* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    Elem48* Add(int n);
+};
+DECOMP_OFFSET_ASSERT(ReserveAdd48A, m_capacity, 0x08);
+
+struct ReserveAdd48B {
+    Elem48* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    Elem48* Add(int n);
+};
+DECOMP_OFFSET_ASSERT(ReserveAdd48B, m_capacity, 0x08);
+
+// Tagged-capacity arrays whose Push() grows via FUN_00597460.
+extern "C" void __cdecl FUN_00597460(void*, void*, int);
+
+struct Elem8 { u32 m_a[2]; };
+struct Elem12 { u32 m_a[3]; };
+
+template<class T>
+__forceinline T* PushBackPtr(T** data, u32* count, u32* cap, void* alloc, int elem_size) {
+    if (*count == (*cap & 0x3fffffffu)) {
+        FUN_00597460(alloc, data, elem_size);
+    }
+    return *data + (*count)++;
+}
+
+struct PushBack4 {
+    s32* m_data;        // +0x00
+    u32 m_count;        // +0x04
+    u32 m_capacity;     // +0x08
+    s32* Push(void* alloc);
+};
+DECOMP_OFFSET_ASSERT(PushBack4, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(PushBack4, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(PushBack4, m_capacity, 0x08);
+
+struct PushBack12Arg {
+    Elem12* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    Elem12* Push(void* alloc);
+};
+DECOMP_OFFSET_ASSERT(PushBack12Arg, m_capacity, 0x08);
+
+struct PushBack12G {
+    Elem12* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    Elem12* Push();
+};
+DECOMP_OFFSET_ASSERT(PushBack12G, m_capacity, 0x08);
+
+struct PushBack4G {
+    s32* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    s32* Push();
+};
+DECOMP_OFFSET_ASSERT(PushBack4G, m_capacity, 0x08);
+
+struct PushBack4GB {
+    s32* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    s32* Push();
+};
+DECOMP_OFFSET_ASSERT(PushBack4GB, m_capacity, 0x08);
+
+template<class T>
+__forceinline void PushBackCopy(T** data, u32* count, u32* cap, void* alloc, int elem_size, const T* src, bool check) {
+    if (*count == (*cap & 0x3fffffffu)) {
+        FUN_00597460(alloc, data, elem_size);
+    }
+    T* slot = *data + *count;
+    if (check) {
+        if (slot) *slot = *src;
+    } else {
+        T* const* slotView = &slot;
+        **slotView = *src;
+    }
+    ++*count;
+}
+
+struct PushCopy4A {
+    s32* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    void Push(const s32* src);
+};
+DECOMP_OFFSET_ASSERT(PushCopy4A, m_capacity, 0x08);
+
+struct PushCopy4B {
+    s32* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    void Push(const s32* src);
+};
+DECOMP_OFFSET_ASSERT(PushCopy4B, m_capacity, 0x08);
+
+struct PushCopy8 {
+    Elem8* m_data;
+    u32 m_count;
+    u32 m_capacity;
+    void Push(const Elem8* src);
+};
+DECOMP_OFFSET_ASSERT(PushCopy8, m_capacity, 0x08);
+
+// Instantiations pinned to the global allocator at 0x00c9d034 (ret 4).
+struct EnsureDoubled30G {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(int n);
+};
+DECOMP_OFFSET_ASSERT(EnsureDoubled30G, m_capacity, 0x08);
+
+struct EnsureDoubled04G {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(int n);
+};
+DECOMP_OFFSET_ASSERT(EnsureDoubled04G, m_capacity, 0x08);
+
+struct Ensure30G {
+    u8 m_pad00[0x08];
+    u32 m_capacity;
+    void* Ensure(int n);
+};
+DECOMP_OFFSET_ASSERT(Ensure30G, m_capacity, 0x08);
+
+// Constructor splitting a tagged dword into aligned base + tag.
+struct SplitWord {
+    s32 m_base;     // +0x00
+    u32 m_tag;      // +0x04
+    SplitWord(u32 v);
+};
+DECOMP_OFFSET_ASSERT(SplitWord, m_base, 0x00);
+DECOMP_OFFSET_ASSERT(SplitWord, m_tag, 0x04);
+
+// Signed element-count division by 48: `(end - m_start) / 48`.
+struct Span48 {
+    s32 m_start;    // +0x00
+    int Slots(int end) const;
+};
+DECOMP_OFFSET_ASSERT(Span48, m_start, 0x00);
+
+// Two-word setter returning `this`: `mov eax,ecx; ...; ret 8`.
+struct PairSet {
+    s32 m_a;        // +0x00
+    s32 m_b;        // +0x04
+    PairSet* Set(s32 a, s32 b);
+};
+DECOMP_OFFSET_ASSERT(PairSet, m_a, 0x00);
+DECOMP_OFFSET_ASSERT(PairSet, m_b, 0x04);
+// ---------------------------------------------------------------------------
 // 3-float source and a 12-float destination: each source component is
 // broadcast to a group of four destination floats.
 // ---------------------------------------------------------------------------

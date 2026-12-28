@@ -1,0 +1,14 @@
+{
+  "units": [
+    {
+      "name": "game/wave38_helpers",
+      "module": "Game.dll",
+      "source": "src/game/wave38_helpers.cpp",
+      "no_sse2": true,
+      "flags": {
+        "msvc9": ["/Oy-"]
+      },
+      "complete": false
+    }
+  ]
+}

@@ -15,6 +15,29 @@
 // - 0x100dd200 dxut_draw_text: custom (EDX=pElement, ECX=&rc, 4 args on stack, no cleanup).
 // - 0x100dd600 dxut_draw_sprite: custom (EAX=pElement, ECX=&rc, EDX=pDialog, float on stack).
 // - 0x100db6f0 vtable slot 20: called with no stack args in target (this in ECX).
+// Near-matches caused by the same custom-ABI callees (exact first differing site):
+// - 0x100e04f0 CDXUTCheckBox::HandleMouse (174B, 98.55%): target at 0x100e0592 has
+//   `call 0x100da200` with no `mov ecx,esi`; base inserts `mov ecx,esi` (2 B) for the
+//   standard __thiscall requestFocus. Caller expects `this` in ESI (LTCG-ABI wall).
+// - 0x100e0760 CDXUTButton::HandleMouse (216B, 97.56%): same insertion at 0x100e07a6
+//   (`call 0x100da110` clearFocus) and 0x100e082c (`call 0x100da200` requestFocus);
+//   both callees expect `this` in ESI (LTCG-ABI wall).
+// - 0x100df780 CDXUTSlider::Render (274B, 60.59%): first differing instruction at
+//   0x100df783 `and esp,-8` (8-byte aligned LTCG frame, base `push ecx`), followed by
+//   custom-register calls to 0x100daac0 (ESI=pBlend, EAX=iState) and 0x100dd600
+//   (EAX=pElement, ECX=&rc, EDX=pDialog) (LTCG-ABI / FP-frame wall).
+// - 0x100e0380 CDXUTCheckBox::Render (353B, 59.75%): same first differing instruction
+//   at 0x100e0383 `and esp,-8`, plus custom calls to 0x100daac0, 0x100dd600 and
+//   0x100dd200 (EDX=pElement, ECX=&rc) (LTCG-ABI / FP-frame wall).
+// - 0x100df8a0 CDXUTSlider::HandleMouse (466B, 75.84%): first code difference at
+//   0x100df951 `call 0x100da200` (requestFocus) with no `mov ecx,esi` (ESI=this),
+//   0x100df9d9 `mov eax,esi; call 0x100db4d0` (valueFromPos: EAX=this, ECX=x), and
+//   `call 0x100dcae0` (setValueInternal: EAX=nValue, ESI=this, bool at [ebp+8], ret 4)
+//   (LTCG-ABI wall).
+// - 0x100dcb90 CDXUTSlider::HandleKeyboard (246B, 66.07%): first differing instruction
+//   at 0x100dcb93 `push esi; mov esi,ecx` (target keeps `this` in ESI for six custom
+//   `call 0x100dcae0` sites with EAX=nValue, ESI=this, bool at [ebp+8], ret 4)
+//   (LTCG-ABI wall).
 
 // ---- CDXUTCheckBox ----
 

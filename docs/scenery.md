@@ -1,5 +1,7 @@
 # STG scenery placement
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 `src/scenery.hpp` / `src/scenery.cpp` expose:
 
 ```cpp

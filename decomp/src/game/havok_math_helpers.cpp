@@ -180,9 +180,11 @@ void PatchEmitter::emit_rel_jmp(const u8* dst) {
     }
 }
 
-// Real extent 30 B (functions.tsv says 27); the target epilogue is caller-clean `ret`
-// (LTCG-rewritten convention), which a single-TU __fastcall declaration cannot express
-// (it always emits `ret 4`). Documented rather than forced.
+// Real extent 30 B (functions.tsv says 27). LTCG probe MATCH: the target is caller-clean
+// __cdecl in std::fill's natural order -- fill_u32(first, last, val) -- which LTCG rewrites
+// to first at [ebp+8], last in ECX, val in EDX and a bare `ret`. The single-TU __fastcall
+// declaration below reproduces the body instruction-for-instruction but must end `ret 4`
+// (96.2%). Documented rather than forced; the declared symbol is unchanged.
 // FUNCTION: Game.dll 0x100b8280 ?fill_u32@havok_helpers@@YIXPAIPBI0@Z size=30
 void __fastcall fill_u32(u32* last, const u32* val, u32* first) {
     for (; first != last; ++first) {
@@ -190,17 +192,18 @@ void __fastcall fill_u32(u32* last, const u32* val, u32* first) {
     }
 }
 
-// LTCG-blocked epilogue only (97.3%): target takes last in ECX, first in EDX, dest at
+// LTCG-blocked epilogue only (97.7%): target takes last in ECX, first in EDX, dest at
 // [ebp+8] but ends with caller-clean `ret` (c3) at 0x100b82d0; MSVC 9 single-TU
-// __fastcall emits `ret 4` (c2 04 00). The count-based source below reproduces the
-// target's `(last-first)` byte count, precomputed return and ESI/EDI indexed store
+// __fastcall emits `ret 4` (c2 04 00). The count-based source below (loop spelled
+// `while (first != l)` so the entry test is `cmp edx, ecx`) reproduces the target's
+// `(last-first)` byte count, precomputed return and ESI/EDI indexed store
 // instruction-for-instruction up to that final byte.
 // FUNCTION: Game.dll 0x100b82a0 ?copy_backward_u32@havok_helpers@@YIPAIPAIPBI0@Z size=49
 u32* __fastcall copy_backward_u32(u32* last, const u32* first, u32* dest) {
     u32* result = dest - (last - first);
     u32* d = dest;
     const u32* l = last;
-    while (l != first) {
+    while (first != l) {
         *--d = *--l;
     }
     return result;
@@ -327,6 +330,10 @@ void __cdecl solve_friction_clamp(const SolverRow* row, const SolverContext* ctx
     out->m_out0C = row->m_invMass;
 }
 
+// LTCG-blocked (46.0%): target reads b0/b1 in CL/DL, b2/b3 from [ebp+8]/[ebp+0xc]
+// (matching this __fastcall order) but keeps b2 in AL and b3 in callee-saved BL, and
+// ends caller-clean `ret` (c3) at 0x100be5b9 despite two stack arguments; single-TU
+// __fastcall emits `ret 8` (c2 08 00). Branch layout is also not yet the target's.
 // FUNCTION: Game.dll 0x100be520 ?detect_xml_encoding@havok_helpers@@YIHDDDD@Z size=154
 int __fastcall detect_xml_encoding(char b0, char b1, char b2, char b3) {
     u8 c0 = static_cast<u8>(b0);

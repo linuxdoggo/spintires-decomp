@@ -150,6 +150,8 @@ extern "C" void __cdecl FUN_00be9340();
 extern "C" void __cdecl FUN_004a7850();
 extern "C" void __cdecl FUN_00be9390();
 extern "C" void __cdecl FUN_00be95b0();
+extern "C" void __cdecl FUN_00be96c0();
+extern "C" void __stdcall FUN_00416610(void*);
 extern "C" void __cdecl FUN_00be96b0();
 extern "C" void __cdecl FUN_00be9710();
 extern "C" void __cdecl FUN_00be9720();
@@ -2373,6 +2375,14 @@ extern "C" void __cdecl FUN_00bdd7e0() {
     atexit(FUN_00be99f0);
 }
 
+// FUNCTION: SpinTires.exe 0x00bdca80 _FUN_00bdca80 size=22
+// RELOC: 0x1 DIR32 _g_00cce934
+// RELOC: 0xb DIR32 _FUN_00be96c0
+extern "C" void __cdecl FUN_00bdca80() {
+    FUN_00416610(&g_00cce934);
+    atexit(FUN_00be96c0);
+}
+
 // ---------------------------------------------------------------------------
 // Allocate a TLS slot once, remember it, and register the release routine.
 // ---------------------------------------------------------------------------
@@ -4190,6 +4200,16 @@ extern "C" void __cdecl FUN_00bdb6a0() {
 
 // ---------------------------------------------------------------------------
 // Three-float constant block: two component copies then a zero-product.
+//
+// FP/frame convention wall (class 6), 41 identical 39 B functions at 92.5%:
+// target `0x18: fldz; 0x1a: fmull [_g_00c56e78]` vs compiled
+// `0x18: fldl [__real@0000000000000000]; 0x1e: fmull [_g_00c56e78]` (43 B).
+// MSVC 9.0 SP1 emits `fldz` for a literal 0.0 in a double product only with
+// optimizations disabled (/Od or `#pragma optimize("", off)`), which forces
+// `push ebp; mov ebp, esp` / `pop ebp` and still disagrees on the frame.
+// Under /O2 + /fp:precise (and /GL + /LTCG) every clean spelling of zero
+// (`0`, `0.0`, `0.0f`, `-0.0`, `double(0)`, temporaries) emits `fldl` of the
+// zero double constant. Documented, not forced.
 // ---------------------------------------------------------------------------
 
 // Residue: target `fldz` vs base `fld st, qword ptr [_g_00c56e78]` (referent).
@@ -5758,6 +5778,1141 @@ extern "C" void __cdecl FUN_00bdd740() {
     g_00cced30 = g_00c579c8;
 }
 
+
+// ---------------------------------------------------------------------------
+// Tail-call thunks (5 B `jmp rel32`), grouped by target.
+// ---------------------------------------------------------------------------
+extern "C" void __cdecl FUN_00404770();
+
+// FUNCTION: SpinTires.exe 0x00bce8f0 _thunk_00bce8f0 size=5
+extern "C" void __cdecl thunk_00bce8f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce900 _thunk_00bce900 size=5
+extern "C" void __cdecl thunk_00bce900() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce910 _thunk_00bce910 size=5
+extern "C" void __cdecl thunk_00bce910() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce920 _thunk_00bce920 size=5
+extern "C" void __cdecl thunk_00bce920() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce950 _thunk_00bce950 size=5
+extern "C" void __cdecl thunk_00bce950() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce960 _thunk_00bce960 size=5
+extern "C" void __cdecl thunk_00bce960() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce970 _thunk_00bce970 size=5
+extern "C" void __cdecl thunk_00bce970() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce980 _thunk_00bce980 size=5
+extern "C" void __cdecl thunk_00bce980() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bce990 _thunk_00bce990 size=5
+extern "C" void __cdecl thunk_00bce990() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcea50 _thunk_00bcea50 size=5
+extern "C" void __cdecl thunk_00bcea50() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcea60 _thunk_00bcea60 size=5
+extern "C" void __cdecl thunk_00bcea60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceb60 _thunk_00bceb60 size=5
+extern "C" void __cdecl thunk_00bceb60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceb70 _thunk_00bceb70 size=5
+extern "C" void __cdecl thunk_00bceb70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceb80 _thunk_00bceb80 size=5
+extern "C" void __cdecl thunk_00bceb80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceb90 _thunk_00bceb90 size=5
+extern "C" void __cdecl thunk_00bceb90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bced90 _thunk_00bced90 size=5
+extern "C" void __cdecl thunk_00bced90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceda0 _thunk_00bceda0 size=5
+extern "C" void __cdecl thunk_00bceda0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcedb0 _thunk_00bcedb0 size=5
+extern "C" void __cdecl thunk_00bcedb0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcede0 _thunk_00bcede0 size=5
+extern "C" void __cdecl thunk_00bcede0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcedf0 _thunk_00bcedf0 size=5
+extern "C" void __cdecl thunk_00bcedf0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcee00 _thunk_00bcee00 size=5
+extern "C" void __cdecl thunk_00bcee00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcee80 _thunk_00bcee80 size=5
+extern "C" void __cdecl thunk_00bcee80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bceef0 _thunk_00bceef0 size=5
+extern "C" void __cdecl thunk_00bceef0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcef50 _thunk_00bcef50 size=5
+extern "C" void __cdecl thunk_00bcef50() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcef60 _thunk_00bcef60 size=5
+extern "C" void __cdecl thunk_00bcef60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcef70 _thunk_00bcef70 size=5
+extern "C" void __cdecl thunk_00bcef70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcef80 _thunk_00bcef80 size=5
+extern "C" void __cdecl thunk_00bcef80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcef90 _thunk_00bcef90 size=5
+extern "C" void __cdecl thunk_00bcef90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf020 _thunk_00bcf020 size=5
+extern "C" void __cdecl thunk_00bcf020() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf030 _thunk_00bcf030 size=5
+extern "C" void __cdecl thunk_00bcf030() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf040 _thunk_00bcf040 size=5
+extern "C" void __cdecl thunk_00bcf040() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf050 _thunk_00bcf050 size=5
+extern "C" void __cdecl thunk_00bcf050() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf060 _thunk_00bcf060 size=5
+extern "C" void __cdecl thunk_00bcf060() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf070 _thunk_00bcf070 size=5
+extern "C" void __cdecl thunk_00bcf070() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf080 _thunk_00bcf080 size=5
+extern "C" void __cdecl thunk_00bcf080() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf090 _thunk_00bcf090 size=5
+extern "C" void __cdecl thunk_00bcf090() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf100 _thunk_00bcf100 size=5
+extern "C" void __cdecl thunk_00bcf100() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf110 _thunk_00bcf110 size=5
+extern "C" void __cdecl thunk_00bcf110() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf120 _thunk_00bcf120 size=5
+extern "C" void __cdecl thunk_00bcf120() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf130 _thunk_00bcf130 size=5
+extern "C" void __cdecl thunk_00bcf130() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf180 _thunk_00bcf180 size=5
+extern "C" void __cdecl thunk_00bcf180() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf1f0 _thunk_00bcf1f0 size=5
+extern "C" void __cdecl thunk_00bcf1f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf200 _thunk_00bcf200 size=5
+extern "C" void __cdecl thunk_00bcf200() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf220 _thunk_00bcf220 size=5
+extern "C" void __cdecl thunk_00bcf220() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf290 _thunk_00bcf290 size=5
+extern "C" void __cdecl thunk_00bcf290() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf2a0 _thunk_00bcf2a0 size=5
+extern "C" void __cdecl thunk_00bcf2a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf2b0 _thunk_00bcf2b0 size=5
+extern "C" void __cdecl thunk_00bcf2b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf2c0 _thunk_00bcf2c0 size=5
+extern "C" void __cdecl thunk_00bcf2c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf2d0 _thunk_00bcf2d0 size=5
+extern "C" void __cdecl thunk_00bcf2d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf430 _thunk_00bcf430 size=5
+extern "C" void __cdecl thunk_00bcf430() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf440 _thunk_00bcf440 size=5
+extern "C" void __cdecl thunk_00bcf440() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf4c0 _thunk_00bcf4c0 size=5
+extern "C" void __cdecl thunk_00bcf4c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf4d0 _thunk_00bcf4d0 size=5
+extern "C" void __cdecl thunk_00bcf4d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf4e0 _thunk_00bcf4e0 size=5
+extern "C" void __cdecl thunk_00bcf4e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf530 _thunk_00bcf530 size=5
+extern "C" void __cdecl thunk_00bcf530() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf540 _thunk_00bcf540 size=5
+extern "C" void __cdecl thunk_00bcf540() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf550 _thunk_00bcf550 size=5
+extern "C" void __cdecl thunk_00bcf550() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf560 _thunk_00bcf560 size=5
+extern "C" void __cdecl thunk_00bcf560() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf570 _thunk_00bcf570 size=5
+extern "C" void __cdecl thunk_00bcf570() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5a0 _thunk_00bcf5a0 size=5
+extern "C" void __cdecl thunk_00bcf5a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5b0 _thunk_00bcf5b0 size=5
+extern "C" void __cdecl thunk_00bcf5b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5c0 _thunk_00bcf5c0 size=5
+extern "C" void __cdecl thunk_00bcf5c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5d0 _thunk_00bcf5d0 size=5
+extern "C" void __cdecl thunk_00bcf5d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5e0 _thunk_00bcf5e0 size=5
+extern "C" void __cdecl thunk_00bcf5e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf5f0 _thunk_00bcf5f0 size=5
+extern "C" void __cdecl thunk_00bcf5f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf600 _thunk_00bcf600 size=5
+extern "C" void __cdecl thunk_00bcf600() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf610 _thunk_00bcf610 size=5
+extern "C" void __cdecl thunk_00bcf610() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf670 _thunk_00bcf670 size=5
+extern "C" void __cdecl thunk_00bcf670() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf690 _thunk_00bcf690 size=5
+extern "C" void __cdecl thunk_00bcf690() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf6a0 _thunk_00bcf6a0 size=5
+extern "C" void __cdecl thunk_00bcf6a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcf6b0 _thunk_00bcf6b0 size=5
+extern "C" void __cdecl thunk_00bcf6b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bcfff0 _thunk_00bcfff0 size=5
+extern "C" void __cdecl thunk_00bcfff0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd0310 _thunk_00bd0310 size=5
+extern "C" void __cdecl thunk_00bd0310() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd0340 _thunk_00bd0340 size=5
+extern "C" void __cdecl thunk_00bd0340() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd09d0 _thunk_00bd09d0 size=5
+extern "C" void __cdecl thunk_00bd09d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd0aba _thunk_00bd0aba size=5
+extern "C" void __cdecl thunk_00bd0aba() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd0ae0 _thunk_00bd0ae0 size=5
+extern "C" void __cdecl thunk_00bd0ae0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1460 _thunk_00bd1460 size=5
+extern "C" void __cdecl thunk_00bd1460() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1470 _thunk_00bd1470 size=5
+extern "C" void __cdecl thunk_00bd1470() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1480 _thunk_00bd1480 size=5
+extern "C" void __cdecl thunk_00bd1480() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1490 _thunk_00bd1490 size=5
+extern "C" void __cdecl thunk_00bd1490() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd14a0 _thunk_00bd14a0 size=5
+extern "C" void __cdecl thunk_00bd14a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1580 _thunk_00bd1580 size=5
+extern "C" void __cdecl thunk_00bd1580() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1590 _thunk_00bd1590 size=5
+extern "C" void __cdecl thunk_00bd1590() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd15a0 _thunk_00bd15a0 size=5
+extern "C" void __cdecl thunk_00bd15a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd1810 _thunk_00bd1810 size=5
+extern "C" void __cdecl thunk_00bd1810() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd22d8 _thunk_00bd22d8 size=5
+extern "C" void __cdecl thunk_00bd22d8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd277a _thunk_00bd277a size=5
+extern "C" void __cdecl thunk_00bd277a() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2c40 _thunk_00bd2c40 size=5
+extern "C" void __cdecl thunk_00bd2c40() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2c50 _thunk_00bd2c50 size=5
+extern "C" void __cdecl thunk_00bd2c50() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2c60 _thunk_00bd2c60 size=5
+extern "C" void __cdecl thunk_00bd2c60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2ce0 _thunk_00bd2ce0 size=5
+extern "C" void __cdecl thunk_00bd2ce0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2cf0 _thunk_00bd2cf0 size=5
+extern "C" void __cdecl thunk_00bd2cf0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2da0 _thunk_00bd2da0 size=5
+extern "C" void __cdecl thunk_00bd2da0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2db0 _thunk_00bd2db0 size=5
+extern "C" void __cdecl thunk_00bd2db0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2dc8 _thunk_00bd2dc8 size=5
+extern "C" void __cdecl thunk_00bd2dc8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2de9 _thunk_00bd2de9 size=5
+extern "C" void __cdecl thunk_00bd2de9() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2e00 _thunk_00bd2e00 size=5
+extern "C" void __cdecl thunk_00bd2e00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2e10 _thunk_00bd2e10 size=5
+extern "C" void __cdecl thunk_00bd2e10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2e20 _thunk_00bd2e20 size=5
+extern "C" void __cdecl thunk_00bd2e20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3070 _thunk_00bd3070 size=5
+extern "C" void __cdecl thunk_00bd3070() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd32c0 _thunk_00bd32c0 size=5
+extern "C" void __cdecl thunk_00bd32c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd32d0 _thunk_00bd32d0 size=5
+extern "C" void __cdecl thunk_00bd32d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd32e8 _thunk_00bd32e8 size=5
+extern "C" void __cdecl thunk_00bd32e8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3300 _thunk_00bd3300 size=5
+extern "C" void __cdecl thunk_00bd3300() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3330 _thunk_00bd3330 size=5
+extern "C" void __cdecl thunk_00bd3330() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3570 _thunk_00bd3570 size=5
+extern "C" void __cdecl thunk_00bd3570() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3a20 _thunk_00bd3a20 size=5
+extern "C" void __cdecl thunk_00bd3a20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd42b0 _thunk_00bd42b0 size=5
+extern "C" void __cdecl thunk_00bd42b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4510 _thunk_00bd4510 size=5
+extern "C" void __cdecl thunk_00bd4510() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4530 _thunk_00bd4530 size=5
+extern "C" void __cdecl thunk_00bd4530() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4540 _thunk_00bd4540 size=5
+extern "C" void __cdecl thunk_00bd4540() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4550 _thunk_00bd4550 size=5
+extern "C" void __cdecl thunk_00bd4550() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4560 _thunk_00bd4560 size=5
+extern "C" void __cdecl thunk_00bd4560() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4570 _thunk_00bd4570 size=5
+extern "C" void __cdecl thunk_00bd4570() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd51b0 _thunk_00bd51b0 size=5
+extern "C" void __cdecl thunk_00bd51b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd57b0 _thunk_00bd57b0 size=5
+extern "C" void __cdecl thunk_00bd57b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd57c0 _thunk_00bd57c0 size=5
+extern "C" void __cdecl thunk_00bd57c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd57d0 _thunk_00bd57d0 size=5
+extern "C" void __cdecl thunk_00bd57d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd5850 _thunk_00bd5850 size=5
+extern "C" void __cdecl thunk_00bd5850() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd5860 _thunk_00bd5860 size=5
+extern "C" void __cdecl thunk_00bd5860() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd5870 _thunk_00bd5870 size=5
+extern "C" void __cdecl thunk_00bd5870() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd58b0 _thunk_00bd58b0 size=5
+extern "C" void __cdecl thunk_00bd58b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd58c0 _thunk_00bd58c0 size=5
+extern "C" void __cdecl thunk_00bd58c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd5a10 _thunk_00bd5a10 size=5
+extern "C" void __cdecl thunk_00bd5a10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd5ff0 _thunk_00bd5ff0 size=5
+extern "C" void __cdecl thunk_00bd5ff0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6100 _thunk_00bd6100 size=5
+extern "C" void __cdecl thunk_00bd6100() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6110 _thunk_00bd6110 size=5
+extern "C" void __cdecl thunk_00bd6110() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6120 _thunk_00bd6120 size=5
+extern "C" void __cdecl thunk_00bd6120() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd628a _thunk_00bd628a size=5
+extern "C" void __cdecl thunk_00bd628a() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd64e0 _thunk_00bd64e0 size=5
+extern "C" void __cdecl thunk_00bd64e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6600 _thunk_00bd6600 size=5
+extern "C" void __cdecl thunk_00bd6600() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6630 _thunk_00bd6630 size=5
+extern "C" void __cdecl thunk_00bd6630() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6640 _thunk_00bd6640 size=5
+extern "C" void __cdecl thunk_00bd6640() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6659 _thunk_00bd6659 size=5
+extern "C" void __cdecl thunk_00bd6659() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6670 _thunk_00bd6670 size=5
+extern "C" void __cdecl thunk_00bd6670() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6680 _thunk_00bd6680 size=5
+extern "C" void __cdecl thunk_00bd6680() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6690 _thunk_00bd6690 size=5
+extern "C" void __cdecl thunk_00bd6690() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd67d8 _thunk_00bd67d8 size=5
+extern "C" void __cdecl thunk_00bd67d8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd69c0 _thunk_00bd69c0 size=5
+extern "C" void __cdecl thunk_00bd69c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd69d0 _thunk_00bd69d0 size=5
+extern "C" void __cdecl thunk_00bd69d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6a70 _thunk_00bd6a70 size=5
+extern "C" void __cdecl thunk_00bd6a70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6a80 _thunk_00bd6a80 size=5
+extern "C" void __cdecl thunk_00bd6a80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6a90 _thunk_00bd6a90 size=5
+extern "C" void __cdecl thunk_00bd6a90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ab0 _thunk_00bd6ab0 size=5
+extern "C" void __cdecl thunk_00bd6ab0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ac0 _thunk_00bd6ac0 size=5
+extern "C" void __cdecl thunk_00bd6ac0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ad0 _thunk_00bd6ad0 size=5
+extern "C" void __cdecl thunk_00bd6ad0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ae0 _thunk_00bd6ae0 size=5
+extern "C" void __cdecl thunk_00bd6ae0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6af0 _thunk_00bd6af0 size=5
+extern "C" void __cdecl thunk_00bd6af0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6b00 _thunk_00bd6b00 size=5
+extern "C" void __cdecl thunk_00bd6b00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c20 _thunk_00bd6c20 size=5
+extern "C" void __cdecl thunk_00bd6c20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c30 _thunk_00bd6c30 size=5
+extern "C" void __cdecl thunk_00bd6c30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c40 _thunk_00bd6c40 size=5
+extern "C" void __cdecl thunk_00bd6c40() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c50 _thunk_00bd6c50 size=5
+extern "C" void __cdecl thunk_00bd6c50() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c60 _thunk_00bd6c60 size=5
+extern "C" void __cdecl thunk_00bd6c60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6c70 _thunk_00bd6c70 size=5
+extern "C" void __cdecl thunk_00bd6c70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6d80 _thunk_00bd6d80 size=5
+extern "C" void __cdecl thunk_00bd6d80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6d90 _thunk_00bd6d90 size=5
+extern "C" void __cdecl thunk_00bd6d90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6da0 _thunk_00bd6da0 size=5
+extern "C" void __cdecl thunk_00bd6da0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6df0 _thunk_00bd6df0 size=5
+extern "C" void __cdecl thunk_00bd6df0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e00 _thunk_00bd6e00 size=5
+extern "C" void __cdecl thunk_00bd6e00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e10 _thunk_00bd6e10 size=5
+extern "C" void __cdecl thunk_00bd6e10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e20 _thunk_00bd6e20 size=5
+extern "C" void __cdecl thunk_00bd6e20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e30 _thunk_00bd6e30 size=5
+extern "C" void __cdecl thunk_00bd6e30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e40 _thunk_00bd6e40 size=5
+extern "C" void __cdecl thunk_00bd6e40() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e60 _thunk_00bd6e60 size=5
+extern "C" void __cdecl thunk_00bd6e60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e70 _thunk_00bd6e70 size=5
+extern "C" void __cdecl thunk_00bd6e70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e80 _thunk_00bd6e80 size=5
+extern "C" void __cdecl thunk_00bd6e80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6e90 _thunk_00bd6e90 size=5
+extern "C" void __cdecl thunk_00bd6e90() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ea0 _thunk_00bd6ea0 size=5
+extern "C" void __cdecl thunk_00bd6ea0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6eb0 _thunk_00bd6eb0 size=5
+extern "C" void __cdecl thunk_00bd6eb0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ee0 _thunk_00bd6ee0 size=5
+extern "C" void __cdecl thunk_00bd6ee0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6ef0 _thunk_00bd6ef0 size=5
+extern "C" void __cdecl thunk_00bd6ef0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6f00 _thunk_00bd6f00 size=5
+extern "C" void __cdecl thunk_00bd6f00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6f10 _thunk_00bd6f10 size=5
+extern "C" void __cdecl thunk_00bd6f10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6f20 _thunk_00bd6f20 size=5
+extern "C" void __cdecl thunk_00bd6f20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6f30 _thunk_00bd6f30 size=5
+extern "C" void __cdecl thunk_00bd6f30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7020 _thunk_00bd7020 size=5
+extern "C" void __cdecl thunk_00bd7020() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7030 _thunk_00bd7030 size=5
+extern "C" void __cdecl thunk_00bd7030() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7040 _thunk_00bd7040 size=5
+extern "C" void __cdecl thunk_00bd7040() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7060 _thunk_00bd7060 size=5
+extern "C" void __cdecl thunk_00bd7060() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd71e0 _thunk_00bd71e0 size=5
+extern "C" void __cdecl thunk_00bd71e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd73d8 _thunk_00bd73d8 size=5
+extern "C" void __cdecl thunk_00bd73d8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd73f0 _thunk_00bd73f0 size=5
+extern "C" void __cdecl thunk_00bd73f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7560 _thunk_00bd7560 size=5
+extern "C" void __cdecl thunk_00bd7560() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7570 _thunk_00bd7570 size=5
+extern "C" void __cdecl thunk_00bd7570() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7580 _thunk_00bd7580 size=5
+extern "C" void __cdecl thunk_00bd7580() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd76f0 _thunk_00bd76f0 size=5
+extern "C" void __cdecl thunk_00bd76f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd77a0 _thunk_00bd77a0 size=5
+extern "C" void __cdecl thunk_00bd77a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd77b0 _thunk_00bd77b0 size=5
+extern "C" void __cdecl thunk_00bd77b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7800 _thunk_00bd7800 size=5
+extern "C" void __cdecl thunk_00bd7800() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a10 _thunk_00bd7a10 size=5
+extern "C" void __cdecl thunk_00bd7a10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a20 _thunk_00bd7a20 size=5
+extern "C" void __cdecl thunk_00bd7a20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a30 _thunk_00bd7a30 size=5
+extern "C" void __cdecl thunk_00bd7a30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a40 _thunk_00bd7a40 size=5
+extern "C" void __cdecl thunk_00bd7a40() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a50 _thunk_00bd7a50 size=5
+extern "C" void __cdecl thunk_00bd7a50() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a60 _thunk_00bd7a60 size=5
+extern "C" void __cdecl thunk_00bd7a60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7a70 _thunk_00bd7a70 size=5
+extern "C" void __cdecl thunk_00bd7a70() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7ad8 _thunk_00bd7ad8 size=5
+extern "C" void __cdecl thunk_00bd7ad8() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7b10 _thunk_00bd7b10 size=5
+extern "C" void __cdecl thunk_00bd7b10() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7b20 _thunk_00bd7b20 size=5
+extern "C" void __cdecl thunk_00bd7b20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7b30 _thunk_00bd7b30 size=5
+extern "C" void __cdecl thunk_00bd7b30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7b48 _thunk_00bd7b48 size=5
+extern "C" void __cdecl thunk_00bd7b48() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7c28 _thunk_00bd7c28 size=5
+extern "C" void __cdecl thunk_00bd7c28() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7c80 _thunk_00bd7c80 size=5
+extern "C" void __cdecl thunk_00bd7c80() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7da0 _thunk_00bd7da0 size=5
+extern "C" void __cdecl thunk_00bd7da0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7db0 _thunk_00bd7db0 size=5
+extern "C" void __cdecl thunk_00bd7db0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7e60 _thunk_00bd7e60 size=5
+extern "C" void __cdecl thunk_00bd7e60() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7e78 _thunk_00bd7e78 size=5
+extern "C" void __cdecl thunk_00bd7e78() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7ef0 _thunk_00bd7ef0 size=5
+extern "C" void __cdecl thunk_00bd7ef0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7f00 _thunk_00bd7f00 size=5
+extern "C" void __cdecl thunk_00bd7f00() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7f20 _thunk_00bd7f20 size=5
+extern "C" void __cdecl thunk_00bd7f20() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7f30 _thunk_00bd7f30 size=5
+extern "C" void __cdecl thunk_00bd7f30() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7f40 _thunk_00bd7f40 size=5
+extern "C" void __cdecl thunk_00bd7f40() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7fe0 _thunk_00bd7fe0 size=5
+extern "C" void __cdecl thunk_00bd7fe0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8000 _thunk_00bd8000 size=5
+extern "C" void __cdecl thunk_00bd8000() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd80e0 _thunk_00bd80e0 size=5
+extern "C" void __cdecl thunk_00bd80e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd80f0 _thunk_00bd80f0 size=5
+extern "C" void __cdecl thunk_00bd80f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8100 _thunk_00bd8100 size=5
+extern "C" void __cdecl thunk_00bd8100() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd81d0 _thunk_00bd81d0 size=5
+extern "C" void __cdecl thunk_00bd81d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8238 _thunk_00bd8238 size=5
+extern "C" void __cdecl thunk_00bd8238() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8300 _thunk_00bd8300 size=5
+extern "C" void __cdecl thunk_00bd8300() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8350 _thunk_00bd8350 size=5
+extern "C" void __cdecl thunk_00bd8350() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd83d0 _thunk_00bd83d0 size=5
+extern "C" void __cdecl thunk_00bd83d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd83e0 _thunk_00bd83e0 size=5
+extern "C" void __cdecl thunk_00bd83e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd83f0 _thunk_00bd83f0 size=5
+extern "C" void __cdecl thunk_00bd83f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8410 _thunk_00bd8410 size=5
+extern "C" void __cdecl thunk_00bd8410() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8420 _thunk_00bd8420 size=5
+extern "C" void __cdecl thunk_00bd8420() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8430 _thunk_00bd8430 size=5
+extern "C" void __cdecl thunk_00bd8430() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd85b0 _thunk_00bd85b0 size=5
+extern "C" void __cdecl thunk_00bd85b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8600 _thunk_00bd8600 size=5
+extern "C" void __cdecl thunk_00bd8600() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8610 _thunk_00bd8610 size=5
+extern "C" void __cdecl thunk_00bd8610() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8620 _thunk_00bd8620 size=5
+extern "C" void __cdecl thunk_00bd8620() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8640 _thunk_00bd8640 size=5
+extern "C" void __cdecl thunk_00bd8640() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8680 _thunk_00bd8680 size=5
+extern "C" void __cdecl thunk_00bd8680() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8690 _thunk_00bd8690 size=5
+extern "C" void __cdecl thunk_00bd8690() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd86a0 _thunk_00bd86a0 size=5
+extern "C" void __cdecl thunk_00bd86a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8820 _thunk_00bd8820 size=5
+extern "C" void __cdecl thunk_00bd8820() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8870 _thunk_00bd8870 size=5
+extern "C" void __cdecl thunk_00bd8870() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8880 _thunk_00bd8880 size=5
+extern "C" void __cdecl thunk_00bd8880() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8920 _thunk_00bd8920 size=5
+extern "C" void __cdecl thunk_00bd8920() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8990 _thunk_00bd8990 size=5
+extern "C" void __cdecl thunk_00bd8990() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd90a0 _thunk_00bd90a0 size=5
+extern "C" void __cdecl thunk_00bd90a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9170 _thunk_00bd9170 size=5
+extern "C" void __cdecl thunk_00bd9170() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9180 _thunk_00bd9180 size=5
+extern "C" void __cdecl thunk_00bd9180() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9190 _thunk_00bd9190 size=5
+extern "C" void __cdecl thunk_00bd9190() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd91a0 _thunk_00bd91a0 size=5
+extern "C" void __cdecl thunk_00bd91a0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd91b0 _thunk_00bd91b0 size=5
+extern "C" void __cdecl thunk_00bd91b0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd91c0 _thunk_00bd91c0 size=5
+extern "C" void __cdecl thunk_00bd91c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd92d0 _thunk_00bd92d0 size=5
+extern "C" void __cdecl thunk_00bd92d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd92e0 _thunk_00bd92e0 size=5
+extern "C" void __cdecl thunk_00bd92e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd92f0 _thunk_00bd92f0 size=5
+extern "C" void __cdecl thunk_00bd92f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9300 _thunk_00bd9300 size=5
+extern "C" void __cdecl thunk_00bd9300() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9330 _thunk_00bd9330 size=5
+extern "C" void __cdecl thunk_00bd9330() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9340 _thunk_00bd9340 size=5
+extern "C" void __cdecl thunk_00bd9340() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd93c0 _thunk_00bd93c0 size=5
+extern "C" void __cdecl thunk_00bd93c0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd93d0 _thunk_00bd93d0 size=5
+extern "C" void __cdecl thunk_00bd93d0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd93e0 _thunk_00bd93e0 size=5
+extern "C" void __cdecl thunk_00bd93e0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9430 _thunk_00bd9430 size=5
+extern "C" void __cdecl thunk_00bd9430() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9470 _thunk_00bd9470 size=5
+extern "C" void __cdecl thunk_00bd9470() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd94f0 _thunk_00bd94f0 size=5
+extern "C" void __cdecl thunk_00bd94f0() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd9500 _thunk_00bd9500 size=5
+extern "C" void __cdecl thunk_00bd9500() { FUN_00404770(); }
+
+// FUNCTION: SpinTires.exe 0x00bd95f0 _thunk_00bd95f0 size=5
+extern "C" void __cdecl thunk_00bd95f0() { FUN_00404770(); }
+extern "C" void __cdecl FUN_00413300();
+
+// FUNCTION: SpinTires.exe 0x00bd4b60 _thunk_00bd4b60 size=5
+extern "C" void __cdecl thunk_00bd4b60() { FUN_00413300(); }
+
+// FUNCTION: SpinTires.exe 0x00bd78d0 _thunk_00bd78d0 size=5
+extern "C" void __cdecl thunk_00bd78d0() { FUN_00413300(); }
+
+// FUNCTION: SpinTires.exe 0x00bd7940 _thunk_00bd7940 size=5
+extern "C" void __cdecl thunk_00bd7940() { FUN_00413300(); }
+
+// FUNCTION: SpinTires.exe 0x00bda2d0 _thunk_00bda2d0 size=5
+extern "C" void __cdecl thunk_00bda2d0() { FUN_00413300(); }
+extern "C" void __cdecl FUN_00413330();
+
+// FUNCTION: SpinTires.exe 0x00bd4da0 _thunk_00bd4da0 size=5
+extern "C" void __cdecl thunk_00bd4da0() { FUN_00413330(); }
+extern "C" void __cdecl FUN_00413360();
+
+// FUNCTION: SpinTires.exe 0x00bd4b50 _thunk_00bd4b50 size=5
+extern "C" void __cdecl thunk_00bd4b50() { FUN_00413360(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6910 _thunk_00bd6910 size=5
+extern "C" void __cdecl thunk_00bd6910() { FUN_00413360(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6960 _thunk_00bd6960 size=5
+extern "C" void __cdecl thunk_00bd6960() { FUN_00413360(); }
+
+// FUNCTION: SpinTires.exe 0x00bda240 _thunk_00bda240 size=5
+extern "C" void __cdecl thunk_00bda240() { FUN_00413360(); }
+extern "C" void __cdecl FUN_00413370();
+
+// FUNCTION: SpinTires.exe 0x00bd4b40 _thunk_00bd4b40 size=5
+extern "C" void __cdecl thunk_00bd4b40() { FUN_00413370(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4d50 _thunk_00bd4d50 size=5
+extern "C" void __cdecl thunk_00bd4d50() { FUN_00413370(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4f70 _thunk_00bd4f70 size=5
+extern "C" void __cdecl thunk_00bd4f70() { FUN_00413370(); }
+
+// FUNCTION: SpinTires.exe 0x00bda1c0 _thunk_00bda1c0 size=5
+extern "C" void __cdecl thunk_00bda1c0() { FUN_00413370(); }
+extern "C" void __cdecl FUN_004133b0();
+
+// FUNCTION: SpinTires.exe 0x00bd4d20 _thunk_00bd4d20 size=5
+extern "C" void __cdecl thunk_00bd4d20() { FUN_004133b0(); }
+extern "C" void __cdecl FUN_004133d0();
+
+// FUNCTION: SpinTires.exe 0x00bd4d10 _thunk_00bd4d10 size=5
+extern "C" void __cdecl thunk_00bd4d10() { FUN_004133d0(); }
+extern "C" void __cdecl FUN_004133e0();
+
+// FUNCTION: SpinTires.exe 0x00bd4d00 _thunk_00bd4d00 size=5
+extern "C" void __cdecl thunk_00bd4d00() { FUN_004133e0(); }
+extern "C" void __cdecl FUN_004133f0();
+
+// FUNCTION: SpinTires.exe 0x00bd4cf0 _thunk_00bd4cf0 size=5
+extern "C" void __cdecl thunk_00bd4cf0() { FUN_004133f0(); }
+extern "C" void __cdecl FUN_00413400();
+
+// FUNCTION: SpinTires.exe 0x00bcf700 _thunk_00bcf700 size=5
+extern "C" void __cdecl thunk_00bcf700() { FUN_00413400(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4ce0 _thunk_00bd4ce0 size=5
+extern "C" void __cdecl thunk_00bd4ce0() { FUN_00413400(); }
+
+// FUNCTION: SpinTires.exe 0x00bda150 _thunk_00bda150 size=5
+extern "C" void __cdecl thunk_00bda150() { FUN_00413400(); }
+extern "C" void __cdecl FUN_00413410();
+
+// FUNCTION: SpinTires.exe 0x00bcf6f0 _thunk_00bcf6f0 size=5
+extern "C" void __cdecl thunk_00bcf6f0() { FUN_00413410(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4cd0 _thunk_00bd4cd0 size=5
+extern "C" void __cdecl thunk_00bd4cd0() { FUN_00413410(); }
+
+// FUNCTION: SpinTires.exe 0x00bda140 _thunk_00bda140 size=5
+extern "C" void __cdecl thunk_00bda140() { FUN_00413410(); }
+extern "C" void __cdecl FUN_00413420();
+
+// FUNCTION: SpinTires.exe 0x00bcf6e0 _thunk_00bcf6e0 size=5
+extern "C" void __cdecl thunk_00bcf6e0() { FUN_00413420(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4cc0 _thunk_00bd4cc0 size=5
+extern "C" void __cdecl thunk_00bd4cc0() { FUN_00413420(); }
+
+// FUNCTION: SpinTires.exe 0x00bda130 _thunk_00bda130 size=5
+extern "C" void __cdecl thunk_00bda130() { FUN_00413420(); }
+extern "C" void __cdecl FUN_00413430();
+
+// FUNCTION: SpinTires.exe 0x00bd4ca0 _thunk_00bd4ca0 size=5
+extern "C" void __cdecl thunk_00bd4ca0() { FUN_00413430(); }
+
+// FUNCTION: SpinTires.exe 0x00bd4cb0 _thunk_00bd4cb0 size=5
+extern "C" void __cdecl thunk_00bd4cb0() { FUN_00413430(); }
+
+// FUNCTION: SpinTires.exe 0x00bda1b0 _thunk_00bda1b0 size=5
+extern "C" void __cdecl thunk_00bda1b0() { FUN_00413430(); }
+extern "C" void __cdecl FUN_00413440();
+
+// FUNCTION: SpinTires.exe 0x00bd4c90 _thunk_00bd4c90 size=5
+extern "C" void __cdecl thunk_00bd4c90() { FUN_00413440(); }
+extern "C" void __cdecl FUN_00433080();
+
+// FUNCTION: SpinTires.exe 0x00bd44b0 _thunk_00bd44b0 size=5
+extern "C" void __cdecl thunk_00bd44b0() { FUN_00433080(); }
+extern "C" void __cdecl FUN_00433090();
+
+// FUNCTION: SpinTires.exe 0x00bd44a0 _thunk_00bd44a0 size=5
+extern "C" void __cdecl thunk_00bd44a0() { FUN_00433090(); }
+extern "C" void __cdecl FUN_004330a0();
+
+// FUNCTION: SpinTires.exe 0x00bd4490 _thunk_00bd4490 size=5
+extern "C" void __cdecl thunk_00bd4490() { FUN_004330a0(); }
+extern "C" void __cdecl FUN_004330c0();
+
+// FUNCTION: SpinTires.exe 0x00bd4400 _thunk_00bd4400 size=5
+extern "C" void __cdecl thunk_00bd4400() { FUN_004330c0(); }
+
+// FUNCTION: SpinTires.exe 0x00bd67b0 _thunk_00bd67b0 size=5
+extern "C" void __cdecl thunk_00bd67b0() { FUN_004330c0(); }
+
+// FUNCTION: SpinTires.exe 0x00bd67c0 _thunk_00bd67c0 size=5
+extern "C" void __cdecl thunk_00bd67c0() { FUN_004330c0(); }
+
+// FUNCTION: SpinTires.exe 0x00bda230 _thunk_00bda230 size=5
+extern "C" void __cdecl thunk_00bda230() { FUN_004330c0(); }
+extern "C" void __cdecl FUN_0044b990();
+
+// FUNCTION: SpinTires.exe 0x00bd3e80 _thunk_00bd3e80 size=5
+extern "C" void __cdecl thunk_00bd3e80() { FUN_0044b990(); }
+extern "C" void __cdecl FUN_0044d300();
+
+// FUNCTION: SpinTires.exe 0x00bc28ab _thunk_00bc28ab size=5
+extern "C" void __cdecl thunk_00bc28ab() { FUN_0044d300(); }
+
+// FUNCTION: SpinTires.exe 0x00bc2925 _thunk_00bc2925 size=5
+extern "C" void __cdecl thunk_00bc2925() { FUN_0044d300(); }
+
+// FUNCTION: SpinTires.exe 0x00bc7153 _thunk_00bc7153 size=5
+extern "C" void __cdecl thunk_00bc7153() { FUN_0044d300(); }
+
+// FUNCTION: SpinTires.exe 0x00bc8051 _thunk_00bc8051 size=5
+extern "C" void __cdecl thunk_00bc8051() { FUN_0044d300(); }
+
+// FUNCTION: SpinTires.exe 0x00bcd73b _thunk_00bcd73b size=5
+extern "C" void __cdecl thunk_00bcd73b() { FUN_0044d300(); }
+extern "C" void __cdecl FUN_00469560();
+
+// FUNCTION: SpinTires.exe 0x00bd38b0 _thunk_00bd38b0 size=5
+extern "C" void __cdecl thunk_00bd38b0() { FUN_00469560(); }
+extern "C" void __cdecl FUN_00469570();
+
+// FUNCTION: SpinTires.exe 0x00bd6430 _thunk_00bd6430 size=5
+extern "C" void __cdecl thunk_00bd6430() { FUN_00469570(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6470 _thunk_00bd6470 size=5
+extern "C" void __cdecl thunk_00bd6470() { FUN_00469570(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6490 _thunk_00bd6490 size=5
+extern "C" void __cdecl thunk_00bd6490() { FUN_00469570(); }
+
+// FUNCTION: SpinTires.exe 0x00bda220 _thunk_00bda220 size=5
+extern "C" void __cdecl thunk_00bda220() { FUN_00469570(); }
+extern "C" void __cdecl FUN_004695b0();
+
+// FUNCTION: SpinTires.exe 0x00bd3820 _thunk_00bd3820 size=5
+extern "C" void __cdecl thunk_00bd3820() { FUN_004695b0(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6440 _thunk_00bd6440 size=5
+extern "C" void __cdecl thunk_00bd6440() { FUN_004695b0(); }
+
+// FUNCTION: SpinTires.exe 0x00bd6480 _thunk_00bd6480 size=5
+extern "C" void __cdecl thunk_00bd6480() { FUN_004695b0(); }
+
+// FUNCTION: SpinTires.exe 0x00bda210 _thunk_00bda210 size=5
+extern "C" void __cdecl thunk_00bda210() { FUN_004695b0(); }
+extern "C" void __cdecl FUN_00474640();
+
+// FUNCTION: SpinTires.exe 0x00bd35e0 _thunk_00bd35e0 size=5
+extern "C" void __cdecl thunk_00bd35e0() { FUN_00474640(); }
+
+// FUNCTION: SpinTires.exe 0x00bd35f0 _thunk_00bd35f0 size=5
+extern "C" void __cdecl thunk_00bd35f0() { FUN_00474640(); }
+
+// FUNCTION: SpinTires.exe 0x00bda1a0 _thunk_00bda1a0 size=5
+extern "C" void __cdecl thunk_00bda1a0() { FUN_00474640(); }
+extern "C" void __cdecl FUN_00481190();
+
+// FUNCTION: SpinTires.exe 0x00bd3260 _thunk_00bd3260 size=5
+extern "C" void __cdecl thunk_00bd3260() { FUN_00481190(); }
+extern "C" void __cdecl FUN_0048ba10();
+
+// FUNCTION: SpinTires.exe 0x00bcf1c0 _thunk_00bcf1c0 size=5
+extern "C" void __cdecl thunk_00bcf1c0() { FUN_0048ba10(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3030 _thunk_00bd3030 size=5
+extern "C" void __cdecl thunk_00bd3030() { FUN_0048ba10(); }
+
+// FUNCTION: SpinTires.exe 0x00bda0e0 _thunk_00bda0e0 size=5
+extern "C" void __cdecl thunk_00bda0e0() { FUN_0048ba10(); }
+extern "C" void __cdecl FUN_0048ba30();
+
+// FUNCTION: SpinTires.exe 0x00bcf190 _thunk_00bcf190 size=5
+extern "C" void __cdecl thunk_00bcf190() { FUN_0048ba30(); }
+
+// FUNCTION: SpinTires.exe 0x00bd3000 _thunk_00bd3000 size=5
+extern "C" void __cdecl thunk_00bd3000() { FUN_0048ba30(); }
+
+// FUNCTION: SpinTires.exe 0x00bda0d0 _thunk_00bda0d0 size=5
+extern "C" void __cdecl thunk_00bda0d0() { FUN_0048ba30(); }
+extern "C" void __cdecl FUN_0049be70();
+
+// FUNCTION: SpinTires.exe 0x00bcefa0 _thunk_00bcefa0 size=5
+extern "C" void __cdecl thunk_00bcefa0() { FUN_0049be70(); }
+
+// FUNCTION: SpinTires.exe 0x00bd2cd0 _thunk_00bd2cd0 size=5
+extern "C" void __cdecl thunk_00bd2cd0() { FUN_0049be70(); }
+
+// FUNCTION: SpinTires.exe 0x00bda0c0 _thunk_00bda0c0 size=5
+extern "C" void __cdecl thunk_00bda0c0() { FUN_0049be70(); }
+extern "C" void __cdecl FUN_004a7bb0();
+
+// FUNCTION: SpinTires.exe 0x00bd2970 _thunk_00bd2970 size=5
+extern "C" void __cdecl thunk_00bd2970() { FUN_004a7bb0(); }
+extern "C" void __cdecl FUN_004a7bc0();
+
+// FUNCTION: SpinTires.exe 0x00bd2960 _thunk_00bd2960 size=5
+extern "C" void __cdecl thunk_00bd2960() { FUN_004a7bc0(); }
+extern "C" void __cdecl FUN_004a7bd0();
+
+// FUNCTION: SpinTires.exe 0x00bd2950 _thunk_00bd2950 size=5
+extern "C" void __cdecl thunk_00bd2950() { FUN_004a7bd0(); }
+extern "C" void __cdecl FUN_004a7c50();
+
+// FUNCTION: SpinTires.exe 0x00bd2900 _thunk_00bd2900 size=5
+extern "C" void __cdecl thunk_00bd2900() { FUN_004a7c50(); }
+
+// FUNCTION: SpinTires.exe 0x00bd8110 _thunk_00bd8110 size=5
+extern "C" void __cdecl thunk_00bd8110() { FUN_004a7c50(); }
+
+// FUNCTION: SpinTires.exe 0x00bda320 _thunk_00bda320 size=5
+extern "C" void __cdecl thunk_00bda320() { FUN_004a7c50(); }
+extern "C" void __cdecl FUN_00501520();
+
+// FUNCTION: SpinTires.exe 0x00bd1160 _thunk_00bd1160 size=5
+extern "C" void __cdecl thunk_00bd1160() { FUN_00501520(); }
+extern "C" void __cdecl FUN_00506820();
+
+// FUNCTION: SpinTires.exe 0x00bd1090 _thunk_00bd1090 size=5
+extern "C" void __cdecl thunk_00bd1090() { FUN_00506820(); }
+extern "C" void __cdecl FUN_00506840();
+
+// FUNCTION: SpinTires.exe 0x00bd1080 _thunk_00bd1080 size=5
+extern "C" void __cdecl thunk_00bd1080() { FUN_00506840(); }
+extern "C" void __cdecl FUN_00518560();
+
+// FUNCTION: SpinTires.exe 0x00bd0bd0 _thunk_00bd0bd0 size=5
+extern "C" void __cdecl thunk_00bd0bd0() { FUN_00518560(); }
+extern "C" void __cdecl FUN_00518570();
+
+// FUNCTION: SpinTires.exe 0x00bd0bc0 _thunk_00bd0bc0 size=5
+extern "C" void __cdecl thunk_00bd0bc0() { FUN_00518570(); }
+extern "C" void __cdecl FUN_0051f5e0();
+
+// FUNCTION: SpinTires.exe 0x00bd0aa0 _thunk_00bd0aa0 size=5
+extern "C" void __cdecl thunk_00bd0aa0() { FUN_0051f5e0(); }
+extern "C" void __cdecl FUN_00536010();
+
+// FUNCTION: SpinTires.exe 0x00bd04c0 _thunk_00bd04c0 size=5
+extern "C" void __cdecl thunk_00bd04c0() { FUN_00536010(); }
+extern "C" void __cdecl FUN_00548ba0();
+
+// FUNCTION: SpinTires.exe 0x00bcffc0 _thunk_00bcffc0 size=5
+extern "C" void __cdecl thunk_00bcffc0() { FUN_00548ba0(); }
+extern "C" void __cdecl FUN_00548bb0();
+
+// FUNCTION: SpinTires.exe 0x00bcffb0 _thunk_00bcffb0 size=5
+extern "C" void __cdecl thunk_00bcffb0() { FUN_00548bb0(); }
+
+// ---------------------------------------------------------------------------
+// Import thunks (6 B `jmp *[IAT]`).
+// ---------------------------------------------------------------------------
+extern "C" __declspec(dllimport) void setjmp3();
+extern "C" __declspec(dllimport) void _CIfmod();
+extern "C" __declspec(dllimport) void _CItan();
+extern "C" __declspec(dllimport) void _CIatan();
+extern "C" __declspec(dllimport) void _CIatan2();
+extern "C" __declspec(dllimport) void _CIexp();
+extern "C" __declspec(dllimport) void _CIlog10();
+extern "C" __declspec(dllimport) void _CIlog();
+extern "C" __declspec(dllimport) void _CItanh();
+extern "C" __declspec(dllimport) void _CIcosh();
+extern "C" __declspec(dllimport) void _CIsinh();
+// The compiler reserves C++-linkage declarations for _CxxThrowException and
+// __RTDynamicCast, so the IAT thunks use dllimport aliases pinned by RELOC.
+extern "C" __declspec(dllimport) void _CxxThrowException_thunk();
+extern "C" __declspec(dllimport) void _RTDynamicCast_thunk();
+
+// FUNCTION: SpinTires.exe 0x00bc21ea _FUN_00bc21ea size=6
+// RELOC: 0x2 DIR32 __imp___CxxThrowException
+extern "C" void __cdecl FUN_00bc21ea() { _CxxThrowException_thunk(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21f6 _FUN_00bc21f6 size=6
+// RELOC: 0x2 DIR32 __imp____RTDynamicCast
+extern "C" void __cdecl FUN_00bc21f6() { _RTDynamicCast_thunk(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21cc _FUN_00bc21cc size=6
+extern "C" void __cdecl FUN_00bc21cc() { setjmp3(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21d8 _FUN_00bc21d8 size=6
+extern "C" void __cdecl FUN_00bc21d8() { _CIfmod(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21de _FUN_00bc21de size=6
+extern "C" void __cdecl FUN_00bc21de() { _CItan(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21e4 _FUN_00bc21e4 size=6
+extern "C" void __cdecl FUN_00bc21e4() { _CIatan(); }
+
+// FUNCTION: SpinTires.exe 0x00bc21f0 _FUN_00bc21f0 size=6
+extern "C" void __cdecl FUN_00bc21f0() { _CIatan2(); }
+
+// FUNCTION: SpinTires.exe 0x00bc2348 _FUN_00bc2348 size=6
+extern "C" void __cdecl FUN_00bc2348() { _CIexp(); }
+
+// FUNCTION: SpinTires.exe 0x00bc234e _FUN_00bc234e size=6
+extern "C" void __cdecl FUN_00bc234e() { _CIlog10(); }
+
+// FUNCTION: SpinTires.exe 0x00bc2354 _FUN_00bc2354 size=6
+extern "C" void __cdecl FUN_00bc2354() { _CIlog(); }
+
+// FUNCTION: SpinTires.exe 0x00bc235a _FUN_00bc235a size=6
+extern "C" void __cdecl FUN_00bc235a() { _CItanh(); }
+
+// FUNCTION: SpinTires.exe 0x00bc2360 _FUN_00bc2360 size=6
+extern "C" void __cdecl FUN_00bc2360() { _CIcosh(); }
+
+// FUNCTION: SpinTires.exe 0x00bc2366 _FUN_00bc2366 size=6
+extern "C" void __cdecl FUN_00bc2366() { _CIsinh(); }
+
 // ---------------------------------------------------------------------------
 // Blocked families (evidence only; not annotated above).
 //
@@ -5787,8 +6942,60 @@ extern "C" void __cdecl FUN_00bdd740() {
 // single-TU `new` inlines the allocation instead of calling the outlined
 // helper, so the frame cannot be reproduced.
 //
-// 0x00bc22c0 __aullshr (31B): CRT 64-bit shift helper; value in edx:eax and
-// count in cl - a non-standard register ABI with no stack arguments.
+// Second-pass coverage audit (all remaining unclaimed 0x00bc0000..0x00bdffff
+// VAs in functions.tsv, 7,792 functions / 92,498 B):
+//   * HARD FRONTIER — 2,335 x 10B `movl $FuncInfo,%eax; jmp 0x00bc21d2`
+//     (23,350 B; the single most numerous repeated family in the range).
+//     0x00bc21d2 is `jmp *[__imp___CxxFrameHandler3]` (MSVCR90.dll). Every
+//     imm32 is unique (2,336 distinct values in the raw PE, incl. one VA not
+//     indexed in functions.tsv) and points at a compiler-generated _s_FuncInfo
+//     whose first dword is the MSVC 9 EH magic 0x19930522, e.g. 0x00c6ec28
+//     (22 05 93 19 | 01 00 00 00 | 20 ec c6 00). These are the FS:[0]
+//     exception-handler thunks emitted by link.exe from /EHsc .xdata$x
+//     metadata: EAX carries FuncInfo* as an internal EH protocol register,
+//     not as a C++ parameter, and EBP is never established (no prologue).
+//     Proof by exhaustive legal-declaration probe (cl 15.00.30729.01,
+//     /O2 /Oi /Gy /GR /EHsc /MD /fp:precise, also /O1 /Od /Oy- /EHa /GS-):
+//       - __cdecl / __stdcall / __thiscall / virtual / static member tail
+//         call with constant: `pushl $imm; call|jmp <target>` (stack arg);
+//       - __fastcall tail call (direct, IAT, static member, fn ptr):
+//         `movl $imm,%ecx; jmp|jmpl *[IAT]` (10B, but ECX, never EAX);
+//       - EAX as return value (`movl $imm,%eax`) is always followed by
+//         `ret`, never `jmp`: a dead EAX across a tail call is removed by
+//         /O2, and /Od emits call+ret.
+//     Zero `b8 imm32 e9|ff25` sequences across all five legal flag sets.
+//     __CxxFrameHandler3 is an imported DLL symbol, so /GL + /LTCG cannot
+//     rewrite its ABI either; single-TU cl /c emits only .xdata$x metadata
+//     for /EHsc and no such handler thunk in the .obj. Only __asm/naked
+//     (banned by PROJECT.md §7) could emit `mov eax,imm; jmp`. Verdict:
+//     impossible as pure clean C++; claim nothing.
+//   * 66 x `movl $vtable|imm,%eax; jmp <dtor>` EH/cleanup handler stubs:
+//     same EAX-input EH protocol, likewise unclaimable.
+//   * ~1,620 + 1,508 + 562 x `lea -N(%ebp),%ecx|eax; jmp *[IAT]|<target>`
+//     and `mov 0x4(%ebp),%eax; add $k,%eax; jmp <target>`: ebp is the
+//     LTCG stack-passed `this`; first differing instruction is the very
+//     first `lea`/`mov` reading %ebp with no frame prologue.
+//   * ~342 + 180 + 73 x `mov|lea ...(%ebp),%eax; push %eax; call <fn>;
+//     [pop %ecx;] ret`: caller-clean LTCG wrapper with stack-passed `this`.
+//   * 41 x `mov -N(%ebp),%eax; and $1,%eax; je ...; and $-2,-N(%ebp);
+//     mov 0x4(%ebp),%ecx; jmp *[IAT]` (tagged-pointer release thunks).
+//   * ~20 x 54/55/61/62/77/82/88B `0x00bc1ba0` family: standard `push ebp;
+//     mov ebp,esp; and esp,-8` frame, but `mov $1,%esi` passes an index in
+//     esi to 0x00a35fe0 (`mov %esi,%eax` at callee entry) - LTCG callee ABI.
+//   * 33 large standard-frame functions (0x00bc0830, 0x00bc1050,
+//     0x00bc1660, 0x00bc16b0, 0x00bc17d0, 0x00bc1890, 0x00bc19f0,
+//     0x00bc1a70, 0x00bc1af0, 0x00bc1b40, 0x00bc1d80, 0x00bc1e40,
+//     0x00bc1e80, ...): all call LTCG-outlined helpers with esi/eax/ecx
+//     input registers (e.g. `mov $1,%esi; call 0x00a35f60`).
+//   * 20 x 39B `0x00bdb250` family (`push %ecx; lea (%esp),%eax;
+//     push %edi; ...`) and 11 x 53B `0x00bdc960` family (`push %ecx;
+//     push %edi; mov $...,0x4(%esp); call 0x00a759f0`): ecx/edi inputs.
+//   * CRT helpers with non-standard register ABIs: 0x00bc21a0
+//     (__alloca_probe_16), 0x00bc21b6 (__alloca_probe_8), 0x00bc2200
+//     (__allrem), 0x00bc22c0 (__aullshr), 0x00bc22e0 (__aulldiv).
+//   * 0x00bc1740 (7B in functions.tsv): mid-function split; the real
+//     body starts `cmpl $0,0xc286dc; push %ebx; ... mov %eax,%esi` (135B,
+//     eax input), not a standalone leaf.
 //
 // 0x00bc0d40 (28B) / 0x00bcef20 (16B): LTCG custom-register forms
 // (ecx/eax inputs) and a tail thunk followed by int3 padding.

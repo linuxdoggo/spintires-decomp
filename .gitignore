@@ -4,3 +4,5 @@
 /build/
 /decomp/build/
 __pycache__/
+/decomp/scratch/
+*.obj

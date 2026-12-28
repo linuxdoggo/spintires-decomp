@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/wave37_vtables",
+      "module": "Game.dll",
+      "source": "src/game/wave37_vtables.cpp",
+      "complete": false
+    }
+  ]
+}

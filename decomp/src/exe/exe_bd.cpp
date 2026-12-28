@@ -371,11 +371,67 @@ extern "C" int __cdecl FUN_00af40b0(int index) {
 }
 
 // ---------------------------------------------------------------------------
+// 16-byte vector forwarded to FUN_0040be70, whose two arguments travel in
+// ECX/EDX (__fastcall). The 8-byte-aligned temporary is two doubles.
+// ---------------------------------------------------------------------------
+
+extern "C" void __fastcall FUN_0040be70(void* self, void* vec);
+
+struct Vec4 { double m_x; double m_y; };
+
+// FUNCTION: SpinTires.exe 0x00af6050 _FUN_00af6050@12 size=57
+// RELOC: 0x2f REL32 @FUN_0040be70@8
+extern "C" void __stdcall FUN_00af6050(int unused, void** self, Vec4* v) {
+    __declspec(align(8)) Vec4 tmp = *v;
+    FUN_0040be70(*self, &tmp);
+}
+
+// ---------------------------------------------------------------------------
+// Same vector forward, then a "set mode 4 and notify" step on the sub-object
+// at +0x08 of the target object.
+// ---------------------------------------------------------------------------
+
+struct BdModeSubVtbl {
+    u8 m_pad00[0x0c];   // +0x00..+0x0b
+    void (__thiscall* m_notify)(void* self);  // +0x0c
+};
+
+struct BdModeSub {
+    BdModeSubVtbl* m_vtbl;  // +0x00
+    u8 m_pad04[0x1c];       // +0x04..+0x1f
+    int m_mode;            // +0x20
+};
+DECOMP_OFFSET_ASSERT(BdModeSub, m_vtbl, 0x00);
+DECOMP_OFFSET_ASSERT(BdModeSub, m_mode, 0x20);
+
+struct BdModeObj {
+    u8 m_pad00[0x08];   // +0x00..+0x07
+    BdModeSub m_sub;    // +0x08
+};
+DECOMP_OFFSET_ASSERT(BdModeObj, m_sub, 0x08);
+
+// FUNCTION: SpinTires.exe 0x00af6090 _FUN_00af6090@12 size=86
+// RELOC: 0x32 REL32 @FUN_0040be70@8
+extern "C" void __stdcall FUN_00af6090(int unused, BdModeObj** self, Vec4* v) {
+    __declspec(align(8)) Vec4 tmp = *v;
+    FUN_0040be70(*self, &tmp);
+    BdModeSub* sub = &(*self)->m_sub;
+    if (sub->m_mode != 4) {
+        sub->m_mode = 4;
+        sub->m_vtbl->m_notify(sub);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Documented residue for this range (0x00ae0000..0x00afffff, 229 functions in
-// analysis/SpinTires.exe/functions.tsv). This unit reconstructs 21 of them
-// (428 bytes). The rest are /GL + /LTCG output that a single-TU cl.exe /c
+// analysis/SpinTires.exe/functions.tsv). This unit reconstructs 23 of them
+// (571 bytes). The rest are /GL + /LTCG output that a single-TU cl.exe /c
 // build cannot express with standard C++ ABIs. Families with concrete
 // evidence:
+//
+// LTCG call sites that only move arguments into ECX/EDX are expressible as
+// real __fastcall calls and are reconstructed (0x00af6050, 0x00af6090);
+// sites that read EAX/EBX/ESI/EDI/EBP before writing them are not.
 //
 // LTCG custom-register inputs (a register is read before any write; the
 // exe has no PE .reloc, so callers cannot be re-derived either):
@@ -396,7 +452,7 @@ extern "C" int __cdecl FUN_00af40b0(int index) {
 //
 // 8-byte-aligned frames (`push ebp; mov ebp,esp; and esp,-8`) without an
 // 8-byte local that would justify them: 0x00ae30e0, 0x00ae5ca0, 0x00af4620,
-// 0x00af6050, 0x00af6090, 0x00afc290.
+// 0x00afc290.
 //
 // x87-convention CRT wrappers (float argument/result travels in st(0),
 // argument not pushed): 0x00ae4990 is the reproducible form and is matched;

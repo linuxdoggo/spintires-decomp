@@ -19,6 +19,8 @@
 
 namespace exe_ab {
 
+typedef unsigned __int64 u64;
+
 // ---------------------------------------------------------------------------
 // Three-word header: two words plus a flag/capacity word at +0x08.
 // 0x80000000 is the usual "empty" sentinel; 0x3FFFFFFF masks the flag off.
@@ -1292,5 +1294,405 @@ struct Pair2 {
 };
 DECOMP_OFFSET_ASSERT(Pair2, m_4, 0x04);
 DECOMP_SIZE_ASSERT(Pair2, 8);
+
+// ---------------------------------------------------------------------------
+// Second-pass coverage additions.
+// ---------------------------------------------------------------------------
+// 0x768e80: unsigned-byte reader.
+struct ByteAt0 {
+    u8 m_0;  // +0x00
+
+    u32 get_768e80() const;
+};
+DECOMP_SIZE_ASSERT(ByteAt0, 1);
+
+// 0x7659d0 / 0x765ae0: polymorphic records with four vtable slots at +0x08.
+struct VtQuadBase {
+    void* m_vfptr;  // +0x00 (derived overrides)
+    u32 m_pad04;
+    void* m_08;     // +0x08
+    void* m_0c;     // +0x0c
+    void* m_10;     // +0x10
+    void* m_14;     // +0x14
+
+};
+DECOMP_OFFSET_ASSERT(VtQuadBase, m_08, 0x08);
+DECOMP_SIZE_ASSERT(VtQuadBase, 0x18);
+
+struct VtQuad_7659d0 {
+    VtQuadBase m_base;   // +0x00
+    u32 m_pad18[0x06];
+    u32 m_30;   // +0x30
+    u32 m_34;   // +0x34
+    u32 m_38;   // +0x38
+
+    void init_7659d0(int);
+};
+DECOMP_OFFSET_ASSERT(VtQuad_7659d0, m_30, 0x30);
+DECOMP_OFFSET_ASSERT(VtQuad_7659d0, m_34, 0x34);
+DECOMP_OFFSET_ASSERT(VtQuad_7659d0, m_38, 0x38);
+
+struct VtQuad_765ae0 {
+    VtQuadBase m_base;   // +0x00
+    u32 m_pad18[0x06];
+    u32 m_30;   // +0x30
+    u32 m_34;   // +0x34
+    u32 m_38;   // +0x38
+    u32 m_pad3c;
+    void* m_40;  // +0x40
+
+    void init_765ae0(int);
+};
+DECOMP_OFFSET_ASSERT(VtQuad_765ae0, m_40, 0x40);
+
+// 0x775870: difference / scale transform on a 0xa0-byte source record.
+struct TransformSrc {
+    u8 m_pad00[0x40];
+    float m_40[4];  // +0x40
+    float m_50[4];  // +0x50
+    u8 m_pad60[0x30];
+    float m_90[4];  // +0x90
+};
+DECOMP_OFFSET_ASSERT(TransformSrc, m_40, 0x40);
+DECOMP_OFFSET_ASSERT(TransformSrc, m_50, 0x50);
+DECOMP_OFFSET_ASSERT(TransformSrc, m_90, 0x90);
+DECOMP_SIZE_ASSERT(TransformSrc, 0xa0);
+void transform_775870(const TransformSrc*, float*, float*);
+
+// 0x7796e0: small record built from a byte, a word and a 0x10-byte tail.
+struct Rec20Src {
+    u8 m_pad00[0x10];
+    u16 m_10;  // +0x10
+    u32 m_14;  // +0x14
+    u32 m_18;  // +0x18
+    u32 m_1c;  // +0x1c
+};
+DECOMP_OFFSET_ASSERT(Rec20Src, m_10, 0x10);
+DECOMP_SIZE_ASSERT(Rec20Src, 0x20);
+
+struct Rec20 {
+    u8 m_0;        // +0x00
+    u8 m_1;        // +0x01
+    u8 m_2;        // +0x02
+    u8 m_pad03;
+    u16 m_4;       // +0x04
+    u16 m_6;       // +0x06
+    u8 m_pad08[0x08];
+    u16 m_10;      // +0x10
+    u16 m_pad12;
+    u32 m_14;      // +0x14
+    u32 m_18;      // +0x18
+    u32 m_1c;      // +0x1c
+
+    void init_7796e0(u8, u8, const Rec20Src*, u8);
+};
+DECOMP_OFFSET_ASSERT(Rec20, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Rec20, m_6, 0x06);
+DECOMP_OFFSET_ASSERT(Rec20, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(Rec20, m_14, 0x14);
+DECOMP_OFFSET_ASSERT(Rec20, m_18, 0x18);
+DECOMP_OFFSET_ASSERT(Rec20, m_1c, 0x1c);
+DECOMP_SIZE_ASSERT(Rec20, 0x20);
+
+// 0x77f380: polymorphic record with float/int sentinels.
+struct VtFlag_77f380 {
+    void* m_vfptr;  // +0x00
+    u8 m_pad04[0x20];
+    float m_24;     // +0x24
+    u8 m_pad28[0x98];
+    u32 m_c0;       // +0xc0
+    u32 m_c4;       // +0xc4
+
+    VtFlag_77f380* reset_77f380(int);
+};
+DECOMP_OFFSET_ASSERT(VtFlag_77f380, m_24, 0x24);
+DECOMP_OFFSET_ASSERT(VtFlag_77f380, m_c0, 0xc0);
+DECOMP_OFFSET_ASSERT(VtFlag_77f380, m_c4, 0xc4);
+
+// 0x77f600: flag record pointing to a four-float zero target.
+struct Holder30 {
+    u32 m_pad00[0x0c];
+    void* m_30;  // +0x30
+};
+DECOMP_OFFSET_ASSERT(Holder30, m_30, 0x30);
+
+struct Inner1C {
+    u32 m_pad00[0x07];
+    float* m_1c;  // +0x1c
+};
+DECOMP_OFFSET_ASSERT(Inner1C, m_1c, 0x1c);
+
+struct FlagsC8 {
+    u8 m_pad00[0xb2];
+    u8 m_b2;      // +0xb2
+    u8 m_padB3[0x13];
+    bool m_c6;    // +0xc6
+
+    void set_77f600(Holder30*, u8);
+};
+DECOMP_OFFSET_ASSERT(FlagsC8, m_b2, 0xb2);
+DECOMP_OFFSET_ASSERT(FlagsC8, m_c6, 0xc6);
+
+// Aligned (16-byte) local objects constructed by an out-of-line __thiscall
+// constructor that takes one stack argument; the enclosing function returns
+// the object's first word.  Padding is spelled as scalar fields (not arrays)
+// so MSVC 9's /GS frame cookie is not emitted.
+struct Pad128 {
+    u64 a0, a1, a2, a3, a4, a5, a6, a7;
+    u64 a8, a9, aa, ab, ac, ad, ae, af;
+};
+struct Pad64 {
+    u64 a0, a1, a2, a3, a4, a5, a6, a7;
+};
+
+struct ZeroArg { u32 x; };
+struct __declspec(align(16)) Aligned20 {
+    u32 m_first;
+    u64 p0, p1, p2;
+    void ctor_769370(ZeroArg);
+};
+struct __declspec(align(16)) Aligned30 {
+    u32 m_first;
+    u64 p0, p1, p2, p3, p4;
+    void ctor_782bb0(struct ZeroArg);
+    void ctor_79d380(ZeroArg);
+};
+struct __declspec(align(16)) Aligned40 {
+    u32 m_first;
+    u64 p0, p1, p2, p3, p4, p5, p6;
+    void ctor_79c770(ZeroArg);
+    void ctor_7659d0(ZeroArg);
+    void ctor_7ba520(ZeroArg);
+};
+struct __declspec(align(16)) Aligned50 {
+    u32 m_first;
+    u64 p0, p1, p2, p3, p4, p5, p6, p7, p8;
+    void ctor_765ae0(ZeroArg);
+};
+struct __declspec(align(16)) Aligned60 {
+    u32 m_first;
+    u64 p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, pa;
+    void ctor_77c6f0(ZeroArg);
+};
+struct __declspec(align(16)) AlignedD0 {
+    u32 m_first;
+    Pad128 pad0;
+    u64 p0, p1, p2, p3, p4, p5, p6, p7, p8;
+    void ctor_766e90(ZeroArg);
+};
+struct __declspec(align(16)) AlignedF0 {
+    u32 m_first;
+    Pad128 pad0;
+    u64 p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, pa, pb, pc;
+    void ctor_77f380(ZeroArg);
+};
+struct __declspec(align(16)) Aligned160 {
+    u32 m_first;
+    Pad128 pad0, pad1;
+    u64 p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, pa;
+    void ctor_766ff0(ZeroArg);
+    void ctor_7670c0(ZeroArg);
+};
+struct __declspec(align(16)) Aligned220 {
+    u32 m_first;
+    Pad128 pad0, pad1, pad2, pad3;
+    u64 p0, p1, p2;
+    void ctor_760ee0(ZeroArg);
+    void ctor_75f270(ZeroArg);
+};
+struct __declspec(align(16)) Aligned380 {
+    u32 m_first;
+    Pad128 pad0, pad1, pad2, pad3, pad4, pad5;
+    Pad64 pad6;
+    u64 p0, p1, p2, p3, p4, p5, p6;
+    void ctor_753890(ZeroArg);
+};
+DECOMP_SIZE_ASSERT(Aligned20, 0x20);
+DECOMP_SIZE_ASSERT(Aligned30, 0x30);
+DECOMP_SIZE_ASSERT(Aligned40, 0x40);
+DECOMP_SIZE_ASSERT(Aligned50, 0x50);
+DECOMP_SIZE_ASSERT(Aligned60, 0x60);
+DECOMP_SIZE_ASSERT(AlignedD0, 0xd0);
+DECOMP_SIZE_ASSERT(AlignedF0, 0xf0);
+DECOMP_SIZE_ASSERT(Aligned160, 0x160);
+DECOMP_SIZE_ASSERT(Aligned220, 0x220);
+DECOMP_SIZE_ASSERT(Aligned380, 0x380);
+
+// 0x762c40 family: __thiscall forwarder to an out-of-line __cdecl helper,
+// passing the stack argument and (this + 0x10).
+void helper_8c5910(int, void*);
+void helper_8c5b50(int, void*);
+void helper_8c5c90(int, void*);
+void helper_8c71e0(int, void*);
+
+struct Forward10 {
+    void forward_762c40(int);
+    void forward_762c60(int);
+    void forward_762c80(int);
+    void forward_762cc0(int);
+};
+
+// 0x774680 family: __stdcall two-argument forwarder with a pinned first argument.
+void __stdcall helper_5bf070(void*, int, int);
+void __stdcall helper_775d80(void*, int, int);
+void __stdcall push3_774680(int, int);
+void __stdcall push3_7751d0(int, int);
+void __stdcall push3_775ef0(int, int);
+
+// 0x7607b0 family: guarded recursive helper call (n > 1).
+void helper_760360(void*, int, int, void*);
+void helper_76aa50(void*, int, int, void*);
+void helper_774a20(void*, int, int, void*);
+void helper_774b00(void*, int, int, void*);
+void helper_7793e0(void*, int, int, void*);
+void helper_7794e0(void*, int, int, void*);
+void recurse_7607b0(void*, int, void*);
+void recurse_76ace0(void*, int, void*);
+void recurse_775420(void*, int, void*);
+void recurse_775440(void*, int, void*);
+void recurse_779ce0(void*, int, void*);
+void recurse_779d00(void*, int, void*);
+
+// 0x762640 family: grow-and-visit helper with a 0x3fffffff capacity mask.
+int helper_5973d0(void*, void*, int, int);
+struct CapAt8 {
+    u32 m_pad00, m_pad04;
+    u32 m_cap;  // +0x08
+
+    int visit_762640(void*, int);
+    int visit_774770(void*, int);
+    int visit_77b8a0(void*, int);
+};
+DECOMP_OFFSET_ASSERT(CapAt8, m_cap, 0x08);
+
+// 0x761c10 family: virtual call into an embedded subobject at +0xe0,
+// followed by a __cdecl cleanup of the outer object.
+struct VtE0 {
+    u8 m_pad00[0x2c];
+    void* m_2c;  // +0x2c
+    void* m_30;  // +0x30
+    void* m_34;  // +0x34
+    void* m_38;  // +0x38
+};
+DECOMP_OFFSET_ASSERT(VtE0, m_2c, 0x2c);
+DECOMP_OFFSET_ASSERT(VtE0, m_30, 0x30);
+DECOMP_OFFSET_ASSERT(VtE0, m_34, 0x34);
+DECOMP_OFFSET_ASSERT(VtE0, m_38, 0x38);
+
+struct OuterE0 {
+    u8 m_pad00[0xe0];
+    VtE0* m_e0;  // +0xe0
+
+    void op_761c10(int);
+    void op_761c40(int);
+    void op_761ca0(int);
+};
+DECOMP_OFFSET_ASSERT(OuterE0, m_e0, 0xe0);
+void helper_761b10(void*);
+
+// 0x766e90 family: __stdcall base initialiser followed by header setup.
+void __stdcall helper_767a80(int);
+struct Header3 {
+    u32 m_0, m_4, m_8;
+
+    __forceinline void init() {
+        m_0 = 0;
+        m_4 = 0;
+        m_8 = 0x80000000u;
+    }
+};
+struct BigObj_766e90 {
+    void* m_vfptr;      // +0x00
+    u8 m_pad04[0x84];
+    Header3 m_88;       // +0x88
+    Header3 m_94;       // +0x94
+    u8 m_pada0[0x20];
+    Header3 m_c0;       // +0xc0
+    u8 m_padcc[0x84];
+    Header3 m_150;      // +0x150
+
+    BigObj_766e90* init_766e90(int);
+    BigObj_766e90* init_766ff0(int);
+    BigObj_766e90* init_7670c0(int);
+};
+DECOMP_OFFSET_ASSERT(BigObj_766e90, m_88, 0x88);
+DECOMP_OFFSET_ASSERT(BigObj_766e90, m_94, 0x94);
+DECOMP_OFFSET_ASSERT(BigObj_766e90, m_c0, 0xc0);
+DECOMP_OFFSET_ASSERT(BigObj_766e90, m_150, 0x150);
+
+// TLS allocator chain shared by the 0x765350 / 0x779b80 / 0x760970 families.
+extern "C" unsigned long g_ExeAB_00CBA834;
+struct ExeABAllocVtbl {
+    u8 m_pad[4];
+    void* (__stdcall* m_alloc)(u32);
+    void (__stdcall* m_free)(void*, u32);
+};
+struct ExeABAllocCtx { ExeABAllocVtbl* m_vtbl; };
+struct ExeABTls { u8 m_pad[0x2c]; ExeABAllocCtx* m_alloc; };
+DECOMP_OFFSET_ASSERT(ExeABTls, m_alloc, 0x2c);
+DECOMP_OFFSET_ASSERT(ExeABAllocVtbl, m_alloc, 0x04);
+DECOMP_OFFSET_ASSERT(ExeABAllocVtbl, m_free, 0x08);
+
+void free_765350(void*);
+void free_779af0(void*);
+void free_779b20(void*);
+void free_779b50(void*);
+void free_77b620(void*);
+void free_77b6a0(void*);
+void free_77b940(void*);
+
+struct TlsCtorB {
+    void* m_vfptr;
+
+    TlsCtorB* ctor_779b80(bool);
+    TlsCtorB* ctor_779bb0(bool);
+    TlsCtorB* ctor_779be0(bool);
+    TlsCtorB* ctor_77b650(bool);
+    TlsCtorB* ctor_77b6d0(bool);
+};
+
+struct TlsObjC {
+    void* m_vfptr;
+    void call_7608d0();
+    void call_766cc0();
+    void call_9133f0();
+
+    TlsObjC* method_760970(bool);
+    TlsObjC* method_767190(bool);
+    TlsObjC* method_77b970(bool);
+};
+
+// 0x76a8f0 / 0x76ab80 families: capacity-checked append with a grow helper.
+void helper_597460(void*, void*, int);
+struct VecU32 {
+    u32* m_data;  // +0x00
+    u32 m_count;  // +0x04
+    u32 m_cap;    // +0x08
+
+    void push_76a8f0(void*, const u32*);
+    void push_77edd0(void*, const u32*);
+    void push_77ee10(void*, const u32*);
+    void push_76ab80(const u32*);
+    void push_77ee50(const u32*);
+    void push_77ee90(const u32*);
+};
+DECOMP_OFFSET_ASSERT(VecU32, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(VecU32, m_cap, 0x08);
+
+int make_00763ba0();
+int make_00763c20();
+int make_00763d20();
+int make_00763dd0();
+int make_00763e80();
+int make_00764370();
+int make_00764530();
+int make_00764570();
+int make_00764c30();
+int make_0077bb10();
+int make_00764090();
+int make_00764310();
+int make_007644d0();
+int make_00764c70();
+int make_00764cb0();
 
 }  // namespace exe_ab

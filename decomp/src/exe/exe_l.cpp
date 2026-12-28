@@ -303,6 +303,37 @@ extern "C" void __cdecl FUN_0057b810(const exe_l::Owner810* v, s32 idx) {
     g_exe_00cb9b14[idx].m_b = *(const s32*)(t2 + 4);
 }
 
+// Refresh one row of the global table: if the second sub-record's +0x40
+// field is set, compare/update against it; otherwise compare the first
+// sub-record's +0x04 field against the row's second word. Returns true when
+// the row changed. /Od body like its 80 B sibling above.
+// FUNCTION: SpinTires.exe 0x0057b860 _FUN_0057b860 size=169
+// RELOC: 0x41 DIR32 _g_exe_00cb9b14 addend=0
+// RELOC: 0x53 DIR32 _g_exe_00cb9b14 addend=0
+// RELOC: 0x63 DIR32 _g_exe_00cb9b14 addend=4
+// RELOC: 0x79 DIR32 _g_exe_00cb9b14 addend=4
+// RELOC: 0x8b DIR32 _g_exe_00cb9b14 addend=0
+// RELOC: 0x9b DIR32 _g_exe_00cb9b14 addend=4
+extern "C" bool __cdecl FUN_0057b860(exe_l::Owner810* v, int idx) {
+    const exe_l::Owner810* t1 = v;
+    const u8* t2 = (const u8*)v + t1->m_off + 4;
+    const u8* t3 = (const u8*)v + t1->m_off + 0x18;
+    if (*(const s32*)(t3 + 0x40) != 0) {
+        if (*(const s32*)(t3 + 0x40) == g_exe_00cb9b14[idx].m_a) {
+            return false;
+        }
+        g_exe_00cb9b14[idx].m_a = *(const s32*)(t3 + 0x40);
+        g_exe_00cb9b14[idx].m_b = *(const s32*)(t2 + 4);
+        return true;
+    }
+    if (*(const s32*)(t2 + 4) == g_exe_00cb9b14[idx].m_b) {
+        return false;
+    }
+    g_exe_00cb9b14[idx].m_a = *(const s32*)(t3 + 0x40);
+    g_exe_00cb9b14[idx].m_b = *(const s32*)(t2 + 4);
+    return true;
+}
+
 #pragma optimize("", on)
 
 // ---------------------------------------------------------------------------
@@ -3257,11 +3288,10 @@ extern "C" int g_exe_00cb9b34[];                // +0x00cb9b34 reference counts
 extern "C" int g_exe_00cb9b44[];                // +0x00cb9b44 entry ids
 extern "C" int __cdecl FUN_0057ba50(void** hmod);
 
-// Residual (99.7%): the /Od body is instruction-for-instruction identical
-// except for the six [ebp-X] stack-slot numbers (the frame size is 0x18 in
-// both) - MSVC's /Od local-slot assignment cannot be steered from source.
-
-// Residue: target `mov dword ptr [ebp-0x8], 0x0` vs base `mov dword ptr [ebp-0x4], 0x0` (FP/frame/EH).
+// MATCH (334B): /Od local names (`handler`, `base`, `hinst`, `local`, `err`,
+// `j`) reproduce the six [ebp-X] stack slots, matching the 41 NVAPI twins in
+// exe_wave40_nvapi.cpp.  The earlier 99.7% residue was a local-name-hash
+// artifact, not an /Od frame wall.
 // FUNCTION: SpinTires.exe 0x0057c050 _FUN_0057c050 size=334
 // RELOC: 0x19 REL32 _FUN_0057ba50
 // RELOC: 0x3f DIR32 _g_exe_00cb9b60
@@ -3288,41 +3318,41 @@ extern "C" int __cdecl FUN_0057ba50(void** hmod);
 #pragma optimize("", off)
 
 extern "C" int __cdecl FUN_0057c050(void* arg0) {
-    NvFn fn;
-    void* hmod = 0;
-    void* b;
-    void* a;
+    NvFn handler;
+    void* base = 0;
+    void* hinst;
+    void* local;
     int err;
-    int idx = 0;
-    err = FUN_0057ba50(&hmod);
+    int j = 0;
+    err = FUN_0057ba50(&base);
     if (err != 0 && err != -0xe) {
         return err;
     }
     if (err == -0xe) {
         g_exe_00cb9b60 = 0;
     }
-    if (g_exe_00cb9b60 != 0 && g_exe_00cb9b64 != g_exe_00cb9b44[idx]) {
+    if (g_exe_00cb9b60 != 0 && g_exe_00cb9b64 != g_exe_00cb9b44[j]) {
         g_exe_00cb9b60 = 0;
     }
-    if (g_exe_00cb9b60 == 0 && hmod != 0 && g_exe_00cb9b00 != 0) {
+    if (g_exe_00cb9b60 == 0 && base != 0 && g_exe_00cb9b00 != 0) {
         g_exe_00cb9b60 = g_exe_00cb9b00(0x1053fa5);
-        g_exe_00cb9b64 = g_exe_00cb9b44[idx];
+        g_exe_00cb9b64 = g_exe_00cb9b44[j];
     }
     if (g_exe_00cb9b60 == 0) {
-        g_exe_00cb9b34[idx]--;
+        g_exe_00cb9b34[j]--;
         return -3;
     }
-    fn = g_exe_00cb9b60;
-    a = 0;
-    b = 0;
+    handler = g_exe_00cb9b60;
+    local = 0;
+    hinst = 0;
     if (g_exe_00cb9b08 != 0) {
-        g_exe_00cb9b08(0x1053fa5, &a);
+        g_exe_00cb9b08(0x1053fa5, &local);
     }
-    err = fn(arg0);
+    err = handler(arg0);
     if (g_exe_00cb9b0c != 0) {
-        g_exe_00cb9b0c(0x1053fa5, a, b, err);
+        g_exe_00cb9b0c(0x1053fa5, local, hinst, err);
     }
-    g_exe_00cb9b34[idx]--;
+    g_exe_00cb9b34[j]--;
     return err;
 }
 
@@ -3468,4 +3498,1788 @@ extern "C" void __fastcall FUN_005615f0(ListOwnerL* owner) {
     FUN_005622f0(owner);
     n->m_next = r;
     r->m_next->m_prev = r;
+}
+
+// ---------------------------------------------------------------------------
+// Lock-guarded singleton fields, second excavation pass: the remaining
+// getters/setters of the family above (0x00caab17 flag, 0x00ccc2d0 section).
+// ---------------------------------------------------------------------------
+
+namespace exe_l {
+
+struct Lk000D {
+    s32 m_val;  // +0x0
+};
+DECOMP_OFFSET_ASSERT(Lk000D, m_val, 0x0);
+
+} // namespace exe_l
+
+// FUNCTION: SpinTires.exe 0x00564520 _FUN_00564520@4 size=53
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x25 DIR32 _g_exe_00ccc2d0
+// RELOC: 0x2b DIR32 __imp__LeaveCriticalSection@4
+extern "C" s32 __stdcall FUN_00564520(exe_l::Lk000D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    s32 v = p->m_val;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+    return v;
+}
+
+// FUNCTION: SpinTires.exe 0x005646e0 _FUN_005646e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005646e0(exe_l::Lk160D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565250 _FUN_00565250@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565250(exe_l::Lk1E1B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 1;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+namespace exe_l {
+
+struct Lk170D {
+    u8 m_pad00[0x170];  // +0x00..+0x16F
+    s32 m_val;  // +0x170
+};
+DECOMP_OFFSET_ASSERT(Lk170D, m_val, 0x170);
+
+struct Lk21AB {
+    u8 m_pad00[0x21A];  // +0x00..+0x219
+    u8 m_val;  // +0x21A
+};
+DECOMP_OFFSET_ASSERT(Lk21AB, m_val, 0x21A);
+
+struct Lk438B {
+    u8 m_pad00[0x438];  // +0x00..+0x437
+    u8 m_val;  // +0x438
+};
+DECOMP_OFFSET_ASSERT(Lk438B, m_val, 0x438);
+
+struct Lk439B {
+    u8 m_pad00[0x439];  // +0x00..+0x438
+    u8 m_val;  // +0x439
+};
+DECOMP_OFFSET_ASSERT(Lk439B, m_val, 0x439);
+
+struct Lk43CD {
+    u8 m_pad00[0x43C];  // +0x00..+0x43B
+    s32 m_val;  // +0x43C
+};
+DECOMP_OFFSET_ASSERT(Lk43CD, m_val, 0x43C);
+
+struct Lk448D {
+    u8 m_pad00[0x448];  // +0x00..+0x447
+    s32 m_val;  // +0x448
+};
+DECOMP_OFFSET_ASSERT(Lk448D, m_val, 0x448);
+
+struct Lk46CB {
+    u8 m_pad00[0x46C];  // +0x00..+0x46B
+    u8 m_val;  // +0x46C
+};
+DECOMP_OFFSET_ASSERT(Lk46CB, m_val, 0x46C);
+
+} // namespace exe_l
+
+extern "C" u32 g_exe_00a92060;   // SpinTires.exe 0x00a92060
+extern "C" u32 g_exe_00afd9d0;   // SpinTires.exe 0x00afd9d0
+
+// FUNCTION: SpinTires.exe 0x00564460 _FUN_00564460@8 size=54
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x29 DIR32 _g_exe_00ccc2d0
+// RELOC: 0x2f DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564460(exe_l::Locked08* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564560 _FUN_00564560@8 size=54
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x29 DIR32 _g_exe_00ccc2d0
+// RELOC: 0x2f DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564560(exe_l::Lk004D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564760 _FUN_00564760@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564760(exe_l::Lk164D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005647E0 _FUN_005647e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005647e0(exe_l::Lk168D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564860 _FUN_00564860@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564860(exe_l::Lk16CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005648E0 _FUN_005648e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005648e0(exe_l::Lk170D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564960 _FUN_00564960@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564960(exe_l::Lk174D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564A20 _FUN_00564a20@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564a20(exe_l::Lk178D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564B20 _FUN_00564b20@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564b20(exe_l::Lk1A9B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564BA0 _FUN_00564ba0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564ba0(exe_l::Lk1AAB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564C20 _FUN_00564c20@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564c20(exe_l::Lk1ABB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564CA0 _FUN_00564ca0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564ca0(exe_l::Lk1ACB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564DB0 _FUN_00564db0@12 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564db0(exe_l::Lk1B8L* p, double v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564EC0 _FUN_00564ec0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564ec0(exe_l::Lk1C4D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564F40 _FUN_00564f40@12 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564f40(exe_l::Lk1C8L* p, double v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00564FD0 _FUN_00564fd0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00564fd0(exe_l::Lk1D0D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565050 _FUN_00565050@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565050(exe_l::Lk1D4F* p, float v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005650D0 _FUN_005650d0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005650d0(exe_l::Lk1D8D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565150 _FUN_00565150@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565150(exe_l::Lk1DCD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005652D0 _FUN_005652d0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005652d0(exe_l::Lk1E2B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565350 _FUN_00565350@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565350(exe_l::Lk1E3B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565620 _FUN_00565620@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565620(exe_l::Lk20EB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005656A0 _FUN_005656a0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005656a0(exe_l::Lk20FB* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565720 _FUN_00565720@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565720(exe_l::Lk210B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005657A0 _FUN_005657a0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005657a0(exe_l::Lk211B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565820 _FUN_00565820@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565820(exe_l::Lk212B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005658A0 _FUN_005658a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005658a0(exe_l::Lk214F* p, float v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565920 _FUN_00565920@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565920(exe_l::Lk219B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005659A0 _FUN_005659a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005659a0(exe_l::Lk21AB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005659E0 _FUN_005659e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005659e0(exe_l::Lk21CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565A60 _FUN_00565a60@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565a60(exe_l::Lk220B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565AE0 _FUN_00565ae0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565ae0(exe_l::Lk221B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565B60 _FUN_00565b60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565b60(exe_l::Lk222B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565BE0 _FUN_00565be0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565be0(exe_l::Lk223B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565C60 _FUN_00565c60@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565c60(exe_l::Lk224B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565CE0 _FUN_00565ce0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565ce0(exe_l::Lk225B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565D60 _FUN_00565d60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565d60(exe_l::Lk228B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565DE0 _FUN_00565de0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565de0(exe_l::Lk229B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565E60 _FUN_00565e60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565e60(exe_l::Lk226B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565EE0 _FUN_00565ee0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565ee0(exe_l::Lk227B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565F60 _FUN_00565f60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565f60(exe_l::Lk22AB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00565FE0 _FUN_00565fe0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00565fe0(exe_l::Lk22BB* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566060 _FUN_00566060@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566060(exe_l::Lk22CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005660E0 _FUN_005660e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005660e0(exe_l::Lk230B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566160 _FUN_00566160@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566160(exe_l::Lk231B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005661E0 _FUN_005661e0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005661e0(exe_l::Lk232B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566260 _FUN_00566260@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566260(exe_l::Lk233B* p, u8 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005662E0 _FUN_005662e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005662e0(exe_l::Lk234D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566360 _FUN_00566360@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566360(exe_l::Lk46DB* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566420 _FUN_00566420@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566420(exe_l::Lk438B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566460 _FUN_00566460@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566460(exe_l::Lk439B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005664A0 _FUN_005664a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005664a0(exe_l::Lk43CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005664E0 _FUN_005664e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005664e0(exe_l::Lk440D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566560 _FUN_00566560@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566560(exe_l::Lk444B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005665E0 _FUN_005665e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005665e0(exe_l::Lk448D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566620 _FUN_00566620@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566620(exe_l::Lk44CB* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005666A0 _FUN_005666a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005666a0(exe_l::Lk450D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566720 _FUN_00566720@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566720(exe_l::Lk454D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005667A0 _FUN_005667a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005667a0(exe_l::Lk458D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566820 _FUN_00566820@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566820(exe_l::Lk45CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005668A0 _FUN_005668a0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005668a0(exe_l::Lk460B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566920 _FUN_00566920@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566920(exe_l::Lk461B* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005669A0 _FUN_005669a0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005669a0(exe_l::Lk464D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566A20 _FUN_00566a20@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566a20(exe_l::Lk468D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566AA0 _FUN_00566aa0@4 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566aa0(exe_l::Lk46CB* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566AE0 _FUN_00566ae0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566ae0(exe_l::Lk470D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566B60 _FUN_00566b60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566b60(exe_l::Lk474D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566C60 _FUN_00566c60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566c60(exe_l::Lk47CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566CE0 _FUN_00566ce0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566ce0(exe_l::Lk480D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566D60 _FUN_00566d60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566d60(exe_l::Lk484D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566DE0 _FUN_00566de0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566de0(exe_l::Lk488D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566E60 _FUN_00566e60@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x25 DIR32 _g_exe_00a92060
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566e60(exe_l::Lk48CD* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = (s32)&g_exe_00a92060;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566EE0 _FUN_00566ee0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566ee0(exe_l::Lk490D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566F60 _FUN_00566f60@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566f60(exe_l::Lk494D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00566FE0 _FUN_00566fe0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00566fe0(exe_l::Lk498D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567060 _FUN_00567060@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567060(exe_l::Lk49CD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005670E0 _FUN_005670e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005670e0(exe_l::Lk4A0D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567160 _FUN_00567160@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x25 DIR32 _g_exe_00afd9d0
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567160(exe_l::Lk4A4D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = (s32)&g_exe_00afd9d0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005671E0 _FUN_005671e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005671e0(exe_l::Lk4A8D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567260 _FUN_00567260@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567260(exe_l::Lk4ACD* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005672E0 _FUN_005672e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005672e0(exe_l::Lk4B0D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567360 _FUN_00567360@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567360(exe_l::Lk4B4D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005673E0 _FUN_005673e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005673e0(exe_l::Lk4B8D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567460 _FUN_00567460@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567460(exe_l::Lk4BCD* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005674E0 _FUN_005674e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005674e0(exe_l::Lk4C0D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567560 _FUN_00567560@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567560(exe_l::Lk4C4D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005675E0 _FUN_005675e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005675e0(exe_l::Lk4C8D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567660 _FUN_00567660@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567660(exe_l::Lk4CCD* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005676E0 _FUN_005676e0@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005676e0(exe_l::Lk4D0D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x00567760 _FUN_00567760@4 size=60
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2f DIR32 _g_exe_00ccc2d0
+// RELOC: 0x35 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_00567760(exe_l::Lk4D4D* p) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = 0;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x005677E0 _FUN_005677e0@8 size=57
+// RELOC: 0x2 DIR32 _g_exe_00caab17
+// RELOC: 0xa DIR32 _g_exe_00ccc2d0
+// RELOC: 0x10 DIR32 __imp__EnterCriticalSection@4
+// RELOC: 0x16 DIR32 _g_exe_00caab17
+// RELOC: 0x2c DIR32 _g_exe_00ccc2d0
+// RELOC: 0x32 DIR32 __imp__LeaveCriticalSection@4
+extern "C" void __stdcall FUN_005677e0(exe_l::Lk6E0D* p, s32 v) {
+    if (g_exe_00caab17) {
+        EnterCriticalSection(g_exe_00ccc2d0);
+    }
+    p->m_val = v;
+    if (g_exe_00caab17) {
+        LeaveCriticalSection(g_exe_00ccc2d0);
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// NVAPI module acquire: initialize the loader, drop the cached reference on
+// success, and normalize "not found" (-0xe) to 0.  /Od body (frame pointer,
+// stack slots), like the other NVAPI helpers in this range.
+// ---------------------------------------------------------------------------
+
+#pragma optimize("", off)
+
+// FUNCTION: SpinTires.exe 0x0057b7a0 _FUN_0057b7a0 size=62
+// RELOC: 0xb REL32 _FUN_0057ba50
+// RELOC: 0x2a DIR32 _g_exe_00cb9b34
+// RELOC: 0x33 DIR32 _g_exe_00cb9b34
+extern "C" int __cdecl FUN_0057b7a0(void) {
+    void* hmod;
+    int r = FUN_0057ba50(&hmod);
+    if (r == -0xe) {
+        r = 0;
+    }
+    if (r == 0) {
+        g_exe_00cb9b34[0] = g_exe_00cb9b34[0] - 1;
+    }
+    return r;
+}
+
+#pragma optimize("", on)
+
+// Wave 28 exact-twin leads 0x00563380 / 0x00563410 (both 6B:
+// `mov ecx,[eax]; lea eax,[ecx+edx*4]; ret`) are LTCG-ABI wall: EAX (base)
+// and EDX (index) are live-in registers that no standard C++ ABI places there.
+
+
+// === WAVE 31 EXACT-TWIN HARVEST (exe_l) ===
+#define W31_CTOR_FAST_A(Cls, InitFn)                            \
+    namespace exe_l_w31 {                                       \
+    struct Cls { void* Init(u32 flags); };                      \
+    void* Cls::Init(u32 flags) {                                \
+        InitFn();                                               \
+        if (flags & 1) {                                        \
+            ::operator delete(this);                            \
+        }                                                       \
+        return this;                                            \
+    }                                                           \
+    }
+
+extern "C" void __cdecl FUN_00a551f0(void);
+extern "C" void __cdecl FUN_00a52b60(void);
+extern "C" void __cdecl FUN_00a4f690(void);
+
+// FUNCTION: SpinTires.exe 0x00562f70 ?Init@CtorFastA_00562f70@exe_l_w31@@QAEPAXI@Z size=30
+// RELOC: 0x4 REL32 @FUN_00a4d6e0@4
+// RELOC: 0x11 REL32 _FUN_00593f9a
+W31_CTOR_FAST_A(CtorFastA_00562f70, FUN_00a4d6e0)
+
+// FUNCTION: SpinTires.exe 0x005630d0 ?Init@CtorFastA_005630d0@exe_l_w31@@QAEPAXI@Z size=30
+// RELOC: 0x4 REL32 @FUN_00a551f0@4
+// RELOC: 0x11 REL32 _FUN_00593f9a
+W31_CTOR_FAST_A(CtorFastA_005630d0, FUN_00a551f0)
+
+// FUNCTION: SpinTires.exe 0x00563160 ?Init@CtorFastA_00563160@exe_l_w31@@QAEPAXI@Z size=30
+// RELOC: 0x4 REL32 @FUN_00a4d6e0@4
+// RELOC: 0x11 REL32 _FUN_00593f9a
+W31_CTOR_FAST_A(CtorFastA_00563160, FUN_00a4d6e0)
+
+// FUNCTION: SpinTires.exe 0x005631c0 ?Init@CtorFastA_005631c0@exe_l_w31@@QAEPAXI@Z size=30
+// RELOC: 0x4 REL32 @FUN_00a52b60@4
+// RELOC: 0x11 REL32 _FUN_00593f9a
+W31_CTOR_FAST_A(CtorFastA_005631c0, FUN_00a52b60)
+
+// FUNCTION: SpinTires.exe 0x005631e0 ?Init@CtorFastA_005631e0@exe_l_w31@@QAEPAXI@Z size=30
+// RELOC: 0x4 REL32 @FUN_00a4f690@4
+// RELOC: 0x11 REL32 _FUN_00593f9a
+W31_CTOR_FAST_A(CtorFastA_005631e0, FUN_00a4f690)
+
+// ===========================================================================
+// Wave 39 exact-twin harvest: overflow-checked vector allocators
+// (exe_w38::AllocChecked<Stride, Tag>::Alloc from exe/exe_w38_misc.h).
+// ===========================================================================
+#include "exe/exe_w38_misc.h"
+
+// FUNCTION: SpinTires.exe 0x00562750 ?Alloc@?$AllocChecked@$0BA@$0EJM@@exe_w38@@SIPAXI@Z size=76
+template struct exe_w38::AllocChecked<16, 1180>;
+// FUNCTION: SpinTires.exe 0x005627d0 ?Alloc@?$AllocChecked@$0BM@$0EJN@@exe_w38@@SIPAXI@Z size=86
+template struct exe_w38::AllocChecked<28, 1181>;
+// FUNCTION: SpinTires.exe 0x00562860 ?Alloc@?$AllocChecked@$0BM@$0EJO@@exe_w38@@SIPAXI@Z size=86
+template struct exe_w38::AllocChecked<28, 1182>;
+// FUNCTION: SpinTires.exe 0x00575d60 ?Alloc@?$AllocChecked@$03$0EJP@@exe_w38@@SIPAXI@Z size=80
+template struct exe_w38::AllocChecked<4, 1183>;
+// FUNCTION: SpinTires.exe 0x00575e80 ?Alloc@?$AllocChecked@$03$0EKA@@exe_w38@@SIPAXI@Z size=80
+template struct exe_w38::AllocChecked<4, 1184>;
+// FUNCTION: SpinTires.exe 0x00575f70 ?Alloc@?$AllocChecked@$03$0EKB@@exe_w38@@SIPAXI@Z size=80
+template struct exe_w38::AllocChecked<4, 1185>;
+
+// Wave 40: unindexed AllocChecked<4, Tag>::Alloc twins (same 80 B shape as
+// 0x00575d60 [100%]; missed by raw-byte twin scanning because functions.tsv
+// has no entries at these two VAs).
+// FUNCTION: SpinTires.exe 0x00560ac0 ?Alloc@?$AllocChecked@$03$0EKC@@exe_w38@@SIPAXI@Z size=80
+template struct exe_w38::AllocChecked<4, 1186>;
+// FUNCTION: SpinTires.exe 0x00560b50 ?Alloc@?$AllocChecked@$03$0EKD@@exe_w38@@SIPAXI@Z size=80
+template struct exe_w38::AllocChecked<4, 1187>;
+
+// Wave 40 blocked near-match: 0x00567b20 (28 B, 55.0% MATCH, same residue as
+// 0x00a450e0 in exe_ay). Target loads `mov edi,[0x00ccc654]; test edi,edi`
+// and keeps `p` in EDI across `call FUN_00567aa0` (LTCG custom-register
+// input), while single-TU MSVC 9 emits `cmpl $0,[g]` first; first differing
+// instruction at 0x00 `cmpl $0x0,0x0` vs target `pushl %edi`.
+extern "C" void* g_EL_00CCC654; // SpinTires.exe 0x00ccc654
+extern "C" void __cdecl FUN_00567aa0();
+
+// FUNCTION: SpinTires.exe 0x00567b20 _FUN_00567b20 size=28
+// RELOC: 0x3 DIR32 _g_EL_00CCC654
+// RELOC: 0xc REL32 _FUN_00567aa0
+// RELOC: 0x12 DIR32 _g_EL_00CCC654
+extern "C" void __cdecl FUN_00567b20() {
+    void* p = g_EL_00CCC654;
+    if (p != 0) {
+        FUN_00567aa0();
+        g_EL_00CCC654 = 0;
+    }
 }

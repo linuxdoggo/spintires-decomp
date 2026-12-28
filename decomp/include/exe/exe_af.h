@@ -1679,4 +1679,859 @@ struct WideInitB {
 };
 
 
+
+// ---------------------------------------------------------------------------
+// One-byte empty stubs (`ret` only).
+// ---------------------------------------------------------------------------
+
+void EmptyA();
+void EmptyB();
+void EmptyC();
+void EmptyD();
+void EmptyE();
+void EmptyF();
+void EmptyG();
+void EmptyH();
+void EmptyI();
+void EmptyJ();
+void EmptyK();
+void EmptyL();
+void EmptyM();
+void EmptyN();
+void EmptyO();
+void EmptyP();
+void EmptyQ();
+void EmptyR();
+void EmptyS();
+void EmptyT();
+void EmptyU();
+void EmptyV();
+void EmptyW();
+void EmptyX();
+void EmptyY();
+void EmptyZ();
+void EmptyAA();
+void EmptyAB();
+void EmptyAC();
+void EmptyAD();
+void EmptyAE();
+void EmptyAF();
+void EmptyAG();
+void EmptyAH();
+void EmptyAI();
+void EmptyAJ();
+void EmptyAK();
+void EmptyAL();
+void EmptyAM();
+void EmptyAN();
+void EmptyAO();
+void EmptyAP();
+void EmptyAQ();
+void EmptyAR();
+void EmptyAS();
+void EmptyAT();
+void EmptyAU();
+void EmptyAV();
+void EmptyAW();
+void EmptyAX();
+void EmptyAY();
+void EmptyAZ();
+void EmptyBA();
+void EmptyBB();
+// ---------------------------------------------------------------------------
+// Int getter at +0.
+// ---------------------------------------------------------------------------
+
+struct IntAt00 {
+    s32 m_value;
+    s32 GetA() const;
+    s32 GetB() const;
+    s32 GetC() const;
+    s32 GetD() const;
+    s32 GetE() const;
+    s32 GetF() const;
+    s32 GetG() const;
+};
+DECOMP_OFFSET_ASSERT(IntAt00, m_value, 0x00);
+// ---------------------------------------------------------------------------
+// Int getter at +4.
+// ---------------------------------------------------------------------------
+
+struct IntAt04 {
+    u8 m_pad00[0x04];
+    s32 m_value;
+    s32 GetA() const;
+    s32 GetB() const;
+    s32 GetC() const;
+    s32 GetD() const;
+    s32 GetE() const;
+    s32 GetF() const;
+    s32 GetG() const;
+    s32 GetH() const;
+    s32 GetI() const;
+    s32 GetJ() const;
+};
+DECOMP_OFFSET_ASSERT(IntAt04, m_value, 0x04);
+// ---------------------------------------------------------------------------
+// Int getter at +0x18.
+// ---------------------------------------------------------------------------
+
+struct IntAt18 {
+    u8 m_pad00[0x18];
+    s32 m_value;
+    s32 GetA() const;
+    s32 GetB() const;
+};
+DECOMP_OFFSET_ASSERT(IntAt18, m_value, 0x18);
+// ---------------------------------------------------------------------------
+// Int getter at +0x0C.
+// ---------------------------------------------------------------------------
+
+struct IntAt0C {
+    u8 m_pad00[0x0C];
+    s32 m_value;
+    s32 GetA() const;
+};
+DECOMP_OFFSET_ASSERT(IntAt0C, m_value, 0x0C);
+// ---------------------------------------------------------------------------
+// Signed byte getter at +0 (sign-extended).
+// ---------------------------------------------------------------------------
+
+struct SByteAt00 {
+    s8 m_value;
+    int GetA() const;
+};
+DECOMP_OFFSET_ASSERT(SByteAt00, m_value, 0x00);
+// ---------------------------------------------------------------------------
+// Unsigned byte getter at +0 (zero-extended).
+// ---------------------------------------------------------------------------
+
+struct UByteAt00 {
+    u8 m_value;
+    int GetA() const;
+};
+DECOMP_OFFSET_ASSERT(UByteAt00, m_value, 0x00);
+// ---------------------------------------------------------------------------
+// Unsigned byte getter at +9 (zero-extended).
+// ---------------------------------------------------------------------------
+
+struct UByteAt09 {
+    u8 m_pad00[0x09];
+    u8 m_value;
+    int GetA() const;
+};
+DECOMP_OFFSET_ASSERT(UByteAt09, m_value, 0x09);
+// ---------------------------------------------------------------------------
+// Float getter at +0x44.
+// ---------------------------------------------------------------------------
+
+struct FloatAt44 {
+    u8 m_pad00[0x44];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAt44, m_value, 0x44);
+// ---------------------------------------------------------------------------
+// Float getter at +0x12C.
+// ---------------------------------------------------------------------------
+
+struct FloatAt12C {
+    u8 m_pad00[0x12C];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAt12C, m_value, 0x12C);
+// ---------------------------------------------------------------------------
+// Float getter at +0x84.
+// ---------------------------------------------------------------------------
+
+struct FloatAt84 {
+    u8 m_pad00[0x84];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAt84, m_value, 0x84);
+// ---------------------------------------------------------------------------
+// Float getter at +0x88.
+// ---------------------------------------------------------------------------
+
+struct FloatAt88 {
+    u8 m_pad00[0x88];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAt88, m_value, 0x88);
+// ---------------------------------------------------------------------------
+// Float getter at +0xA0.
+// ---------------------------------------------------------------------------
+
+struct FloatAtA0 {
+    u8 m_pad00[0xA0];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAtA0, m_value, 0xA0);
+// ---------------------------------------------------------------------------
+// Float getter at +0xC8.
+// ---------------------------------------------------------------------------
+
+struct FloatAtC8 {
+    u8 m_pad00[0xC8];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAtC8, m_value, 0xC8);
+// ---------------------------------------------------------------------------
+// Float getter at +0xCC.
+// ---------------------------------------------------------------------------
+
+struct FloatAtCC {
+    u8 m_pad00[0xCC];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAtCC, m_value, 0xCC);
+// ---------------------------------------------------------------------------
+// Float getter at +0xD4.
+// ---------------------------------------------------------------------------
+
+struct FloatAtD4 {
+    u8 m_pad00[0xD4];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAtD4, m_value, 0xD4);
+// ---------------------------------------------------------------------------
+// Float getter at +0xD8.
+// ---------------------------------------------------------------------------
+
+struct FloatAtD8 {
+    u8 m_pad00[0xD8];
+    float m_value;
+    float GetA() const;
+};
+DECOMP_OFFSET_ASSERT(FloatAtD8, m_value, 0xD8);
+// ---------------------------------------------------------------------------
+// Pointer getter at +0x44.
+// ---------------------------------------------------------------------------
+
+struct PtrAt44 {
+    u8 m_pad00[0x44];
+    s32 m_value;
+    s32* GetA();
+};
+DECOMP_OFFSET_ASSERT(PtrAt44, m_value, 0x44);
+// ---------------------------------------------------------------------------
+// Pointer getter at +0x12C.
+// ---------------------------------------------------------------------------
+
+struct PtrAt12C {
+    u8 m_pad00[0x12C];
+    s32 m_value;
+    s32* GetA();
+};
+DECOMP_OFFSET_ASSERT(PtrAt12C, m_value, 0x12C);
+// ---------------------------------------------------------------------------
+// Identity accessors: return `this`.
+// ---------------------------------------------------------------------------
+
+struct SelfAt00 {
+    SelfAt00* SelfA();
+    SelfAt00* SelfB();
+    SelfAt00* SelfC();
+    SelfAt00* SelfD();
+    SelfAt00* SelfE();
+};
+// ---------------------------------------------------------------------------
+// Free functions returning their second argument.
+// ---------------------------------------------------------------------------
+
+int Arg2A(int a, int b);
+int Arg2B(int a, int b);
+int Arg2C(int a, int b);
+int Arg2D(int a, int b);
+int Arg2E(int a, int b);
+int Arg2F(int a, int b);
+int Arg2G(int a, int b);
+int Arg2H(int a, int b);
+int Arg2I(int a, int b);
+int Arg2J(int a, int b);
+int Arg2K(int a, int b);
+int Arg2L(int a, int b);
+int Arg2M(int a, int b);
+int Arg2N(int a, int b);
+int Arg2O(int a, int b);
+int Arg2P(int a, int b);
+int Arg2Q(int a, int b);
+int Arg2R(int a, int b);
+int Arg2S(int a, int b);
+int Arg2T(int a, int b);
+int Arg2U(int a, int b);
+int Arg2V(int a, int b);
+// ---------------------------------------------------------------------------
+// Int-arg methods that return `this`.
+// ---------------------------------------------------------------------------
+
+struct ThisArg00 {
+    ThisArg00* TakeA(int value);
+    ThisArg00* TakeB(int value);
+    ThisArg00* TakeC(int value);
+    ThisArg00* TakeD(int value);
+    ThisArg00* TakeE(int value);
+    ThisArg00* TakeF(int value);
+    ThisArg00* TakeG(int value);
+    ThisArg00* TakeH(int value);
+    ThisArg00* TakeI(int value);
+    ThisArg00* TakeJ(int value);
+    ThisArg00* TakeK(int value);
+    ThisArg00* TakeL(int value);
+    ThisArg00* TakeM(int value);
+    ThisArg00* TakeN(int value);
+    ThisArg00* TakeO(int value);
+    ThisArg00* TakeP(int value);
+    ThisArg00* TakeQ(int value);
+    ThisArg00* TakeR(int value);
+    ThisArg00* TakeS(int value);
+    ThisArg00* TakeT(int value);
+    ThisArg00* TakeU(int value);
+    ThisArg00* TakeV(int value);
+    ThisArg00* TakeW(int value);
+};
+// ---------------------------------------------------------------------------
+// Empty callee-clean stubs (`ret 12`).
+// ---------------------------------------------------------------------------
+
+void __stdcall Ret12A(int a, int b, int c);
+// ---------------------------------------------------------------------------
+// Empty callee-clean stubs (`ret 4`).
+// ---------------------------------------------------------------------------
+
+void __stdcall Ret4A(int a);
+// ---------------------------------------------------------------------------
+// Virtual-call wrappers (slot 0, one int argument).
+// ---------------------------------------------------------------------------
+
+struct VCall {
+    virtual void Method(int value);
+};
+
+void CallA(VCall* object);
+void CallB(VCall* object);
+void CallC(VCall* object);
+void CallD(VCall* object);
+void CallE(VCall* object);
+void CallF(VCall* object);
+void CallG(VCall* object);
+void CallH(VCall* object);
+void CallI(VCall* object);
+void CallJ(VCall* object);
+void CallK(VCall* object);
+void CallL(VCall* object);
+void CallM(VCall* object);
+void CallN(VCall* object);
+void CallO(VCall* object);
+void CallP(VCall* object);
+void CallQ(VCall* object);
+void CallR(VCall* object);
+void CallS(VCall* object);
+void CallT(VCall* object);
+// ---------------------------------------------------------------------------
+// Pointer/int offset helpers (arg + 0x34).
+// ---------------------------------------------------------------------------
+
+int __stdcall Add34A(int value);
+// ---------------------------------------------------------------------------
+// Pointer/int offset helpers (arg + 0x28).
+// ---------------------------------------------------------------------------
+
+int __stdcall Add28A(int value);
+// ---------------------------------------------------------------------------
+// Int stores at +0.
+// ---------------------------------------------------------------------------
+
+struct StoreAt00 {
+    s32 m_value;
+    void InitA();
+    void InitB();
+    void InitC();
+    void InitD();
+    void InitE();
+    void InitF();
+    void InitG();
+    void InitH();
+    void InitI();
+    void InitJ();
+    void InitK();
+    void InitL();
+    void InitM();
+    void InitN();
+    void InitO();
+    void InitP();
+    void InitQ();
+    void InitR();
+    void InitS();
+};
+DECOMP_OFFSET_ASSERT(StoreAt00, m_value, 0x00);
+// ---------------------------------------------------------------------------
+// Constant getters.
+// ---------------------------------------------------------------------------
+
+int ConstA();
+int ConstB();
+int ConstC();
+int ConstD();
+int ConstE();
+int ConstF();
+int ConstG();
+int ConstH();
+int ConstI();
+int ConstJ();
+int ConstK();
+int ConstL();
+int ConstM();
+int ConstN();
+int ConstO();
+int ConstP();
+int ConstQ();
+int ConstR();
+int ConstS();
+int ConstT();
+int ConstU();
+int ConstV();
+int ConstW();
+int ConstX();
+int ConstY();
+int ConstZ();
+int ConstAA();
+int ConstAB();
+int ConstAC();
+int ConstAD();
+int ConstAE();
+int ConstAF();
+int ConstAG();
+int ConstAH();
+int ConstAI();
+int ConstAJ();
+int ConstAK();
+int ConstAL();
+int ConstAM();
+int ConstAN();
+int ConstAO();
+int ConstAP();
+int ConstAQ();
+int ConstAR();
+int ConstAS();
+int ConstAT();
+int ConstAU();
+int ConstAV();
+int ConstAW();
+int ConstAX();
+int ConstAY();
+int ConstAZ();
+int ConstBA();
+int ConstBB();
+int ConstBC();
+int ConstBD();
+int ConstBE();
+int ConstBF();
+int ConstBG();
+int ConstBH();
+int ConstBI();
+int ConstBJ();
+int ConstBK();
+int ConstBL();
+int ConstBM();
+int ConstBN();
+int ConstBO();
+int ConstBP();
+int ConstBQ();
+int ConstBR();
+int ConstBS();
+int ConstBT();
+int ConstBU();
+int ConstBV();
+// ---------------------------------------------------------------------------
+// Global int getters.
+// ---------------------------------------------------------------------------
+
+int GlobalA();
+int GlobalB();
+int GlobalC();
+int GlobalD();
+int GlobalE();
+int GlobalF();
+int GlobalG();
+int GlobalH();
+int GlobalI();
+int GlobalJ();
+int GlobalK();
+int GlobalL();
+int GlobalM();
+int GlobalN();
+int GlobalO();
+// ---------------------------------------------------------------------------
+// Virtual tail call through slot 4 (register/schedule residue).
+// ---------------------------------------------------------------------------
+
+struct VTable5 {
+    virtual int M0() { return 0; }
+    virtual int M1() { return 0; }
+    virtual int M2() { return 0; }
+    virtual int M3() { return 0; }
+    virtual int M4() { return 0; }
+    int CallA();
+};
+
+
+// ---------------------------------------------------------------------------
+// Virtual-call wrappers with stack arguments.
+// ---------------------------------------------------------------------------
+
+struct VCallArg {
+    virtual void M0() = 0;
+    virtual void M1() = 0;
+    virtual void M2() = 0;
+    virtual void M3(int* pointer, int value) = 0;
+    void CallA(int x);
+    void CallB(int x);
+};
+
+struct VCallMul {
+    virtual void M0() = 0;
+    virtual void M1() = 0;
+    virtual void M2() = 0;
+    virtual void M3() = 0;
+    virtual void M4(int a, int b) = 0;
+    void F4A(int a, int b);
+    void F4B(int a, int b);
+    void F4C(int a, int b);
+    void F4D(int a, int b);
+    void F4E(int a, int b);
+    void F4F(int a, int b);
+    void F8A(int a, int b);
+    void F8B(int a, int b);
+    void F12A(int a, int b);
+    void F12B(int a, int b);
+    void F96A(int a, int b);
+    void F96B(int a, int b);
+};
+
+// ===== TLS-backed dispatch families (0x007e..0x007f) =====
+
+extern "C" unsigned long g_ExeAf_TlsIndex; // 0x00cba834
+
+struct Tls35Arg {
+    u8 m_pad00[4];
+    u16 m_word;                                // +0x04
+};
+DECOMP_OFFSET_ASSERT(Tls35Arg, m_word, 4);
+
+struct Tls35Holder {
+    virtual void M0() = 0;
+    virtual void M1() = 0;
+    virtual void M2(Tls35Arg*, u16) = 0;       // +0x08
+};
+
+struct Tls35Block {
+    u8 m_pad00[0x2c];
+    Tls35Holder* m_holder;                     // +0x2c
+};
+DECOMP_OFFSET_ASSERT(Tls35Block, m_holder, 0x2c);
+
+struct Tls34Vtbl {
+    void* m_pad00;                             // +0x00
+    u8* (__stdcall *m_slot1)(u32 p);           // +0x04
+};
+DECOMP_OFFSET_ASSERT(Tls34Vtbl, m_slot1, 4);
+
+struct Tls34Holder {
+    Tls34Vtbl* m_vt;                           // +0x00
+};
+DECOMP_OFFSET_ASSERT(Tls34Holder, m_vt, 0);
+
+struct Tls34Block {
+    u8 m_pad00[0x2c];
+    Tls34Holder* m_holder;                     // +0x2c
+};
+DECOMP_OFFSET_ASSERT(Tls34Block, m_holder, 0x2c);
+
+// ===== Global allocator at 0x00c9d034 (array release families) =====
+
+extern "C" u32 g_ExeAf_00C9D034;
+
+struct AfAllocObj {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Dealloc(void*, u32);          // +0x10
+};
+
+struct AfAllocVtbl {
+    u8 m_pad[0x10];
+    void (AfAllocObj::*m_dealloc)(void*, u32); // +0x10
+};
+DECOMP_OFFSET_ASSERT(AfAllocVtbl, m_dealloc, 0x10);
+
+struct Elem4Array {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void ReleaseAll();
+    void Elem4RelB();
+    void Elem4RelC();
+    void Elem4RelD();
+    void Elem4RelE();
+    void Elem4RelF();
+    void Elem4RelG();
+    void Elem4RelH();
+    void Elem4RelI();
+    void Elem4RelJ();
+    void Elem4RelK();
+    void Elem4RelL();
+    void Elem4RelM();
+    void Elem4RelN();
+};
+DECOMP_OFFSET_ASSERT(Elem4Array, m_count, 4);
+DECOMP_OFFSET_ASSERT(Elem4Array, m_capacity, 8);
+
+struct Init50 {
+    void* m_vt;                                // +0x00
+    u16 m_word;                                // +0x04
+    void* InitA(u8 flag);
+    void* InitB(u8 flag);
+    void* InitC(u8 flag);
+    void* InitD(u8 flag);
+    void* InitE(u8 flag);
+    void* InitF(u8 flag);
+    void* InitG(u8 flag);
+    void* InitH(u8 flag);
+    void* InitI(u8 flag);
+    void* InitJ(u8 flag);
+    void* InitK(u8 flag);
+    void* InitL(u8 flag);
+    void* InitM(u8 flag);
+    void* InitN(u8 flag);
+    void* InitO(u8 flag);
+    void* InitP(u8 flag);
+    void* Init49A(u8 flag);
+    void* Init49B(u8 flag);
+    void* Init49C(u8 flag);
+    void* Init49D(u8 flag);
+    void* Init49E(u8 flag);
+    void* Init49F(u8 flag);
+    void* Init49G(u8 flag);
+    void* Init49H(u8 flag);
+    void* Init49I(u8 flag);
+    void* Init49J(u8 flag);
+    void* Init49K(u8 flag);
+    void* Init49L(u8 flag);
+    void* Init49M(u8 flag);
+    void* Init49N(u8 flag);
+    void* Init49O(u8 flag);
+    void* Init49P(u8 flag);
+    void* Init49Q(u8 flag);
+    void* Init49R(u8 flag);
+    void* Init49S(u8 flag);
+    void* Init49T(u8 flag);
+    void* Init49U(u8 flag);
+    void* Init49V(u8 flag);
+    void* Init49W(u8 flag);
+    void* Init49X(u8 flag);
+    void* Init49Y(u8 flag);
+    void* Init49Z(u8 flag);
+    void* Init49AA(u8 flag);
+    void* Init49AB(u8 flag);
+    void* Init49AC(u8 flag);
+};
+DECOMP_OFFSET_ASSERT(Init50, m_word, 4);
+
+extern "C" void __fastcall FUN_7DEEA0(void* self);
+extern "C" void __fastcall FUN_7E0F60(void* self);
+extern "C" void __fastcall FUN_7E1A80(void* self);
+extern "C" void __fastcall FUN_7E2BE0(void* self);
+extern "C" void __fastcall FUN_7E31F0(void* self);
+extern "C" void __fastcall FUN_7E4670(void* self);
+extern "C" void __fastcall FUN_7E4C50(void* self);
+extern "C" void __fastcall FUN_7E5D60(void* self);
+extern "C" void __fastcall FUN_7E6A40(void* self);
+extern "C" void __fastcall FUN_7E74E0(void* self);
+extern "C" void __fastcall FUN_7E7C20(void* self);
+extern "C" void __fastcall FUN_7E8500(void* self);
+extern "C" void __fastcall FUN_7EDD00(void* self);
+extern "C" void __fastcall FUN_7EE510(void* self);
+extern "C" void __fastcall FUN_7EFA90(void* self);
+extern "C" void __fastcall FUN_7FA820(void* self);
+extern "C" void __fastcall FUN_7FABB0(void* self);
+extern "C" void __fastcall FUN_7FAE10(void* self);
+extern "C" void __fastcall FUN_7FB250(void* self);
+extern "C" void __fastcall FUN_7FCCF0(void* self);
+extern "C" void __fastcall FUN_7FCE80(void* self);
+extern "C" void __fastcall FUN_800760(void* self);
+extern "C" void __fastcall FUN_801420(void* self);
+extern "C" void __fastcall FUN_805C60(void* self);
+
+struct AfCtor56 {
+    void* M0(void* arg);
+    void* M1(void* arg);
+    void* M2(void* arg);
+    void* M3(void* arg);
+    void* M4(void* arg);
+    void* M5(void* arg);
+    void* M6(void* arg);
+    void* M7(void* arg);
+    void* M8(void* arg);
+};
+
+// Code encodes the element size as Code / 100, with the remainder distinguishing
+// otherwise identical instantiations (one CODAT symbol per call site).
+template<int Code>
+struct ElemArrayT {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void ReleaseAll();
+};
+DECOMP_OFFSET_ASSERT(ElemArrayT<960>, m_capacity, 8);
+
+template<int Code>
+struct ElemArrayT4 {
+    void* m_pad00;                             // +0x00
+    void* m_data;                              // +0x04
+    u32 m_count;                               // +0x08
+    u32 m_capacity;                            // +0x0c
+    void ReleaseAll();
+};
+DECOMP_OFFSET_ASSERT(ElemArrayT4<40>, m_capacity, 0x0c);
+
+struct ObjAllocVtbl {
+    u8 m_pad[0x10];
+    void (__stdcall *m_dealloc)(void*, u32);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(ObjAllocVtbl, m_dealloc, 0x10);
+
+struct ObjAllocObj {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Dealloc(void*, u32);          // +0x10
+};
+
+template<int Code>
+struct ObjElemArray {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void ReleaseAll(ObjAllocObj* alloc);
+};
+DECOMP_OFFSET_ASSERT(ObjElemArray<40>, m_capacity, 8);
+
+struct AfTlsArena {
+    u8 m_pad00[8];                             // +0x00..+0x07
+    u32 m_limit;                               // +0x08
+    u32 m_cur;                                 // +0x0c
+    u32 m_end;                                 // +0x10
+    u32 m_guard;                               // +0x14
+};
+DECOMP_OFFSET_ASSERT(AfTlsArena, m_limit, 8);
+DECOMP_OFFSET_ASSERT(AfTlsArena, m_cur, 0x0c);
+DECOMP_OFFSET_ASSERT(AfTlsArena, m_guard, 0x14);
+
+struct AfTlsAlloc {
+    void Alloc(void* p, u32 aligned);
+};
+
+struct AfDestruct143 {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void* m_tail;                              // +0x0c
+    u32 m_n;                                   // +0x10
+    void Destroy();
+    void DestroyB();
+    void DestroyC();
+};
+DECOMP_OFFSET_ASSERT(AfDestruct143, m_capacity, 8);
+DECOMP_OFFSET_ASSERT(AfDestruct143, m_tail, 0x0c);
+DECOMP_OFFSET_ASSERT(AfDestruct143, m_n, 0x10);
+
+struct Tls28Holder {
+    virtual void v0();
+    virtual void M(void* p);                   // +0x04
+};
+struct Tls28Block { u8 m_pad00[0x2c]; Tls28Holder* m_holder; };
+
+struct AfRegistrar {
+    void* Register(void* name, void* fn);
+};
+
+template<int ElemSize>
+struct Ensure49 {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void* Ensure(void* p2, u32 want);
+};
+DECOMP_OFFSET_ASSERT(Ensure49<11200>, m_capacity, 8);
+
+struct Loop49Group {
+    u8 m_pad00[0x6c];
+    void** m_items;                            // +0x6c
+    u32 m_count;                               // +0x70
+};
+DECOMP_OFFSET_ASSERT(Loop49Group, m_items, 0x6c);
+DECOMP_OFFSET_ASSERT(Loop49Group, m_count, 0x70);
+
+struct Loop49Base {
+    void CallA(void* item);
+    void CallB(void* item);
+    void CallC(void* item);
+    void CallD(void* item);
+};
+
+struct Loop49Host {
+    u8 m_pad00[0x1c];
+    Loop49Group* m_group;                      // +0x1c
+    void RunA();
+    void RunB();
+    void RunC();
+    void RunD();
+};
+DECOMP_OFFSET_ASSERT(Loop49Host, m_group, 0x1c);
+
+template<int Code>
+struct Reserve53 {
+    void* m_data;                              // +0x00
+    u32 m_count;                               // +0x04
+    u32 m_capacity;                            // +0x08
+    void ReserveA(void* p2, u32 want);
+    void ReserveB(u32 want);
+};
+DECOMP_OFFSET_ASSERT(Reserve53<3200>, m_capacity, 8);
+
+struct Loop50Group {
+    u8 m_pad00[0x6c];
+    void** m_items;                            // +0x6c
+    u32 m_count;                               // +0x70
+};
+DECOMP_OFFSET_ASSERT(Loop50Group, m_items, 0x6c);
+DECOMP_OFFSET_ASSERT(Loop50Group, m_count, 0x70);
+
+struct Loop50Cb {
+    virtual void v0();
+    virtual void M(void* item);                // +0x04
+};
+
+struct Loop50Host {
+    u8 m_pad00[0x18];
+    Loop50Cb m_cb;                             // +0x18
+    Loop50Group* m_group;                      // +0x1c
+    void Run();
+    void RunB();
+    void RunC();
+};
+DECOMP_OFFSET_ASSERT(Loop50Host, m_cb, 0x18);
+DECOMP_OFFSET_ASSERT(Loop50Host, m_group, 0x1c);
+
 } // namespace exe_af

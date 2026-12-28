@@ -707,4 +707,173 @@ struct QuadWords {
 DECOMP_OFFSET_ASSERT(QuadWords, m0, 0x00);
 DECOMP_OFFSET_ASSERT(QuadWords, mC, 0x0C);
 
+// ---------------------------------------------------------------------------
+// Allocator vtable and tagged span { data, spare, size }. The process-wide
+// allocator objects live at 0x00c9d034 / 0x00c9d02c; bit 31 of the size word
+// is a tag and the low 30 bits are an element count.
+// ---------------------------------------------------------------------------
+struct Allocator {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Free(void* p, int size);        // +0x08
+    virtual void Slot3();
+    virtual void Deallocate(void* p, int size);  // +0x10
+};
+
+struct Span {
+    void* m_data;   // +0x00
+    s32 m_04;       // +0x04
+    s32 m_size;     // +0x08
+    void Release_9200b0();
+    void Release_925bd0();
+    void Release_925c10();
+    void Release_925c70();
+    void Release_92cf60();
+    void Release_92d020();
+    void Release_920150();
+    void Release_935150();
+    void Release_935190();
+    void Release_925a40();
+    void Release_925b90();
+    void Release_92cd70();
+    void Release_92ce90();
+    void Release_936c50();
+    void Release_936cd0();
+    void Release_926560();
+    void Release_939160();
+    void Release_939330();
+    void Release_932c90();
+    void Release_932cd0();
+    void Release_938f00();
+    void Release_939110();
+    void Release_93f3f0();
+    void Release_93f430();
+    void Release_92cdb0();
+    void Release_92ced0();
+    void ReleaseArg_925890(Allocator* a);
+    void ReleaseArg_936b20(Allocator* a);
+    void ReleaseArg_925a80(Allocator* a);
+    void ReleaseArg_92cb80(Allocator* a);
+    void ReleaseArg_93f220(Allocator* a);
+    void ReleaseArg_934ff0(Allocator* a);
+    void ReleaseArg_938b30(Allocator* a);
+    void ReleaseArg_938f50(Allocator* a);
+    Span* Destroy_926620(char flags);
+};
+DECOMP_OFFSET_ASSERT(Span, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(Span, m_04, 0x04);
+DECOMP_OFFSET_ASSERT(Span, m_size, 0x08);
+
+// ---------------------------------------------------------------------------
+// TLS allocator block and the small virtual interface reached through it.
+// ---------------------------------------------------------------------------
+struct TlsSub {
+    virtual void Slot0();
+    virtual void* Acquire(void* p);          // +0x04
+    virtual void Dispatch(void* p, int v);   // +0x08
+};
+
+struct TlsBlock {
+    u8 m_pad00[0x2C];   // +0x00..+0x2B
+    TlsSub* m_sub;     // +0x2C
+};
+DECOMP_OFFSET_ASSERT(TlsBlock, m_sub, 0x2C);
+
+// ---------------------------------------------------------------------------
+// Vtable-like first word (0x00bece58) with a u16 field at +0x04.
+// ---------------------------------------------------------------------------
+struct VtblObj58 {
+    void* m_vptr;   // +0x00
+    u16 m4;         // +0x04
+    void Set_00925d00();
+    void Set_00934e80();
+    void Set_00936010();
+    void Set_00936ae0();
+    void Set_00937620();
+    VtblObj58* Destroy_00926340(char flags);
+    VtblObj58* Destroy_00935060(char flags);
+    VtblObj58* Destroy_00936100(char flags);
+    VtblObj58* Destroy_00936bd0(char flags);
+    VtblObj58* Destroy_00937660(char flags);
+};
+DECOMP_OFFSET_ASSERT(VtblObj58, m_vptr, 0x00);
+DECOMP_OFFSET_ASSERT(VtblObj58, m4, 0x04);
+
+// ---------------------------------------------------------------------------
+// Tail-dispatching wrappers: scale the second stack argument and then jump
+// to virtual slot +0x10.
+// ---------------------------------------------------------------------------
+struct TailDisp {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Dispatch(int a, int b);
+    void Scale4_00934dc0(int a, int b);
+    void Scale4_00935f90(int a, int b);
+    void Scale32_009248a0(int a, int b);
+    void Scale32_00936a70(int a, int b);
+    void Scale8_009248d0(int a, int b);
+    void Scale2_00938900(int a, int b);
+};
+// ---------------------------------------------------------------------------
+// Byte/word fields of one record touched by scattered accessors.
+// ---------------------------------------------------------------------------
+struct FieldHolder {
+    u8 m_pad00[0x19];   // +0x00..+0x18
+    u8 m19;            // +0x19
+    u8 m1A;            // +0x1A
+    u8 m1B;            // +0x1B
+    s32 m1C;           // +0x1C
+    u8 m_pad20[0x121];  // +0x20..+0x140
+    u8 m141;           // +0x141
+    u8 m_pad142[0x5A];  // +0x142..+0x19B
+    u8 m19C;           // +0x19C
+    u8 m_pad19D[0x08];  // +0x19D..+0x1A4
+    u8 m1A5;           // +0x1A5
+    bool Get19_9397f0() const;
+    bool Get1A5_937710() const;
+    bool Get141_939610() const;
+    void Clear19C_936db0(int);
+    void Set19_939800(u8 v);
+    void Set1C_939820(s32 v);
+    void Set1A_939870(u8 v);
+    void Set1B_939890(u8 v);
+};
+DECOMP_OFFSET_ASSERT(FieldHolder, m19, 0x19);
+DECOMP_OFFSET_ASSERT(FieldHolder, m1C, 0x1C);
+DECOMP_OFFSET_ASSERT(FieldHolder, m141, 0x141);
+DECOMP_OFFSET_ASSERT(FieldHolder, m1A5, 0x1A5);
+DECOMP_OFFSET_ASSERT(FieldHolder, m19C, 0x19C);
+
+// ---------------------------------------------------------------------------
+// Pointer at +0x50 with a small target record, and counted word tables.
+// ---------------------------------------------------------------------------
+struct Chain50Target {
+    u8 m_pad00[0x0C]; // +0x00..+0x0B
+    s32 m0C;   // +0x0C
+    u8 m_pad10[0x2C]; // +0x10..+0x3B
+    s32 m3C;   // +0x3C
+};
+struct Chain50 {
+    u8 m_pad00[0x50];   // +0x00..+0x4F
+    Chain50Target* m50; // +0x50
+    s32 Get3C_935af0() const;
+    s32 Get0C_935ae0() const;
+};
+DECOMP_OFFSET_ASSERT(Chain50, m50, 0x50);
+
+struct Table58 {
+    u8 m_pad00[0x58];   // +0x00..+0x57
+    s32* m58;   // +0x58
+    s32 Get_935a00(int index);
+};
+DECOMP_OFFSET_ASSERT(Table58, m58, 0x58);
+
+struct Table0C {
+    u8 m_pad00[0x0C];   // +0x00..+0x0B
+    s32* m0C;   // +0x0C
+    s32 Get_935db0(int index);
+};
+DECOMP_OFFSET_ASSERT(Table0C, m0C, 0x0C);
 } // namespace exe_ap

@@ -196,4 +196,57 @@ extern "C" RecordTable* g_records;  // SpinTires.exe 0x00ccc62c
 
 bool CompareRecords(u32 i, u32 j);
 
+// A 16-byte runtime stack slot (Lua 5.1 TValue on 32-bit: value + tag).
+struct StackSlot {
+    u32 m_word[4];
+};
+DECOMP_SIZE_ASSERT(StackSlot, 16);
+
+// The interpreter state touched by the yield helper at 0x00ba0e10. The
+// layout is the Lua 5.1 lua_State prefix: status at +0x06, top/base at
+// +0x08/+0x0C, and the nested-call counters as 16-bit fields at +0x34/+0x36.
+struct YieldState {
+    u8 m_pad00[0x06];      // +0x00..+0x05
+    u8 m_status;           // +0x06
+    StackSlot* m_top;      // +0x08
+    StackSlot* m_base;     // +0x0C
+    u8 m_pad10[0x24];      // +0x10..+0x33
+    u16 m_nested;          // +0x34
+    u16 m_nestedBase;      // +0x36
+};
+DECOMP_OFFSET_ASSERT(YieldState, m_status, 0x06);
+DECOMP_OFFSET_ASSERT(YieldState, m_top, 0x08);
+DECOMP_OFFSET_ASSERT(YieldState, m_base, 0x0C);
+DECOMP_OFFSET_ASSERT(YieldState, m_nested, 0x34);
+DECOMP_OFFSET_ASSERT(YieldState, m_nestedBase, 0x36);
+
+int Yield(YieldState* L);
+
+// A three-float vector (D3DXVECTOR3 layout).
+struct Vec3 {
+    float x;  // +0x0
+    float y;  // +0x4
+    float z;  // +0x8
+};
+DECOMP_SIZE_ASSERT(Vec3, 12);
+
+// A 4x4 row-major matrix (D3DXMATRIX layout).
+struct Matrix4 {
+    float m[16];
+};
+DECOMP_SIZE_ASSERT(Matrix4, 64);
+
+// A pose/camera object: position triple at +0x48, look-at target at +0x54.
+struct CameraPose {
+    u8 m_pad00[0x48];      // +0x00..+0x47
+    float m_position[3];  // +0x48..+0x53
+    Vec3 m_target;        // +0x54
+    Matrix4* BuildLookAt(Matrix4* out);
+};
+DECOMP_OFFSET_ASSERT(CameraPose, m_position, 0x48);
+DECOMP_OFFSET_ASSERT(CameraPose, m_target, 0x54);
+
+extern "C" Vec3 g_BJ_00ccccc0;  // SpinTires.exe 0x00ccccc0 (look-at eye)
+extern "C" Vec3 g_BJ_00cb5af8;  // SpinTires.exe 0x00cb5af8 (look-at up)
+
 }  // namespace exe_bj

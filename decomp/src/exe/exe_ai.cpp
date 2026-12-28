@@ -1,6 +1,8 @@
 #include "exe/exe_ai.h"
+#include "exe/exe_aj.h"
 
 #include <math.h>
+#include <algorithm>
 
 namespace exe_ai {
 
@@ -262,16 +264,18 @@ extern "C" void __cdecl FUN_008555d0(void*, void*, HolderD* holder, Arg30* arg) 
 // clear; returns its 24-bit id or -1.
 // ---------------------------------------------------------------------------
 
-// Residue: target `mov eax, [ecx+0x14]` vs base `mov edx, [ecx+0x14]` (register/schedule).
+// Residue (86.0%, register/schedule): target loads `m_data` only after the
+// loop-entry test (`jle`) and zeroes `eax` with `xor` before re-testing `edx`;
+// ours hoists `mov esi, [ecx+0x10]` above `dec edx; and edx, eax` and reuses
+// the `and` flags for `jle` (so `eax` is zeroed with a flag-preserving `mov`).
 // FUNCTION: SpinTires.exe 0x00853190 ?FindFirst@Find6@exe_ai@@QBEHXZ size=71
 int Find6::FindFirst() const {
+    const Rec6* base = m_data;
     int n = m_count - 3;
-    if (n < 0) {
-        n = 0;
-    }
+    n = n < 0 ? 0 : n;
     for (int i = 0; i < n; ++i) {
-        if ((m_data[i].m_tag & 0x80) == 0) {
-            return (m_data[i].m_tag << 16) | m_data[i].m_id;
+        if ((base[i].m_tag & 0x80) == 0) {
+            return (base[i].m_tag << 16) | base[i].m_id;
         }
     }
     return -1;
@@ -283,24 +287,93 @@ int Find6::FindFirst() const {
 // two masks agree on the low three bits.
 // ---------------------------------------------------------------------------
 
-// Residue: target `<nop>` vs base `fld st, dword ptr [ecx+0x10]` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x00853460 ?Test@Bounds@exe_ai@@QBEHPBUExtent@2@@Z size=249
 int Bounds::Test(const Extent* other) const {
     if (m_flag != 0) {
-        const Extent& o = *other;
-        u32 lo = (m_lo.m_x <= o.m_max.m_x ? 1 : 0)
-               | (m_lo.m_y <= other->m_max.m_y ? 2 : 0)
-               | (m_lo.m_z <= other->m_max.m_z ? 4 : 0)
-               | (m_lo.m_w <= other->m_max.m_w ? 8 : 0);
-        u32 hi = (other->m_min.m_x <= m_hi.m_x ? 1 : 0)
-               | (other->m_min.m_y <= m_hi.m_y ? 2 : 0)
-               | (other->m_min.m_z <= m_hi.m_z ? 4 : 0)
-               | (other->m_min.m_w <= m_hi.m_w ? 8 : 0);
+        const Vec4F& omax = other->m_max;
+        const Vec4F& omin = other->m_min;
+        u32 lo = (m_lo.m_x <= omax.m_x ? 1 : 0)
+               | (m_lo.m_y <= omax.m_y ? 2 : 0)
+               | (m_lo.m_z <= omax.m_z ? 4 : 0)
+               | (m_lo.m_w <= omax.m_w ? 8 : 0);
+        u32 hi = (omin.m_x <= m_hi.m_x ? 1 : 0)
+               | (omin.m_y <= m_hi.m_y ? 2 : 0)
+               | (omin.m_z <= m_hi.m_z ? 4 : 0)
+               | (omin.m_w <= m_hi.m_w ? 8 : 0);
         if (((lo & hi) & 7) == 7) {
             return 1;
         }
     }
     return 0;
+}
+
+// ---------------------------------------------------------------------------
+// Two-pass eight-component extent test. Each pass builds two 4-bit component
+// masks of `>=` comparisons and succeeds when their low three bits agree.
+// The two halves live at different offsets in the other extent; a zeroed flag
+// in the first record disables both passes. Identical bodies at two VAs.
+//
+// WALL (97.4%, register/schedule): the prologue, dead-argument-slot spill of
+// `first`, all 16 float comparisons, both 4-bit mask OR chains and the final
+// `neg; sbb; and 2` agree. Residual is register colouring and branch vs setcc
+// materialisation: first differing instruction is target `movl $0x1, %ebp`
+// vs base `movl $0x1, %ebx` (the lo1 bit-0 register), followed by target
+// `movl $1, 0x14(%esp)` / `je` vs base `sete (%esp)` / `jmp` for `first`.
+// ---------------------------------------------------------------------------
+
+struct Fit8A {
+    u8 m_pad00[4];      // +0x00..+0x03
+    s32 m_flag;         // +0x04
+    u8 m_pad08[8];      // +0x08..+0x0f
+    float m_10, m_14, m_18, m_1c;   // +0x10..+0x1f
+    float m_20, m_24, m_28, m_2c;   // +0x20..+0x2f
+};
+DECOMP_OFFSET_ASSERT(Fit8A, m_flag, 0x04);
+DECOMP_OFFSET_ASSERT(Fit8A, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(Fit8A, m_20, 0x20);
+DECOMP_SIZE_ASSERT(Fit8A, 0x30);
+
+struct Fit8B {
+    float m_00, m_04, m_08, m_0c;   // +0x00..+0x0f
+    float m_10, m_14, m_18, m_1c;   // +0x10..+0x1f
+    u8 m_pad20[0x20];   // +0x20..+0x3f
+    float m_40, m_44, m_48, m_4c;   // +0x40..+0x4f
+    float m_50, m_54, m_58, m_5c;   // +0x50..+0x5f
+};
+DECOMP_OFFSET_ASSERT(Fit8B, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(Fit8B, m_40, 0x40);
+DECOMP_OFFSET_ASSERT(Fit8B, m_50, 0x50);
+DECOMP_SIZE_ASSERT(Fit8B, 0x60);
+
+static __forceinline int TestFit8(Fit8A* a, Fit8B* b) {
+    bool first;
+    if (a->m_flag != 0) {
+        u32 lo = (a->m_10 <= b->m_10 ? 1 : 0) | (a->m_14 <= b->m_14 ? 2 : 0) | (a->m_18 <= b->m_18 ? 4 : 0) | (a->m_1c <= b->m_1c ? 8 : 0);
+        u32 hi = (b->m_00 <= a->m_20 ? 1 : 0) | (b->m_04 <= a->m_24 ? 2 : 0) | (b->m_08 <= a->m_28 ? 4 : 0) | (b->m_0c <= a->m_2c ? 8 : 0);
+        first = ((lo & hi) & 7) == 7;
+    } else {
+        first = 0;
+    }
+    int second;
+    if (a->m_flag != 0) {
+        u32 lo = (a->m_10 <= b->m_50 ? 1 : 0) | (a->m_14 <= b->m_54 ? 2 : 0) | (a->m_18 <= b->m_58 ? 4 : 0) | (a->m_1c <= b->m_5c ? 8 : 0);
+        u32 hi = (b->m_40 <= a->m_20 ? 1 : 0) | (b->m_44 <= a->m_24 ? 2 : 0) | (b->m_48 <= a->m_28 ? 4 : 0) | (b->m_4c <= a->m_2c ? 8 : 0);
+        second = ((lo & hi) & 7) == 7 ? 1 : 0;
+    } else {
+        second = 0;
+    }
+    return (first != 0) | (second ? 2 : 0);
+}
+
+
+// FUNCTION: SpinTires.exe 0x00853570 _FUN_00853570 size=510
+extern "C" int __cdecl FUN_00853570(Fit8A* a, Fit8B* b) {
+    return TestFit8(a, b);
+}
+
+// FUNCTION: SpinTires.exe 0x008538a0 _FUN_008538a0 size=510
+extern "C" int __cdecl FUN_008538a0(Fit8A* a, Fit8B* b) {
+    return TestFit8(a, b);
 }
 
 // ---------------------------------------------------------------------------
@@ -312,28 +385,86 @@ extern "C" u32 g_Alloc;      // SpinTires.exe 0x00c9d034 (allocator object)
 extern "C" u32 g_TlsIndex;   // SpinTires.exe 0x00cba834 (TLS slot index)
 extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
 
-// Residue: target `push ebp` vs base `push ebx` (FP/frame/EH).
+// WALL (90.5%, register/schedule): body from `mov (%esi),%eax` onwards matches
+// byte-for-byte, including the duplicated empty-case tail. Only the first eight
+// prologue instructions differ; first differing instruction is target
+// `movl (%ebp), %eax` at +3 vs base `pushl %edi` at +1. Target hoists the
+// `m_data` load before `push edi` into eax and shifts the index in ecx
+// (`mov %edi,%ecx; shll $5,%ecx`), while this build loads `m_data` into ecx
+// after the `js` and shifts the index in eax.
 // FUNCTION: SpinTires.exe 0x00847360 ?Clear@Container32@exe_ai@@QAEXXZ size=115
 // RELOC: 0x33 DIR32 _g_Alloc
 // RELOC: 0x3c DIR32 _g_Alloc
 void Container32::Clear() {
-    int i = m_count - 1;
-    Elem32* e = m_data + i;
+    Container32* self = this;
+    const u32 zero = 0;
+    int i = self->m_count - 1;
     if (i >= 0) {
+        u32* p = &self->m_data[i].m_flags;
         do {
-            e->m_field04 = 0;
-            if ((s32)e->m_flags >= 0) {
+            p[-1] = zero;
+            u32 flags = *p;
+            if ((flags & 0x80000000u) == 0) {
                 AllocVtbl* vt = *(AllocVtbl**)&g_Alloc;
-                vt->m_deallocate(&g_Alloc, e->m_ptr, e->m_flags & 0x3fffffff);
+                vt->m_deallocate(&g_Alloc, (void*)p[-2], flags & 0x3fffffff);
             }
-            e->m_ptr = 0;
-            e->m_flags = 0x80000000;
+            p[-2] = zero;
+            *p = 0x80000000;
             --i;
-            --e;
+            p -= 8;
         } while (i >= 0);
     }
-    m_count = 0;
-    m_last = -1;
+    self->m_count = zero;
+    self->m_last = -1;
+}
+
+// 12-byte element variant of the same container teardown.
+struct Elem12 {
+    void* m_ptr;         // +0x00
+    u32 m_field04;       // +0x04
+    u32 m_flags;         // +0x08
+};
+DECOMP_SIZE_ASSERT(Elem12, 0x0c);
+
+struct Container12 {
+    Elem12* m_data;      // +0x00
+    s32 m_count;         // +0x04
+    u32 m_field08;       // +0x08
+    s32 m_last;          // +0x0c
+    void Clear();
+};
+DECOMP_OFFSET_ASSERT(Container12, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(Container12, m_last, 0x0c);
+
+// WALL (90.8%, register/schedule): identical loop body (including the double
+// `addl %eax,%eax` deallocation size and the duplicated empty-case tail).
+// First differing instruction: target `movl %ecx, %ebp` at +1 vs base `pushl %edi`;
+// target loads `m_data` into eax before the count test and shifts the index in ecx,
+// while this build loads `m_data` into ecx after the `js` and shifts in eax.
+// FUNCTION: SpinTires.exe 0x008473e0 ?Clear@Container12@exe_ai@@QAEXXZ size=119
+// RELOC: 0x37 DIR32 _g_Alloc
+// RELOC: 0x40 DIR32 _g_Alloc
+void Container12::Clear() {
+    Container12* self = this;
+    const u32 zero = 0;
+    int i = self->m_count - 1;
+    if (i >= 0) {
+        u32* p = &self->m_data[i].m_flags;
+        do {
+            p[-1] = zero;
+            u32 flags = *p;
+            if ((flags & 0x80000000u) == 0) {
+                AllocVtbl* vt = *(AllocVtbl**)&g_Alloc;
+                vt->m_deallocate(&g_Alloc, (void*)p[-2], (flags & 0x3fffffff) * 4);
+            }
+            p[-2] = zero;
+            *p = 0x80000000;
+            --i;
+            p -= 3;
+        } while (i >= 0);
+    }
+    self->m_count = zero;
+    self->m_last = -1;
 }
 
 // ---------------------------------------------------------------------------
@@ -367,11 +498,96 @@ ObjA* ObjA::Destroy(u32 flags) {
 }
 
 // ---------------------------------------------------------------------------
+// TLS bump-allocated span wrapper family (0x0084..0x0085). A fixed-size bump
+// from the per-thread heap seeds a span, a class-specific filler builds its
+// elements, the unused tail is handed back to the TLS heap, and any tagged
+// span data is released through the global allocator.
+// ---------------------------------------------------------------------------
+
+extern "C" u32 g_TlsIndexAI;      // SpinTires.exe 0x00cba834
+extern "C" u32 g_AJ_AllocAI;      // SpinTires.exe 0x00c9d034
+extern "C" void* (__stdcall* g_pfnTlsGetValue)(unsigned long index);
+
+struct Span20 {
+    void* m_data;       // +0x00
+    u32 m_04;           // +0x04
+    s32 m_size;         // +0x08
+    void* m_0C;         // +0x0C
+    u32 m_cap;          // +0x10
+};
+DECOMP_SIZE_ASSERT(Span20, 0x14);
+
+struct AllocVtblAI {
+    u8 m_pad00[0x10];   // +0x00..+0x0f
+    void (__thiscall* m_free)(void* self, void* p, u32 size);         // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtblAI, m_free, 0x10);
+
+extern "C" void __stdcall FUN_00856780(void* arg, Span20* s, void* arg2);
+
+template<int BUMP, int STRIDE, void (__stdcall* FN)(void*, Span20*, void*)>
+static __forceinline void __cdecl TlsSpanWrap(void* arg) {
+    const u32 zero = 0;
+    exe_aj::TlsHeap* h = (exe_aj::TlsHeap*) g_pfnTlsGetValue(g_TlsIndexAI);
+    Span20 s;
+    s.m_data = (void*) zero;
+    s.m_04 = zero;
+    s.m_size = 0x80000000;
+    s.m_cap = 0x40;
+    const int n = (BUMP + 0x7f) & ~0x7f;
+    u32 old = h->m_bump;
+    u32 end = old + n;
+    void* p;
+    if ((s32) n <= h->m_limit && end <= h->m_end) {
+        h->m_bump = end;
+        p = (void*) old;
+    } else {
+        p = h->Allocate(n);
+    }
+    s.m_data = p;
+    s.m_0C = p;
+    FN(arg, &s, arg);
+    if (s.m_data == s.m_0C) {
+        s.m_04 = zero;
+    }
+    u32 n2 = (s.m_cap * STRIDE + 0x7f) & ~0x7f;
+    u32 a = (n2 + 0xf) & ~0xf;
+    if ((s32) n2 > h->m_limit || (u32) s.m_0C + a != h->m_bump || h->m_last == (u32) s.m_0C) {
+        h->Shrink(s.m_0C, a);
+    } else {
+        h->m_bump = (u32) s.m_0C;
+    }
+    if ((s32) s.m_size >= 0) {
+        AllocVtblAI* vt = *(AllocVtblAI**)&g_AJ_AllocAI;
+        vt->m_free(&g_AJ_AllocAI, s.m_data, (s.m_size & 0x3fffffff) * STRIDE);
+    }
+}
+
+// WALL (60.2%, register/schedule / LTCG-ABI): the bump allocation, filler call,
+// TLS shrink test and global deallocation all agree semantically. The /GL
+// backend hoists the `TlsGetValue` IAT pointer into ebx and the zero constant
+// into ebp across the two TLS calls (`call *%ebx`), whereas single-TU MSVC 9
+// emits `calll *[__imp__TlsGetValue@4]` with immediate span stores.
+// First differing instruction: target `pushl %ebx; movl 0xbeb1e0, %ebx` vs
+// base `pushl %esi; pushl %eax`.
+// FUNCTION: SpinTires.exe 0x0085ab30 _FUN_0085ab30 size=257
+// RELOC: 0x4 DIR32 _g_TlsIndex
+// RELOC: 0xa DIR32 __imp__TlsGetValue@4
+// RELOC: 0x8f DIR32 _g_TlsIndex
+// RELOC: 0xe1 DIR32 _g_Alloc
+// RELOC: 0xf7 DIR32 _g_Alloc
+extern "C" void __cdecl FUN_0085ab30(void* arg) {
+    TlsSpanWrap<0xc00, 48, FUN_00856780>(arg);
+}
+
+// ---------------------------------------------------------------------------
 // Keyed lookup: the low two bits select the direct path (key-1), otherwise the
 // key's bits 2..11 index a record and the next free record's id is returned.
 // ---------------------------------------------------------------------------
 
-// Residue: target `sub esp, 0x8` vs base `<nop>` (FP/frame/EH).
+// Residue (67.6%, register/schedule): target spills `key & 3` to a stack slot
+// (`sub esp, 8`) and holds the record id in ebp; ours keeps it in ebx with no
+// frame. The loop bodies otherwise agree instruction for instruction.
 // FUNCTION: SpinTires.exe 0x008531e0 ?Lookup@Find6@exe_ai@@QBEHH@Z size=171
 int Find6::Lookup(int key) const {
     int idx = (key >> 2) & 0x3ff;
@@ -507,15 +723,13 @@ extern "C" int FUN_008543b0(const int* record) {
 //   0x0085cb70 23B   `fucomi %st(1),%st; fcmovb %st(1),%st`
 //
 // Register/schedule residue (same instructions, different allocation):
-//   0x00853460 249B  ?Test@Bounds - 98%: target hoists `mov edx,[esp+4]`
-//                    before the first `flds 0x10(%ecx)`; the rest is exact.
-//   0x00853190  71B  ?FindFirst@Find6 - 68.5%: target keeps n in edx, the
-//                    record base in esi and the cursor in ecx; ours puts n in
-//                    esi and the cursor in edx.
-//   0x008531e0 171B  ?Lookup@Find6 - 67.6%: same allocation difference.
-//   0x00847360 115B  ?Clear@Container32 - 53.4%: target keeps 0 in ebx,
-//                    `this` in ebp and walks the element pointer down by 0x20;
-//                    ours keeps `this` in ebx and re-zeroes ecx after the call.
+//   0x00853190  71B  ?FindFirst@Find6 - 86.0%: target loads `m_data` after the
+//                    loop-entry test; ours hoists it above `dec/and`.
+//   0x008531e0 171B  ?Lookup@Find6 - 67.6%: target spills `key & 3` and uses
+//                    ebp for the record id; ours keeps it in ebx frameless.
+//   0x00847360 115B  ?Clear@Container32 - 90.5%: target loads `m_data` into
+//                    eax before `push edi` and shifts `i` in ecx; ours loads
+//                    it into ecx after `js` and shifts in eax. Body identical.
 //
 // x87 spill schedule with no recoverable source shape (see the diffs):
 //   0x0085b3b0 56B, 0x0085b3f0 58B  (each leaves 6 x87 loads / 4 stores over a
@@ -523,12 +737,17 @@ extern "C" int FUN_008543b0(const int* record) {
 //
 // Large whole-program blobs (containers, TLS heap traffic, 1.2-34 KB each)
 // left unannotated: 0x00840870, 0x00845400, 0x00846190, 0x00846f40,
-// 0x00847010, 0x00847140, 0x00847250, 0x008473e0, 0x00847480, 0x008475e0,
+// 0x00847010, 0x00847140, 0x00847250, 0x00847480, 0x008475e0,
 // 0x00847760, 0x008492c0, 0x008499d0, 0x0084b980, 0x0084d4d0, 0x0084dc20,
 // 0x0084dd20, 0x00851240, 0x008518f0, 0x00851a60, 0x00851b70, 0x00852210,
-// 0x00852eb0, 0x00852fb0, 0x008532a0, 0x00853570, 0x008538a0, 0x00853b50,
-// 0x00854420, 0x00855600, 0x00856780, 0x00857340, 0x008584c0, 0x0085ab30,
+// 0x00852eb0, 0x00852fb0, 0x008532a0, 0x00853b50,
+// 0x00854420, 0x00855600, 0x00856780, 0x00857340, 0x008584c0,
 // 0x0085ac40, 0x0085ad50, 0x0085aeb0, 0x0085b030, 0x0085b1f0, 0x0085b4a0,
 // 0x0085b940, 0x0085bc40, 0x0085c4f0, 0x0085cc00, 0x0085cc70, 0x0085ccb0,
-// 0x0085cdb0.
+// 0x0085cdb0. All ~20 TLS span wrappers in 0x0084..0x0085 share the skeleton
+// reconstructed at 0x0085ab30 (60.2%, LTCG register-allocation wall); they
+// differ only in bump size, stride and filler callee.
+// Big-body twins of 0x0085ab30 (257 B, same LTCG-ABI wall): 0x00847140,
+// 0x00847250, 0x00851a60, 0x0085ac40. First differing instruction at +0:
+// target `push ebx; mov [0xbeb1e0], ebx` vs base `push esi; push eax`.
 // ---------------------------------------------------------------------------

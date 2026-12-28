@@ -17,6 +17,8 @@ namespace exe_am {
 // ---------------------------------------------------------------------------
 // 12-byte (begin pointer, size, capacity-with-flag-bits) triple.
 // ---------------------------------------------------------------------------
+struct Allocator;
+
 struct Range3 {
     s32* m_begin;   // +0x00
     s32 m_size;   // +0x04
@@ -150,6 +152,94 @@ struct Range3 {
     s32 Total12_8dd360() const;
     int Count8_8ddb30() const;
     Range3& SetBegin_8db3e0(s32* v);
+    u32 GetLimit_8d8da0() const;
+    u32 IncLimit_8d5c50() const;
+    u32 GetLimit_8d9630() const;
+    void Free_8cf630();
+    void Free_8cf700();
+    void Free_8d3000();
+    void Free_8d3080();
+    void Free_8d3100();
+    void Free_8d3180();
+    void Free_8d8370();
+    void Free_8d8560();
+    void Free_8d85c0();
+    void Free_8d8620();
+    void Free_8d86b0();
+    void Free_8d8710();
+    void Free_8d9500();
+    void Free_8d9540();
+    void FreeArg_8cf4b0(Allocator* alloc);
+    void FreeArg_8d2f00(Allocator* alloc);
+    void FreeArg_8d2f80(Allocator* alloc);
+    void FreeArg_8d80d0(Allocator* alloc);
+    void FreeArg_8d83e0(Allocator* alloc);
+    void FreeArg_8d9300(Allocator* alloc);
+    void FreeArg_8db840(Allocator* alloc);
+    void FreeArg_8dc130(Allocator* alloc);
+    void FreeArg_8de760(Allocator* alloc);
+    void Free8Ptr_8d47f0();
+    void Free8Ptr_8d4830();
+    void Free16Arg_8cd0c0(Allocator* alloc);
+    void Free16Arg_8cd100(Allocator* alloc);
+    void Free16Arg_8d14c0(Allocator* alloc);
+    void Free16Arg_8de7a0(Allocator* alloc);
+    void Free16Arg_8de7e0(Allocator* alloc);
+    void Free16_8cd2d0();
+    void Free16_8cd310();
+    void Free16_8cd390();
+    void Free16_8cd3d0();
+    void Free16_8d1960();
+    void Free16_8d1ad0();
+    void Free16_8dece0();
+    void Free16_8ded20();
+    void Free16_8deea0();
+    void Free16_8deee0();
+    void Free_8db880();
+    void Free_8db8c0();
+    void Free_8dc1b0();
+    void Free_8dc210();
+    void Free_8deca0();
+    void Free_8dee60();
+    void Free8Arg_8c5270(Allocator* alloc);
+    void Free32Arg_8c52b0(Allocator* alloc);
+    void Free8G2c_8c52f0();
+    void Free32G2c_8c5330();
+    void Free8G2c_8c5370();
+    void Free32G2c_8c53b0();
+    void Free32Arg_8c5650(Allocator* alloc);
+    void Free32G34_8c5690();
+    void Free32G34_8c56d0();
+    void Free20Arg_8cd350(Allocator* alloc);
+    void Free20G34_8cd410();
+    void Free20G34_8cd450();
+    void Free1G34_8cf740();
+    void Free12Arg_8d1590(Allocator* alloc);
+    void Free12G34_8d1a10();
+    void Free12G34_8d1c30();
+    void Free8Arg_8d47b0(Allocator* alloc);
+    void Free12Arg_8de260(Allocator* alloc);
+    void Free12G2c_8de720();
+    void Free12G2c_8dec60();
+    void Free1G2c_8dedf0();
+    void Push4Arg_8c01f0(Allocator* alloc, s32* value);
+    void Push4Arg_8ccfe0(Allocator* alloc, s32* value);
+    void Push4Arg_8d7ef0(Allocator* alloc, s32* value);
+    void Push4Arg_8d7f50(Allocator* alloc, s32* value);
+    void Push4Arg_8d7f90(Allocator* alloc, s32* value);
+    void Push4G34_8c0290(s32* value);
+    void Push4G34_8cd1a0(s32* value);
+    void Push4G34_8d8200(s32* value);
+    void Push4G34_8d8270(s32* value);
+    void Push4G34_8d82f0(s32* value);
+    s32* PushRet16Arg_8ccf90(Allocator* alloc);
+    s32* PushRet16Arg_8d1540(Allocator* alloc);
+    s32* PushRet16Arg_8d4b00(Allocator* alloc);
+    s32* PushRet16Arg_8de060(Allocator* alloc);
+    s32* PushRet16G34_8cd170();
+    s32* PushRet16G34_8d19e0();
+    s32* PushRet16G34_8d4b40();
+    s32* PushRet16G2c_8de560();
 };
 DECOMP_OFFSET_ASSERT(Range3, m_begin, 0x00);
 DECOMP_OFFSET_ASSERT(Range3, m_size, 0x04);
@@ -227,6 +317,26 @@ struct Pair2 {
     Pair2& InitZero_8cb8b0();
     Pair2& AssignFirst_8db910(Pair2* src);
     bool* Eq_8db060(bool* result, s32 v) const;
+    s32 GetB_8c55a0() const;
+    s32 GetB_8cca70() const;
+    s32 GetB_8cca90() const;
+    s32 GetB_8ccb00() const;
+    s32 GetB_8ccb50() const;
+    s32 GetB_8ccb90() const;
+    s32 GetB_8cedb0() const;
+    s32 GetB_8d2c00() const;
+    s32 GetB_8d5770() const;
+    s32 GetB_8d5d30() const;
+    s32 GetB_8d7bc0() const;
+    s32 GetB_8d7be0() const;
+    s32 GetB_8d8ea0() const;
+    s32 GetB_8db130() const;
+    s32 GetB_8dbf10() const;
+    s32 GetB_8dc940() const;
+    s32 GetB_8dd000() const;
+    s32 GetB_8dd550() const;
+    s32 GetB_8dd5a0() const;
+    s32 GetB_8ddde0() const;
 };
 DECOMP_OFFSET_ASSERT(Pair2, m_a, 0x00);
 DECOMP_OFFSET_ASSERT(Pair2, m_b, 0x04);
@@ -242,6 +352,46 @@ struct Single {
     void Set_8db050(s32 v);
     bool IsEmpty_8db490() const;
     s32 AddGet_8ddb50(s32 v) const;
+    s32 Get0_8c4230() const;
+    s32 Get0_8c4250() const;
+    s32 Get0_8ccaa0() const;
+    s32 Get0_8ccba0() const;
+    s32 Get0_8ccbf0() const;
+    s32 Get0_8ccc40() const;
+    s32 Get0_8ccfd0() const;
+    s32 Get0_8cd020() const;
+    s32 Get0_8cd040() const;
+    s32 Get0_8cedc0() const;
+    s32 Get0_8d0e30() const;
+    s32 Get0_8d0e40() const;
+    s32 Get0_8d0ed0() const;
+    s32 Get0_8d0f50() const;
+    s32 Get0_8d2b70() const;
+    s32 Get0_8d2c10() const;
+    s32 Get0_8d4620() const;
+    s32 Get0_8d7b10() const;
+    s32 Get0_8d8b30() const;
+    s32 Get0_8db040() const;
+    s32 Get0_8db0c0() const;
+    s32 Get0_8db170() const;
+    s32 Get0_8db1b0() const;
+    s32 Get0_8db6f0() const;
+    s32 Get0_8dc950() const;
+    s32 Get0_8dc9a0() const;
+    s32 Get0_8dcf70() const;
+    Single& Self_8c5550();
+    Single& Self_8cbbe0();
+    Single& Self_8cbc40();
+    Single& Self_8d8790();
+    Single& Self_8d8a10();
+    Single& Self_8d8a50();
+    Single& Self_8db030();
+    s32 Zero_8d42e0() const;
+    s32 ZeroArg_8d46f0(s32 a) const;
+    s32 ZeroArg_8d4700(s32 a) const;
+    Single& SelfArg_8c53f0(s32 a);
+    Single& SelfArg_8dcf40(s32 a);
+    Single& SelfArg_8ddd00(s32 a);
 };
 DECOMP_OFFSET_ASSERT(Single, m_value, 0x00);
 
@@ -345,6 +495,13 @@ struct Tail2 {
     s32 m_v8;   // +0x08
     s32 m_vC;   // +0x0c
     Tail2& Init_8d3320();
+    s32 GetC_8cb670() const;
+    void Swap3_8d0e60(Tail2* other);
+    void Swap4_8d5be0(Tail2* other);
+    void Swap4_8dd4e0(Tail2* other);
+    s32* AddrC_8c41c0();
+    s32* AddrC_8d1ff0();
+    s32* AddrC_8dc250();
 };
 DECOMP_OFFSET_ASSERT(Tail2, m_v0, 0x00);
 DECOMP_OFFSET_ASSERT(Tail2, m_v4, 0x04);
@@ -426,6 +583,29 @@ struct VtblObj {
     VtblObj& Init_8db5e0();
     VtblObj& Init_8dc260();
     u16 GetType_8c7f90() const;
+    void SetVtblBE_8cd5f0();
+    void SetVtblBE_8ceff0();
+    void SetVtblBE_8cf050();
+    void SetVtblBE_8cf0b0();
+    void SetVtblBE_8cf110();
+    void SetVtblBE_8cf170();
+    void SetVtblBE_8d8780();
+    void SetVtblBE_8d87c0();
+    void SetVtblBE_8d87d0();
+    void SetVtblBE_8d89b0();
+    void SetVtblBE_8d9770();
+    void SetVtblBE_8d9780();
+    void SetVtblBE_8d9790();
+    void SetVtblBE_8d97e0();
+    void SetVtblBE_8d97f0();
+    void SetVtblBE_8db2b0();
+    void SetVtblBE_8db630();
+    void SetVtblBE_8dc280();
+    void SetVtblBE_8dc6e0();
+    void SetVtbl15d58_8d42c0();
+    void SetVtbl15d58_8d4310();
+    VtblObj& SetVtbl15d58Arg_8d42f0(s32 a);
+    VtblObj& SetVtbl15d58Arg_8d4710(s32 a);
 };
 DECOMP_OFFSET_ASSERT(VtblObj, m_vtable, 0x00);
 DECOMP_OFFSET_ASSERT(VtblObj, m_type, 0x06);
@@ -793,4 +973,288 @@ struct Elem16Array {
 DECOMP_OFFSET_ASSERT(Elem16Array, m_index, 0x00);
 DECOMP_OFFSET_ASSERT(Elem16Array, m_items, 0x04);
 
+// ---------------------------------------------------------------------------
+// Dispatch through a TLS-resolved owner: the argument's 16-bit tag at +0x04
+// and the argument itself are passed to owner vtable slot 2.
+// ---------------------------------------------------------------------------
+struct ArgTag4 {
+    u8 m_pad00[0x04];   // +0x00
+    u16 m_tag;   // +0x04
+};
+DECOMP_OFFSET_ASSERT(ArgTag4, m_tag, 0x04);
+
+struct DispatchTarget {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2(void* p, u16 tag);
+};
+
+struct Dispatch2 {
+    u8 m_pad00[0x2c];   // +0x00
+    DispatchTarget* m_owner;   // +0x2c
+};
+DECOMP_OFFSET_ASSERT(Dispatch2, m_owner, 0x2c);
+
+// ---------------------------------------------------------------------------
+// Object whose first word is a vtable pointer and whose 16-bit tag at +0x04
+// is handed to the TLS-resolved owner when a flag asks for it.
+// ---------------------------------------------------------------------------
+struct Dispatch3 {
+    u32* m_vtable;   // +0x00
+    u16 m_tag;   // +0x04
+    void* Release_8cf1b0(u32 flags);
+    void* Release_8cf1f0(u32 flags);
+    void* Release_8cf230(u32 flags);
+    void* Release_8cf270(u32 flags);
+    void* Release_8cf2b0(u32 flags);
+    void* Release_8cf2f0(u32 flags);
+    void* Release_8d9070(u32 flags);
+    void* Release_8d9250(u32 flags);
+    void* Release_8d9290(u32 flags);
+    void* Release_8db330(u32 flags);
+    void* Release_8db370(u32 flags);
+    void* Release_8db640(u32 flags);
+    void* Release_8db740(u32 flags);
+    void* Release_8db780(u32 flags);
+    void* Release_8dc800(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(Dispatch3, m_vtable, 0x00);
+DECOMP_OFFSET_ASSERT(Dispatch3, m_tag, 0x04);
+
+// ---------------------------------------------------------------------------
+// Returned record: a 16-bit tag at +0x04.
+// ---------------------------------------------------------------------------
+struct Entry4 {
+    u32 m_key;   // +0x00
+    u16 m_tag;   // +0x04
+};
+DECOMP_OFFSET_ASSERT(Entry4, m_tag, 0x04);
+
+// ---------------------------------------------------------------------------
+// Second dispatch shape: vtable slot 1 returns a record.
+// ---------------------------------------------------------------------------
+struct DispatchTargetB {
+    virtual void Slot0();
+    virtual Entry4* Slot1(void* p);
+};
+
+// ---------------------------------------------------------------------------
+// Global polymorphic allocator (its first word is a vtable pointer).
+// ---------------------------------------------------------------------------
+struct Allocator {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Free(void* p, u32 bytes);
+};
+
+// ---------------------------------------------------------------------------
+// Forwarder: scales the second argument and tail-jumps to vtable slot 4.
+// ---------------------------------------------------------------------------
+struct Scaler {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4(s32 a, s32 b);
+    void Scale4_8cee10(s32 a, s32 b);
+    void Scale4_8d2c30(s32 a, s32 b);
+    void Scale4_8d2e50(s32 a, s32 b);
+    void Scale4_8d7d30(s32 a, s32 b);
+    void Scale4_8d7d50(s32 a, s32 b);
+    void Scale4_8d8ec0(s32 a, s32 b);
+    void Scale4_8db1d0(s32 a, s32 b);
+    void Scale4_8dbf30(s32 a, s32 b);
+    void Scale4_8dd850(s32 a, s32 b);
+    void Scale16_8cce00(s32 a, s32 b);
+    void Scale16_8cce30(s32 a, s32 b);
+    void Scale16_8d0fc0(s32 a, s32 b);
+    void Scale16_8dd870(s32 a, s32 b);
+    void Scale16_8dd8a0(s32 a, s32 b);
+    void Scale32_8c43e0(s32 a, s32 b);
+    void Scale32_8c55c0(s32 a, s32 b);
+    void Scale8_8c43b0(s32 a, s32 b);
+    void Scale8_8d4660(s32 a, s32 b);
+    void Scale12_8d1050(s32 a, s32 b);
+    void Scale12_8dd830(s32 a, s32 b);
+};
+
+// ---------------------------------------------------------------------------
+// Forwarder: dispatches through the inner object's vtable slot.
+// ---------------------------------------------------------------------------
+struct Inner1 {
+    virtual void Slot0();
+    virtual void Slot1();
+};
+
+struct Inner2 {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual void Slot9();
+};
+
+struct Fwd {
+    void* m_inner;   // +0x00
+    void Call1_8dc9e0();
+    void Call9_8dca10();
+    void Call9_8dccd0();
+    void Call5_8dca60();
+    void Call5_8dcbc0();
+};
+DECOMP_OFFSET_ASSERT(Fwd, m_inner, 0x00);
+
+
+// ---------------------------------------------------------------------------
+// Polymorphic dispatch shapes: an object whose first word is its vtable, and
+// a holder that keeps such an object at +0x00 and a payload word at +0x04.
+// ---------------------------------------------------------------------------
+struct VObject {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5();
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual void Slot9();
+    virtual void Slot10();
+    virtual void Slot11();
+    virtual void Slot12();
+    virtual void Slot13();
+    virtual void Slot14();
+    virtual void Slot15();
+};
+
+struct VHolder {
+    VObject* m_obj;   // +0x00
+    s32 m_extra;   // +0x04
+};
+DECOMP_OFFSET_ASSERT(VHolder, m_obj, 0x00);
+DECOMP_OFFSET_ASSERT(VHolder, m_extra, 0x04);
+
+struct VObjectA {
+    virtual void A0();
+    virtual void A1();
+    virtual void A2();
+    virtual void A3();
+    virtual void A4();
+    virtual void A5();
+    virtual void A6();
+    virtual void A7();
+    virtual void A8();
+    virtual void A9();
+    virtual void A10();
+    virtual void A11(s32 a);
+    virtual void A12(s32 a);
+    virtual void A13(s32 a);
+    virtual void A14(s32 a);
+    virtual void A15(s32 a);
+};
+
+struct VHolderA {
+    VObjectA* m_obj;   // +0x00
+    s32 m_extra;   // +0x04
+};
+DECOMP_OFFSET_ASSERT(VHolderA, m_obj, 0x00);
+DECOMP_OFFSET_ASSERT(VHolderA, m_extra, 0x04);
+
+
+struct VObjectR {
+    virtual int R0();
+    virtual int R1();
+    virtual int R2();
+    virtual int R3();
+    virtual int R4();
+    virtual int R5();
+    virtual int R6();
+    virtual int R7();
+    virtual int R8();
+    virtual int R9();
+    virtual int R10();
+    virtual int R11();
+    virtual int R12();
+    virtual int R13();
+    virtual int R14();
+    virtual int R15();
+};
+
+struct VHolderR {
+    VObjectR* m_obj;   // +0x00
+    s32 m_extra;   // +0x04
+    int* GetN_8db470(int* out);
+    int* GetN_8dc9c0(int* out);
+    int* GetN_8dcbf0(int* out);
+};
+DECOMP_OFFSET_ASSERT(VHolderR, m_obj, 0x00);
+DECOMP_OFFSET_ASSERT(VHolderR, m_extra, 0x04);
+
+// ---------------------------------------------------------------------------
+// One owned pointer at +0x00: Reset releases it through the shared destroy
+// helper and clears the field.
+// ---------------------------------------------------------------------------
+struct PtrObj {
+    void* m_ptr;   // +0x00
+    void Reset_8ced50();
+    void Reset_8d2bb0();
+    void Reset_8db0d0();
+    void Reset_8db150();
+};
+DECOMP_OFFSET_ASSERT(PtrObj, m_ptr, 0x00);
+
+// ---------------------------------------------------------------------------
+// Small descriptor record written by type-registration helpers.
+// ---------------------------------------------------------------------------
+struct Desc {
+    s32 m_0;   // +0x00
+    s32 m_4;   // +0x04
+    u8 m_8;   // +0x08
+    u8 m_9;   // +0x09
+};
+DECOMP_OFFSET_ASSERT(Desc, m_0, 0x00);
+DECOMP_OFFSET_ASSERT(Desc, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Desc, m_8, 0x08);
+DECOMP_OFFSET_ASSERT(Desc, m_9, 0x09);
+
+// ---------------------------------------------------------------------------
+// Forwarder whose real implementation lives in a subobject at +0x08.
+// ---------------------------------------------------------------------------
+struct Sub8 {
+    void Method(Allocator* a, s32 x, s32 y);
+    void Method2(Allocator* a, s32 x, s32 y);
+};
+
+struct Obj0 {
+    Sub8 m_sub;   // +0x00
+    void Fwd_8cf330(s32 x, s32 y);
+    void Fwd_8d2eb0(s32 x, s32 y);
+    void Fwd_8d7e10(s32 x, s32 y);
+    void Fwd_8d7ec0(s32 x, s32 y);
+    void Fwd_8dc0b0(s32 x, s32 y);
+    void Fwd_8dc1f0(s32 x, s32 y);
+};
+DECOMP_OFFSET_ASSERT(Obj0, m_sub, 0x00);
+
+struct Obj8 {
+    u8 m_pad[8];   // +0x00
+    Sub8 m_sub;   // +0x08
+    void Fwd_8c02d0(s32 x, s32 y);
+};
+DECOMP_OFFSET_ASSERT(Obj8, m_sub, 0x08);
+
+struct Obj34 {
+    u8 m_pad[0x34];   // +0x00
+    Sub8 m_sub;   // +0x34
+    void Fwd_8cd8b0(s32 x, s32 y);
+};
+DECOMP_OFFSET_ASSERT(Obj34, m_sub, 0x34);
 } // namespace exe_am

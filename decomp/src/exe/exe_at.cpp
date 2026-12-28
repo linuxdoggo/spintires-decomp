@@ -127,3 +127,292 @@ extern "C" float __cdecl FUN_009a2450(float x) {
 // never to fucomi+fcmov. This is an LTCG codegen artifact, not expressible
 // with the standard compiler.
 // ---------------------------------------------------------------------------
+
+namespace exe_at {
+
+struct __declspec(align(16)) V4 {
+    float x, y, z, w;
+};
+
+struct __declspec(align(16)) Mat4 {
+    union {
+        float m[16];
+        V4 v[4];
+    };
+    float Eval(const Mat4* A, const Mat4* B, const float* p) const;
+};
+
+DECOMP_SIZE_ASSERT(V4, 0x10);
+DECOMP_OFFSET_ASSERT(Mat4, v, 0x0);
+DECOMP_SIZE_ASSERT(Mat4, 0x40);
+
+extern "C" double g_AT_Zero; // SpinTires.exe 0x00c56d58 (0.0)
+
+// Residue (register/schedule, 99.8%): three commutative-operand swaps only.
+//   target `fld [ecx+0x10]; fmul [eax+0x10]`  vs base `fld [eax+0x10]; fmul [ecx+0x10]`
+//   target `fld [esp+0x10]; fmul [eax+0x30]`  vs base `fld [eax+0x30]; fmul [esp+0x10]`
+//   target `fld [esp+0x40]; fadd [esp+0x30]`  vs base `fld [esp+0x30]; fadd [esp+0x40]`
+// Every other instruction (frame, four 16-byte vector slots, the shared-scalar
+// x87 dance and the double-constant tail) is exact. Operand spellings, `*=`,
+// `+=`, union views and declaration permutations were all tried and are inert.
+// FUNCTION: SpinTires.exe 0x009a1c80 ?Eval@Mat4@exe_at@@QBEMPBU12@0PBM@Z size=418
+// RELOC: 0x178 DIR32 _g_AT_Zero
+float Mat4::Eval(const Mat4* A, const Mat4* B, const float* p) const {
+    V4 v[4];
+    v[3].x = p[0] * m[0];
+    v[3].y = p[1] * m[1];
+    v[3].z = p[2] * m[2];
+    v[0].x = m[4] * p[4];
+    v[0].y = m[5] * p[5];
+    v[0].z = m[6] * p[6];
+    v[1].x = m[8] * p[8];
+    v[1].y = m[9] * p[9];
+    v[1].z = m[10] * p[10];
+    float aw = A->m[15];
+    float bw = B->m[15];
+    v[2].x = v[3].x * aw;
+    v[2].y = v[3].y * aw;
+    v[2].z = v[3].z * aw;
+    v[3].x = v[3].x * bw;
+    v[3].y = v[3].y * bw;
+    v[3].z = v[3].z * bw;
+    v[0].x = v[0].x * A->m[12];
+    v[0].y = v[0].y * A->m[13];
+    v[0].z = v[0].z * A->m[14];
+    v[1].x = v[1].x * B->m[12];
+    v[1].y = v[1].y * B->m[13];
+    v[1].z = v[1].z * B->m[14];
+    v[2].x = v[2].x + v[3].x;
+    v[2].y = v[2].y + v[3].y;
+    v[2].z = v[2].z + v[3].z;
+    v[0].x = v[0].x + v[1].x;
+    v[0].y = v[0].y + v[1].y;
+    v[0].z = v[0].z + v[1].z;
+    v[0].x = v[0].x + v[2].x;
+    v[0].y = v[0].y + v[2].y;
+    v[0].z = v[0].z + v[2].z;
+    float s = v[0].x + g_AT_Zero;
+    s = s + v[0].y;
+    s = s + v[0].z;
+    return s;
+}
+
+} // namespace exe_at
+
+// ---------------------------------------------------------------------------
+// Contact solver helpers (0x009a1f10..0x009a5da0). These operate on two rigid
+// bodies and a manifold scratch block; only the touched fields are modelled.
+// ---------------------------------------------------------------------------
+
+namespace exe_at {
+
+struct AT_Body {
+    u8  m_pad00[0x30];
+    V4  m_rot;           // +0x30 (w = inverse mass)
+    V4  m_inertia0;      // +0x40
+    V4  m_inertia1;      // +0x50
+    V4  m_inertia2;      // +0x60
+    V4  m_pos;           // +0x70
+};
+DECOMP_OFFSET_ASSERT(AT_Body, m_rot, 0x30);
+DECOMP_OFFSET_ASSERT(AT_Body, m_inertia0, 0x40);
+DECOMP_OFFSET_ASSERT(AT_Body, m_inertia1, 0x50);
+DECOMP_OFFSET_ASSERT(AT_Body, m_inertia2, 0x60);
+DECOMP_OFFSET_ASSERT(AT_Body, m_pos, 0x70);
+
+// Six V4 rows; the two impulse scalars ride in the w lanes of rows 2 and 5.
+struct AT_Manifold {
+    V4 m_dir;   // +0x00
+    V4 m_ra;    // +0x10
+    V4 m_rb;    // +0x20 (w = impulse A)
+    V4 m_n;     // +0x30
+    V4 m_ia;    // +0x40
+    V4 m_ib;    // +0x50 (w = impulse B)
+};
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_dir, 0x00);
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_ra, 0x10);
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_rb, 0x20);
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_n, 0x30);
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_ia, 0x40);
+DECOMP_OFFSET_ASSERT(AT_Manifold, m_ib, 0x50);
+DECOMP_SIZE_ASSERT(AT_Manifold, 0x60);
+
+// FUNCTION: SpinTires.exe 0x009a21d0 _FUN_009a21d0 size=511
+// RELOC: 0x179 DIR32 _g_AT_Zero
+extern "C" float __cdecl FUN_009a21d0(AT_Body* a, AT_Body* b, AT_Manifold* m, float scale, float dt) {
+    V4 v[4];
+
+    v[3].x = m->m_n.x * m->m_dir.x;
+    v[3].y = m->m_n.y * m->m_dir.y;
+    v[3].z = m->m_n.z * m->m_dir.z;
+
+    v[0].x = m->m_ra.x * m->m_ia.x;
+    v[0].y = m->m_ra.y * m->m_ia.y;
+    v[0].z = m->m_ra.z * m->m_ia.z;
+
+    v[1].x = m->m_rb.x * m->m_ib.x;
+    v[1].y = m->m_rb.y * m->m_ib.y;
+    v[1].z = m->m_rb.z * m->m_ib.z;
+
+    float ma = a->m_rot.w;
+    float mb = b->m_rot.w;
+
+    v[2].x = ma * v[3].x;
+    v[2].y = ma * v[3].y;
+    v[2].z = ma * v[3].z;
+
+    v[3].x = mb * v[3].x;
+    v[3].y = mb * v[3].y;
+    v[3].z = mb * v[3].z;
+
+    v[0].x = a->m_rot.x * v[0].x;
+    v[0].y = a->m_rot.y * v[0].y;
+    v[0].z = a->m_rot.z * v[0].z;
+
+    v[1].x = b->m_rot.x * v[1].x;
+    v[1].y = b->m_rot.y * v[1].y;
+    v[1].z = b->m_rot.z * v[1].z;
+
+    v[2].x = v[2].x + v[3].x;
+    v[2].y = v[2].y + v[3].y;
+    v[2].z = v[2].z + v[3].z;
+
+    v[0].x = v[0].x + v[1].x;
+    v[0].y = v[0].y + v[1].y;
+    v[0].z = v[0].z + v[1].z;
+
+    v[0].x = v[0].x + v[2].x;
+    v[0].y = v[0].y + v[2].y;
+    v[0].z = v[0].z + v[2].z;
+
+    float w = v[0].x + g_AT_Zero;
+    w = w + v[0].y;
+    w = w + v[0].z;
+    w = w * dt;
+
+    float ia = m->m_rb.w;
+    float ib = m->m_ib.w;
+    float s = scale / (ia * ib - w * w);
+    m->m_rb.w = ib * s;
+    m->m_ib.w = ia * s;
+    return -w * s;
+}
+
+// FUNCTION: SpinTires.exe 0x009a1f10 _FUN_009a1f10 size=701
+// RELOC: 0x279 DIR32 _g_AT_Eps
+// RELOC: 0x28d DIR32 _g_AT_Zero
+extern "C" void __cdecl FUN_009a1f10(AT_Body* a, AT_Body* b, const V4* p, const V4* n, float k, V4* out) {
+    out[0] = *n;
+
+    float rax = p->x - a->m_pos.x;
+    float ray = p->y - a->m_pos.y;
+    float raz = p->z - a->m_pos.z;
+
+    float rbx = p->x - b->m_pos.x;
+    float rby = p->y - b->m_pos.y;
+    float rbz = p->z - b->m_pos.z;
+
+    float jax = ray * n->z - raz * n->y;
+    float jay = raz * n->x - rax * n->z;
+    float jaz = rax * n->y - ray * n->x;
+
+    float jbx = n->y * rbz - n->z * rby;
+    float jby = n->z * rbx - n->x * rbz;
+    float jbz = n->x * rby - n->y * rbx;
+
+    out[1].x = a->m_inertia1.x * jay + a->m_inertia0.x * jax + a->m_inertia2.x * jaz;
+    out[1].y = a->m_inertia1.y * jay + a->m_inertia0.y * jax + a->m_inertia2.y * jaz;
+    out[1].z = a->m_inertia1.z * jay + a->m_inertia0.z * jax + a->m_inertia2.z * jaz;
+    out[1].w = a->m_inertia1.w * jay + a->m_inertia0.w * jax + a->m_inertia2.w * jaz;
+
+    out[2].x = b->m_inertia1.x * jby + b->m_inertia0.x * jbx + b->m_inertia2.x * jbz;
+    out[2].y = b->m_inertia1.y * jby + b->m_inertia0.y * jbx + b->m_inertia2.y * jbz;
+    out[2].z = b->m_inertia1.z * jby + b->m_inertia0.z * jbx + b->m_inertia2.z * jbz;
+    out[2].w = b->m_inertia1.w * jby + b->m_inertia0.w * jbx + b->m_inertia2.w * jbz;
+
+    float w = out[2].x * out[2].x * b->m_rot.x + out[1].x * out[1].x * a->m_rot.x
+            + g_AT_Zero
+            + out[2].y * out[2].y * b->m_rot.y + out[1].y * out[1].y * a->m_rot.y
+            + out[2].z * out[2].z * b->m_rot.z + out[1].z * out[1].z * a->m_rot.z
+            + a->m_rot.w + b->m_rot.w + g_AT_Eps;
+
+    out[2].w = w;
+    out[1].w = k / w;
+}
+
+} // namespace exe_at
+
+// ---------------------------------------------------------------------------
+// Coverage audit: remaining SpinTires.exe 0x009a0000..0x009bffff VAs
+// (analysis/SpinTires.exe/functions.tsv; grep decomp/src confirms no other
+// owner).  Every entry below is deliberately NOT annotated.
+// ---------------------------------------------------------------------------
+//
+// 0x009a23d0 (23B), 0x009a23f0 (23B): documented above (FP / FCMOV wall).
+//
+// 0x009a2480 (222B): FP convention + LTCG-ABI wall.  At +0x19
+//   `fucomi st(1),st; fcmovb st(1),st` and at +0xac
+//   `fucomi st(1),st; fcmovnb st(1),st` (MSVC 9.0 SP1 never if-converts a
+//   ternary to fucomi/fcmov from C++), and the entry reads `flds (%eax)` /
+//   `flds (%esi)` and writes `fstps (%edi)` with no matching stack arguments.
+//
+// 0x009a2560 (560B): LTCG-ABI wall (EAX/ESI custom-register inputs).
+//   First instruction after the aligned frame is `flds 0x8(%eax)` at +0x09,
+//   before any read of [ebp+8]; the else arm also reads `unaff_ESI` (pseudocode
+//   005a2560.c) and the body is a 560B unrolled x87 solver step.
+//
+// 0x009a2790 (1774B): register/schedule + unverifiable-layout wall.
+//   Standard __cdecl 5-arg entry (`mov edi, [ebp+0x14]` at +0x11), but the
+//   body is a 1774B unrolled constraint loop with three interleaved pointer
+//   strides (`*0x40 + 0x24`, `*0x30 + 0x20`, `*0x3c + 0x24` off `u16` at
+//   +0x04) and ~60 x87 operations per expression (005a2790.c); the scratch
+//   block layout cannot be verified from the available evidence.
+//
+// 0x009a2e80 (5607B): same wall family as 0x009a2790 (`*0x130` stride,
+//   5607B unrolled x87 solver body, 005a2e80.c).
+//
+// 0x009a4470 (3830B): same wall family plus 7 unresolved internal callees
+//   (`call 0x009f3db0`, `0x009f3d40`, `0x009f4600`, `0x009f4860`,
+//   `0x009f4970`, `0x009f4b80`, `0x009f6e00`; 005a4470.c).  The manifold
+//   scratch strides (`*0x90`, `*0x4f0`, `*0xf0`, `*0x4f4`) are unverifiable.
+//
+// 0x009a5370 (1460B): LTCG-ABI wall (EAX/ESI/EDI custom-register inputs).
+//   `__thiscall` frame reads `flds (%ecx)` at +0x0c, but pseudocode 005a5370.c
+//   also reads `in_EAX`, `unaff_ESI`, `unaff_EDI` in the unrolled x87 product
+//   chains; no standard ABI delivers three extra pointer inputs.
+//
+// 0x009a5930 (1100B incl. trailing int3): register/schedule + switch-table
+//   wall.  Standard __cdecl 3-arg entry, but `jmpl *0x009a5d84(,%eax,4)`
+//   dispatches four duplicated unrolled case arms with `fcom/fnstsw ax;
+//   test ah,0x41` selects, `_CIsqrt` calls and `_DAT_00c56d68` divisions
+//   (005a5930.c); matching the duplicated arms and jump-table relocations
+//   is not achievable from pure C++ in this pass.
+//
+// 0x009a5da0 (3876B): same wall family as 0x009a5930 (3876B __cdecl
+//   contact-generation body with unrolled x87 math, 005a5da0.c).
+//
+// 0x009a6ce0 (40472B), 0x009b0ba0 (45563B), 0x009bbe50 (40429B), plus
+// 0x00996460 (31126B, in exe_as's range): register/schedule +
+//   unverifiable-layout wall (stop at wall class 4/5; no stub-like partial).
+//   All four begin `push ebp; mov ebp,esp; and esp,0xfffffff0; mov eax,
+//   0x1894|0x19a4|0x1244; calll 0x8bace0 <__alloca_probe>` — the first
+//   differing instruction against standard single-TU C++ is the aligned
+//   `calll __alloca_probe` prologue with a 0x1244..0x19a4-byte stack scratch
+//   (e.g. 0x009a6ce0's `fsts 0x460(%esp)` and 0x00996460's 0x70-byte
+//   `rep movsl` into `0x130(%esp)`), plus the static-init guard
+//   `cmpb $0, 0x00ccb160; call 0x009faaf0; call 0x009faae0` in 0x009b0ba0
+//   and 0x009bbe50.  Pseudocode 005a6ce0.c / 005b0ba0.c / 005bbe50.c /
+//   00596460.c shows 3,000-4,900 lines of unrolled x87 solver arithmetic
+//   with hundreds of stack slots, `__CIsqrt` calls and LTCG-blocked callees
+//   (0x009a2790 / 0x009a2e80 / 0x009a4470).  Not attempted as a partial.
+//
+// Near-misses already annotated above (register/schedule wall, exact first
+// differing instruction):
+//   _FUN_009a21d0 (511B, 98.5%): target `fld [eax+0x10]; fmul [eax+0x40]`
+//     vs base `fld [eax+0x40]; fmul [eax+0x10]` (six commutative pairs) plus
+//     one scheduling swap (`fld [esp+8]; fmul [ebp+0x18]` before
+//     `fld [eax+0x2c]`).
+//   _FUN_009a1f10 (701B, 64.4%): target interleaves the 16 x87 squares with
+//     integer loads; first differing instruction is `push ebp` (target's
+//     aligned frame with `and esp,-0x10; sub esp,0x38` vs base's straight-line
+//     spill schedule), and base substitutes `<nop>` for 20 target instructions.

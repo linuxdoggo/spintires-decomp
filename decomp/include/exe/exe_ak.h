@@ -685,6 +685,16 @@ struct IntGet4A {
     int Get();
 };
 
+struct ZeroA {
+    s32 m_0;
+    s32 m_4;
+    s32 m_8;
+    ZeroA();
+};
+DECOMP_OFFSET_ASSERT(ZeroA, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(ZeroA, m_8, 0x08);
+DECOMP_SIZE_ASSERT(ZeroA, 12);
+
 struct ZeroB {
     s32 m_0;
     s32 m_4;

@@ -800,7 +800,7 @@ DECOMP_OFFSET_ASSERT(Cache48, m_index, 0x318);
 
 struct CacheOwner {
     Elem32Def* m_elems;  // +0x00
-    void Fill(u16 index, CacheOut* out, int unused) const;
+    CacheOut* Fill(u16 index, CacheOut* out, int unused) const;
 };
 DECOMP_OFFSET_ASSERT(CacheOwner, m_elems, 0x00);
 
@@ -809,7 +809,7 @@ struct Cache18 {
     Elem32Def* m_elems;  // +0x00
     u8 m_pad04[0x14];    // +0x04..+0x17
     u16 m_index;         // +0x18
-    void Fill(CacheOut* out) const;
+    CacheOut* Fill(CacheOut* out, int unused) const;
 };
 DECOMP_OFFSET_ASSERT(Cache18, m_index, 0x18);
 
@@ -842,6 +842,46 @@ struct SlotPool {
 };
 DECOMP_OFFSET_ASSERT(SlotPool, m_x300, 0x300);
 DECOMP_OFFSET_ASSERT(SlotPool, m_x318, 0x318);
+
+// Partial free-list initialisation: links slots 1..14 and resets the head
+// without clearing the three trailing counter words.
+struct SlotPoolB {
+    Slot30 m_slots[16];  // +0x00..+0x2FF
+    s32 m_x300;          // +0x300
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(SlotPoolB, m_x300, 0x300);
+
+// Two-word swap-erase over 8-byte elements.
+struct TwoWordPool {
+    u32* m_base;  // +0x00
+    s32 m_count;  // +0x04
+    void Erase(u32 index);
+};
+DECOMP_OFFSET_ASSERT(TwoWordPool, m_count, 0x04);
+
+// Free-list head push over 32-byte elements.
+struct Head16Pool {
+    u32* m_base;  // +0x00
+    u8 m_pad04[8];
+    u16 m_head;   // +0x0C
+    void Push(u16 index);
+};
+DECOMP_OFFSET_ASSERT(Head16Pool, m_head, 0x0C);
+
+// -----------------------------------------------------------------------------
+// Growable vector header: { data, size, capacityAndFlags }. Before a push,
+// the capacity mask 0x3fffffff is compared against size; on equality the
+// process-global allocator's growth routine is called.
+// -----------------------------------------------------------------------------
+struct GrowHead {
+    u32 m_data;      // +0x00
+    u32 m_size;      // +0x04
+    u32 m_capFlags;  // +0x08
+    void Push8(const u32* src);
+};
+DECOMP_SIZE_ASSERT(GrowHead, 0x0C);
+DECOMP_OFFSET_ASSERT(GrowHead, m_capFlags, 0x08);
 
 // -----------------------------------------------------------------------------
 // 12-word record copy.
@@ -893,6 +933,237 @@ DECOMP_OFFSET_ASSERT(Node18, m_index, 0x18);
 // 2x4 integer matrix applied to a 4-vector, added to a translation, with
 // int-to-float conversion of the matrix.
 // -----------------------------------------------------------------------------
-void MulAdd2(float* out, const float* t, const float* v, const int* m);
+void MulAdd2(const float* t, const float* v, const int* m, float* out);
+
+// -----------------------------------------------------------------------------
+// Indirect-call evaluation over a 32-bit element index (m_x1e of Elem32Def).
+// A CallTable exposes an Elem32Def pointer at +0x30; CallCtx holds the base
+// word array, a dispatch descriptor and a second call argument.
+// -----------------------------------------------------------------------------
+struct CallTable {
+    u8 m_pad00[0x30];
+    Elem32Def* m_elem;  // +0x30
+};
+DECOMP_OFFSET_ASSERT(CallTable, m_elem, 0x30);
+
+struct CallFnTable {
+    u32 m_pad00;
+    float (__stdcall* m_eval)(u32 a, u32 b);  // +0x04
+};
+DECOMP_OFFSET_ASSERT(CallFnTable, m_eval, 0x04);
+
+struct CallDesc {
+    CallFnTable* m_table;  // +0x00
+};
+DECOMP_OFFSET_ASSERT(CallDesc, m_table, 0x00);
+
+struct OutAtC {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    float m_fc;        // +0x0C
+};
+DECOMP_OFFSET_ASSERT(OutAtC, m_fc, 0x0C);
+
+struct CallCtx {
+    u8* m_base;        // +0x00
+    float m_f4;        // +0x04
+    CallDesc* m_desc;  // +0x08
+    u32 m_arg;         // +0x0C
+    void Eval(const CallTable* t);
+    void EvalOut(const CallTable* t, OutAtC* out);
+};
+DECOMP_OFFSET_ASSERT(CallCtx, m_f4, 0x04);
+DECOMP_OFFSET_ASSERT(CallCtx, m_desc, 0x08);
+DECOMP_OFFSET_ASSERT(CallCtx, m_arg, 0x0C);
+
+struct CallOut {
+    CallCtx* m_ctx;    // +0x00
+    u8 m_pad04[0x18];  // +0x04..+0x1B
+    float m_f1c;       // +0x1C
+    void Eval(const CallTable* t);
+};
+DECOMP_OFFSET_ASSERT(CallOut, m_f1c, 0x1C);
+
+struct CallCtx2 : CallCtx {
+    void EvalOut2(const CallTable* t, OutAtC* out);
+};
+struct CallOut2 : CallOut {
+    void Eval2(const CallTable* t);
+};
+
+void __stdcall EvalCallOut(CallOut* out, const CallTable* t);
+void __stdcall EvalCallOut2(CallOut2* out, const CallTable* t);
+void __cdecl EvalCallOut4(unsigned a, unsigned b, CallOut* out, const CallTable* t);
+void __cdecl EvalCallOut4_2(unsigned a, unsigned b, CallOut2* out, const CallTable* t);
+
+struct IndexedSrc {
+    u8* m_base;       // +0x00
+    void* m_head;     // +0x04
+};
+DECOMP_SIZE_ASSERT(IndexedSrc, 0x08);
+DECOMP_OFFSET_ASSERT(IndexedSrc, m_head, 0x04);
+
+struct IdxSrcA : IndexedSrc {
+    void Push(const CallTable* t);
+};
+struct IdxSrcB : IndexedSrc {
+    void Push(const CallTable* t);
+};
+
+struct Word28 {
+    u8 m_pad00[0x28];
+    u32 m_w;  // +0x28
+};
+DECOMP_OFFSET_ASSERT(Word28, m_w, 0x28);
+struct Word28Holder {
+    Word28* m_ptr;  // +0x00
+};
+
+struct Word28Table {
+    u8 m_pad00[0x30];
+    Word28* m_ptr;  // +0x30
+};
+DECOMP_OFFSET_ASSERT(Word28Table, m_ptr, 0x30);
+
+template <u32 Tag>
+struct PairPushA {
+    u32 m_holder;  // +0x00
+    u32 m_flag;    // +0x04
+    void Push(const Word28Holder* a, const Word28Holder* b);
+};
+
+struct PairHolder2;
+struct PairFlagW {
+    PairHolder2* m_holder;  // +0x00
+    u32 m_flag;             // +0x04
+};
+void __cdecl PushPairB4(unsigned, unsigned, PairFlagW* w, const Word28Table* a, const CallTable* b);
+
+struct Out48 {
+    u32 m_owner;      // +0x00
+    u8 m_pad04[0x0C]; // +0x04..+0x0F
+    u32 m_w10[4];     // +0x10..+0x1F
+    WordFloat m_w20[4];  // +0x20..+0x2F
+    u32 m_cur;        // +0x30
+    u32 m_index;      // +0x34
+};
+DECOMP_OFFSET_ASSERT(Out48, m_w10, 0x10);
+DECOMP_OFFSET_ASSERT(Out48, m_w20, 0x20);
+DECOMP_OFFSET_ASSERT(Out48, m_cur, 0x30);
+DECOMP_OFFSET_ASSERT(Out48, m_index, 0x34);
+
+struct IndexHolder {
+    u32 m_index;  // +0x00
+};
+
+struct Elem48Words {
+    u32 m_w0[4];   // +0x00..+0x0F
+    u32 m_w10[4];  // +0x10..+0x1F
+    u8 m_pad20[0x10];
+};
+DECOMP_SIZE_ASSERT(Elem48Words, 0x30);
+
+struct Elem48Table {
+    Elem48Words m_elems[1];  // +0x00
+    void CopyWords(IndexHolder* idx, Out48* out, int unused);
+};
+
+struct BasePtr {
+    u8* m_base;   // +0x00
+    void CacheFromIndex(u16* index, Out48* out, int unused);
+};
+DECOMP_OFFSET_ASSERT(BasePtr, m_base, 0x00);
+
+struct PairHolder2 {
+    u32 m_head;  // +0x00
+    u8* m_base;  // +0x04
+};
+DECOMP_OFFSET_ASSERT(PairHolder2, m_base, 0x04);
+
+template <u32 Tag>
+struct PairPushB {
+    u32 m_holder;  // +0x00
+    u32 m_flag;    // +0x04
+    void Push(const Word28Table* a, const CallTable* b);
+};
+
+struct PairHolder3 {
+    u8* m_base;       // +0x00
+    u32 m_head;       // +0x04
+    u32 m_word;       // +0x08
+};
+DECOMP_OFFSET_ASSERT(PairHolder3, m_word, 0x08);
+struct PairFlag {
+    u32 m_holder;  // +0x00
+    u32 m_flag;    // +0x04
+};
+template <u32 Tag>
+void __stdcall PushPair3T(PairFlag* w, const CallTable* t);
+
+// -----------------------------------------------------------------------------
+// Byte queue with its read/write cursor at +0x150 and a fallback byte at
+// +0x159; popping copies the last buffered byte into +0x158 when the cursor
+// is in range, or repeats the fallback byte.
+// -----------------------------------------------------------------------------
+struct ByteSlotQueue {
+    u8 m_pad00[0xD0];  // +0x00..+0xCF
+    u8 m_buf[0x80];    // +0xD0..+0x14F
+    s32 m_count;       // +0x150
+    u8 m_pad154[4];    // +0x154..+0x157
+    u8 m_x158;         // +0x158
+    u8 m_x159;         // +0x159
+    void PopSlot(int);
+};
+DECOMP_OFFSET_ASSERT(ByteSlotQueue, m_buf, 0xD0);
+DECOMP_OFFSET_ASSERT(ByteSlotQueue, m_count, 0x150);
+DECOMP_OFFSET_ASSERT(ByteSlotQueue, m_x158, 0x158);
+DECOMP_OFFSET_ASSERT(ByteSlotQueue, m_x159, 0x159);
+void __cdecl PopSlot(ByteSlotQueue* q);
+void __cdecl PopSlot2(ByteSlotQueue* q);
+
+// -----------------------------------------------------------------------------
+// Equality-selected slot writes: an index selects a 32-byte or 48-byte
+// element, the tag word is compared against a stack argument and the boolean
+// result chooses between two adjacent destination words.
+// -----------------------------------------------------------------------------
+struct Indexed32Base {
+    u32* m_base;  // +0x00
+    void Set(u16 index, u16 tag, u16 value);
+};
+DECOMP_OFFSET_ASSERT(Indexed32Base, m_base, 0x00);
+
+struct Indexed48 {
+    u8 m_pad00[0x24];  // +0x00..+0x23
+    u32 m_w[3];        // +0x24..+0x2F
+    void Set(u32 index, u32 tag, u32 value);
+};
+DECOMP_SIZE_ASSERT(Indexed48, 0x30);
+DECOMP_OFFSET_ASSERT(Indexed48, m_w, 0x24);
+
+// -----------------------------------------------------------------------------
+// Reference-counted/capacity buffer header { data, size, capacityAndFlags }:
+// when the high capacity bit is clear, Release hands (data, capacity*ElemSize)
+// to the allocator's __stdcall free slot at +0x10, then resets the header.
+// -----------------------------------------------------------------------------
+struct FreeVtable {
+    u8 m_pad00[0x10];
+    void (__thiscall* m_free)(void* alloc, void* p, u32 bytes);  // +0x10
+};
+DECOMP_OFFSET_ASSERT(FreeVtable, m_free, 0x10);
+
+struct FreeAllocator {
+    FreeVtable* m_vt;  // +0x00
+};
+DECOMP_OFFSET_ASSERT(FreeAllocator, m_vt, 0x00);
+
+template <u32 ElemSize, u32 Tag>
+struct BufHead {
+    u32 m_data;      // +0x00
+    u32 m_size;      // +0x04
+    u32 m_capFlags;  // +0x08
+    void Release(FreeAllocator* alloc);
+};
+typedef BufHead<1, 0> BufHeadCheck;
+DECOMP_SIZE_ASSERT(BufHeadCheck, 0x0C);
+DECOMP_OFFSET_ASSERT(BufHeadCheck, m_capFlags, 0x08);
 
 } // namespace exe_t

@@ -14,6 +14,9 @@
 
 namespace exe_an {
 
+extern "C" s32 FUN_005973d0(s32 x, void* self, s32 n, s32 sz);
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(u32 index);
+
 struct Elem8;
 struct Elem12;
 struct Elem16;
@@ -844,7 +847,596 @@ DECOMP_OFFSET_ASSERT(VtblWide, m_14, 0x14);
 DECOMP_OFFSET_ASSERT(VtblWide, m_18, 0x18);
 DECOMP_OFFSET_ASSERT(VtblWide, m_1c, 0x1c);
 
+struct EmptyBody {
+    void Nop_8e1dc0();
+    void Nop_8e6520();
+    void Nop_8e6550();
+    void Nop_8e65a0();
+    void Nop_8e6630();
+    void Nop_8e6670();
+    void Nop_8e66d0();
+    void Nop_8e6710();
+    void Nop_8e6770();
+    void Nop_8e6800();
+    void Nop_8e6840();
+    void Nop_8e6890();
+    void Nop_8e6a60();
+    void Nop_8e6a70();
+    void Nop_8e6a80();
+    void Nop_8e6a90();
+    void Nop_8e6aa0();
+    void Nop_8e6ab0();
+    void Nop_8e6ac0();
+    void Nop_8e6ad0();
+    void Nop_8e6b60();
+    void Nop_8ea2e0();
+    void Nop_8ea330();
+    void Nop_8ea380();
+    void Nop_8ea3b0();
+    void Nop_8ea3c0();
+    void Nop_8ea3d0();
+    void Nop_8ea530();
+    void Nop_8ea540();
+    void Nop_8ea550();
+    void Nop_8ea560();
+    void Nop_8ec7f0();
+    void Nop_8ec850();
+    void Nop_8ec890();
+    void Nop_8ec930();
+    void Nop_8ec940();
+    void Nop_8ec950();
+    void Nop_8ec990();
+    void Nop_8ec9a0();
+    void Nop_8ee530();
+    void Nop_8ee560();
+    void Nop_8ee590();
+    void Nop_8ee690();
+    void Nop_8ee6a0();
+    void Nop_8ee6b0();
+    void Nop_8ee6c0();
+    void Nop_8ef440();
+    void Nop_8ef450();
+    void Nop_8ef480();
+    void Nop_8ef490();
+    void Nop_8ef530();
+    void Nop_8efa50();
+    void Nop_8efaa0();
+    void Nop_8efb90();
+    void Nop_8f05a0();
+    void Nop_8f2350();
+    void Nop_8f3080();
+    void Nop_8f3170();
+    void Nop_8f3e50();
+    void Nop_8f3e60();
+    void Nop_8f3e90();
+    void Nop_8f3ea0();
+    void Nop_8f3fa0();
+    void Nop_8f3ff0();
+    void Nop_8f4030();
+    void Nop_8f45f0();
+    void Nop_8f4610();
+    void Nop_8f4620();
+    void Nop_8f4980();
+    void Nop_8f49a0();
+    void Nop_8f49c0();
+    void Nop_8f4cd0();
+    void Nop_8f6cf0();
+    void Nop_8f6e40();
+    void Nop_8f6e50();
+    void Nop_8fc8f0();
+    void Nop_8fc940();
+    void Nop_8fc980();
+    void Nop_8fc9b0();
+    void Nop_8fca50();
+    void Nop_8fcaa0();
+    void Nop_8fcb60();
+    void Nop_8fcbb0();
+    void Nop_8fcbe0();
+    void Nop_8fcc30();
+    void Nop_8fcc80();
+    void Nop_8fcd30();
+    void Nop_8fcd60();
+    void Nop_8fcdc0();
+    void Nop_8fce10();
+    void Nop_8fce50();
+    void Nop_8fce90();
+    void Nop_8fceb0();
+    void Nop_8fced0();
+    void Nop_8fcf20();
+    void Nop_8fcf90();
+    void Nop_8fd040();
+    void Nop_8fd050();
+    void Nop_8fd060();
+    void Nop_8fd300();
+    void Nop_8fd650();
+    void Nop_8fd690();
+    void Nop_8fdc70();
+};
+
+struct FieldView {
+    s32 Get2_8fc7b0() const;
+    s32 Get2_8fc7c0() const;
+    s32 Get2_8fc7d0() const;
+    s32 Get2_8fc7e0() const;
+    s32 Get2_8fc7f0() const;
+    s32 Get2_8fdce0() const;
+    s32 Get2_8fa7f0() const;
+    s32 Get2_8fd430() const;
+    s32 Get2_8fd5d0() const;
+    void Clear10_8ff570();
+    void Clear10_8ffa50();
+    void Clear10_8ffb50();
+    void Clear10_8ffc40();
+    void Clear10_8ffd30();
+    void Clear10_8ffe20();
+    s32 Get0_8e0c90() const;
+    s32 Get4_8e0c80() const;
+    s32 Get10_8e17c0() const;
+    s32 Zero_8e1a20();
+    void Nop2_8e1a50(s32 a, s32 b);
+    s32 ZeroArg_8e0d70(s32 v);
+    FieldView& Self_8e3aa0();
+    FieldView& SelfArg_8ef4c0(s32 v);
+    s32 m_0;    // +0x00
+    s32 m_4;    // +0x04
+    s32 m_8;    // +0x08
+    s32 m_c;    // +0x0c
+    s32 m_10;   // +0x10
+    s32 m_14;   // +0x14
+    s32 m_18;   // +0x18
+    s32 m_1c;   // +0x1c
+    s32 Get4_8e6570() const;
+    s32 Get4_8e65d0() const;
+    s32 Get4_8e6740() const;
+    s32 Get4_8e6790() const;
+    s32 Get4_8e6930() const;
+    s32 Get4_8e6970() const;
+    s32 Get4_8e69b0() const;
+    s32 Get4_8e6db0() const;
+    s32 Get4_8ea300() const;
+    s32 Get4_8ea350() const;
+    s32 Get4_8ec6c0() const;
+    s32 Get4_8ec6e0() const;
+    s32 Get4_8ec740() const;
+    s32 Get4_8ec790() const;
+    s32 Get4_8ec810() const;
+    s32 Get4_8ee650() const;
+    s32 Get4_8efa70() const;
+    s32 Get4_8efac0() const;
+    s32 Get4_8efad0() const;
+    s32 Get4_8f3120() const;
+    s32 Get4_8f3fc0() const;
+    s32 Get4_8f4020() const;
+    s32 Get4_8f4cb0() const;
+    s32 Get4_8f6be0() const;
+    s32 Get4_8fc910() const;
+    s32 Get4_8fc9a0() const;
+    s32 Get4_8fca70() const;
+    s32 Get4_8fcad0() const;
+    s32 Get4_8fcb80() const;
+    s32 Get4_8fcc00() const;
+    s32 Get4_8fcc50() const;
+    s32 Get4_8fcca0() const;
+    s32 Get4_8fcf70() const;
+    s32 Get4_8fd600() const;
+    s32 Get4_8fe120() const;
+    void Nop2_8e1a70(s32 a, s32 b);
+    void Nop2_8e1a90(s32 a, s32 b);
+    void Nop2_8e1ac0(s32 a, s32 b);
+    void Nop2_8e1ae0(s32 a, s32 b);
+    void Nop2_8e1b20(s32 a, s32 b);
+    void Nop2_8e1b40(s32 a, s32 b);
+    void Nop2_8e1b50(s32 a, s32 b);
+    void Nop2_8e1b60(s32 a, s32 b);
+    void Nop2_8e1b70(s32 a, s32 b);
+    void Nop2_8e1b80(s32 a, s32 b);
+    void Nop2_8e1b90(s32 a, s32 b);
+    void Nop2_8e1ba0(s32 a, s32 b);
+    void Nop2_8e1bb0(s32 a, s32 b);
+    void Nop2_8e1bc0(s32 a, s32 b);
+    void Nop2_8e1bd0(s32 a, s32 b);
+    void Nop2_8e1be0(s32 a, s32 b);
+    void Nop2_8e1bf0(s32 a, s32 b);
+    void Nop2_8e1c00(s32 a, s32 b);
+    void Nop2_8e1df0(s32 a, s32 b);
+    void Nop2_8e23e0(s32 a, s32 b);
+    void Nop2_8fdd20(s32 a, s32 b);
+    void Nop2_8fdd30(s32 a, s32 b);
+    void Nop2_8fdd40(s32 a, s32 b);
+    void Nop2_8fdd50(s32 a, s32 b);
+    void Nop2_8fdd60(s32 a, s32 b);
+    void Nop2_8fdd70(s32 a, s32 b);
+    void Nop2_8fdd80(s32 a, s32 b);
+    void Nop2_8fdd90(s32 a, s32 b);
+    void Nop2_8fdda0(s32 a, s32 b);
+    void Nop2_8fddb0(s32 a, s32 b);
+    void Nop2_8fddc0(s32 a, s32 b);
+    s32 Get0_8e1580() const;
+    s32 Get0_8e15f0() const;
+    s32 Get0_8e1690() const;
+    s32 Get0_8e16a0() const;
+    s32 Get0_8e2400() const;
+    s32 Get0_8e2880() const;
+    s32 Get0_8e2890() const;
+    s32 Get0_8e28a0() const;
+    s32 Get0_8e3b40() const;
+    s32 Get0_8e6da0() const;
+    s32 Get0_8e81a0() const;
+    s32 Get0_8ec6f0() const;
+    s32 Get0_8ec820() const;
+    s32 Get0_8ef4f0() const;
+    s32 Get0_8efc00() const;
+    s32 Get0_8f3090() const;
+    s32 Get0_8f3f00() const;
+    s32 Get0_8f4560() const;
+    s32 Get0_8f4910() const;
+    s32 Get0_8f4920() const;
+    s32 Get0_8f4960() const;
+    s32 Get0_8fa5a0() const;
+    s32 Get0_8fa600() const;
+    s32 Get0_8fcae0() const;
+    s32 Get0_8fcb30() const;
+    s32 Get0_8fcdd0() const;
+    s32 Get0_8fd410() const;
+    s32 Get0_8fd610() const;
+    s32 Get0_8fe8d0() const;
+    s32 Get0_8fe930() const;
+    s32 Zero_8e1d60();
+    s32 Zero_8fd3b0();
+    s32 Zero_8fd5b0();
+    s32 Zero_8fdc40();
+    s32 Zero_8fdd10();
+    s32 Zero_8fe210();
+    s32 Zero_8fe280();
+    s32 Zero_8fe2f0();
+    s32 Zero_8fe360();
+    s32 Zero_8fe3d0();
+    s32 ZeroArg_8e1a30(s32 v);
+    s32 ZeroArg_8e1a40(s32 v);
+    s32 ZeroArg_8e1a60(s32 v);
+    s32 ZeroArg_8e1ad0(s32 v);
+    s32 ZeroArg_8e1b10(s32 v);
+    s32 ZeroArg_8e1b30(s32 v);
+    s32 ZeroArg_8e39e0(s32 v);
+    s32 Get10_8fd5c0() const;
+    s32 Get10_8fe220() const;
+    s32 Get10_8fe290() const;
+    s32 Get10_8fe300() const;
+    s32 Get10_8fe370() const;
+    s32 Get10_8fe410() const;
+    s32 Get18_8f3430() const;
+    s32 Get18_8fdd00() const;
+    s32 Get18_8fe200() const;
+    s32 Get18_8fe270() const;
+    s32 Get18_8fe2e0() const;
+    s32 Get18_8fe350() const;
+    s32 Get18_8fe3c0() const;
+    s32 Get1C_8fdcf0() const;
+    s32 Get1C_8fe1f0() const;
+    s32 Get1C_8fe260() const;
+    s32 Get1C_8fe2d0() const;
+    s32 Get1C_8fe340() const;
+    s32 Get1C_8fe3b0() const;
+    s32 GetC_8e1f10() const;
+    s32 GetC_8facd0() const;
+    s32 GetC_8fd560() const;
+    s32 GetC_8fdc20() const;
+    s32 GetC_8ff0e0() const;
+    s32 Get8_8e3700() const;
+    s32 Get8_8f3820() const;
+    s32 Get8_8fa670() const;
+    void Nop1_8fa8f0(s32 v);
+    void Nop1_8fa900(s32 v);
+    void Nop1_8fdc50(s32 v);
+    void Nop1_8fdc60(s32 v);
+    FieldView& SelfArg_8eff30(s32 v);
+    FieldView& SelfArg_8f3ed0(s32 v);
+    FieldView& SelfArg_8f4e50(s32 v);
+    FieldView& Self_8e6380();
+    FieldView& Self_8f4d00();
+    s32* AddrC_8e3bb0();
+    s32* AddrC_8ef410();
+    s32 IncArg_8e1d90(s32 v);
+    s32 IncArg_8fd3c0(s32 v);
+    s32 OneArg_8fa9f0(s32 v);
+    s32 OneArg_8fad80(s32 v);
+};
+DECOMP_OFFSET_ASSERT(FieldView, m_0, 0x00);
+DECOMP_OFFSET_ASSERT(FieldView, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(FieldView, m_8, 0x08);
+DECOMP_OFFSET_ASSERT(FieldView, m_c, 0x0c);
+DECOMP_OFFSET_ASSERT(FieldView, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(FieldView, m_14, 0x14);
+DECOMP_OFFSET_ASSERT(FieldView, m_18, 0x18);
+DECOMP_OFFSET_ASSERT(FieldView, m_1c, 0x1c);
+DECOMP_SIZE_ASSERT(FieldView, 0x20);
+
+struct VtblStore {
+    u32 m_vtable;   // +0x00
+    void Set_8e0c50();
+    void SetV_8e0cc0();
+    void SetV_8e0cf0();
+    void SetV_8e18c0();
+    void SetV_8e1c10();
+    void SetV_8e23f0();
+    void SetV_8fad90();
+    void SetV_8fdcd0();
+    void SetV2_8e0d20();
+    void SetV2_8e39d0();
+    void SetV2_8ecb50();
+    void SetV2_8f3180();
+    void SetV2_8fa680();
+};
+DECOMP_OFFSET_ASSERT(VtblStore, m_vtable, 0x00);
+DECOMP_SIZE_ASSERT(VtblStore, 0x04);
+struct VtblDispatch;
+struct DispatchVtbl {
+    void* m_0;      // +0x00
+    void* m_4;      // +0x04
+    void* m_8;      // +0x08
+    void* m_c;      // +0x0c
+    void (__thiscall *m_fn)(VtblDispatch* self, int a, int b);  // +0x10
+};
+DECOMP_OFFSET_ASSERT(DispatchVtbl, m_fn, 0x10);
+
+struct VtblDispatch {
+    DispatchVtbl* m_vtable;  // +0x00
+    void F_8e68f0(int a, int b);
+    void F_8e6950(int a, int b);
+    void F_8e6990(int a, int b);
+    void F_8e69d0(int a, int b);
+    void F_8e6a30(int a, int b);
+    void F_8ea460(int a, int b);
+    void F_8ea480(int a, int b);
+    void F_8ea4b0(int a, int b);
+    void F_8eca10(int a, int b);
+    void F_8ee630(int a, int b);
+    void F_8ee670(int a, int b);
+    void F_8efb30(int a, int b);
+    void F_8f3140(int a, int b);
+    void F_8f4c80(int a, int b);
+    void F_8fcda0(int a, int b);
+    void F_8fcfa0(int a, int b);
+    void F_8fcfd0(int a, int b);
+    void F_8fd630(int a, int b);
+    void F_8e6910(int a, int b);
+    void F_8ea4e0(int a, int b);
+    void F_8ea500(int a, int b);
+    void F_8efb60(int a, int b);
+    void F_8f6e70(int a, int b);
+    void F_8fcd40(int a, int b);
+    void F_8fcdf0(int a, int b);
+    void F_8fd000(int a, int b);
+    void F_8fd020(int a, int b);
+    void F_8e6a00(int a, int b);
+    void F_8f4c60(int a, int b);
+    void F_8fce70(int a, int b);
+    void F_8e68c0(int a, int b);
+    void F_8f4ce0(int a, int b);
+    void F_8ee600(int a, int b);
+    void F_8fce30(int a, int b);
+};
+DECOMP_OFFSET_ASSERT(VtblDispatch, m_vtable, 0x00);
+
+struct AllocVtbl {
+    void* m_0;      // +0x00
+    void* m_4;      // +0x04
+    void* m_8;      // +0x08
+    void* m_c;      // +0x0c
+    void (__thiscall *m_free)(void* self, void* p, u32 size);  // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtbl, m_free, 0x10);
+
+struct Allocator {
+    AllocVtbl* m_vtable;  // +0x00
+};
+DECOMP_OFFSET_ASSERT(Allocator, m_vtable, 0x00);
+
+struct ReleaseObj {
+    void* m_ptr;    // +0x00
+    s32 m_4;        // +0x04
+    u32 m_8;        // +0x08
+    void Release_8e78e0();
+    void Release_8e7600(u32 a);
+    void Release_8e7010(u32 arg);
+    void Release_8e7050(u32 arg);
+    void Release_8e7500();
+    void Release_8e7540();
+    void Release_8e7580(u32 arg);
+    void Release_8e75c0(u32 arg);
+    void Release_8e7640(u32 arg);
+    void Release_8e7680(u32 arg);
+    void Release_8e76e0(u32 arg);
+    void Release_8e7800();
+    void Release_8e7860();
+    void Release_8e78a0();
+    void Release_8e79e0();
+    void Release_8e7b00();
+    void Release_8e7b60();
+    void Release_8e7da0();
+    void Release_8eaa20(u32 arg);
+    void Release_8eaa60(u32 arg);
+    void Release_8eaaa0(u32 arg);
+    void Release_8eaae0(u32 arg);
+    void Release_8eac60();
+    void Release_8ead60();
+    void Release_8eae80();
+    void Release_8eaf80();
+    void Release_8ecd80(u32 arg);
+    void Release_8ece00(u32 arg);
+    void Release_8ed0d0();
+    void Release_8ed2a0();
+    void Release_8ed3a0();
+    void Release_8ee960(u32 arg);
+    void Release_8ee9a0(u32 arg);
+    void Release_8ee9e0(u32 arg);
+    void Release_8eeab0();
+    void Release_8eebc0();
+    void Release_8f0560(u32 arg);
+    void Release_8f1260();
+    void Release_8f1310(u32 arg);
+    void Release_8f1520();
+    void Release_8f1710();
+    void Release_8f3300(u32 arg);
+    void Release_8f5260(u32 arg);
+    void Release_8f52a0(u32 arg);
+    void Release_8f5320(u32 arg);
+    void Release_8f58b0();
+    void Release_8f58f0();
+    void Release_8f5930();
+    void Release_8f5c50();
+    void Release_8f5c90();
+    void Release_8f5cd0();
+    void Release_8f7410(u32 arg);
+    void Release_8f7630();
+    void Release_8f7670();
+    void Release_8f76b0();
+    void Release_8f79c0();
+    void Release_8f7a00();
+    void Release_8f7a40();
+    void Release_8f7a80();
+    void Release_8f8060();
+    void Release_8fe680(u32 arg);
+    void Release_8fed00();
+    void Release_8fed50(u32 arg);
+    void Release_8fee90(u32 arg);
+    void Release_8feed0(u32 arg);
+    void Release_8e7920();
+    void Release_8e7960();
+    void Release_8e79a0();
+    void Release_8e7ba0();
+    void Release_8e7c30();
+    void Release_8e7cd0();
+    void Release_8e7d60();
+    void Release_8eaca0();
+    void Release_8eace0();
+    void Release_8ead20();
+    void Release_8eaec0();
+    void Release_8eaf00();
+    void Release_8eaf40();
+    void Release_8ed110();
+    void Release_8ed2e0();
+    void Release_8eeb00();
+    void Release_8eeb40();
+    void Release_8eec10();
+    void Release_8eec50();
+    void Release_8f0c20();
+    void Release_8f12d0();
+    void Release_8f3390();
+    void Release_8f34d0();
+};
+DECOMP_OFFSET_ASSERT(ReleaseObj, m_ptr, 0x00);
+DECOMP_OFFSET_ASSERT(ReleaseObj, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(ReleaseObj, m_8, 0x08);
+
+struct TlsArg {
+    s32 m_0;    // +0x00
+    u16 m_4;    // +0x04
+};
+DECOMP_OFFSET_ASSERT(TlsArg, m_0, 0x00);
+DECOMP_OFFSET_ASSERT(TlsArg, m_4, 0x04);
+
+struct TlsVtbl {
+    void* m_0;      // +0x00
+    TlsArg* (__thiscall *m_fn4)(void* self, u32 v);  // +0x04
+    void (__thiscall *m_fn)(void* self, void* p, u32 n);  // +0x08
+};
+DECOMP_OFFSET_ASSERT(TlsVtbl, m_fn, 0x08);
+
+struct TlsObj {
+    TlsVtbl* m_vtable;  // +0x00
+};
+DECOMP_OFFSET_ASSERT(TlsObj, m_vtable, 0x00);
+
+struct TlsHolder {
+    u8 m_pad[0x2c];     // +0x00..+0x2b
+    TlsObj* m_obj;      // +0x2c
+};
+DECOMP_OFFSET_ASSERT(TlsHolder, m_obj, 0x2c);
+
+struct DtorObj {
+    u32 m_vtable;   // +0x00
+    u16 m_4;        // +0x04
+    DtorObj* Destroy_8e1710(u32 flags);
+    DtorObj* Destroy_8e18e0(u32 flags);
+    DtorObj* Destroy_8e1920(u32 flags);
+    DtorObj* Destroy_8e25c0(u32 flags);
+    DtorObj* Destroy_8e2600(u32 flags);
+    DtorObj* Destroy_8e27c0(u32 flags);
+    DtorObj* Destroy_8fdad0(u32 flags);
+    DtorObj* Destroy_8fdde0(u32 flags);
+    DtorObj* Destroy_8e2800(u32 flags);
+    DtorObj* Destroy_8e38f0(u32 flags);
+    DtorObj* Destroy_8e3b00(u32 flags);
+    DtorObj* Destroy_8e6c10(u32 flags);
+    DtorObj* Destroy_8ecf30(u32 flags);
+    DtorObj* Destroy_8f3270(u32 flags);
+    DtorObj* Destroy_8f6ff0(u32 flags);
+    DtorObj* Destroy_8fd0d0(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(DtorObj, m_vtable, 0x00);
+DECOMP_OFFSET_ASSERT(DtorObj, m_4, 0x04);
+
+struct Tri {
+    s32 m_0;    // +0x00
+    s32 m_4;    // +0x04
+    s32 m_8;    // +0x08
+    void Swap_8e65e0(Tri* other);
+    void Swap_8ec700(Tri* other);
+    void Swap_8ec750(Tri* other);
+    void Swap_8ec7a0(Tri* other);
+    void Swap_8f30e0(Tri* other);
+};
+DECOMP_OFFSET_ASSERT(Tri, m_0, 0x00);
+DECOMP_OFFSET_ASSERT(Tri, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Tri, m_8, 0x08);
+DECOMP_SIZE_ASSERT(Tri, 12);
+
+
 // Free helpers.
+void TlsCallC_8eff00(void* p);
+void TlsCallRet_8e16b0(u32 v);
+void TlsCallC_8e3610(void* p);
+void TlsCallC_8e6c70(void* p);
+void TlsCallC_8ea590(void* p);
+void TlsCallC_8ecb90(void* p);
+void TlsCallC_8efbd0(void* p);
+void TlsCallC_8eff90(void* p);
+void TlsCallC_8f4e20(void* p);
+void TlsCallC_8f4ec0(void* p);
+void TlsCallC_8f6eb0(void* p);
+void TlsCallC_8fd180(void* p);
+void TlsCallC_8fd1d0(void* p);
+void TlsCallC_8fe440(void* p);
+void TlsCallRet_8e6b70(u32 v);
+void TlsCallRet_8f3210(u32 v);
+void TlsCallRet_8f4d10(u32 v);
+void TlsCallRet_8f4d40(u32 v);
+void TlsCallRet_8fd070(u32 v);
+void TlsCall_8e16e0(TlsArg* p);
+void TlsCall_8e1750(TlsArg* p);
+void TlsCall_8e32f0(TlsArg* p);
+void TlsCall_8e38c0(TlsArg* p);
+void TlsCall_8e3ad0(TlsArg* p);
+void TlsCall_8e6ba0(TlsArg* p);
+void TlsCall_8e6be0(TlsArg* p);
+void TlsCall_8e7e60(TlsArg* p);
+void TlsCall_8ecb60(TlsArg* p);
+void TlsCall_8ecf00(TlsArg* p);
+void TlsCall_8eed40(TlsArg* p);
+void TlsCall_8f3240(TlsArg* p);
+void TlsCall_8f6fc0(TlsArg* p);
+void TlsCall_8fd0a0(TlsArg* p);
+s32 GetArg2_8ef420(s32 a, s32 b);
+s32 GetArg2_8ef430(s32 a, s32 b);
+s32 GetArg2_8ef460(s32 a, s32 b);
+s32 GetArg2_8ef470(s32 a, s32 b);
+s32 GetArg2_8f3040(s32 a, s32 b);
+s32 GetArg2_8f3050(s32 a, s32 b);
+s32 GetArg2_8f3e30(s32 a, s32 b);
+s32 GetArg2_8f3e40(s32 a, s32 b);
+s32 GetArg2_8f3e70(s32 a, s32 b);
+s32 GetArg2_8f3e80(s32 a, s32 b);
 s32 Add2_8e6a20(s32 a, s32 b);
 s32 Add2_8e6a50(s32 a, s32 b);
 s32 Add2_8ea4a0(s32 a, s32 b);
@@ -898,5 +1490,312 @@ void Copy24Checked_8ee7b0(s32* dst, s32 n, s32* src);
 void Copy24Skip_8fedc0(s32* dst, s32 n, s32* src);
 void Fill34Zero_8ed450(s32* dst, s32 n);
 s32* Validate_8f25f0(s32* p, s32 size);
+
+struct AnVObj {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual int v4();
+};
+
+struct AnVHolder {
+    AnVObj* m_p;    // +0x00
+    int Call4_8e8310();
+};
+
+
+// Buffer-destructor family with two vtable stores and allocator free.
+struct Dtor72Holder {
+    u8 m_pad[0xc];      // +0x00..+0x0b
+    Allocator* m_alloc; // +0x0c
+};
+DECOMP_OFFSET_ASSERT(Dtor72Holder, m_alloc, 0x0c);
+
+struct Dtor72 {
+    u32 m_vtable;           // +0x00
+    u8 m_pad[8];            // +0x04..+0x0b
+    void* m_c;              // +0x0c
+    s32 m_10;               // +0x10
+    s32 m_14;               // +0x14
+    Dtor72Holder* m_18;     // +0x18
+    void Destroy_8ff520();
+    void Destroy_8ffb00();
+    void Destroy_8ffbf0();
+    void Destroy_8ffce0();
+    void Destroy_8ffdd0();
+};
+DECOMP_OFFSET_ASSERT(Dtor72, m_c, 0x0c);
+DECOMP_OFFSET_ASSERT(Dtor72, m_14, 0x14);
+DECOMP_OFFSET_ASSERT(Dtor72, m_18, 0x18);
+
+// Ref-counted pointer holder families.
+struct Ref5953 {
+    void AddRef();  // 0x00595340
+    void Release(); // 0x005953e0
+};
+struct RefHolder22 {
+    Ref5953* m_ptr;  // +0x00
+    void Clear_8e15a0();
+    void Clear_8e1610();
+    void Clear_8f48c0();
+    void Clear_8fc880();
+    void Clear_8fd2e0();
+    void Assign_8e1550(Ref5953* p);
+    void Assign_8e15c0(Ref5953* p);
+    void Assign_8e1630(Ref5953* p);
+    void Assign_8f48e0(Ref5953* p);
+    void Assign_8fc8a0(Ref5953* p);
+};
+DECOMP_OFFSET_ASSERT(RefHolder22, m_ptr, 0x00);
+
+// Comparator / hash-table wrapper families.
+struct CmpC {
+    s32 m_0;    // +0x00
+    s32 m_4;    // +0x04
+    s32 m_8;    // +0x08
+    void LessEq(bool* out, s32 v);
+};
+DECOMP_OFFSET_ASSERT(CmpC, m_8, 0x08);
+
+struct W22 {
+    CmpC m_cmp;  // +0x00
+    bool* Set_8e1510(bool* out, s32 v);
+    bool* Set_8e6440(bool* out, s32 v);
+    bool* Set_8e64e0(bool* out, s32 v);
+    bool* Set_8ea290(bool* out, s32 v);
+    bool* Set_8fc6e0(bool* out, s32 v);
+    bool* Set_8fc780(bool* out, s32 v);
+};
+
+struct Table {
+    s32 Find(s32 key, s32 limit);
+};
+struct W18 {
+    u8 m_pad[0xc];  // +0x00..+0x0b
+    Table m_tab;    // +0x0c
+    s32 Lookup_8e6f50(s32 key);
+    s32 Lookup_8e6f70(s32 key);
+    s32 Lookup_8fe7b0(s32 key);
+    s32 Lookup_8fe840(s32 key);
+};
+DECOMP_OFFSET_ASSERT(W18, m_tab, 0x0c);
+
+// FUN_005973d0 grow-template families (capacity mask 0x3fffffff, double-and-clamp).
+template<s32 ELEM> struct Grow53 {
+    s32 m_0;    // +0x00
+    s32 m_4;    // +0x04  size
+    s32 m_8;    // +0x08  capacity | flags
+    void Set(s32 x, s32 n) {
+        s32 cap = m_8 & 0x3fffffff;
+        if (cap < n) {
+            cap *= 2;
+            if (n >= cap) cap = n;
+            FUN_005973d0(x, this, cap, ELEM);
+        }
+        m_4 = n;
+    }
+    void Set_8e6f10(s32 x, s32 n);
+    void Set_8ecd10(s32 x, s32 n);
+    void Set_8ed090(s32 x, s32 n);
+    void Set_8f75f0(s32 x, s32 n);
+    void Set_8fea20(s32 x, s32 n);
+};
+DECOMP_OFFSET_ASSERT(Grow53<4>, m_4, 0x04);
+DECOMP_OFFSET_ASSERT(Grow53<4>, m_8, 0x08);
+
+template<s32 X> struct Append66 {
+    s32 m_0;    // +0x00  data pointer
+    s32 m_4;    // +0x04  size
+    s32 m_8;    // +0x08  capacity | flags
+    s32* AppendA(s32 x, s32 n) {
+        s32 old = m_4;
+        s32 need = old + n;
+        s32 cap = m_8 & 0x3fffffff;
+        if (cap < need) {
+            cap *= 2;
+            if (need >= cap) cap = need;
+            FUN_005973d0(x, this, cap, 4);
+        }
+        s32* data = (s32*)m_0;
+        m_4 += n;
+        return data + old;
+    }
+    s32* AppendB(s32 n) {
+        s32 old = m_4;
+        s32 need = old + n;
+        s32 cap = m_8 & 0x3fffffff;
+        if (cap < need) {
+            cap *= 2;
+            if (need >= cap) cap = need;
+            FUN_005973d0(X, this, cap, 4);
+        }
+        s32* data = (s32*)m_0;
+        m_4 += n;
+        return data + old;
+    }
+    s32* Append_8e3930(s32 x, s32 n);
+    s32* Append_8e3980(s32 n);
+    s32* Append_8fe760(s32 x, s32 n);
+    s32* Append_8fffb0(s32 n);
+};
+DECOMP_OFFSET_ASSERT(Append66<0xc9d034>, m_4, 0x04);
+
+template<s32 X, s32 ELEM> struct Grow49 {
+    s32 m_0;    // +0x00
+    s32 m_4;    // +0x04
+    s32 m_8;    // +0x08  capacity | flags
+    s32* Grow(s32 n) {
+        s32 cap = m_8 & 0x3fffffff;
+        if (cap < n) {
+            cap *= 2;
+            if (n >= cap) cap = n;
+            return (s32*)FUN_005973d0(X, this, cap, ELEM);
+        }
+        return 0;
+    }
+    s32* Grow_8f5670(s32 n);
+    s32* Grow_8ff950(s32 n);
+};
+typedef Grow49<0xc9d02c, 16> Grow49_16_16;
+DECOMP_OFFSET_ASSERT(Grow49_16_16, m_8, 0x08);
+
+// Vtable-slot dispatch families (0x008e..0x008f): outer object holds a pointer
+// to an inner object whose vtable slot SLOT selects the target method.
+template<int SLOT> struct TSlotVtbl {
+    void* m_pad[SLOT / 4];
+    void (__thiscall *m_fn)(void* self, s32 a);
+};
+template<int SLOT> struct TSlotInner {
+    TSlotVtbl<SLOT>* m_vtable;  // +0x00
+    void Dispatch(s32 a) { m_vtable->m_fn(this, a); }
+};
+template<int SLOT> struct TDispatcher {
+    u8 m_pad[0xc];      // +0x00..+0x0b
+    u32 m_holder;       // +0x0c
+    s32 m_bias;         // +0x10
+    void Call(s32 a) {
+        TSlotInner<SLOT>* inner = *(TSlotInner<SLOT>**)(m_holder + 0x10);
+        inner->Dispatch(a + m_bias);
+    }
+    void Call_8faa00(s32 a);
+    void Call_8faa50(s32 a);
+    void Call_8faaa0(s32 a);
+    void Call_8faaf0(s32 a);
+    void Call_8fab40(s32 a);
+    void Call_8fab90(s32 a);
+    void Call_8fabe0(s32 a);
+};
+DECOMP_OFFSET_ASSERT(TDispatcher<0x2c>, m_holder, 0x0c);
+DECOMP_OFFSET_ASSERT(TDispatcher<0x2c>, m_bias, 0x10);
+
+template<int SLOT> struct T2SlotVtbl {
+    void* m_pad[SLOT / 4];
+    void (__thiscall *m_fn)(void* self, s32 a, s32 b);
+};
+template<int SLOT> struct T2SlotInner {
+    T2SlotVtbl<SLOT>* m_vtable;  // +0x00
+    void Dispatch(s32 a, s32 b) { m_vtable->m_fn(this, a, b); }
+};
+template<int SLOT> struct TDispatcher2 {
+    u8 m_pad[0xc];      // +0x00..+0x0b
+    u32 m_holder;       // +0x0c
+    s32 m_bias;         // +0x10
+    void Call(s32 a, s32 b) {
+        T2SlotInner<SLOT>* inner = *(T2SlotInner<SLOT>**)(m_holder + 0x10);
+        inner->Dispatch(a + m_bias, b);
+    }
+    void Call_8faa20(s32 a, s32 b);
+    void Call_8faa70(s32 a, s32 b);
+    void Call_8fab10(s32 a, s32 b);
+    void Call_8fabb0(s32 a, s32 b);
+    void Call_8fac00(s32 a, s32 b);
+};
+
+template<int SLOT> struct T25Vtbl {
+    void* m_pad[SLOT / 4];
+    void (__thiscall *m_fn)(void* self, s32 a, s32 b);
+};
+template<int SLOT> struct T25Inner {
+    T25Vtbl<SLOT>* m_vtable;  // +0x00
+    void Dispatch(s32 a, s32 b) { m_vtable->m_fn(this, a, b); }
+};
+template<int SLOT> struct T25Outer {
+    T25Inner<SLOT>* m_0;    // +0x00
+    s32 m_4;                // +0x04
+    void Call1(s32 a) { m_0->Dispatch(m_4, a); }
+    void Call2(s32 a, s32 b) { m_0->Dispatch(m_4, a); }
+    void Call_8e8230(s32 a);
+    void Call_8e8250(s32 a);
+    void Call_8e82f0(s32 a);
+    void Call_8e8380(s32 a, s32 b);
+    void Call_8e83a0(s32 a);
+    void Call_8e83c0(s32 a);
+};
+DECOMP_OFFSET_ASSERT(T25Outer<0x44>, m_4, 0x04);
+
+template<int SLOT> struct DVtbl {
+    void* m_pad[SLOT / 4];
+    void (__thiscall *m_fn)(void* self);
+};
+template<int SLOT> struct DInner {
+    DVtbl<SLOT>* m_vtable;  // +0x00
+    void Dispatch() { m_vtable->m_fn(this); }
+};
+template<int INNER_OFF, int SLOT> struct DOuterAt {
+    u8 m_pad[INNER_OFF];
+    DInner<SLOT>* m_inner;
+    void Call();
+};
+typedef DOuterAt<8, 0x10> DOuterAt_8_10;
+DECOMP_OFFSET_ASSERT(DOuterAt_8_10, m_inner, 0x08);
+
+template<int SLOT> struct DOuter0 {
+    DInner<SLOT>* m_inner;  // +0x00
+    void Call();
+};
+
+struct AnKindVtbl;
+struct AnKindObj {
+    AnKindVtbl* m_vtable;   // +0x00
+    u8 m_pad[0x0c];         // +0x04..+0x0f
+    void* m_10;             // +0x10
+    u8 m_pad2[0x08];        // +0x14..+0x1b
+    s32 m_1c;               // +0x1c
+    template<s32 K> void CopyKind(void* src, s32 count);
+    void Copy1_8e20c0(void* src, s32 count);
+    void Copy2_8e2100(void* src, s32 count);
+    void Copy3_8e2140(void* src, s32 count);
+    void Copy5_8e21e0(void* src, s32 count);
+    void Copy6_8e2220(void* src, s32 count);
+    void Copy7_8e2260(void* src, s32 count);
+    void Copy8_8e22a0(void* src, s32 count);
+    void Copy9_8e22e0(void* src, s32 count);
+    void Copy10_8e2320(void* src, s32 count);
+    void Copy11_8e2360(void* src, s32 count);
+    void Copy20_8e23a0(void* src, s32 count);
+};
+DECOMP_OFFSET_ASSERT(AnKindObj, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(AnKindObj, m_1c, 0x1c);
+
+struct AnAllocTarget {
+    void Helper(Allocator* a, void* p, u32 n);
+    void Helper_8e7840(Allocator* a, void* p, u32 n);
+    void Helper_5bf070(Allocator* a, void* p, u32 n);
+    void Helper_5bfb80(Allocator* a, void* p, u32 n);
+    void Helper_8f7120(Allocator* a, void* p, u32 n);
+};
+
+struct AnPool {
+    void Release_8ee710(void* p, u32 n);
+    void Release_008e7b40(void* p, u32 n);
+    void Release_008f5ba0(void* p, u32 n);
+    void Release_008f7390(void* p, u32 n);
+    void Release_008f75b0(void* p, u32 n);
+    void Release_008fccb0(void* p, u32 n);
+    void Release_008fe170(void* p, u32 n);
+    void Release_008fe470(void* p, u32 n);
+};
+
 
 } // namespace exe_an

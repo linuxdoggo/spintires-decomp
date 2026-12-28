@@ -56,6 +56,59 @@ struct WordA6 {
 };
 DECOMP_OFFSET_ASSERT(WordA6, m_word, 0xA6);
 
+// Object whose dword field lives at +0x24 (count-style accessor).
+struct Int24 {
+    u8 m_pad00[0x24];    // +0x00..+0x23
+    s32 m_value;         // +0x24
+};
+DECOMP_OFFSET_ASSERT(Int24, m_value, 0x24);
+
+// Object whose dword field lives at +0xC0 (address-taking accessor).
+struct IntC0 {
+    u8 m_pad00[0xC0];    // +0x00..+0xBF
+    s32 m_value;         // +0xC0
+};
+DECOMP_OFFSET_ASSERT(IntC0, m_value, 0xC0);
+
+// Object with a function-pointer table installed at +0x00.
+typedef void (*VtableEntry)();
+struct VtableHead {
+    VtableEntry* m_vtable;   // +0x00
+};
+DECOMP_OFFSET_ASSERT(VtableHead, m_vtable, 0x00);
+
+// Counted allocation: reference count at +0x18C.
+struct Counted {
+    u8 m_pad00[0x18C];   // +0x000..+0x18B
+    s32 m_count;         // +0x18C
+};
+DECOMP_OFFSET_ASSERT(Counted, m_count, 0x18C);
+
+// Object owning a counted allocation at +0x08.
+struct Holder {
+    u8 m_pad00[0x08];    // +0x00..+0x07
+    Counted* m_p;        // +0x08
+    void Incr(int unused);
+    void Decr(int unused);
+};
+DECOMP_OFFSET_ASSERT(Holder, m_p, 0x08);
+
+// Object with a flag byte at +0x34.
+struct Flag34 {
+    u8 m_pad00[0x34];    // +0x00..+0x33
+    char m_flag;         // +0x34
+    char Get();
+};
+DECOMP_OFFSET_ASSERT(Flag34, m_flag, 0x34);
+
+// Object with a dword field at +0x28.
+struct Int28 {
+    u8 m_pad00[0x28];    // +0x00..+0x27
+    s32 m_value;         // +0x28
+    s32 Get();
+};
+DECOMP_OFFSET_ASSERT(Int28, m_value, 0x28);
+
 // ---------------------------------------------------------------------------
 // Wide spans used by byte-difference getters (pointer subtraction: the
 // target emits a bare `sub eax, ecx` with no element-size shift).

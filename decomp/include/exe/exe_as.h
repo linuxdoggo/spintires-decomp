@@ -867,6 +867,68 @@ DECOMP_OFFSET_ASSERT(Set3F, m0, 0x00);
 DECOMP_OFFSET_ASSERT(Set3F, m1, 0x04);
 DECOMP_OFFSET_ASSERT(Set3F, m2, 0x08);
 
+// ---------------------------------------------------------------------------
+// Object holding a pointer at +8 to a record whose int field lives at +0x10.
+// ---------------------------------------------------------------------------
+struct NodeAt10 {
+    u8 m_pad00[0x10];   // +0x00..+0x0F
+    int m_value;        // +0x10
+};
+DECOMP_OFFSET_ASSERT(NodeAt10, m_value, 0x10);
+
+struct HolderAt8 {
+    u8 m_pad00[0x08];   // +0x00..+0x07
+    NodeAt10* m_node;   // +0x08
+    bool* IsPositiveA(bool* out) const;
+    bool* IsPositiveB(bool* out) const;
+};
+DECOMP_OFFSET_ASSERT(HolderAt8, m_node, 0x08);
+
+// ---------------------------------------------------------------------------
+// Single vtable pointer installers (plain vptr stores, vtable addressed by an
+// extern global pinned with // RELOC:).
+// ---------------------------------------------------------------------------
+struct VtblStoreA {
+    void* m_vtable;     // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(VtblStoreA, m_vtable, 0x00);
+
+struct VtblStoreB {
+    void* m_vtable;     // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(VtblStoreB, m_vtable, 0x00);
+
+struct VtblStoreC {
+    void* m_vtable;     // +0x00
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(VtblStoreC, m_vtable, 0x00);
+
+// ---------------------------------------------------------------------------
+// Float at +4 initialised from a global constant, int counter at +0x10.
+// ---------------------------------------------------------------------------
+struct FloatIntInit {
+    u8 m_pad00[0x04];   // +0x00..+0x03
+    float m_f;          // +0x04
+    u8 m_pad08[0x08];   // +0x08..+0x0F
+    int m_count;        // +0x10
+    void Init();
+};
+DECOMP_OFFSET_ASSERT(FloatIntInit, m_f, 0x04);
+DECOMP_OFFSET_ASSERT(FloatIntInit, m_count, 0x10);
+
+// ---------------------------------------------------------------------------
+// Byte at +0x0C read through an out pointer.
+// ---------------------------------------------------------------------------
+struct ByteAtC {
+    u8 m_pad00[0x0C];   // +0x00..+0x0B
+    u8 m_c;             // +0x0C
+    u8* Get(u8* out) const;
+};
+DECOMP_OFFSET_ASSERT(ByteAtC, m_c, 0x0C);
+
 } // namespace exe_as
 
 // ---------------------------------------------------------------------------
@@ -889,6 +951,9 @@ extern "C" int g_AS_CCB15C;              // 0x00ccb15c
 extern "C" int g_AS_CCB158;              // 0x00ccb158
 extern "C" double g_AS_Double_BF4BF0;    // 0x00bf4bf0
 extern "C" double g_AS_Double_C56D58;    // 0x00c56d58
+extern "C" int g_AS_vtbl_bf65d4[];       // 0x00bf65d4
+extern "C" int g_AS_vtbl_bf634c[];       // 0x00bf634c
+extern "C" int g_AS_vtbl_c1f674[];       // 0x00c1f674
 
 // ---------------------------------------------------------------------------
 // Free helpers.

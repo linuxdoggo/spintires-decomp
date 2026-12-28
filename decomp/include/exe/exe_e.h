@@ -264,4 +264,38 @@ struct Owner29 {
 };
 DECOMP_OFFSET_ASSERT(Owner29, m_root, 0x18);
 
+// ---------------------------------------------------------------------------
+// Small thiscall accessors in the same range:
+//   0x00481e90  flag word at +0x28, cleared of bit 0
+//   0x00482350  address of the member at +0x80
+//   0x00482490  address of the member at +0x160
+//   0x00487470  store of an address constant into the object's first word
+// ---------------------------------------------------------------------------
+struct Flagged28 {
+    u8 m_pad00[0x28];    // +0x00..+0x27
+    u32 m_flags;         // +0x28
+    u32 MaskedFlags() const;
+};
+DECOMP_OFFSET_ASSERT(Flagged28, m_flags, 0x28);
+
+struct Member80 {
+    u8 m_pad00[0x80];    // +0x00..+0x7F
+    u8 m_data;           // +0x80
+    u8* Data();
+};
+DECOMP_OFFSET_ASSERT(Member80, m_data, 0x80);
+
+struct Member160 {
+    u8 m_pad00[0x160];   // +0x00..+0x15F
+    u8 m_data;           // +0x160
+    u8* Data();
+};
+DECOMP_OFFSET_ASSERT(Member160, m_data, 0x160);
+
+struct VtblHolder {
+    void* m_vtbl;        // +0x00
+    void SetVtbl();
+};
+DECOMP_OFFSET_ASSERT(VtblHolder, m_vtbl, 0x00);
+
 } // namespace exe_e

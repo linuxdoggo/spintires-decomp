@@ -157,4 +157,120 @@ DECOMP_SIZE_ASSERT(TrackedBuffer, 0x9c);
 bool __fastcall IsIn(TrackedBuffer* item, TrackedBuffer* list);
 bool __cdecl Contains(TrackedBuffer* list, TrackedBuffer* item);
 
+// ---------------------------------------------------------------------------
+// 0x00a62380: forward `this` to a cdecl helper.
+// ---------------------------------------------------------------------------
+extern "C" void __stdcall FUN_00a61f80(void* self);
+extern "C" void __fastcall fwd_a62380(void* self);
+
+// ---------------------------------------------------------------------------
+// 0x00a69100: initialise a global through a cdecl helper, report success.
+// ---------------------------------------------------------------------------
+extern "C" u8 g_exe_az_00C2E224;
+extern "C" void __cdecl FUN_00a93890(void* p);
+extern "C" int init_a69100();
+
+// ---------------------------------------------------------------------------
+// 0x00a7a210 / 0x00a7a220: invoke the float slot (+0xc) of an object's table.
+// ---------------------------------------------------------------------------
+struct FloatCallVtbl {
+    void* m_pad0;                            // +0x0
+    void* m_pad4;                            // +0x4
+    void* m_pad8;                            // +0x8
+    void (__thiscall* m_fnC)(void*, float);   // +0xc
+};
+DECOMP_OFFSET_ASSERT(FloatCallVtbl, m_fnC, 0xc);
+
+struct FloatCallObj {
+    FloatCallVtbl* m_vtbl;  // +0x0
+    void CallC1();
+    void CallC2();
+};
+DECOMP_OFFSET_ASSERT(FloatCallObj, m_vtbl, 0x0);
+
+// ---------------------------------------------------------------------------
+// 0x00a7b200: compare against a member, otherwise consult a helper.
+// ---------------------------------------------------------------------------
+struct Keyed;
+struct KeyedHolder {
+    u8 m_pad00[0x40];  // +0x00..+0x3f
+    Keyed* m_keyed;    // +0x40
+    bool Find(Keyed* p);
+};
+DECOMP_OFFSET_ASSERT(KeyedHolder, m_keyed, 0x40);
+
+struct Keyed {
+    bool Contains(void* p);
+};
+
+// ---------------------------------------------------------------------------
+// 0x00a7ea20 / 0x00a7ec90: CRT sqrt / reciprocal-sqrt copies.
+// ---------------------------------------------------------------------------
+float __cdecl sqrt_a7ea20(float x);
+float __cdecl rsqrt_a7ec90(float x);
+
+// ---------------------------------------------------------------------------
+// 0x00a7a740: transform this->m_dir (+0x44) by the matrix at holder+0x40 and
+// write the result through the caller's out pointer.
+// ---------------------------------------------------------------------------
+struct Vec3 {
+    float x;  // +0x0
+    float y;  // +0x4
+    float z;  // +0x8
+};
+DECOMP_SIZE_ASSERT(Vec3, 0xc);
+
+struct Matrix {
+    float m[16];
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
+struct MatrixHolder {
+    u8 m_pad00[0x40];  // +0x00..+0x3f
+    Matrix m_matrix;   // +0x40
+};
+DECOMP_OFFSET_ASSERT(MatrixHolder, m_matrix, 0x40);
+
+struct Transformer {
+    u8 m_pad00[0x3c];           // +0x00..+0x3b
+    MatrixHolder* m_holder;    // +0x3c
+    u8 m_pad40[0x44 - 0x40];    // +0x40..+0x43
+    Vec3 m_dir;                // +0x44
+    Vec3* TransformNormal(Vec3* out, int unused);
+};
+DECOMP_OFFSET_ASSERT(Transformer, m_holder, 0x3c);
+DECOMP_OFFSET_ASSERT(Transformer, m_dir, 0x44);
+
+extern "C" Vec3* __stdcall D3DXVec3TransformNormal(Vec3* out, const Vec3* v, const Matrix* m);
+
+// ---------------------------------------------------------------------------
+// 0x00a7b590: largest absolute element of a float span.
+// ---------------------------------------------------------------------------
+float __fastcall maxabs_a7b590(const float* values, unsigned count);
+
+// ---------------------------------------------------------------------------
+// 0x00a69fb0: mode dispatcher over a stored callback and context.
+// ---------------------------------------------------------------------------
+typedef bool(__stdcall* AzCallback)(int mode, void* context);
+
+struct CallbackOwner {
+    u8 m_pad00[0x28];    // +0x00..+0x27
+    AzCallback m_fn28;  // +0x28
+    void* m_ctx2c;      // +0x2c
+    bool Dispatch(int unused1, int mode, int unused2);
+};
+DECOMP_OFFSET_ASSERT(CallbackOwner, m_fn28, 0x28);
+DECOMP_OFFSET_ASSERT(CallbackOwner, m_ctx2c, 0x2c);
+
+// ---------------------------------------------------------------------------
+// 0x00a69ff0: three-argument virtual call with a fallback slot.
+// ---------------------------------------------------------------------------
+struct AzVirtual {
+    virtual bool Slot0(int);
+    virtual void Slot1();
+    virtual bool Slot2(int, int, int);
+};
+
+void __stdcall process_a69ff0(int a, int b, int c, AzVirtual* v);
+
 }  // namespace exe_az

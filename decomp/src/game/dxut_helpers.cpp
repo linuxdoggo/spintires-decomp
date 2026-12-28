@@ -324,6 +324,10 @@ void __fastcall luaD_correctstack(LuaState* L, LuaTValue* oldstack) {
     L->base = (L->base - oldstack) + L->stack;
 }
 
+// 97.81% (132/135 B) LTCG custom-ABI wall: target takes L in EDX and level at
+// [ebp+8] and ends `ret` (caller-clean), calling custom allocator 0x100eab40 at
+// 0x100d17ce; base __fastcall takes unused in ECX, ends `ret 4`, and calls
+// _luaM_realloc_. First differing instruction: 0x100d17ce `call FUN_100eab40`.
 // RELOC: Game.dll 0x100d17a0 call 0x100eab40
 // FUNCTION: Game.dll 0x100d17a0 ?luaF_findupval@@YIPAULuaUpVal@@HPAULuaState@@PAULuaTValue@@@Z size=135
 LuaUpVal* __fastcall luaF_findupval(int unused, LuaState* L, LuaTValue* level) {
@@ -353,11 +357,21 @@ LuaUpVal* __fastcall luaF_findupval(int unused, LuaState* L, LuaTValue* level) {
     return uv;
 }
 
+#pragma pack(push, 4)
+struct TimerQuery {
+    long long qwTime;
+    u32 reserved;
+};
+DECOMP_SIZE_ASSERT(TimerQuery, 0x0c);
+#pragma pack(pop)
+
 // FUNCTION: Game.dll 0x100d9770 ?dxut_timer_get_abs_time@@YGNPBUDxutTimerSlice@@@Z size=41
+// RELOC: 0x14 DIR32 __imp__QueryPerformanceCounter@4
 double __stdcall dxut_timer_get_abs_time(const DxutTimerSlice* timer) {
-    long long qwTime = 0;
-    QueryPerformanceCounter(&qwTime);
-    return (double)qwTime / (double)timer->m_llTicksPerSec;
+    TimerQuery query;
+    query.qwTime = 0;
+    QueryPerformanceCounter(&query.qwTime);
+    return (double)query.qwTime / (double)timer->m_llTicksPerSec;
 }
 
 struct LocalD3DXCOLOR {

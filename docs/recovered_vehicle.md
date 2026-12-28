@@ -1,5 +1,7 @@
 # Recovered vehicle-wheel behavior (`src/recovered_vehicle.hpp`)
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 Static recovery from `analysis/Game.dll` (Ghidra pseudocode plus direct `objdump`
 verification of `Spintires/Game.dll`). No original code is executed or patched.
 All recovered symbols live in `spin::recovered` and use only the C++23 standard

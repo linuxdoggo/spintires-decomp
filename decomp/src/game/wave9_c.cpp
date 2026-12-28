@@ -27,10 +27,12 @@ extern "C" __declspec(dllimport) short __stdcall GetKeyState(int nVirtKey);
 #define VK_DOWN 0x28
 
 // FUNCTION: Game.dll 0x100db8b0 ?Refresh@CDXUTControl@@UAEXXZ size=55
-// Near-match (74.2%): target prologue is `push ebp; mov ebp,esp; and esp,-8`
-// and it calls CDXUTElement::Refresh (0x100da9f0) with `this` in EAX
-// (`mov eax,[eax+edi*4]; call 0x100da9f0`). Single-TU MSVC 9.0 omits the frame
-// pointer/alignment and passes the argument in ECX.
+// Near-match (74.2%), LTCG/frame wall: the target prologue is
+// `push ebp; mov ebp,esp; and esp,-8` and it calls CDXUTElement::Refresh
+// (0x100da9f0) with `this` in EAX (`mov eax,[eax+edi*4]; call 0x100da9f0`).
+// The 8-byte-aligned frame has no stack slot (no `sub esp`), so it is not a
+// source local; single-TU MSVC 9.0 emits no frame alignment here and passes the
+// argument in ECX (standard `__fastcall`). Not expressible with a real ABI.
 // RELOC: 0x27 REL32 @CDXUTElement_Refresh@4
 void CDXUTControl::Refresh() {
     m_bMouseOver = false;
@@ -43,7 +45,16 @@ void CDXUTControl::Refresh() {
 // FUNCTION: Game.dll 0x100deda0 ?HandleKeyboard@CDXUTListBox@@UAE_NIIJ@Z size=597
 // (functions.tsv says 588; the real end is the extra epilogue at 0x100defee
 //  `xor al,al; pop esi; pop ebp; ret 0xc`, followed by `lea ecx,[ecx]` padding.)
-// Near-match: the only LTCG custom-register site is the ShowItem call
+// Near-match (83.1%, was 48.9%): reconstructed the real switch structure -
+// outer key switch with LEFT/RIGHT falling to `return false`, `if (m_ItemsCount)`
+// (unsigned non-zero test), inner switch whose case order is UP, NEXT, PRIOR,
+// DOWN, HOME, END, bUp computed by a grouped switch, min/max clamp as
+// assigning ternaries, and the multi-select branch as `if (m_nMargin & 1)`.
+// Remaining residue (register/schedule + one LTCG site):
+//   - `or eax,-1; nop` alignment and block layout of the skip-disabled loop;
+//   - m_nSelected is CSE'd across GetKeyState in base (target reloads it);
+//   - `mov edx,[sel]` vs target `mov eax,[sel]` before ShowItem.
+// The only LTCG custom-register site is the ShowItem call
 //   `mov eax,[esi+0x134]; lea ecx,[esi+0x50]; call 0x100dca40` (0x100defb4).
 // RELOC: 0x16c REL32 __imp__GetKeyState@4
 // RELOC: 0x21e REL32 @CDXUTScrollBar_ShowItem@8
@@ -62,33 +73,41 @@ bool CDXUTListBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam) {
         case VK_HOME:
         case VK_UP:
         case VK_DOWN:
-            if (m_ItemsCount > 0) {
+            if (m_ItemsCount) {
                 int nOldSelected = m_nSelected;
                 switch (wParam) {
+                case VK_UP:
+                    m_nSelected = m_nSelected - 1;
+                    break;
+                case VK_NEXT:
+                    m_nSelected = m_nSelected + m_ScrollBar.m_nPageSize - 1;
+                    break;
                 case VK_PRIOR:
                     m_nSelected = m_nSelected - m_ScrollBar.m_nPageSize + 1;
                     break;
                 case VK_DOWN:
                     m_nSelected = m_nSelected + 1;
                     break;
-                case VK_NEXT:
-                    m_nSelected = m_nSelected + m_ScrollBar.m_nPageSize - 1;
+                case VK_HOME:
+                    m_nSelected = 0;
                     break;
                 case VK_END:
                     m_nSelected = m_ItemsCount - 1;
                     break;
+                }
+                bool bUp;
+                switch (wParam) {
+                case VK_PRIOR:
                 case VK_HOME:
-                    m_nSelected = 0;
-                    break;
                 case VK_UP:
-                    m_nSelected = m_nSelected - 1;
+                    bUp = true;
+                    break;
+                default:
+                    bUp = false;
                     break;
                 }
                 m_nSelected = (m_nSelected < 0) ? 0 : m_nSelected;
-                if (m_nSelected > m_ItemsCount - 1) {
-                    m_nSelected = m_ItemsCount - 1;
-                }
-                bool bUp = (wParam == VK_PRIOR || wParam == VK_HOME || wParam == VK_UP);
+                m_nSelected = (m_ItemsCount - 1 < m_nSelected) ? m_ItemsCount - 1 : m_nSelected;
                 while (m_Items[m_nSelected]->m_dwItemFlags & 2) {
                     if (bUp) {
                         if (--m_nSelected < 0) {
@@ -102,10 +121,8 @@ bool CDXUTListBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam) {
                         }
                     }
                 }
-                if (m_nSelected != nOldSelected) {
-                    if ((m_nMargin & 1) == 0) {
-                        m_nSelStart = m_nSelected;
-                    } else {
+                if (nOldSelected != m_nSelected) {
+                    if (m_nMargin & 1) {
                         for (int i = 0; i < m_ItemsCount; ++i) {
                             m_Items[i]->m_dwItemFlags &= ~1;
                         }
@@ -124,6 +141,8 @@ bool CDXUTListBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam) {
                             m_Items[m_nSelected]->m_dwItemFlags |= 1;
                             m_nSelStart = m_nSelected;
                         }
+                    } else {
+                        m_nSelStart = m_nSelected;
                     }
                     CDXUTScrollBar_ShowItem(&m_ScrollBar, m_nSelected);
                     if (m_pDialog->m_pCallbackEvent != 0) {

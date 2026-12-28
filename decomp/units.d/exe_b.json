@@ -4,6 +4,7 @@
       "name": "exe/exe_b",
       "module": "SpinTires.exe",
       "source": "src/exe/exe_b.cpp",
+      "flags": { "msvc9": ["/GS-"] },
       "base_flags": {
         "msvc9": [
           "/nologo",

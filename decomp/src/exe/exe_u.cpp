@@ -702,12 +702,53 @@ void Vec64A::Destroy(Alloc2* a) {
     m_cap = 0x80000000;
 }
 
-// 0x00695710 (ICF duplicate of 0x00691170)
-// BLOCKED (LTCG caller-clean ABI): 137 B. The target ends in
-// `ret` (caller cleans the stack argument) while still reading its object from
-// ecx at entry (`mov ebx, ecx`), i.e. an LTCG-rewritten convention that no
-// standard C++ ABI can express in single-TU mode. The 3-byte size difference
-// against 0x00691170 is exactly `ret` vs `ret 4`.
+// Residue (register/schedule): loop prologue allocation. The target loads
+// m_first into eax *before* `push edi` and shifts `i` in ecx
+// (`mov ecx, edi; shl ecx, 6; lea esi, [ecx+eax+8]`); single-TU MSVC 9 loads
+// m_first into ecx after the initial `js` and shifts `i` in eax
+// (`mov ecx, [ebx]; mov eax, edi; shl eax, 6; lea esi, [eax+ecx+8]`).
+// Five source spellings (do-while with &m_first[i].m_cap, base local, scaled
+// pointer arithmetic, element reference; for/while with cap in the body) all
+// canonicalise to the same base allocation; for/while restructure to 147 B.
+// The /GL+/LTCG probe gives 84.6% (worse) and keeps the base allocation, so it
+// is not an LTCG convention rewrite.
+// FUNCTION: SpinTires.exe 0x00695710 ?Destroy@Vec64A@exe_u@@QAEXXZ size=137
+// RELOC: 0x35 DIR32 _g_exe_u_alloc
+// RELOC: 0x3e DIR32 _g_exe_u_alloc
+// RELOC: 0x62 DIR32 _g_exe_u_alloc
+// RELOC: 0x76 DIR32 _g_exe_u_alloc
+//
+// Byte-identical to 0x00698b10 `Vec64C::Destroy` (same global allocator, same
+// loop); the earlier "ICF duplicate of 0x00691170" note was wrong - 0x00691170
+// takes its allocator as a stack argument (`ret 4`) and loads a vtable through
+// it, while this body calls through the global allocator and is caller-clean.
+// The ecx `this` + `ret` epilogue is plain `__thiscall` with no stack arguments.
+void Vec64A::Destroy() {
+    int i = m_count - 1;
+    if (i >= 0) {
+        u32* cap = &m_first[i].m_cap;
+        do {
+            u32 c = *cap;
+            cap[-1] = 0;
+            if ((c & 0x80000000u) == 0) {
+                AllocVtbl* vt = *(AllocVtbl**)&g_exe_u_alloc;
+                vt->m_deallocate(&g_exe_u_alloc, (void*)cap[-2], (c & 0x3fffffffu) * 2);
+            }
+            cap[-2] = 0;
+            *cap = 0x80000000;
+            --i;
+            cap -= 0x10;
+        } while (i >= 0);
+    }
+    u32 c2 = m_cap;
+    m_count = 0;
+    if ((c2 & 0x80000000u) == 0) {
+        AllocVtbl* vt = *(AllocVtbl**)&g_exe_u_alloc;
+        vt->m_deallocate(&g_exe_u_alloc, m_first, (c2 & 0x3fffffffu) * 0x40);
+    }
+    m_first = 0;
+    m_cap = 0x80000000;
+}
 
 
 // Residue: target `mov ecx, [ecx+0x18]` vs base `mov eax, [esp+0xc]` (register/schedule).
@@ -793,10 +834,10 @@ void Vec64C::Destroy() {
 // RELOC: 0x35 DIR32 _g_exe_u_alloc
 // RELOC: 0x3e DIR32 _g_exe_u_alloc
 void Vec64D::Clear() {
-    Elem64* base = m_first;
+    u8* base = (u8*)m_first + 0x8;
     int i = m_count - 1;
     if (i >= 0) {
-        u32* cap = &base[i].m_cap;
+        u32* cap = (u32*)(base + i * 0x40);
         do {
             u32 c = *cap;
             cap[-1] = 0;
@@ -864,14 +905,13 @@ void __cdecl F1B0(Obj1B0* a, int b, int c, int d, int e) {
 // Range notes (0x00680000..0x0069ffff):
 //
 // Blocked - no standard ABI can express the target:
-//   0x00695710  ICF duplicate of 0x00691170 but caller-clean (`ret`): the
-//               object still arrives in ecx. LTCG-rewritten convention;
-//               documented at its former site. (Not annotated.)
 //   0x0069c0f0  float min/max select written with FUCOMI + FCMOVNB; MSVC 9.0
 //               SP1 never emits FCMOV from C++ (CRT asm helper).
 //   0x0069c110  same, FCMOVB.
 //
 // Standard ABI but register/schedule residue (annotated, partial):
+//   0x00695710  Vec64A::Destroy()     91.0%  byte-identical to 0x00698b10;
+//                                            loop-prologue registers only.
 //   0x00682a80  Vec32P::Push            85.5%  address computation scheduled
 //                                              after the argument pushes.
 //   0x0069c020  MakeCtorA              91.2%  `push 0` vs `xor eax,eax; push eax`.

@@ -1,5 +1,7 @@
 # Drivetrain subset recovered from `Game.dll` / `SpinTires.exe`
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 `src/drivetrain.hpp` contains the bounded C++23 recovery. `Driver::step` in
 `src/main.cpp` integrates the gear windows, timing and engine state at 60 Hz.
 Gear selection, clutch/load inputs and the conversion from torque to chassis

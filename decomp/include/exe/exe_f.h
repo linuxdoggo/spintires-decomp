@@ -26,6 +26,15 @@ extern s32 g_exe_f_00CCE658;    // 0x00cce658
 extern s32 g_exe_f_00CCE69C;    // 0x00cce69c
 extern s32 g_exe_f_00CCE6A0;    // 0x00cce6a0
 extern s32 g_exe_f_00CCE6A4;    // 0x00cce6a4
+extern s32 g_exe_f_00CCEFA8;    // 0x00ccefa8
+// Pool globals released by the cleanup wrappers (0x004a7bb0 family).
+extern void* g_exe_f_00CCE5D4;  // 0x00cce5d4
+extern void* g_exe_f_00CCE614;  // 0x00cce614
+extern void* g_exe_f_00CCE644;  // 0x00cce644
+extern void* g_exe_f_00CCE690;  // 0x00cce690
+// Vtable addresses stored by the initialisers (0x004a6450 family).
+extern u32 g_exe_f_00BECE58;    // 0x00bece58
+extern u32 g_exe_f_00BF5F2C;    // 0x00bf5f2c
 }
 
 namespace exe_f {
@@ -250,6 +259,38 @@ struct S_004b0700 {
     void project(const float* p, float* out);
 };
 
+// float getter at +0x10 (verified 0x004a67b0).
+struct S_004a67b0 {
+    u8 m_pad[0x10];
+    float m_10;    // +0x10
+    float get();
+};
+
+// dword getter at +0x0c (verified 0x004b0530).
+struct S_004b0530 {
+    u8 m_pad[0x0c];
+    s32 m_c;       // +0x0c
+    s32 get();
+};
+
+// pointer getter at +0x60 (verified 0x004b0550).
+struct S_004b0550 {
+    u8 m_pad[0x60];
+    u8 m_60;       // +0x60
+    u8* at60();
+};
+
+// vtable store at +0x00 (verified 0x004a6450 / 0x004a65c0 / 0x004a6750 / 0x004a6600).
+struct S_set0 {
+    u32 m_0;       // +0x00
+};
+
+// pointer getter at +0x140 (verified 0x004b06f0).
+struct S_004b06f0 {
+    u8 m_pad[0x140];
+    u8 m_140;      // +0x140
+};
+
 } // namespace exe_f
 
 DECOMP_OFFSET_ASSERT(exe_f::Flag1C, m_1c, 0x1c);
@@ -307,3 +348,8 @@ DECOMP_OFFSET_ASSERT(exe_f::S_004b0560, m_axis, 0xe0);
 DECOMP_OFFSET_ASSERT(exe_f::S_004b0700, m_pos, 0x140);
 DECOMP_OFFSET_ASSERT(exe_f::S_004b0700, m_origin, 0x1b0);
 DECOMP_OFFSET_ASSERT(exe_f::S_004b0700, m_axis, 0x1c0);
+DECOMP_OFFSET_ASSERT(exe_f::S_004a67b0, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(exe_f::S_004b0530, m_c, 0x0c);
+DECOMP_OFFSET_ASSERT(exe_f::S_004b0550, m_60, 0x60);
+DECOMP_SIZE_ASSERT(exe_f::S_set0, 0x04);
+DECOMP_OFFSET_ASSERT(exe_f::S_004b06f0, m_140, 0x140);

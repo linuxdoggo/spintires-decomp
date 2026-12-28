@@ -166,6 +166,142 @@ DECOMP_OFFSET_ASSERT(RangeA, m_last, 0x04);
 DECOMP_OFFSET_ASSERT(RangeA, m_limit, 0x08);
 
 // ---------------------------------------------------------------------------
+// Allocator: global allocator object (vptr at +0x00, free in vtable slot 4).
+// ---------------------------------------------------------------------------
+struct AllocVtbl {
+    void* m0;   // +0x00
+    void* m4;   // +0x04
+    void* m8;   // +0x08
+    void* mc;   // +0x0C
+    void (__thiscall* Free)(void* self, void* p, u32 size);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtbl, Free, 0x10);
+
+struct Allocator {
+    AllocVtbl* m_vptr;   // +0x00
+};
+DECOMP_OFFSET_ASSERT(Allocator, m_vptr, 0x00);
+
+// Thread-local pool header: the allocator pointer lives at +0x2C. This
+// allocator's free entry sits in vtable slot 2.
+struct PoolVtbl {
+    void* m0;   // +0x00
+    void* (__thiscall* Alloc)(void* self, u16 size);          // +0x04
+    void (__thiscall* Free)(void* self, void* p, u32 size);   // +0x08
+};
+DECOMP_OFFSET_ASSERT(PoolVtbl, Alloc, 0x04);
+DECOMP_OFFSET_ASSERT(PoolVtbl, Free, 0x08);
+
+struct PoolAllocator {
+    PoolVtbl* m_vptr;   // +0x00
+};
+
+struct TlsPool {
+    u8 m_pad00[0x2c];         // +0x00..+0x2B
+    PoolAllocator* m_alloc;   // +0x2C
+};
+DECOMP_OFFSET_ASSERT(TlsPool, m_alloc, 0x2C);
+
+void Free4(void* p);
+void Free12(void* p);
+void Free12_5f90(void* p);
+void Free12_6500(void* p);
+void Free12_6740(void* p);
+void Free12_bc90(void* p);
+
+// Record whose size word at +0x04 is passed to the pool free.
+struct FreeRec {
+    u32 m0;   // +0x00
+    u16 m4;   // +0x04
+};
+DECOMP_OFFSET_ASSERT(FreeRec, m4, 0x04);
+
+void FreeRec_3300(FreeRec* p);
+void FreeRec_35d0(FreeRec* p);
+void FreeRec_37e0(FreeRec* p);
+void FreeRec_4200(FreeRec* p);
+void FreeRec_4a40(FreeRec* p);
+void FreeRec_54a0(FreeRec* p);
+void FreeRec_5ab0(FreeRec* p);
+void FreeRec_a860(FreeRec* p);
+
+// ---------------------------------------------------------------------------
+// GrowObj: capacity-masked list header; grows storage through a shared helper
+// when the requested element count exceeds the current capacity.
+// ---------------------------------------------------------------------------
+struct GrowObj {
+    u8 m_pad00[8];   // +0x00..+0x07
+    u32 m8;          // +0x08
+    u32* Grow_ff0(u32* ctx, int n);
+    u32* Grow_020(u32* ctx, int n);
+    u32* Grow_050(u32* ctx, int n);
+    u32* Grow_080(u32* ctx, int n);
+    u32* Grow_100(u32* ctx, int n);
+    u32* Grow_180(u32* ctx, int n);
+    u32* Grow_2b0(u32* ctx, int n);
+    u32* Grow_d2f0(int n);
+    u32* Grow_d370(int n);
+    u32* Grow_d3a0(int n);
+    u32* Grow_d3d0(int n);
+    u32* Grow_d410(int n);
+    u32* Grow_d440(int n);
+    u32* Grow_d470(int n);
+};
+DECOMP_OFFSET_ASSERT(GrowObj, m8, 0x08);
+
+// ---------------------------------------------------------------------------
+// PushObj: same capacity-masked header; appends one element and returns its
+// address. The element size is a per-site constant.
+// ---------------------------------------------------------------------------
+struct PushObj {
+    u8* m_data;   // +0x00
+    int m_count;  // +0x04
+    int m8;       // +0x08
+    u8* Push_4d0(u32* ctx);
+    u8* Push_ad30(u32* ctx);
+    u8* Push_830(u32* ctx);
+    u8* Push_8ee0(u32* ctx);
+    u8* Push_d860();
+    u8* Push_f5a0();
+    u8* Push_7c50();
+    u8* Push_7c80();
+    u8* Push_8f20();
+    u8* Push_9d10();
+    u8* Push_9fb0();
+    u8* Push_cec0();
+    void Rel_ef30();
+    void Rel_730();
+    void Rel_560();
+    void Rel_75d0();
+    void Rel_7610();
+    void Rel_8e60();
+    void Rel_8ea0();
+    void Rel_96a0();
+    void Rel_c3d0();
+    void Rel_7f0();
+    void Rel_7b20();
+    void Rel_cd60();
+    void Rel_500(Allocator* a);
+    void Rel_2c0(Allocator* a);
+    void Rel_ce0(Allocator* a);
+    void Rel_d770(Allocator* a);
+};
+DECOMP_OFFSET_ASSERT(PushObj, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(PushObj, m8, 0x08);
+
+// Same header, shifted 0x10 bytes into the object.
+struct RelObj10 {
+    u8 m_pad00[0x10];   // +0x00..+0x0F
+    u8* m_data;         // +0x10
+    int m_count;        // +0x14
+    int m8;             // +0x18
+    void Rel_9610();
+};
+DECOMP_OFFSET_ASSERT(RelObj10, m_data, 0x10);
+DECOMP_OFFSET_ASSERT(RelObj10, m_count, 0x14);
+DECOMP_OFFSET_ASSERT(RelObj10, m8, 0x18);
+
+// ---------------------------------------------------------------------------
 // TripleSet: three-word store at +0x00/+0x04/+0x08.
 // ---------------------------------------------------------------------------
 struct TripleSet {
@@ -290,6 +426,8 @@ struct Pair32 {
     int Sum_1c30(Pair32* p);
     int Sum_1c60(Pair32* p);
     int Sum_1c90(Pair32* p);
+    void And2_1490(u32* a, u32* b);
+    void Or2_14b0(u32* a, u32* b);
 };
 DECOMP_OFFSET_ASSERT(Pair32, m0, 0x00);
 DECOMP_OFFSET_ASSERT(Pair32, m4, 0x04);
@@ -438,10 +576,14 @@ DECOMP_OFFSET_ASSERT(List32, m_data, 0x00);
 
 struct List64 {
     u8* m_data;   // +0x00
+    u8 m_pad04[8]; // +0x04..+0x0B
+    u32 m12;      // +0x0C
     u8* At_21a0(int index);
     u8* At_6d30(u16 index);
+    void Set_6d10(u16 index);
 };
 DECOMP_OFFSET_ASSERT(List64, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(List64, m12, 0x0C);
 
 struct List12 {
     u8* m_data;   // +0x00
@@ -621,6 +763,7 @@ struct List8B {
     u32 m8;           // +0x08
     u32 mc;           // +0x0C
     void Clear_75a0();
+    void Set_d2c0(u16 index);
 };
 DECOMP_OFFSET_ASSERT(List8B, m_count, 0x04);
 DECOMP_OFFSET_ASSERT(List8B, mc, 0x0C);
@@ -629,7 +772,8 @@ DECOMP_OFFSET_ASSERT(List8B, mc, 0x0C);
 // List64Clear: 0x40-byte elements; fields at +0x24/+0x28/+0x36 are released.
 // ---------------------------------------------------------------------------
 struct Elem64 {
-    u8 m_pad00[0x24];   // +0x00..+0x23
+    u32 m0;             // +0x00
+    u8 m_pad04[0x20];   // +0x04..+0x23
     u32 m24;            // +0x24
     u32 m28;            // +0x28
     u8 m_pad2c[0x0a];    // +0x2C..+0x35
@@ -649,6 +793,7 @@ struct List64Clear {
     u32 m8;           // +0x08
     u32 mc;           // +0x0C
     void Clear_7550();
+    void Set_d280(u16 index);
 };
 DECOMP_OFFSET_ASSERT(List64Clear, m_count, 0x04);
 DECOMP_OFFSET_ASSERT(List64Clear, mc, 0x0C);
@@ -762,6 +907,7 @@ struct QuadInit {
     QuadInit* Init_3a7a0();
     QuadInit* Init_3a7c0();
     QuadInit* Init_3ca80();
+    QuadInit* Init_3d460();
 };
 DECOMP_OFFSET_ASSERT(QuadInit, mc, 0x0C);
 
@@ -852,6 +998,35 @@ DECOMP_OFFSET_ASSERT(TwoRangeInit, ma8, 0xA8);
 // FloatInit: float quad at +0x10 (and its negation at +0x20). The quad is
 // copied bitwise from constant pools, hence the FloatBits union.
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// TlsInit<Stride, MinCap>: initializes a (ptr, zero, cap, ptr) record backed
+// by a thread-local arena, clamping the requested element count to MinCap.
+// ---------------------------------------------------------------------------
+template<u32 Stride, u32 MinCap>
+struct TlsInit {
+    u32* m0;   // +0x00
+    u32 m4;    // +0x04
+    u32 m8;    // +0x08
+    u32 m0c;   // +0x0C
+    u32 m10;   // +0x10
+    void* Init(u32 n);
+};
+
+// ---------------------------------------------------------------------------
+// TlsRelease<TlsStride, FreeScale>: returns the record's buffer to the TLS
+// arena when it is still the active block, otherwise calls the TLS allocator
+// helper; then releases any global-allocator-owned span.
+// ---------------------------------------------------------------------------
+template<u32 TlsStride, u32 FreeScale>
+struct TlsRelease {
+    u32* m0;   // +0x00
+    u32 m4;    // +0x04
+    u32 m8;    // +0x08
+    u32 mc;    // +0x0C
+    u32 m10;   // +0x10
+    void Release();
+};
+
 union FloatBits {
     float m_f;
     u32 m_u;
@@ -946,6 +1121,93 @@ struct Off16 {
 DECOMP_OFFSET_ASSERT(Off16, m10, 0x10);
 
 // ---------------------------------------------------------------------------
+// Pop96: 0x60-byte elements; pop returns the last one and decrements the count.
+// ---------------------------------------------------------------------------
+struct Elem96 {
+    u8 m_raw[0x60];
+};
+DECOMP_SIZE_ASSERT(Elem96, 0x60);
+
+struct Pop96 {
+    Elem96* m_data;   // +0x00
+    int m_count;      // +0x04
+    Elem96* Pop_ef10();
+};
+DECOMP_OFFSET_ASSERT(Pop96, m_count, 0x04);
+
+// ---------------------------------------------------------------------------
+// Free helpers: lexicographic pair compare, byte/word-run copies.
+// ---------------------------------------------------------------------------
+bool LessPair_14d0(Pair32* a, Pair32* b);
+void CopyBytes(u8* dst, u8* src, int count);
+void Copy10(Pair32* dst, Pair32* src);
+void __stdcall Fwd_6e40(u32 a, u32 b);
+void __stdcall Fwd_6ec0(u32 a, u32 b);
+
+// ---------------------------------------------------------------------------
+// Vec8 / Block30: fixed-size word runs copied by `rep movsl`.
+// ---------------------------------------------------------------------------
+struct Vec8 {
+    u32 m[8];
+};
+DECOMP_SIZE_ASSERT(Vec8, 0x20);
+
+struct Block30 {
+    u32 m[12];
+};
+DECOMP_SIZE_ASSERT(Block30, 0x30);
+
+// ---------------------------------------------------------------------------
+// B38: header word, 8-word run at +0x10, then three trailer words.
+// ---------------------------------------------------------------------------
+struct B38 {
+    u32 m0;             // +0x00
+    u8 m_pad04[0xC];    // +0x04..+0x0F
+    Vec8 m10;           // +0x10
+    u32 m30;            // +0x30
+    u32 m34;            // +0x34
+    u32 m38;            // +0x38
+    B38* Init_1fa0(u32 a, u32* src, u32 b, u32 c);
+};
+DECOMP_OFFSET_ASSERT(B38, m10, 0x10);
+DECOMP_OFFSET_ASSERT(B38, m30, 0x30);
+DECOMP_OFFSET_ASSERT(B38, m38, 0x38);
+
+// ---------------------------------------------------------------------------
+// Ctor60: two 0x30-byte blocks copied from pointers.
+// ---------------------------------------------------------------------------
+struct Ctor60 {
+    Block30 m0;    // +0x00
+    Block30 m30;   // +0x30
+    Ctor60* Init_2ae0(Block30* a, Block30* b);
+};
+DECOMP_OFFSET_ASSERT(Ctor60, m30, 0x30);
+
+// ---------------------------------------------------------------------------
+// B30: 0x30-byte record; the copy refreshes +0x10..+0x2C then the header,
+// re-tagging the word at +0x08 with the 0x80000000 ownership bit.
+// ---------------------------------------------------------------------------
+struct B30 {
+    u32 m0;    // +0x00
+    u32 m4;    // +0x04
+    u32 m8;    // +0x08
+    u32 mc;    // +0x0C
+    u32 m10;   // +0x10
+    u32 m14;   // +0x14
+    u32 m18;   // +0x18
+    u32 m1c;   // +0x1C
+    u32 m20;   // +0x20
+    u32 m24;   // +0x24
+    u32 m28;   // +0x28
+    u32 m2c;   // +0x2C
+    void Assign_9e40(B30* p);
+    void Tag_0140(B30* p);
+    void Tag_8e30(B30* p);
+};
+DECOMP_OFFSET_ASSERT(B30, m10, 0x10);
+DECOMP_OFFSET_ASSERT(B30, m2c, 0x2C);
+
+// ---------------------------------------------------------------------------
 // Copy9: nine copied words.
 // ---------------------------------------------------------------------------
 struct Copy9 {
@@ -985,6 +1247,7 @@ struct __declspec(align(16)) Vec4 {
     Vec4 operator-(const Vec4& o) const {
         return Vec4(x - o.x, y - o.y, z - o.z, w - o.w);
     }
+    Vec4* Sub3_1390(Vec4* a, Vec4* b, Vec4* c);
 };
 DECOMP_OFFSET_ASSERT(Vec4, w, 0x0C);
 
@@ -1260,5 +1523,296 @@ u32 Ret2_1880(u32 a, u32 b);
 u32 Ret2_19b0(u32 a, u32 b);
 u32 Ret2_1a40(u32 a, u32 b);
 u32 Ret2_1af0(u32 a, u32 b);
+
+// ---------------------------------------------------------------------------
+// DtorObj: scalar deleting destructor shape; the vtable install is followed by
+// an optional pool free of the object (size 4).
+// ---------------------------------------------------------------------------
+struct DtorObj {
+    void* m_vptr;   // +0x00
+    void* Destroy_33c0(u32 flags);
+    void* Destroy_3fd0(u32 flags);
+    void* Destroy_5d20(u32 flags);
+    void* Destroy_5d50(u32 flags);
+    void* Destroy_5fd0(u32 flags);
+    void* Destroy_6000(u32 flags);
+    void* Destroy_6540(u32 flags);
+    void* Destroy_6570(u32 flags);
+    void* Destroy_6780(u32 flags);
+    void* Destroy_67b0(u32 flags);
+    void* Destroy_bcc0(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(DtorObj, m_vptr, 0x00);
+
+// ---------------------------------------------------------------------------
+// DtorObj2: same deleting-destructor shape; the freed size is the 16-bit word
+// at +0x04.
+// ---------------------------------------------------------------------------
+struct DtorObj2 {
+    void* m_vptr;   // +0x00
+    u16 m4;         // +0x04
+    void* Destroy2_3330(u32 flags);
+    void* Destroy2_3600(u32 flags);
+    void* Destroy2_3810(u32 flags);
+    void* Destroy2_4230(u32 flags);
+    void* Destroy2_4a70(u32 flags);
+    void* Destroy2_54d0(u32 flags);
+    void* Destroy2_5ae0(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(DtorObj2, m4, 0x04);
+
+// ---------------------------------------------------------------------------
+// Span: (pointer, count, capacity) triple freed through the global allocator.
+// Capacity bit 31 marks "no owned storage"; the low 30 bits are an element
+// count scaled by Scale bytes per element. SpanAt places one at Base.
+// ---------------------------------------------------------------------------
+template<u32 Scale>
+struct Span {
+    u32* m_ptr;   // +0x00
+    u32 m_count;  // +0x04
+    u32 m_cap;    // +0x08
+    void Release();
+};
+
+template<int Base, u32 Scale>
+struct SpanAt {
+    u8 m_pad[Base];        // +0x00..+(Base-1)
+    Span<Scale> m_span;    // +Base
+    void Release();
+};
+
+// Two 4-byte-element spans inside one larger record, released high then low.
+struct SpanPair820 {
+    u8 m_pad00[0x94];   // +0x00..+0x93
+    Span<4> m_lo;       // +0x94
+    u8 m_pada0[0x08];   // +0xA0..+0xA7
+    Span<4> m_hi;       // +0xA8
+    void Release();
+};
+DECOMP_OFFSET_ASSERT(SpanPair820, m_lo, 0x94);
+DECOMP_SIZE_ASSERT(Span<4>, 0x0c);
+DECOMP_STATIC_ASSERT(0x94 + sizeof(Span<4>) + 0x08 == 0xa8, "Unexpected offset for SpanPair820::m_hi");
+
+// Two spans with distinct element sizes (16 and 48 bytes), released high then
+// low, followed by reinstalling the vtable pointer.
+struct SpanPairA890 {
+    void* m_vptr;        // +0x00
+    u8 m_pad04[0x3c];    // +0x04..+0x3F
+    Span<48> m_lo;       // +0x40
+    u8 m_pad4c[0x04];    // +0x4C..+0x4F
+    Span<16> m_hi;       // +0x50
+    void Release();
+};
+DECOMP_OFFSET_ASSERT(SpanPairA890, m_lo, 0x40);
+DECOMP_STATIC_ASSERT(0x40 + sizeof(Span<48>) + 0x04 == 0x50, "Unexpected offset for SpanPairA890::m_hi");
+
+// ---------------------------------------------------------------------------
+// DestroyItems: walks `n` elements of stride 8 / 0x20 / 0x50, skipping nulls.
+// RefHolder: holds one counted pointer, released/acquired through external
+// thiscall helpers.
+// ---------------------------------------------------------------------------
+void Destroy_2490(Item8* p, int n);
+void Destroy_24c0(Item8* p, int n);
+void Destroy_9ce0(Item8* p, int n);
+
+struct RefHolder {
+    void* m0;   // +0x00
+    RefHolder* Set_2080(void* p);
+    void Clear_20a0();
+    void Set_20c0(void* p);
+    void Clear_2100();
+};
+DECOMP_OFFSET_ASSERT(RefHolder, m0, 0x00);
+
+// TLS-pool 0x20-byte header allocation: the size word at +0x04 is stamped
+// into the returned record.
+void* Alloc_3680(u16 size);
+void* Init_36b0(void** out);
+
+// ---------------------------------------------------------------------------
+// TlsArena: thread-local bump arena. TlsCheck<Stride> reserves or rewinds a
+// 128-byte-rounded block for `n` elements and falls back to the TLS allocator
+// helper when the arena bounds are exceeded.
+// ---------------------------------------------------------------------------
+struct TlsArena {
+    u8 m_pad00[0x08];   // +0x00..+0x07
+    u32 m_limit;        // +0x08
+    u32 m_cur;          // +0x0C
+    u32 m_end;          // +0x10
+    u32 m_guard;        // +0x14
+    u32* Grow(u32 bytes);  // __thiscall slow-path allocator (FUN_005a25a0)
+};
+DECOMP_OFFSET_ASSERT(TlsArena, m_limit, 0x08);
+DECOMP_OFFSET_ASSERT(TlsArena, m_cur, 0x0c);
+DECOMP_OFFSET_ASSERT(TlsArena, m_end, 0x10);
+DECOMP_OFFSET_ASSERT(TlsArena, m_guard, 0x14);
+
+// The arena's slow-path allocator takes (p, aligned) on the stack with `this`
+// in ECX (FUN_005a27d0).
+struct TlsAllocHelper {
+    u8 m_pad;
+    void Alloc(void* p, u32 aligned);
+};
+
+// ---------------------------------------------------------------------------
+// TailForward: forwards a parameterless call by tail-jumping through +0x10.
+// BitWord4: big-endian 4-byte word masked to a byte count stored at +0x00.
+// ---------------------------------------------------------------------------
+struct TailTarget {
+    void Forward();
+};
+struct TailForward {
+    u8 m_pad00[0x10];      // +0x00..+0x0F
+    TailTarget* m10;       // +0x10
+    void Forward_35c0();
+};
+DECOMP_OFFSET_ASSERT(TailForward, m10, 0x10);
+
+struct BitWord4 {
+    u8 m_bits;      // +0x00
+    u8 m_pad01[3];  // +0x01..+0x03
+    u8 m_b4;        // +0x04
+    u8 m_b5;        // +0x05
+    u8 m_b6;        // +0x06
+    u8 m_b7;        // +0x07
+    u32 Get_3640();
+};
+DECOMP_OFFSET_ASSERT(BitWord4, m_b4, 0x04);
+
+struct BitSpan {
+    u8* m0;         // +0x00
+    u8 m_pad04[8];  // +0x04..+0x0B
+    u8 m_bits;      // +0x0C
+    u8 m_stride;    // +0x0D
+    u32 Get_34d0(int n);
+};
+DECOMP_OFFSET_ASSERT(BitSpan, m_bits, 0x0c);
+DECOMP_OFFSET_ASSERT(BitSpan, m_stride, 0x0d);
+
+// Tail-forwarding wrappers: rewrite the second stack argument (element index)
+// by a byte scale and tail-jump through vtable slot 4.
+struct JumpVtbl {
+    void* m0;   // +0x00
+    void* m4;   // +0x04
+    void* m8;   // +0x08
+    void* mc;   // +0x0C
+    void (__stdcall* Call)(u32 a, u32 scaled);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(JumpVtbl, Call, 0x10);
+
+struct JumpObj {
+    JumpVtbl* m_vptr;   // +0x00
+    void Forward_2620(u32 a, u32 n);
+    void Forward_2650(u32 a, u32 n);
+    void Forward_2700(u32 a, u32 n);
+    void Forward_2d20(u32 a, u32 n);
+    void Forward_2d80(u32 a, u32 n);
+};
+DECOMP_OFFSET_ASSERT(JumpObj, m_vptr, 0x00);
+
+// ---------------------------------------------------------------------------
+// Small wrappers around the span release / array clear / helper calls.
+// ---------------------------------------------------------------------------
+struct ObjCtor2 {
+    u32* m0;   // +0x00
+    u16 m4;    // +0x04
+    ObjCtor2* Release_a890(u32 flags);
+};
+DECOMP_OFFSET_ASSERT(ObjCtor2, m4, 0x04);
+
+struct List64Clear2 {
+    u32 m0;    // +0x00
+    u32 m4;    // +0x04
+    u32 m8;    // +0x08
+    List64Clear2* Clear_ca60();
+};
+DECOMP_OFFSET_ASSERT(List64Clear2, m8, 0x08);
+
+struct FwdObj {
+    u8 m_pad00[4];   // +0x00..+0x03
+    FwdObj* Forward_b450(u32 a);
+};
+
+// Append n 8-byte records (two 16-bit fields: 0, 0xffff) and return the
+// pointer where the appended run starts.
+struct Elem8 {
+    u16 m0;        // +0x00
+    u16 m2;        // +0x02
+    u8 m_pad04[4]; // +0x04..+0x07
+};
+DECOMP_SIZE_ASSERT(Elem8, 8);
+
+struct Elem8Init {
+    Elem8* m0;   // +0x00
+    u32 m4;      // +0x04
+    u8* Append_2d640(int n);
+};
+DECOMP_OFFSET_ASSERT(Elem8Init, m4, 0x04);
+
+template<u32 Stride>
+struct TlsCheck {
+    static void __cdecl Reserve(u32 n);
+    static void __cdecl Commit(u32 n, void* p);
+};
+
+// ---------------------------------------------------------------------------
+// ObjCtor: shared prefix of the 0x8212xx..0x821bxx / 0x83a8xx constructors.
+// Installs a float field, a 16-bit type tag, an initial vtable, then calls
+// the subobject initializer at +0x10 before installing the final vtable.
+// ---------------------------------------------------------------------------
+struct Sub10 {
+    u8 m_pad[8];   // +0x00..+0x07
+    void InitSub();
+};
+DECOMP_SIZE_ASSERT(Sub10, 8);
+
+struct ObjCtor {
+    void* m_vptr;      // +0x00
+    u8 m_pad04[2];     // +0x04..+0x05
+    u16 m6;            // +0x06
+    float m8;          // +0x08
+    u16 m_tag;         // +0x0C
+    u8 m_pad0e[2];     // +0x0E..+0x0F
+    Sub10 m10;         // +0x10
+    u32 m18;           // +0x18
+    u32 m1c;           // +0x1C
+    u32 m20;           // +0x20
+    u32 m24;           // +0x24
+    u32 m28;           // +0x28
+    u32 m2c;           // +0x2C
+    u32 m30;           // +0x30
+    u32 m34;           // +0x34
+    u32 m38;           // +0x38
+    u32 m3c;           // +0x3C
+    float m40;         // +0x40
+    u32 m44;           // +0x44
+    u32 m48;           // +0x48
+    u32 m4c;           // +0x4C
+    u32 m50;           // +0x50
+    u32 m54;           // +0x54
+    u32 m58;           // +0x58
+
+    __forceinline void InitCommon(float f, u16 tag, void* vtbl) {
+        m8 = f;
+        m6 = 1;
+        m_tag = tag;
+        m_vptr = vtbl;
+        m10.InitSub();
+    }
+    ObjCtor* Init_1950(float f);
+    ObjCtor* Init_1280(u32 tag, float f);
+    ObjCtor* Init_19c0(const u32* a, float f);
+    ObjCtor* Init_1a50(const u32* a, const u32* b, float f);
+    ObjCtor* Init_1b00(const u32* a, const u32* b, float g, float f);
+    ObjCtor* Init_1550(const u32* a, const u32* b, const u32* c, float f);
+    ObjCtor* Init_a800();
+};
+DECOMP_OFFSET_ASSERT(ObjCtor, m6, 0x06);
+DECOMP_OFFSET_ASSERT(ObjCtor, m8, 0x08);
+DECOMP_OFFSET_ASSERT(ObjCtor, m_tag, 0x0c);
+DECOMP_OFFSET_ASSERT(ObjCtor, m10, 0x10);
+DECOMP_OFFSET_ASSERT(ObjCtor, m18, 0x18);
+DECOMP_STATIC_ASSERT(0x20 + 8 * sizeof(u32) == 0x40, "Unexpected offset for ObjCtor::m40");
+DECOMP_STATIC_ASSERT(0x40 + 6 * sizeof(u32) == 0x58, "Unexpected offset for ObjCtor::m58");
 
 } // namespace exe_ah

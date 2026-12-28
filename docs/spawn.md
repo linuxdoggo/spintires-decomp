@@ -46,8 +46,9 @@ The port uses default wheel types for set zero and applies positive sets in
 `TruckData/WheelsSets` order, falling back to defaults for stale indices.
 For example, Coast slot 1 uses the ZIL-130's chained rear wheels. The initial
 selection and `--spawn` use STG indices even when some records are absent
-from the live fleet. Inactive empty slots and unavailable `kirovets700`
-definitions are skipped.
+from the live fleet. Inactive empty slots are skipped, as are `kirovets700`
+definitions when its separately supplied XML (omitted from this build for
+licensing reasons) is not present.
 
 ## Transform and heading
 

@@ -196,6 +196,9 @@ struct TlsHeap {
     u32 m_bump;         // +0x0C
     u32 m_end;          // +0x10
     u32 m_last;         // +0x14
+
+    void Shrink(void* p, u32 size);
+    void* Allocate(u32 size);
 };
 DECOMP_OFFSET_ASSERT(TlsHeap, m_limit, 0x08);
 DECOMP_OFFSET_ASSERT(TlsHeap, m_bump, 0x0C);

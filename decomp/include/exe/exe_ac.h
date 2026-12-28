@@ -1066,11 +1066,8 @@ DECOMP_OFFSET_ASSERT(CallbackA, m_08, 0x08);
 bool BothNonZero(s32 a, s32 b);
 
 // Node pointer + negated counter compared with the node's first field.
-struct NodeA {
-    s32 m_00;           // +0x00
-};
 struct OwnerNodeA {
-    NodeA* m_node;      // +0x00
+    s32** m_node;       // +0x00
     s32 m_04;           // +0x04
     bool* IsMatch(bool* out) const;
 };
@@ -1363,5 +1360,674 @@ DECOMP_OFFSET_ASSERT(Vec4A, m_x, 0x00);
 DECOMP_OFFSET_ASSERT(Vec4A, m_y, 0x04);
 DECOMP_OFFSET_ASSERT(Vec4A, m_z, 0x08);
 DECOMP_OFFSET_ASSERT(Vec4A, m_w, 0x0C);
+
+// ---------------------------------------------------------------------------
+// Trivial leaf families claimed by VA (identity not recoverable from the exe:
+// no symbols, no RTTI). Method names carry the low 16 bits of the address.
+// Each shape was verified against the retail bytes before claiming:
+//   `ret`                 -> empty body
+//   `mov eax, ecx`        -> return this
+//   `mov eax, [ecx+off]`  -> read the 32-bit field at off
+//   `lea eax, [ecx+off]`  -> address of the byte at off
+//   `xor eax, eax`        -> return 0
+//   `ret N`               -> empty body with N/4 cleaned arguments
+// ---------------------------------------------------------------------------
+
+// Empty bodies (`ret` only), one per address.
+void Empty_5970(); void Empty_5a00(); void Empty_5ab0(); void Empty_5ad0(); void Empty_5ae0(); void Empty_a7c0(); void Empty_a920(); void Empty_aa40(); void Empty_aae0(); void Empty_aaf0(); void Empty_fae0(); void Empty_fb30(); void Empty_1170(); void Empty_11c0(); void Empty_8d70(); void Empty_8dc0(); void Empty_cc10(); void Empty_cc70(); void Empty_cca0(); void Empty_cd10(); void Empty_cd20(); void Empty_d810(); void Empty_d850(); void Empty_d880(); void Empty_dfa0(); void Empty_dfb0();
+
+// `return this;` accessors (`mov eax, ecx; ret`).
+struct SelfA {
+    SelfA* Self_00a0();
+    SelfA* Self_0c50();
+    SelfA* Self_3020();
+    SelfA* Self_a9f0();
+    SelfA* Self_aa00();
+    SelfA* Self_aa10();
+    SelfA* Self_ef30();
+    SelfA* Self_ef80();
+    SelfA* Self_ef90();
+    SelfA* Self_7a60();
+    SelfA* Self_7a70();
+    SelfA* Self_7ac0();
+    SelfA* Self_7ad0();
+    SelfA* Self_c5e0();
+    SelfA* Self_fda0();
+};
+
+// `return this;` accessors with one cleaned argument (`ret 4`).
+struct SelfArgA {
+    SelfArgA* Self_cbe0(int arg);
+    SelfArgA* Self_cd90(int arg);
+    SelfArgA* Self_d7e0(int arg);
+    SelfArgA* Self_d8b0(int arg);
+    SelfArgA* Self_daa0(int arg);
+    SelfArgA* Self_dab0(int arg);
+    SelfArgA* Self_dac0(int arg);
+    SelfArgA* Self_dad0(int arg);
+    SelfArgA* Self_dfc0(int arg);
+    SelfArgA* Self_e3f0(int arg);
+};
+
+// Read the 32-bit field at +0x00.
+struct Word0A {
+    s32 m_00;  // +0x00
+    s32 Get_2f60() const;
+    s32 Get_2f70() const;
+    s32 Get_2f80() const;
+    s32 Get_2f90() const;
+    s32 Get_2fa0() const;
+    s32 Get_59a0() const;
+    s32 Get_5a30() const;
+    s32 Get_9530() const;
+    s32 Get_a8b0() const;
+    s32 Get_a910() const;
+    s32 Get_a970() const;
+    s32 Get_a980() const;
+    s32 Get_a9a0() const;
+    s32 Get_a9b0() const;
+    s32 Get_a9d0() const;
+    s32 Get_a9e0() const;
+    s32 Get_edb0() const;
+    s32 Get_ef10() const;
+    s32 Get_7a10() const;
+    s32 Get_7a20() const;
+    s32 Get_7a40() const;
+    s32 Get_7a50() const;
+    s32 Get_7aa0() const;
+    s32 Get_7ab0() const;
+    s32 Get_8c10() const;
+    s32 Get_8ca0() const;
+    s32 Get_cc50() const;
+};
+DECOMP_OFFSET_ASSERT(Word0A, m_00, 0x00);
+
+// Read the unsigned byte at +0x00, widened to a 32-bit result.
+struct Byte0A {
+    u8 m_00;  // +0x00
+    s32 Get_5900() const;
+    s32 Get_5910() const;
+    s32 Get_5920() const;
+    s32 Get_5930() const;
+    s32 Get_5940() const;
+};
+DECOMP_OFFSET_ASSERT(Byte0A, m_00, 0x00);
+
+// Read the signed byte at +0x00.
+struct SByte0A {
+    s8 m_00;  // +0x00
+    s8 Get_9550() const;
+};
+DECOMP_OFFSET_ASSERT(SByte0A, m_00, 0x00);
+
+// Read the 16-bit field at +0x04, widened to a 32-bit result.
+struct WordAt4B {
+    u8 m_pad00[0x04];  // +0x00..+0x03
+    u16 m_04;          // +0x04
+    s32 Get_2fb0() const;
+    s32 Get_6450() const;
+    s32 Get_9e30() const;
+};
+DECOMP_OFFSET_ASSERT(WordAt4B, m_04, 0x04);
+
+// Constant zero results.
+int Zero_8390(); int Zero_9d60(); int Zero_a830();
+
+// Constant zero results with one cleaned argument.
+extern "C" int __stdcall ZeroA_4620(int); extern "C" int __stdcall ZeroA_4650(int); extern "C" int __stdcall ZeroA_8340(int); extern "C" int __stdcall ZeroA_8350(int); extern "C" int __stdcall ZeroA_86e0(int);
+
+// Constant one results.
+int One_30e0(); int One_8700();
+
+// Return the first argument.
+int Pass0_0090(int a); int Pass0_0c40(int a); int Pass0_fdf0(int a);
+
+// Return the second argument.
+int Pass1_df80(int a, int b); int Pass1_df90(int a, int b);
+
+// Return the first argument (callee-cleaned).
+extern "C" int __stdcall PassA_1e30(int a); extern "C" int __stdcall PassA_fd90(int a);
+
+extern "C" void __stdcall Std_3af0(int, int, int, int, int, int);
+extern "C" void __stdcall Std_8360(int);
+extern "C" void __stdcall Std_8370(int, int, int, int, int);
+extern "C" void __stdcall Std_8380(int, int, int, int, int, int);
+extern "C" void __stdcall Std_83b0(int, int, int);
+extern "C" void __stdcall Std_1140(int);
+extern "C" void __stdcall Std_1150(int);
+extern "C" void __stdcall Std_1160(int, int);
+extern "C" void __stdcall Std_9e10(int);
+extern "C" void __stdcall Std_9e60(int);
+extern "C" void __stdcall Std_a850(int);
+extern "C" void __stdcall Std_a860(int);
+extern "C" void __stdcall Std_a870(int);
+extern "C" void __stdcall Std_a880(int);
+extern "C" void __stdcall Std_a890(int);
+extern "C" void __stdcall Std_a8a0(int, int);
+extern "C" void __stdcall Std_a8b0(int);
+extern "C" void __stdcall Std_a8c0(int, int);
+extern "C" void __stdcall Std_a8d0(int, int, int);
+extern "C" void __stdcall Std_a8e0(int, int);
+extern "C" void __stdcall Std_a8f0(int, int);
+extern "C" void __stdcall Std_ab70(int, int);
+extern "C" void __stdcall Std_ab80(int);
+extern "C" void __stdcall Std_ab90(int);
+extern "C" void __stdcall Std_e770(int);
+// Read the 32-bit field at +0x04.
+struct Read4 {
+    u8 m_pad00[0x04];  // +0x00..+0x03
+    s32 m_value;       // +0x04
+    s32 Get_5a20() const;
+    s32 Get_63e0() const;
+    s32 Get_63f0() const;
+    s32 Get_6400() const;
+    s32 Get_6410() const;
+    s32 Get_6420() const;
+    s32 Get_6430() const;
+    s32 Get_6440() const;
+    s32 Get_8c00() const;
+    s32 Get_8c90() const;
+    s32 Get_cc30() const;
+    s32 Get_d830() const;
+};
+DECOMP_OFFSET_ASSERT(Read4, m_value, 0x04);
+
+// Read the 32-bit field at +0x08.
+struct Read8 {
+    u8 m_pad00[0x08];  // +0x00..+0x07
+    s32 m_value;       // +0x08
+    s32 Get_c4a0() const;
+};
+DECOMP_OFFSET_ASSERT(Read8, m_value, 0x08);
+
+// Read the 32-bit field at +0x10.
+struct Read10 {
+    u8 m_pad00[0x10];  // +0x00..+0x0F
+    s32 m_value;       // +0x10
+    s32 Get_96d0() const;
+};
+DECOMP_OFFSET_ASSERT(Read10, m_value, 0x10);
+
+// Read the 32-bit field at +0x18.
+struct Read18 {
+    u8 m_pad00[0x18];  // +0x00..+0x17
+    s32 m_value;       // +0x18
+    s32 Get_e760() const;
+};
+DECOMP_OFFSET_ASSERT(Read18, m_value, 0x18);
+
+// Read the 32-bit field at +0x1C.
+struct Read1C {
+    u8 m_pad00[0x1C];  // +0x00..+0x1B
+    s32 m_value;       // +0x1C
+    s32 Get_d140() const;
+    s32 Get_da20() const;
+};
+DECOMP_OFFSET_ASSERT(Read1C, m_value, 0x1C);
+
+// Read the 32-bit field at +0x3C.
+struct Read3C {
+    u8 m_pad00[0x3C];  // +0x00..+0x3B
+    s32 m_value;       // +0x3C
+    s32 Get_8270() const;
+};
+DECOMP_OFFSET_ASSERT(Read3C, m_value, 0x3C);
+
+// Address of the byte at +0x04.
+struct Addr4 {
+    u8 m_pad00[0x04];  // +0x00..+0x03
+    u8 m_value;        // +0x04
+    u8* Get_2270();
+    u8* Get_22a0();
+};
+DECOMP_OFFSET_ASSERT(Addr4, m_value, 0x04);
+
+// Address of the byte at +0x08.
+struct Addr8 {
+    u8 m_pad00[0x08];  // +0x00..+0x07
+    u8 m_value;        // +0x08
+    u8* Get_2190();
+    u8* Get_23f0();
+};
+DECOMP_OFFSET_ASSERT(Addr8, m_value, 0x08);
+
+// Address of the byte at +0x0C.
+struct AddrC {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    u8 m_value;        // +0x0C
+    u8* Get_2210();
+    u8* Get_2240();
+    u8* Get_2360();
+    u8* Get_2480();
+};
+DECOMP_OFFSET_ASSERT(AddrC, m_value, 0x0C);
+
+// Address of the byte at +0x10.
+struct Addr10 {
+    u8 m_pad00[0x10];  // +0x00..+0x0F
+    u8 m_value;        // +0x10
+    u8* Get_20f0();
+    u8* Get_2180();
+    u8* Get_22d0();
+    u8* Get_2420();
+    u8* Get_24b0();
+    u8* Get_8840();
+    u8* Get_eff0();
+};
+DECOMP_OFFSET_ASSERT(Addr10, m_value, 0x10);
+
+// Address of the byte at +0x14.
+struct Addr14 {
+    u8 m_pad00[0x14];  // +0x00..+0x13
+    u8 m_value;        // +0x14
+    u8* Get_2300();
+    u8* Get_2330();
+    u8* Get_2390();
+};
+DECOMP_OFFSET_ASSERT(Addr14, m_value, 0x14);
+
+// Address of the byte at +0x20.
+struct Addr20 {
+    u8 m_pad00[0x20];  // +0x00..+0x1F
+    u8 m_value;        // +0x20
+    u8* Get_4670();
+};
+DECOMP_OFFSET_ASSERT(Addr20, m_value, 0x20);
+
+// Address of the byte at +0x30.
+struct Addr30 {
+    u8 m_pad00[0x30];  // +0x00..+0x2F
+    u8 m_value;        // +0x30
+    u8* Get_21d0();
+};
+DECOMP_OFFSET_ASSERT(Addr30, m_value, 0x30);
+
+// Address of the byte at +0x40.
+struct Addr40 {
+    u8 m_pad00[0x40];  // +0x00..+0x3F
+    u8 m_value;        // +0x40
+    u8* Get_2450();
+};
+DECOMP_OFFSET_ASSERT(Addr40, m_value, 0x40);
+
+// Address of the byte at +0x44.
+struct Addr44 {
+    u8 m_pad00[0x44];  // +0x00..+0x43
+    u8 m_value;        // +0x44
+    u8* Get_8910();
+    u8* Get_8920();
+};
+DECOMP_OFFSET_ASSERT(Addr44, m_value, 0x44);
+
+// Address of the byte at +0x50.
+struct Addr50 {
+    u8 m_pad00[0x50];  // +0x00..+0x4F
+    u8 m_value;        // +0x50
+    u8* Get_23c0();
+};
+DECOMP_OFFSET_ASSERT(Addr50, m_value, 0x50);
+
+// Address of the byte at +0x70.
+struct Addr70 {
+    u8 m_pad00[0x70];  // +0x00..+0x6F
+    u8 m_value;        // +0x70
+    u8* Get_21e0();
+};
+DECOMP_OFFSET_ASSERT(Addr70, m_value, 0x70);
+
+
+// ---------------------------------------------------------------------------
+// Field views and constant results, second stratum (same rules as above).
+// ---------------------------------------------------------------------------
+
+// Constant results (`mov eax, N; ret`).
+int Const_00b0(); int Const_0130(); int Const_0c60(); int Const_0de0(); int Const_2910(); int Const_3030(); int Const_c600(); int Const_d240(); int Const_f090(); int Const_fdb0(); int Const_fe50();
+
+// Vtable installers: store the address of a vtable global at +0x00.
+struct VtSetA {
+    u32* m_vtbl;  // +0x00
+    void Init_7d90();
+    void Init_83f0();
+    void Init_8740();
+    void Init_9920();
+    void Init_1180();
+    void Init_9a00();
+    void Init_9bf0();
+    void Init_9df0();
+    void Init_9e00();
+    void Init_cd60();
+};
+DECOMP_OFFSET_ASSERT(VtSetA, m_vtbl, 0x00);
+
+// Float field at +0x0C.
+struct FloatRead12 {
+    u8 m_pad00[0xC];  // +0x00..+0x0B
+    float m_value;    // +0x0C
+    float Get_a810() const;
+};
+DECOMP_OFFSET_ASSERT(FloatRead12, m_value, 0x0C);
+
+// Float field at +0x20.
+struct FloatRead20 {
+    u8 m_pad00[0x20];  // +0x00..+0x1F
+    float m_value;    // +0x20
+    float Get_99a0() const;
+};
+DECOMP_OFFSET_ASSERT(FloatRead20, m_value, 0x20);
+
+// Float field at +0xBC.
+struct FloatReadBC {
+    u8 m_pad00[0xBC];  // +0x00..+0xBB
+    float m_value;    // +0xBC
+    float Get_3050() const;
+};
+DECOMP_OFFSET_ASSERT(FloatReadBC, m_value, 0xBC);
+
+// Float field at +0x150.
+struct FloatRead150 {
+    u8 m_pad00[0x150];  // +0x00..+0x14F
+    float m_value;    // +0x150
+    float Get_0c80() const;
+};
+DECOMP_OFFSET_ASSERT(FloatRead150, m_value, 0x150);
+
+// Float field at +0x1AC.
+struct FloatRead1AC {
+    u8 m_pad00[0x1AC];  // +0x00..+0x1AB
+    float m_value;    // +0x1AC
+    float Get_9a20() const;
+};
+DECOMP_OFFSET_ASSERT(FloatRead1AC, m_value, 0x1AC);
+
+// 32-bit field at +0x94.
+struct WordAt94 {
+    u8 m_pad00[0x94];  // +0x00..+0x93
+    s32 m_value;      // +0x94
+    s32 Get_a7d0() const;
+};
+DECOMP_OFFSET_ASSERT(WordAt94, m_value, 0x94);
+
+// 32-bit field at +0xF0.
+struct WordAtF0 {
+    u8 m_pad00[0xF0];  // +0x00..+0xEF
+    s32 m_value;      // +0xF0
+    s32 Get_0d30() const;
+};
+DECOMP_OFFSET_ASSERT(WordAtF0, m_value, 0xF0);
+
+// 32-bit field at +0xF4.
+struct WordAtF4 {
+    u8 m_pad00[0xF4];  // +0x00..+0xF3
+    s32 m_value;      // +0xF4
+    s32 Get_0db0() const;
+};
+DECOMP_OFFSET_ASSERT(WordAtF4, m_value, 0xF4);
+
+// 32-bit field at +0xF8.
+struct WordAtF8 {
+    u8 m_pad00[0xF8];  // +0x00..+0xF7
+    s32 m_value;      // +0xF8
+    s32 Get_0d90() const;
+};
+DECOMP_OFFSET_ASSERT(WordAtF8, m_value, 0xF8);
+
+// Store 1 into the byte pointed to by the argument (callee-cleaned).
+extern "C" void __stdcall StoreOne_2fd0(u8* p); extern "C" void __stdcall StoreOne_d130(u8* p); extern "C" void __stdcall StoreOne_da10(u8* p);
+
+
+// ---------------------------------------------------------------------------
+// Tail-dispatch forwarders: scale the stack argument, then jump through the
+// function pointer at +0x10 of the object held at +0x00.
+// ---------------------------------------------------------------------------
+struct DispatchTarget {
+    u8 m_pad00[0x10];   // +0x00..+0x0F
+    void (__stdcall* m_fn)(s32, s32);  // +0x10
+};
+DECOMP_OFFSET_ASSERT(DispatchTarget, m_fn, 0x10);
+
+#define EXE_AC_DISPATCH(NAME)                             \
+    struct NAME {                                        \
+        DispatchTarget* m_target;  /* +0x00 */            \
+        void Dispatch(s32 a, s32 b);                      \
+    };                                                   \
+    DECOMP_OFFSET_ASSERT(NAME, m_target, 0x00)
+
+EXE_AC_DISPATCH(DispatchA);
+EXE_AC_DISPATCH(DispatchB);
+EXE_AC_DISPATCH(DispatchC);
+
+#undef EXE_AC_DISPATCH
+
+// ---------------------------------------------------------------------------
+// Null-checked virtual dispatch: if the object pointer is non-null, call the
+// first virtual slot with the constant argument 1.
+// ---------------------------------------------------------------------------
+struct CallObj {
+    void (__stdcall* m_fn)(s32);  // +0x00
+};
+DECOMP_OFFSET_ASSERT(CallObj, m_fn, 0x00);
+
+struct CallHolder {
+    CallObj* m_obj;     // +0x00
+};
+DECOMP_OFFSET_ASSERT(CallHolder, m_obj, 0x00);
+
+void __fastcall NotifyA(CallHolder* holder);
+void __fastcall NotifyB(CallHolder* holder);
+
+// ---------------------------------------------------------------------------
+// Tail-jump forwarders to functions owned by other units.
+// ---------------------------------------------------------------------------
+extern "C" void Fn595340();  // SpinTires.exe 0x00595340
+extern "C" void Fn5953e0();  // SpinTires.exe 0x005953E0
+extern "C" void Fn595590();  // SpinTires.exe 0x00595590
+
+void Thunk_4870();
+void Thunk_4880();
+void Thunk_5a70();
+
+// ---------------------------------------------------------------------------
+// Fluent byte stores: write the byte at +0x00 and return the object.
+// ---------------------------------------------------------------------------
+struct FluentByteC {
+    s8 m_00;  // +0x00
+    FluentByteC* Set_5c90();
+    FluentByteC* Set_ed00();
+    FluentByteC* Set_ed10();
+    FluentByteC* Set_2960();
+    FluentByteC* Set_f000();
+};
+DECOMP_OFFSET_ASSERT(FluentByteC, m_00, 0x00);
+
+// Address of the byte at +0x90.
+struct Addr90 {
+    u8 m_pad00[0x90];  // +0x00..+0x8F
+    u8 m_value;        // +0x90
+    u8* Get_21c0();
+};
+DECOMP_OFFSET_ASSERT(Addr90, m_value, 0x90);
+
+// Byte field at +0x14B: the getter halves it, the setter stores 1 << bit.
+struct ByteField14B {
+    u8 m_pad00[0x14B];  // +0x00..+0x14A
+    u8 m_value;         // +0x14B
+    s32 Get_0cb0() const;
+    ByteField14B* Set_0c90(s32 bit);
+};
+DECOMP_OFFSET_ASSERT(ByteField14B, m_value, 0x14B);
+
+// Byte field at +0xB7: same getter/setter pair.
+struct ByteFieldB7 {
+    u8 m_pad00[0xB7];  // +0x00..+0xB6
+    u8 m_value;        // +0xB7
+    s32 Get_3080() const;
+    ByteFieldB7* Set_3060(s32 bit);
+};
+DECOMP_OFFSET_ASSERT(ByteFieldB7, m_value, 0xB7);
+
+// Store zero through the first argument (callee-cleaned, three arguments).
+extern "C" void __stdcall StoreZero_883a0(u8* p, int, int);
+
+// Constant zero with two cleaned arguments.
+extern "C" int __stdcall ZeroB_9e780(int, int);
+
+// Float setters at fixed offsets.
+struct FloatSet150 {
+    u8 m_pad00[0x150];  // +0x00..+0x14F
+    float m_150;        // +0x150
+    void Set(float value);
+};
+DECOMP_OFFSET_ASSERT(FloatSet150, m_150, 0x150);
+
+struct FloatSetBC {
+    u8 m_pad00[0xBC];  // +0x00..+0xBB
+    float m_bc;        // +0xBC
+    void Set(float value);
+};
+DECOMP_OFFSET_ASSERT(FloatSetBC, m_bc, 0xBC);
+
+// Float out-parameter getters at fixed offsets (return 0).
+struct FloatOut154 {
+    u8 m_pad00[0x154];  // +0x00..+0x153
+    float m_154;        // +0x154
+    s32 Get(float* out) const;
+};
+DECOMP_OFFSET_ASSERT(FloatOut154, m_154, 0x154);
+
+struct FloatOutC0 {
+    u8 m_pad00[0xC0];  // +0x00..+0xBF
+    float m_c0;        // +0xC0
+    s32 Get(float* out) const;
+};
+DECOMP_OFFSET_ASSERT(FloatOutC0, m_c0, 0xC0);
+
+// Two-word initializers: write a tag at +0x04 then a value at +0x00.
+struct InitPairA {
+    s32 m_00;  // +0x00
+    s32 m_04;  // +0x04
+};
+DECOMP_OFFSET_ASSERT(InitPairA, m_00, 0x00);
+DECOMP_OFFSET_ASSERT(InitPairA, m_04, 0x04);
+
+extern "C" void __stdcall InitPair_0110(int, InitPairA* p);
+extern "C" void __stdcall InitPair_0ce0(int, InitPairA* p);
+extern "C" void __stdcall InitPair_f0c0(int, InitPairA* p);
+extern "C" void __stdcall InitPair_fe30(int, InitPairA* p);
+
+// 16-bit field at +0x20.
+struct WordAt20A {
+    u8 m_pad00[0x20];  // +0x00..+0x1F
+    u16 m_20;          // +0x20
+    s32 Get_8a7e0() const;
+};
+DECOMP_OFFSET_ASSERT(WordAt20A, m_20, 0x20);
+
+
+// Swap through two pointers.
+void Swap_5a80(s32* a, s32* b);
+void Swap_a930(s32* a, s32* b);
+void Swap_2fd0(s32* a, s32* b);
+void Swap_2ff0(s32* a, s32* b);
+
+// Square root wrappers (x87, via the CRT helper).
+float Sqrt_0140(float x);
+float Sqrt_0e20(float x);
+float Sqrt_2870(float x);
+float Sqrt_3120(float x);
+float Sqrt_88f0(float x);
+float Sqrt_3050(float x);
+float Sqrt_d200(float x);
+float Sqrt_f010(float x);
+float Sqrt_fe60(float x);
+
+// Reciprocal square root wrappers.
+float InvSqrt_0160(float x);
+float InvSqrt_0e40(float x);
+float InvSqrt_2890(float x);
+float InvSqrt_3140(float x);
+float InvSqrt_d220(float x);
+float InvSqrt_f030(float x);
+float InvSqrt_fe80(float x);
+
+
+// Multiply, then take the square root.
+float MulSqrt_9580(float a, float b);
+float MulSqrt_95a0(float a, float b);
+
+// ---------------------------------------------------------------------------
+// Second-pass families: TLS dispatch, 12-float zeroing, 3-word swap.
+// ---------------------------------------------------------------------------
+
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+extern "C" unsigned long g_AcTlsIndex;   // SpinTires.exe 0x00cba834
+
+struct AcTlsArg {
+    u8 m_pad00[0x04];  // +0x00..+0x03
+    u16 m_04;          // +0x04
+    u8 m_pad06[0x02];  // +0x06..+0x07
+};
+DECOMP_OFFSET_ASSERT(AcTlsArg, m_04, 0x04);
+
+struct AcTlsVfn {
+    virtual void S0();
+    virtual void S1();
+    virtual void Release(AcTlsArg* arg, u16 tag);  // vtable slot +0x08
+};
+
+struct AcTlsThread {
+    u8 m_pad00[0x2c];  // +0x00..+0x2B
+    AcTlsVfn* m_2c;  // +0x2C
+};
+DECOMP_OFFSET_ASSERT(AcTlsThread, m_2c, 0x2c);
+
+// Touch / TLS-release family shares the AcTlsThread TLS view.
+
+struct AcVec12 {
+    float m_00, m_04, m_08, m_0c;
+    float m_10, m_14, m_18, m_1c;
+    float m_20, m_24, m_28, m_2c;
+};
+DECOMP_SIZE_ASSERT(AcVec12, 0x30);
+
+extern "C" int __cdecl FUN_005973d0(void* alloc, void* vec, int cap, int elemSize);
+
+// ---------------------------------------------------------------------------
+// 0x00b0-record initializer: copies the 12-word default table twice into the
+// object, zeroes two 4-float runs and sets two floats to 1.0.
+// ---------------------------------------------------------------------------
+
+extern "C" u32 g_AcInit351Values[12];  // SpinTires.exe 0x00bed100
+
+struct AcInit351 {
+    u32 m_00;            // +0x00 = 0x00c02e64
+    u8 m_pad04[2];       // +0x04..+0x05
+    u16 m_06;            // +0x06 = 1
+    u32 m_08;            // +0x08 = 0
+    u8 m_pad0c[4];       // +0x0c..+0x0f
+    u16 m_10;            // +0x10 = 2
+    u8 m_pad12[0x0e];    // +0x12..+0x1f
+    u32 m_20[12];        // +0x20..+0x4c
+    float m_50[4];       // +0x50..+0x5c
+    u32 m_60[12];        // +0x60..+0x8c
+    float m_90[4];       // +0x90..+0x9c
+    u16 m_a0;            // +0xa0 = 0x16
+    float m_a4;          // +0xa4 = 1.0
+    float m_a8;          // +0xa8 = 1.0
+    u8 m_ac;             // +0xac = 0
+    u8 m_ad;             // +0xad = 8
+    u8 m_ae;             // +0xae = 0x10
+    u8 m_af;             // +0xaf = 0x18
+    AcInit351* Init();
+};
+DECOMP_OFFSET_ASSERT(AcInit351, m_06, 0x06);
+DECOMP_OFFSET_ASSERT(AcInit351, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(AcInit351, m_20, 0x20);
+DECOMP_OFFSET_ASSERT(AcInit351, m_50, 0x50);
+DECOMP_OFFSET_ASSERT(AcInit351, m_60, 0x60);
+DECOMP_OFFSET_ASSERT(AcInit351, m_90, 0x90);
+DECOMP_OFFSET_ASSERT(AcInit351, m_a0, 0xa0);
+DECOMP_OFFSET_ASSERT(AcInit351, m_a4, 0xa4);
+DECOMP_OFFSET_ASSERT(AcInit351, m_ac, 0xac);
+DECOMP_SIZE_ASSERT(AcInit351, 0xb0);
 
 }  // namespace exe_ac

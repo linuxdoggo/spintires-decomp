@@ -1,5 +1,7 @@
 # Fuel, refuelling and spawn damage
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 Recovered from the supplied `Spintires/SpinTires.exe` (image base `0x400000`)
 and `Spintires/Game.dll` (image base `0x10000000`) plus the installed truck and
 addon XML. Addresses below are module-relative RVAs, matching the

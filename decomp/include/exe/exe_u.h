@@ -666,6 +666,7 @@ struct Vec64A {
     u32 m_count;        // +0x04
     u32 m_cap;          // +0x08
     void Destroy(Alloc2* a);
+    void Destroy();
 };
 DECOMP_OFFSET_ASSERT(Vec64A, m_first, 0x00);
 DECOMP_OFFSET_ASSERT(Vec64A, m_count, 0x04);

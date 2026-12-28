@@ -1,5 +1,7 @@
 # Automatic and manual gear-selector logic
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 Recovered from `Spintires/Game.dll` (image base `0x10000000`) and
 `Spintires/SpinTires.exe` (image base `0x400000`), verified against
 `analysis/Game.dll/pseudocode/000ac430.c`, `000aa520.c`, `000aa840.c`,

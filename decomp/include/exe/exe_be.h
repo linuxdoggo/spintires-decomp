@@ -175,7 +175,7 @@ struct DtorObj {
 DECOMP_OFFSET_ASSERT(DtorObj, m_vtbl, 0x00);
 
 extern "C" void* g_BE_Vtbl_0bb0;    // 0x00c50bb0
-extern "C" void __fastcall FUN_00a84440(void* self);
+extern "C" void __cdecl FUN_00a84440();
 
 // ---------------------------------------------------------------------------
 // Record used by the field-by-field inequality helper (0x00b1ac70).
@@ -252,5 +252,116 @@ template <int Tag>
 struct WideCopier {
     static s32 __fastcall Copy(u32 count, wchar_t* dst, u32* out, const wchar_t* src, u32 max);
 };
+
+// ---------------------------------------------------------------------------
+// Transform updater (0x00b170c0): refreshes the matrix block at +0xC0 of the
+// manager sub-object from the position vector at +0x48 of the argument, then
+// feeds the delta to the renderer.
+// ---------------------------------------------------------------------------
+struct Vec3BE {
+    float x;    // +0x00
+    float y;    // +0x04
+    float z;    // +0x08
+};
+DECOMP_OFFSET_ASSERT(Vec3BE, y, 0x04);
+DECOMP_OFFSET_ASSERT(Vec3BE, z, 0x08);
+DECOMP_SIZE_ASSERT(Vec3BE, 0x0C);
+
+struct Mat44BE {
+    float m[16];
+};
+
+// The first word of the matrix block doubles as a state tag (-1 = dirty).
+union MatStateBE {
+    s32 m_state;
+    Mat44BE m_mat;
+};
+
+struct SubBE {
+    Mat44BE m_00;        // +0x00
+    Mat44BE m_40;        // +0x40
+    u8 m_pad80[0x40];     // +0x80..+0xBF (not touched here)
+    MatStateBE m_c0;     // +0xC0
+};
+DECOMP_OFFSET_ASSERT(SubBE, m_40, 0x40);
+DECOMP_OFFSET_ASSERT(SubBE, m_c0, 0xC0);
+DECOMP_SIZE_ASSERT(SubBE, 0x100);
+
+struct MgrBE {
+    u8 m_pad00[0x28];     // +0x00..+0x27
+    SubBE* m_28;         // +0x28
+};
+DECOMP_OFFSET_ASSERT(MgrBE, m_28, 0x28);
+
+struct PosBE {
+    u8 m_pad00[0x48];     // +0x00..+0x47
+    Vec3BE m_48;         // +0x48
+};
+DECOMP_OFFSET_ASSERT(PosBE, m_48, 0x48);
+
+struct UpdBE {
+    void Apply(Mat44BE* matrix, Vec3BE* delta, int mask, float value);
+};
+
+extern "C" float g_BE_CmpX;         // 0x00cb427c
+extern "C" float g_BE_CmpY;         // 0x00cb4280
+extern "C" float g_BE_CmpZ;         // 0x00cb4284
+extern "C" Vec3BE g_BE_DefPos;      // 0x00cb4288
+extern "C" double g_BE_Scale;       // 0x00c56de8
+extern "C" float g_BE_Cmd;          // 0x00c3e3ac
+extern "C" MgrBE** FUN_0043e730();
+extern "C" void __stdcall D3DXMatrixMultiply(Mat44BE* out, const Mat44BE* a,
+                                             const Mat44BE* b);
+
+void __stdcall UpdateBE(PosBE* p);
+
+// ---------------------------------------------------------------------------
+// Control-model lookup (0x00b0b070). The record stride is 0x5C: two
+// basic_string members (+0x00, +0x1C), a float triple (+0x38..+0x40) and a
+// nested std::vector<std::string> (+0x44). MSVC 9.0's std::vector keeps its
+// _Myfirst/_Mylast/_Myend pointers at +0x0C/+0x10/+0x14 and its secure
+// iterator proxy at +0x00 (sizeof 0x18); basic_string is 0x1C bytes with _Bx
+// at +0x04 and _Myres at +0x18.
+// ---------------------------------------------------------------------------
+struct Rec5C {
+    std::string m_name;                 // +0x00
+    std::string m_extra;                // +0x1C
+    float m_x;                          // +0x38
+    float m_y;                          // +0x3C
+    float m_z;                          // +0x40
+    std::vector<std::string> m_tags;    // +0x44
+};
+DECOMP_OFFSET_ASSERT(Rec5C, m_name, 0x00);
+DECOMP_OFFSET_ASSERT(Rec5C, m_extra, 0x1C);
+DECOMP_OFFSET_ASSERT(Rec5C, m_x, 0x38);
+DECOMP_OFFSET_ASSERT(Rec5C, m_y, 0x3C);
+DECOMP_OFFSET_ASSERT(Rec5C, m_z, 0x40);
+DECOMP_OFFSET_ASSERT(Rec5C, m_tags, 0x44);
+DECOMP_SIZE_ASSERT(Rec5C, 0x5C);
+
+struct SrcBE {
+    u8 m_pad00[0x2E0];      // +0x00..+0x2DF
+    std::string m_2e0;      // +0x2E0
+};
+DECOMP_OFFSET_ASSERT(SrcBE, m_2e0, 0x2E0);
+
+struct CtxBE {
+    u8 m_pad00[0x08];       // +0x00..+0x07
+    SrcBE* m_08;            // +0x08
+    u8 m_pad0C[0xD8];       // +0x0C..+0xE3
+    float m_e4;             // +0xE4
+};
+DECOMP_OFFSET_ASSERT(CtxBE, m_08, 0x08);
+DECOMP_OFFSET_ASSERT(CtxBE, m_e4, 0xE4);
+
+extern "C" float g_BE_DeltaInit[16];     // 0x00cb4360
+extern "C" void __stdcall FUN_0043dee0(void* vec);
+extern "C" void __cdecl FUN_00b082d0(void* vec, const char* name);
+extern "C" int __stdcall FUN_00aeb7c0(CtxBE* ctx, int arg4,
+                                      const float* delta, const char* extra,
+                                      std::vector<std::string>* tags);
+
+int __cdecl LookupBE(CtxBE* ctx, std::vector<Rec5C>* candidates,
+                     int arg3, int arg4);
 
 } // namespace exe_be

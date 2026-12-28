@@ -1028,11 +1028,11 @@ template <int Tag> struct PairTagOut {
     s32 m_tag;  // +0x04
     void Get12(PairTagOut* out) const {
         out->m_a = m_a;
-        out->m_tag = (0x12 >> (m_tag * 2)) & 3;
+        out->m_tag = (9 >> (m_tag * 2)) & 3;
     }
     void Get9(PairTagOut* out) const {
         out->m_a = m_a;
-        out->m_tag = (9 >> (m_tag * 2)) & 3;
+        out->m_tag = (0x12 >> (m_tag * 2)) & 3;
     }
 };
 
@@ -1084,5 +1084,485 @@ template <int Tag> struct Vec4DivInto {
         m_v[3] = a[3] / b[3];
     }
 };
+
+// ---------------------------------------------------------------------------
+// Small leaf shapes.
+// ---------------------------------------------------------------------------
+
+// Empty function body (compiler-generated no-op slot).
+template <int Tag> void Empty() {}
+
+// Return this from a member function (no arguments).
+template <int Tag> struct RetThis0 {
+    RetThis0* Get() { return this; }
+};
+
+// Return this from a one-argument member function.
+template <int Tag> struct RetThis4 {
+    RetThis4* Get(int) { return this; }
+};
+
+// Return the second argument (__cdecl identity).
+template <int Tag> int FirstArg(int, int v) { return v; }
+
+// Accessor for the first word.
+template <int Tag> struct Word0 {
+    u32 m_value;   // +0x00
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(Word0<0>, m_value, 0x00);
+
+// Word accessors at fixed offsets.
+template <int Tag> struct WordAt4 {
+    u32 m_pad0;    // +0x00
+    u32 m_value;   // +0x04
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAt4<0>, m_value, 0x04);
+
+template <int Tag> struct WordAt8 {
+    u32 m_pad[2];  // +0x00..+0x07
+    u32 m_value;   // +0x08
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAt8<0>, m_value, 0x08);
+
+template <int Tag> struct WordAtC {
+    u32 m_pad[3];  // +0x00..+0x0B
+    u32 m_value;   // +0x0C
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAtC<0>, m_value, 0x0C);
+
+template <int Tag> struct WordAt14 {
+    u32 m_pad[5];  // +0x00..+0x13
+    u32 m_value;   // +0x14
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAt14<0>, m_value, 0x14);
+
+template <int Tag> struct WordAt20 {
+    u32 m_pad[8];  // +0x00..+0x1F
+    u32 m_value;   // +0x20
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAt20<0>, m_value, 0x20);
+
+template <int Tag> struct WordAt44 {
+    u32 m_pad[0x11];  // +0x00..+0x43
+    u32 m_value;      // +0x44
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(WordAt44<0>, m_value, 0x44);
+
+// Address of a byte at a fixed offset from this.
+template <int Tag, int Offset> struct AddrAt {
+    u8* Get() { return (u8*)this + Offset; }
+};
+
+// Word at a fixed offset behind the pointer at +0x08.
+template <int Tag, int Offset> struct PtrAt8 {
+    u32 m_pad0;   // +0x00
+    u32 m_pad4;   // +0x04
+    u8* m_ptr;    // +0x08
+    u32 Get() const { return *(u32*)(m_ptr + Offset); }
+};
+typedef PtrAt8<0, 0> PtrAt8Probe;
+DECOMP_OFFSET_ASSERT(PtrAt8Probe, m_ptr, 0x08);
+
+// Constant 1 with one / two stack arguments.
+template <int Tag> struct One0 {
+    int Get() { return 1; }
+};
+template <int Tag> struct One4 {
+    int Get(int) { return 1; }
+};
+template <int Tag> struct One8 {
+    int Get(int, int) { return 1; }
+};
+
+// Store a constant bool through a pointer argument (__stdcall).
+template <int Tag, int V> void __stdcall SetBool(bool* out) { *out = V != 0; }
+
+// Address of a global, returned as an int.
+template <int Tag, void** P> struct AddrGet {
+    int Get() const { return (int)P; }
+};
+
+// Install a table in the first word.
+template <int Tag, void** P> struct VtStore {
+    void* m_vtbl;   // +0x00
+    void Install() { m_vtbl = P; }
+};
+typedef VtStore<0, 0> VtStoreProbe;
+DECOMP_OFFSET_ASSERT(VtStoreProbe, m_vtbl, 0x00);
+
+// Zero-extend the first halfword.
+template <int Tag> struct HalfWord0 {
+    u16 m_value;   // +0x00
+    u32 Get() const { return m_value; }
+};
+DECOMP_OFFSET_ASSERT(HalfWord0<0>, m_value, 0x00);
+
+// Write "word at +0x18 != 0" as a bool.
+template <int Tag> struct CmpZeroOut18 {
+    u32 m_pad[6];  // +0x00..+0x17
+    u32 m_value;   // +0x18
+    bool* IsNotNull(bool* out) const { *out = m_value != 0; return out; }
+};
+DECOMP_OFFSET_ASSERT(CmpZeroOut18<0>, m_value, 0x18);
+
+// Tail-call thunks: adjust this and jump to a no-argument callee.
+struct Callee {
+    void Method();
+};
+void FreeCall();
+
+template <int Tag, int Offset> struct TailLoad {
+    void Go() { ((Callee*)*(void**)((u8*)this + Offset))->Method(); }
+};
+
+template <int Tag, int Offset> struct TailAdjust {
+    void Go() { ((Callee*)((u8*)this + Offset))->Method(); }
+};
+
+template <int Tag> struct TailCall {
+    void Go() { FreeCall(); }
+};
+
+// ---------------------------------------------------------------------------
+// Second-pass coverage families: indirect slot thunk and TLS heap releases.
+// ---------------------------------------------------------------------------
+
+struct Slot0Iface {
+    virtual void Method(int) = 0;
+};
+
+template <int Tag> void __cdecl CallSlot0(Slot0Iface* p) { p->Method(0); }
+
+extern "C" unsigned long g_O_TlsIndex;   // 0x00cba834
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+
+struct TlsAllocVtbl {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Free(void* p, unsigned int size);   // slot +0x08
+};
+
+struct TlsBlockHeader {
+    u8 m_pad00[0x2C];   // +0x00..+0x2B
+    TlsAllocVtbl* m_heap;   // +0x2C
+};
+DECOMP_OFFSET_ASSERT(TlsBlockHeader, m_heap, 0x2C);
+
+struct TlsBlock {
+    u32 m_word0;   // +0x00
+    u16 m_size;    // +0x04
+};
+DECOMP_OFFSET_ASSERT(TlsBlock, m_size, 0x04);
+
+template <int Tag> void __cdecl TlsFreeBlock(TlsBlock* p) {
+    TlsBlockHeader* tb = (TlsBlockHeader*)TlsGetValue(*(unsigned long*)0x00cba834);
+    tb->m_heap->Free(p, p->m_size);
+}
+
+template <int Tag, int Bytes> void __cdecl TlsFreeConst(void* p) {
+    if (!p) {
+        return;
+    }
+    TlsBlockHeader* tb = (TlsBlockHeader*)TlsGetValue(*(unsigned long*)0x00cba834);
+    tb->m_heap->Free(p, Bytes);
+}
+
+extern "C" void __fastcall FUN_005953e0(void* p);
+
+template <int Tag> struct PtrHolderT {
+    void* m_p;   // +0x00
+    void Clear() {
+        void* p = m_p;
+        if (p) {
+            FUN_005953e0(p);
+        }
+        m_p = 0;
+    }
+};
+typedef PtrHolderT<0> PtrHolderProbe;
+DECOMP_OFFSET_ASSERT(PtrHolderProbe, m_p, 0x00);
+
+// Release the intrusive pointer, optionally freeing the 4-byte TLS block and
+// returning `this` (__thiscall with one bool stack argument).
+template <int Tag> struct PtrHolderFlag {
+    void* m_p;   // +0x00
+    void* Release(bool freeBlock);
+};
+typedef PtrHolderFlag<0> PtrHolderFlagProbe;
+DECOMP_OFFSET_ASSERT(PtrHolderFlagProbe, m_p, 0x00);
+
+// Pointer arrays destroyed backwards with the intrusive release helper.
+template <int Tag> struct PtrVecT {
+    void** m_data;   // +0x00
+    s32 m_size;      // +0x04
+    u32 m_cap;       // +0x08
+    void Clear();
+};
+typedef PtrVecT<0> PtrVecProbe;
+DECOMP_OFFSET_ASSERT(PtrVecProbe, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(PtrVecProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PtrVecProbe, m_cap, 0x08);
+
+template <int Tag> void __cdecl ClearPtrArray(void** data, int size);
+
+// Polymorphic global allocator at 0x00c9d034: slot +0x10 is Dealloc.
+struct GlobalAllocObj {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Free(void* p, u32 bytes);   // slot +0x08
+    virtual void Slot3();
+    virtual void Dealloc(void* p, u32 bytes);   // slot +0x10
+};
+
+// Deallocator slots of the global allocator at 0x00c9d034.
+struct DeallocVtblThis {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__thiscall* m_dealloc)(void* self, void* p, u32 bytes);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(DeallocVtblThis, m_dealloc, 0x10);
+
+struct DeallocVtblStd {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__stdcall* m_dealloc)(void* p, u32 bytes);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(DeallocVtblStd, m_dealloc, 0x10);
+
+// Explicit vtable view of the process-global allocator object at 0x00c9d034.
+struct AllocVtblO {
+    u8 m_pad00[0x10];
+    void (__thiscall *m_free)(void*, void*, int);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtblO, m_free, 0x10);
+extern "C" u32 g_O_alloc0;   // SpinTires.exe 0x00c9d034
+
+// Tagged-capacity pointer array: high bit marks the empty sentinel capacity.
+template <int Tag> struct TaggedPtrVec {
+    void** m_data;   // +0x00
+    s32 m_size;      // +0x04
+    u32 m_cap;       // +0x08
+    void DestroyGlobal();
+    void DestroyWithAlloc(void* alloc);
+};
+typedef TaggedPtrVec<0> TaggedPtrVecProbe;
+DECOMP_OFFSET_ASSERT(TaggedPtrVecProbe, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(TaggedPtrVecProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(TaggedPtrVecProbe, m_cap, 0x08);
+
+// ---------------------------------------------------------------------------
+// Third-pass coverage families: flag-guarded TLS constructors, tagged buffer
+// destructors and vtable tail-call thunks.
+// ---------------------------------------------------------------------------
+
+// Install the derived vtable through the per-type Init helper, then optionally
+// return the 4-byte TLS block described by the u16 size at +0x04.
+template <int Tag> struct FlagCtor {
+    u8 m_pad00[4];   // +0x00
+    u16 m_size;      // +0x04
+    u8 m_pad06[2];   // +0x06
+    void* Construct(bool freeBlock);
+    void* ConstructVt(bool freeBlock);
+};
+typedef FlagCtor<0> FlagCtorProbe;
+DECOMP_OFFSET_ASSERT(FlagCtorProbe, m_size, 0x04);
+
+// Tagged-capacity element buffer: the high bit of the capacity word marks the
+// empty sentinel; otherwise the data buffer is returned to the global allocator.
+template <int Tag> struct TaggedBufVec {
+    void* m_data;   // +0x00
+    u32 m_size;     // +0x04
+    u32 m_cap;      // +0x08
+    void Release();
+    void ReleaseWithAlloc(void* alloc);
+};
+typedef TaggedBufVec<0> TaggedBufVecProbe;
+DECOMP_OFFSET_ASSERT(TaggedBufVecProbe, m_data, 0x00);
+DECOMP_OFFSET_ASSERT(TaggedBufVecProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(TaggedBufVecProbe, m_cap, 0x08);
+
+template <int Tag> struct TaggedBufVecVt {
+    void* m_vt;      // +0x00
+    u8 m_pad04[4];   // +0x04
+    void* m_data;    // +0x08
+    u32 m_size;      // +0x0C
+    u32 m_cap;       // +0x10
+    void Release();
+};
+typedef TaggedBufVecVt<0> TaggedBufVecVtProbe;
+DECOMP_OFFSET_ASSERT(TaggedBufVecVtProbe, m_vt, 0x00);
+DECOMP_OFFSET_ASSERT(TaggedBufVecVtProbe, m_data, 0x08);
+DECOMP_OFFSET_ASSERT(TaggedBufVecVtProbe, m_size, 0x0C);
+DECOMP_OFFSET_ASSERT(TaggedBufVecVtProbe, m_cap, 0x10);
+
+struct TailSlotVt {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__thiscall* m_dealloc)(void* self, void* p, u32 bytes);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(TailSlotVt, m_dealloc, 0x10);
+
+template <int Tag, int Scale> struct TailSlot {
+    TailSlotVt* m_vt;   // +0x00
+    void Go(void* p, u32 count);
+};
+typedef TailSlot<0, 4> TailSlotProbe;
+DECOMP_OFFSET_ASSERT(TailSlotProbe, m_vt, 0x00);
+
+// Tagged-capacity vector growth: returns 1 after growing to min(desired,
+// 2 * current capacity), or 0 when no growth is needed.
+template <int Tag> struct GrowVec {
+    void* m_data;   // +0x00
+    u32 m_size;     // +0x04
+    u32 m_cap;      // +0x08
+    int Grow(void* alloc, int desired);
+    int GrowGlobal(int desired);
+};
+typedef GrowVec<0> GrowVecProbe;
+DECOMP_OFFSET_ASSERT(GrowVecProbe, m_cap, 0x08);
+
+// Polymorphic tagged buffer with a flag-guarded 4-byte TLS block release.
+template <int Tag> struct TaggedBufVtFlag {
+    void* m_vt;       // +0x00
+    u16 m_size;       // +0x04
+    u8 m_pad06[2];    // +0x06
+    void* m_data;     // +0x08
+    u32 m_count;      // +0x0C
+    u32 m_cap;        // +0x10
+    void* Release(bool freeBlock);
+};
+typedef TaggedBufVtFlag<0> TaggedBufVtFlagProbe;
+DECOMP_OFFSET_ASSERT(TaggedBufVtFlagProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(TaggedBufVtFlagProbe, m_data, 0x08);
+DECOMP_OFFSET_ASSERT(TaggedBufVtFlagProbe, m_count, 0x0C);
+DECOMP_OFFSET_ASSERT(TaggedBufVtFlagProbe, m_cap, 0x10);
+
+struct TailSlotVt1 {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__thiscall* m_dealloc)(void* self, u32 bytes);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(TailSlotVt1, m_dealloc, 0x10);
+
+template <int Tag, int Scale> struct TailSlot1 {
+    TailSlotVt* m_vt;   // +0x00
+    void Go(void* p, u32 count);
+};
+typedef TailSlot1<0, 16> TailSlot1Probe;
+DECOMP_OFFSET_ASSERT(TailSlot1Probe, m_vt, 0x00);
+
+struct TlsAllocWordVt {
+    void* m_slot0;   // +0x00
+    void* (__stdcall* m_alloc)(u16 bytes);   // +0x04
+};
+DECOMP_OFFSET_ASSERT(TlsAllocWordVt, m_alloc, 0x04);
+
+template <int Tag> void __cdecl TlsAllocWord(u16 value);
+
+struct TlsCallVt {
+    void* m_slot0;   // +0x00
+    void (__stdcall* m_call)(int value);   // +0x04
+};
+DECOMP_OFFSET_ASSERT(TlsCallVt, m_call, 0x04);
+
+template <int Tag> void __cdecl TlsCallInt(int value);
+
+// Copies the field block +0x10..+0x34 (including the float at +0x2C) and
+// returns `this` (__thiscall with one pointer argument).
+template <int Tag> struct CopyFields10_34 {
+    u8 m_pad00[0x10];   // +0x00
+    u32 m_10, m_14, m_18, m_1C;
+    u32 m_20, m_24, m_28;
+    float m_2C;
+    u32 m_30, m_34;
+    CopyFields10_34* Assign(const CopyFields10_34* src);
+};
+typedef CopyFields10_34<0> CopyFields10_34Probe;
+DECOMP_OFFSET_ASSERT(CopyFields10_34Probe, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(CopyFields10_34Probe, m_2C, 0x2C);
+DECOMP_OFFSET_ASSERT(CopyFields10_34Probe, m_34, 0x34);
+
+// Pointer-holder assignment helpers using the intrusive release function.
+template <int Tag> struct AssignPtr {
+    void* m_p;   // +0x00
+    void* Assign(void* p);
+    void* AssignFrom(const AssignPtr* src);
+};
+typedef AssignPtr<0> AssignPtrProbe;
+DECOMP_OFFSET_ASSERT(AssignPtrProbe, m_p, 0x00);
+
+// Copies one source pointer into `count` destination slots, releasing any
+// existing destination pointer first.
+template <int Tag> void __cdecl CopyPtrN(void* dst, int count, const void* src);
+
+// Tagged-capacity vector push of a single 4-byte value.
+template <int Tag> struct PushBackU32 {
+    void* m_data;   // +0x00
+    u32 m_size;     // +0x04
+    u32 m_cap;      // +0x08
+    void PushBack(void* alloc, const u32* value);
+    void PushBackGlobal(const u32* value);
+};
+typedef PushBackU32<0> PushBackU32Probe;
+DECOMP_OFFSET_ASSERT(PushBackU32Probe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushBackU32Probe, m_cap, 0x08);
+
+// Resize a tagged-capacity vector, growing through FUN_005973d0 when needed.
+template <int Tag> struct ResizeVec {
+    void* m_data;   // +0x00
+    u32 m_size;     // +0x04
+    u32 m_cap;      // +0x08
+    void Resize(int newSize);
+    void ResizeWith(void* alloc, int newSize);
+    int Ensure(void* alloc, int desired);
+    int EnsureGlobal(int desired);
+};
+typedef ResizeVec<0> ResizeVecProbe;
+DECOMP_OFFSET_ASSERT(ResizeVecProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(ResizeVecProbe, m_cap, 0x08);
+
+// Intrusive doubly-linked list of fixed-size pooled nodes: unlink each node
+// and return it to the global allocator vtable slot +0x08.
+template <int Tag> struct UnlinkFreeList {
+    void* m_head;   // +0x00
+    void Clear();
+};
+typedef UnlinkFreeList<0> UnlinkFreeListProbe;
+DECOMP_OFFSET_ASSERT(UnlinkFreeListProbe, m_head, 0x00);
+
+// Push a pointer into a tagged-capacity vector, releasing any displaced slot.
+template <int Tag> struct PushBackPtr {
+    void* m_data;   // +0x00
+    u32 m_size;     // +0x04
+    u32 m_cap;      // +0x08
+    void PushBack(void* alloc, void* const* value);
+    void PushBackGlobal(void* const* value);
+};
+typedef PushBackPtr<0> PushBackPtrProbe;
+DECOMP_OFFSET_ASSERT(PushBackPtrProbe, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushBackPtrProbe, m_cap, 0x08);
+
+// Decrement the intrusive reference then optionally release the 4-byte TLS block.
+template <int Tag> struct ReleaseRefFlag {
+    void* m_p;   // +0x00
+    void* Release(bool freeBlock);
+};
+typedef ReleaseRefFlag<0> ReleaseRefFlagProbe;
+DECOMP_OFFSET_ASSERT(ReleaseRefFlagProbe, m_p, 0x00);
 
 } // namespace exe_o

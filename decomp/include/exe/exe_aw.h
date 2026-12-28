@@ -516,3 +516,494 @@ DECOMP_OFFSET_ASSERT(State100, m_sub, 0x0D);
 DECOMP_OFFSET_ASSERT(State100, m_flags, 0x10);
 
 } // namespace exe_aw
+
+namespace exe_aw {
+
+// ---------------------------------------------------------------------------
+// Single-field word getters: `mov eax,[ecx+N]; ret`. One struct per VA so each
+// instantiation has its own symbol; the shape is shared.
+// ---------------------------------------------------------------------------
+struct Get0A { int m_value; int Get() const; };              // +0x00
+struct Get0B { int m_value; int Get() const; };              // +0x00
+struct Get0C { int m_value; int Get() const; };              // +0x00
+struct Get0D { int m_value; int Get() const; };              // +0x00
+struct Get4A { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4B { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4C { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4D { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4E { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4F { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get4G { u8 m_pad00[4]; int m_value; int Get() const; };  // +0x04
+struct Get8A { u8 m_pad00[8]; int m_value; int Get() const; };  // +0x08
+DECOMP_OFFSET_ASSERT(Get0A, m_value, 0x00);
+DECOMP_OFFSET_ASSERT(Get0B, m_value, 0x00);
+DECOMP_OFFSET_ASSERT(Get0C, m_value, 0x00);
+DECOMP_OFFSET_ASSERT(Get0D, m_value, 0x00);
+DECOMP_OFFSET_ASSERT(Get4A, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4B, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4C, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4D, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4E, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4F, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get4G, m_value, 0x04);
+DECOMP_OFFSET_ASSERT(Get8A, m_value, 0x08);
+
+// --- inline buffer at +0x10 ----------------------------------------------
+struct BufA {
+    u8 m_pad00[0x10];
+    u8 m_buf[0x10];
+    u8* GetBuffer();
+};
+DECOMP_OFFSET_ASSERT(BufA, m_buf, 0x10);
+
+// --- int pair swap --------------------------------------------------------
+void swapInts(int* a, int* b);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// ---------------------------------------------------------------------------
+// Capacity-grow helpers: a tagged capacity at +0x08 plus a growth callback.
+// ---------------------------------------------------------------------------
+struct ResA {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResA, m_capacity, 0x08);
+
+struct ResB {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResB, m_capacity, 0x08);
+
+struct ResC {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResC, m_capacity, 0x08);
+
+struct ResD {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResD, m_capacity, 0x08);
+
+// --- short form: no doubling, grow straight to n --------------------------
+struct ResE {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResE, m_capacity, 0x08);
+
+// --- one-argument form growing a fixed global array ------------------------
+struct ResF {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int Reserve(int n);
+};
+DECOMP_OFFSET_ASSERT(ResF, m_capacity, 0x08);
+
+// ---------------------------------------------------------------------------
+// Tagged-capacity vectors with a push_back that grows through a callback.
+// ---------------------------------------------------------------------------
+struct PushA {
+    int* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int& Push(int* p, const int* value);
+};
+DECOMP_OFFSET_ASSERT(PushA, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushA, m_capacity, 0x08);
+
+struct PushB {
+    int* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int& Push(const int* value);
+};
+DECOMP_OFFSET_ASSERT(PushB, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushB, m_capacity, 0x08);
+
+struct PushC {
+    int* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int& Push(const int* value);
+};
+DECOMP_OFFSET_ASSERT(PushC, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushC, m_capacity, 0x08);
+
+struct PushD {
+    u8* m_data;          // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Push(const u8* value);
+};
+DECOMP_OFFSET_ASSERT(PushD, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushD, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- allocator interface: vtable slot 4 releases a buffer ------------------
+struct Alloc {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Free(void* p, int bytes);
+};
+
+// Explicit vtable view of the process-global allocator object at 0x00c9d034.
+struct AllocVtbl {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__thiscall* m_deallocate)(void* self, void* p, int bytes);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtbl, m_deallocate, 0x10);
+
+extern "C" u32 g_aw_alloc;   // SpinTires.exe 0x00c9d034
+
+// --- tagged-capacity vector release ---------------------------------------
+struct RelA {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(RelA, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(RelA, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+struct RelB {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+struct RelC {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+struct RelD {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+struct RelE {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+struct RelF {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release(Alloc* alloc);
+};
+DECOMP_OFFSET_ASSERT(RelB, m_capacity, 0x08);
+DECOMP_OFFSET_ASSERT(RelC, m_capacity, 0x08);
+DECOMP_OFFSET_ASSERT(RelD, m_capacity, 0x08);
+DECOMP_OFFSET_ASSERT(RelE, m_capacity, 0x08);
+DECOMP_OFFSET_ASSERT(RelF, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- virtual dispatcher: scale the second argument and tail-call slot 4 ----
+struct DispA {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+struct DispB {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+struct DispC {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+struct DispD {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+struct DispE {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+struct DispF {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void At(int a, int b);
+    void Invoke(int a, int b);
+};
+
+// --- return the second argument ------------------------------------------
+int retSecond(int a, int b);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+struct Pair8 { int m0; int m1; };
+DECOMP_SIZE_ASSERT(Pair8, 0x08);
+
+struct PushE {
+    Pair8* m_data;       // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair8& Push(int* p, const Pair8* value);
+};
+DECOMP_OFFSET_ASSERT(PushE, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushE, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- release through the global allocator at 0x00c9d034 -------------------
+struct RelG {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release();
+};
+DECOMP_OFFSET_ASSERT(RelG, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+struct Pair20 { int m_v[5]; };
+DECOMP_SIZE_ASSERT(Pair20, 0x14);
+
+// --- 8-byte element push, buffer supplied by the caller --------------------
+struct PushF {
+    Pair8* m_data;       // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair8& Push(int* p, const Pair8* value);
+};
+// --- 20-byte element push, buffer supplied by the caller ------------------
+struct PushG {
+    Pair20* m_data;      // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair20& Push(int* p, const Pair20* value);
+};
+// --- 8-byte element push into the global array ----------------------------
+struct PushH {
+    Pair8* m_data;       // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair8& Push(const Pair8* value);
+};
+// --- 20-byte element push into the global array ---------------------------
+struct PushI {
+    Pair20* m_data;      // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair20& Push(const Pair20* value);
+};
+struct PushJ {
+    Pair8* m_data;       // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    Pair8& Push(const Pair8* value);
+};
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- resize to n elements, default-initialising the tail -------------------
+struct ResizeA {
+    E8* m_data;          // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Resize(int* p, int n);
+};
+struct GrowA {
+    E8* m_data;          // +0x00
+    int m_size;          // +0x04
+    E8* Grow(int n);
+};
+
+struct ResizeB {
+    E8* m_data;          // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Resize(int n);
+};
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+struct RelH {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release();
+};
+struct RelI {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release();
+};
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- u16-element tagged-capacity vectors ----------------------------------
+struct PushK {
+    u16* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    u16& Push(u16* p, const u16* value);
+};
+DECOMP_OFFSET_ASSERT(PushK, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushK, m_capacity, 0x08);
+
+struct PushL {
+    u16* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    u16& Push(const u16* value);
+};
+DECOMP_OFFSET_ASSERT(PushL, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushL, m_capacity, 0x08);
+
+// --- int-element push, buffer supplied by the caller ----------------------
+struct PushM {
+    int* m_data;         // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    int& Push(int* p, const int* value);
+};
+DECOMP_OFFSET_ASSERT(PushM, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushM, m_capacity, 0x08);
+
+// --- resize to n elements, no tail initialisation --------------------------
+struct ResizeC {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Resize(int* p, int n);
+};
+DECOMP_OFFSET_ASSERT(ResizeC, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(ResizeC, m_capacity, 0x08);
+
+struct ResizeD {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Resize(int n);
+};
+DECOMP_OFFSET_ASSERT(ResizeD, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(ResizeD, m_capacity, 0x08);
+
+// --- release through the global allocator, inline spelling ----------------
+struct RelJ {
+    void* m_data;        // +0x00
+    int m_size;          // +0x04
+    int m_capacity;      // +0x08
+    void Release();
+};
+DECOMP_OFFSET_ASSERT(RelJ, m_capacity, 0x08);
+
+} // namespace exe_aw
+
+namespace exe_aw {
+
+// --- accumulator with a running maximum -----------------------------------
+struct Acc8 {
+    u8 m_pad00[8];
+    int m_value;         // +0x08
+    int m_max;           // +0x0C
+    void Add(int unused, int n);
+};
+DECOMP_OFFSET_ASSERT(Acc8, m_value, 0x08);
+DECOMP_OFFSET_ASSERT(Acc8, m_max, 0x0C);
+
+// --- three u16/dword keys reached through pointers -------------------------
+struct CKey3 {
+    u16* m_p0;           // +0x00
+    u16* m_p1;           // +0x04
+    u8 m_pad08[4];
+    int m_c;             // +0x0C
+    void Equals(bool* out, const CKey3* other) const;
+};
+DECOMP_OFFSET_ASSERT(CKey3, m_p0, 0x00);
+DECOMP_OFFSET_ASSERT(CKey3, m_p1, 0x04);
+DECOMP_OFFSET_ASSERT(CKey3, m_c, 0x0C);
+
+// --- thiscall callee reached from a cdecl wrapper --------------------------
+struct WCall {
+    void Method(int x);
+};
+
+// --- allocator interface with the release slot at vtable +0x08 ------------
+struct Alloc2 {
+    virtual void v0();
+    virtual void v1();
+    virtual void Free(void* p, int bytes);
+};
+
+// --- TLS block whose allocator sits at +0x2C ------------------------------
+struct TlsBlock {
+    u8 m_pad00[0x2C];
+    Alloc2* m_alloc;     // +0x2C
+};
+DECOMP_OFFSET_ASSERT(TlsBlock, m_alloc, 0x2C);
+
+
+} // namespace exe_aw

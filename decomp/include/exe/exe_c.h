@@ -549,4 +549,292 @@ DECOMP_OFFSET_ASSERT(Converter, m_w0, 0x00);
 DECOMP_OFFSET_ASSERT(Converter, m_w1, 0x02);
 DECOMP_OFFSET_ASSERT(Converter, m_w2, 0x04);
 
+struct Disp450690 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450690, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450690, m_fn, 0x10);
+
+struct Disp450730 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450730, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450730, m_fn, 0x10);
+
+struct Disp4507d0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp4507d0, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp4507d0, m_fn, 0x10);
+
+struct Disp450870 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450870, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450870, m_fn, 0x10);
+
+struct Disp450910 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450910, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450910, m_fn, 0x10);
+
+struct Disp4509b0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp4509b0, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp4509b0, m_fn, 0x10);
+
+struct Disp450a50 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450a50, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450a50, m_fn, 0x10);
+
+struct Disp450af0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_ctx;      // +0x0C
+    void* m_fn;       // +0x10
+
+    void invoke();
+};
+DECOMP_OFFSET_ASSERT(Disp450af0, m_ctx, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450af0, m_fn, 0x10);
+
+// ===========================================================================
+// Callback dispatchers (8 instantiations): object@+0x0C, callback@+0x10,
+// forwards the first of four stack arguments (`ret 0x10`).
+// ===========================================================================
+
+struct Disp4506a0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp4506a0, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp4506a0, m_fn, 0x10);
+
+struct Disp450740 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp450740, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450740, m_fn, 0x10);
+
+struct Disp4507e0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp4507e0, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp4507e0, m_fn, 0x10);
+
+struct Disp450880 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp450880, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450880, m_fn, 0x10);
+
+struct Disp450920 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp450920, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450920, m_fn, 0x10);
+
+struct Disp4509c0 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp4509c0, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp4509c0, m_fn, 0x10);
+
+struct Disp450a60 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp450a60, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450a60, m_fn, 0x10);
+
+struct Disp450b00 {
+    u8 m_pad00[0x0C];  // +0x00..+0x0B
+    void* m_obj;       // +0x0C
+    void* m_fn;        // +0x10
+
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(Disp450b00, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(Disp450b00, m_fn, 0x10);
+// ===========================================================================
+// Tiny accessor family: one struct per instantiation, field offset verified
+// from the disassembly.
+// ===========================================================================
+
+struct Acc44e7e0 {
+    u8 m_pad00[0x78];  // +0x00..+0x77
+    u32 m_v;           // +0x78
+
+    u32 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e7e0, m_v, 0x78);
+
+struct Acc44e830 {
+    u8 m_pad00[0x1c];  // +0x00..+0x1b
+    u32 m_v;           // +0x1c
+
+    u32 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e830, m_v, 0x1c);
+
+struct Acc44e960 {
+    u8 m_pad00[0x14];  // +0x00..+0x13
+    u32 m_v;           // +0x14
+
+    u32 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e960, m_v, 0x14);
+
+struct Acc44ea20 {
+    u8 m_pad00[0x18];  // +0x00..+0x17
+    u32 m_v;           // +0x18
+
+    u32 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44ea20, m_v, 0x18);
+
+struct Acc457fa0 {
+    u8 m_pad00[0x04];  // +0x00..+0x03
+    u32 m_v;           // +0x04
+
+    u32 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc457fa0, m_v, 0x04);
+
+struct Acc44e970 {
+    u8 m_pad00[0x40];  // +0x00..+0x3f
+    u8 m_field;        // +0x40
+
+    void* get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e970, m_field, 0x40);
+
+struct Acc44e980 {
+    u8 m_pad00[0x90];  // +0x00..+0x8f
+    u8 m_field;        // +0x90
+
+    void* get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e980, m_field, 0x90);
+
+struct Acc44e9b0 {
+    u8 m_pad00[0x170];  // +0x00..+0x16f
+    u8 m_field;        // +0x170
+
+    void* get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e9b0, m_field, 0x170);
+
+struct Acc44b560 {
+
+    Acc44b560* get();;
+};
+
+struct Acc44e840 {
+
+    Acc44e840* get();;
+};
+
+struct Acc44e150 {
+    u8 m_pad00[0x8];  // +0x00..+0x7
+    __int64 m_q;       // +0x8
+
+    __int64 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e150, m_q, 0x8);
+
+struct Acc44e1b0 {
+    u8 m_pad00[0x48];  // +0x00..+0x47
+    __int64 m_q;       // +0x48
+
+    __int64 get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e1b0, m_q, 0x48);
+
+struct Acc44e7f0 {
+    u8 m_pad00[0x4];  // +0x00..+0x3
+    s8 m_b;            // +0x4
+
+    int get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e7f0, m_b, 0x4);
+
+struct Acc44e820 {
+    u8 m_pad00[0x18];  // +0x00..+0x17
+    s8 m_b;            // +0x18
+
+    int get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e820, m_b, 0x18);
+
+struct Acc44e810 {
+    void* m_p;         // +0x00
+
+    void* get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e810, m_p, 0x00);
+
+struct Acc44e8a0 {
+    void* m_p;         // +0x00
+
+    void* get();;
+};
+DECOMP_OFFSET_ASSERT(Acc44e8a0, m_p, 0x00);
 } // namespace exe_c

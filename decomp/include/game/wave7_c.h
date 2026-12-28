@@ -237,3 +237,37 @@ struct W7EventOwner {
 };
 DECOMP_OFFSET_ASSERT(W7EventOwner, m_handle, 0xF8);
 DECOMP_SIZE_ASSERT(W7EventOwner, 0xFC);
+
+// ---------------------------------------------------------------------------
+// 0x1006d360 / 0x1006d4c0 / 0x100ad250 / 0x100ad280: fill and
+// uninitialized_fill_n helpers instantiated for 12-, 16- and 20-byte POD
+// elements. The element layouts are the ones the target copy sequences prove
+// (two 8-byte moves plus a 4-byte tail for 12/20, two 8-byte moves for 16).
+// ---------------------------------------------------------------------------
+#pragma pack(push, 4)
+struct W7Elem12 {
+    unsigned __int64 m_q0; // +0x00
+    u32 m_d8;             // +0x08
+};
+DECOMP_OFFSET_ASSERT(W7Elem12, m_q0, 0x00);
+DECOMP_OFFSET_ASSERT(W7Elem12, m_d8, 0x08);
+DECOMP_SIZE_ASSERT(W7Elem12, 0x0C);
+
+struct W7Elem20 {
+    unsigned __int64 m_q0;  // +0x00
+    unsigned __int64 m_q8;  // +0x08
+    u32 m_d16;              // +0x10
+};
+DECOMP_OFFSET_ASSERT(W7Elem20, m_q0, 0x00);
+DECOMP_OFFSET_ASSERT(W7Elem20, m_q8, 0x08);
+DECOMP_OFFSET_ASSERT(W7Elem20, m_d16, 0x10);
+DECOMP_SIZE_ASSERT(W7Elem20, 0x14);
+
+struct W7Elem16 {
+    unsigned __int64 m_q0; // +0x00
+    unsigned __int64 m_q8; // +0x08
+};
+DECOMP_OFFSET_ASSERT(W7Elem16, m_q0, 0x00);
+DECOMP_OFFSET_ASSERT(W7Elem16, m_q8, 0x08);
+DECOMP_SIZE_ASSERT(W7Elem16, 0x10);
+#pragma pack(pop)

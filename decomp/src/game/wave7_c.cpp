@@ -164,9 +164,35 @@ extern "C" int __fastcall W7_1006b740(const W7IntArray* arr) {
     return 0;
 }
 
-// 0x1006d360 (54B), 0x1006d4c0 (44B): LTCG rewrote mixed ecx/edx + caller-clean
-// stack ABI (callee ends retl while caller cleans 0xc); not a standard convention.
 // 0x1006d900 (56B): reads destination pointer from eax before writing (LTCG custom reg).
+
+// LTCG probe MATCH: the target is caller-clean __cdecl in
+// uninitialized_fill_n's natural order -- uninit_fill_n_20(dest, count, val) --
+// with dest at [esp+4], count in ECX and val in EDX. The single-TU __fastcall
+// declaration below reproduces the body (96.8%) but must end `ret 4` (the
+// target is a bare `ret`); documented rather than forced.
+// FUNCTION: Game.dll 0x1006d360 @W7_1006d360@12 size=54
+extern "C" void __fastcall W7_1006d360(u32 count, const W7Elem20* val, W7Elem20* dest) {
+    W7Elem20* d = dest;
+    for (; count > 0; --count, ++d) {
+        if (d != 0) {
+            *d = *val;
+        }
+    }
+}
+
+// LTCG probe MATCH: caller-clean __cdecl uninit_fill_n_12(dest, count, val)
+// (dest at [esp+4], count ECX, val EDX). Single-TU __fastcall is 96.5%, only
+// `ret 4` vs the target's `ret`.
+// FUNCTION: Game.dll 0x1006d4c0 @W7_1006d4c0@12 size=44
+extern "C" void __fastcall W7_1006d4c0(u32 count, const W7Elem12* val, W7Elem12* dest) {
+    W7Elem12* d = dest;
+    for (; count > 0; --count, ++d) {
+        if (d != 0) {
+            *d = *val;
+        }
+    }
+}
 
 // FUNCTION: Game.dll 0x1006dea0 @W7_1006dea0@4 size=13
 extern "C" W7Zero3* __fastcall W7_1006dea0(W7Zero3* v) {
@@ -234,7 +260,29 @@ extern "C" float __fastcall W7_100a9d60(const W7TopA* top) {
     return (v > 0.25f) ? v : 0.25f;
 }
 
-// 0x100ad250 (43B), 0x100ad280 (48B): LTCG mixed ecx/edx + caller-clean stack ABI.
+// LTCG probe MATCH: caller-clean __cdecl fill_16(first, last, val) -- first at
+// [ebp+8], last in EDX, val in ECX. Single-TU __fastcall is 96.0%, only
+// `ret 4` vs the target's `ret`.
+// FUNCTION: Game.dll 0x100ad250 @W7_100ad250@12 size=43
+extern "C" void __fastcall W7_100ad250(const W7Elem16* val, W7Elem16* last, W7Elem16* first) {
+    for (; first != last; ++first) {
+        *first = *val;
+    }
+}
+
+// LTCG probe MATCH: caller-clean __cdecl uninit_fill_n_16(dest, count, val)
+// (dest at [ebp+8], count ECX, val EDX). Single-TU __fastcall is 96.7%, only
+// `ret 4` vs the target's `ret`.
+// FUNCTION: Game.dll 0x100ad280 @W7_100ad280@12 size=48
+extern "C" void __fastcall W7_100ad280(u32 count, const W7Elem16* val, W7Elem16* dest) {
+    W7Elem16* d = dest;
+    for (; count > 0; --count, ++d) {
+        if (d != 0) {
+            *d = *val;
+        }
+    }
+}
+
 // 0x100ad2b0 (50B): reads destination pointer from eax before writing (LTCG custom reg).
 
 // Non-leaf standard-ABI helpers in the /Oy- range.

@@ -47,6 +47,75 @@ extern "C" int FUN_00b9f3b0(LState* L) {
 }
 
 // ---------------------------------------------------------------------------
+// 0x00b83df0: __stdcall(int, int) audio-channel slot setup.  Callees are
+// ordinary stack-argument functions (0x00b3bc20 ret 0x20, 0x00b83360 ret 0x10).
+// The target realigns its frame (`and esp,-8; push ecx`) for a 4-byte local;
+// an 8-aligned local reproduces the `and esp,-8` but reserves 12 bytes
+// (`sub esp,0xc`), so every [esp+N] operand and branch displacement sits 8
+// bytes off.  Residue (62.5%): target `push ecx` vs base `sub esp,0xc`.
+// Remaining non-frame differences are register/schedule (setcc materialisation,
+// push order around the two calls).
+// ---------------------------------------------------------------------------
+
+extern "C" int g_BI_00CCC4AC;   // SpinTires.exe 0x00ccc4ac
+extern "C" u16 g_BI_00CB36EC;   // SpinTires.exe 0x00cb36ec
+extern "C" u16 g_BI_00CB36F0;   // SpinTires.exe 0x00cb36f0
+extern "C" u32 g_BI_00CB36F4;   // SpinTires.exe 0x00cb36f4
+extern "C" int g_BI_00CB36E4;   // SpinTires.exe 0x00cb36e4
+extern "C" int g_BI_00CB36E8;   // SpinTires.exe 0x00cb36e8
+extern "C" int g_BI_00CCC444;   // SpinTires.exe 0x00ccc444
+
+extern "C" int** FUN_004136d0();                                        // 0x004136d0
+extern "C" void __stdcall FUN_00b3bc20(int, u16, u16, int, int, int, int, int);  // 0x00b3bc20
+extern "C" void __stdcall FUN_00b83360(int*, int, u16, u16);             // 0x00b83360
+
+// FUNCTION: SpinTires.exe 0x00b83df0 _FUN_00b83df0@8 size=266
+// RELOC: 0x26 DIR32 g_BI_00CCC4AC
+// RELOC: 0x7f DIR32 g_BI_00CB36EC
+// RELOC: 0x85 DIR32 g_BI_00CB36F0
+// RELOC: 0x8f DIR32 g_BI_00CB36F4
+// RELOC: 0xb7 DIR32 g_BI_00CB36E4
+// RELOC: 0xe3 DIR32 g_BI_00CB36E4
+// RELOC: 0xed DIR32 g_BI_00CB36E8
+// RELOC: 0xf7 DIR32 g_BI_00CCC444
+extern "C" bool __stdcall FUN_00b83df0(int mode, int index) {
+    __declspec(align(8)) int** slot = FUN_004136d0();
+    if (*slot == 0) {
+        return false;
+    }
+    u16* entry = (u16*) (g_BI_00CCC4AC + (index * 3 + 3) * 4);
+    ((int*) ((char*) *slot + 0x15c))[index] = 0;
+    bool isOne = mode == 1;
+    bool isZero = mode == 0;
+    FUN_00b3bc20(index, entry[0], entry[1], isOne, isZero,
+                 0xffff, 0xffff, 0xffff);
+    if (mode == 1) {
+        g_BI_00CB36EC = entry[0];
+        g_BI_00CB36F0 = entry[0];
+        g_BI_00CB36F4 = entry[1];
+        FUN_00b83360(*slot, index, entry[4], entry[5]);
+    }
+    u16 ff = 0xffff;
+    entry[1] = 0;
+    ((char*) entry)[4] = 0;
+    ((char*) entry)[5] = 0;
+    entry[5] = 0;
+    entry[0] = ff;
+    entry[3] = ff;
+    entry[4] = ff;
+    int prev = g_BI_00CB36E4;
+    if (prev != -1) {
+        if (prev != index) {
+            FUN_00b3bc20(prev, 0xffff, 0, 0, 0, 0xffff, 0xffff, 0xffff);
+        }
+        g_BI_00CB36E4 = -1;
+        g_BI_00CB36E8 = 0xffff;
+        g_BI_00CCC444 = 0;
+    }
+    return false;
+}
+
+// ---------------------------------------------------------------------------
 // BLOCKED FUNCTIONS in 0x00b80000..0x00b9ffff
 //
 // This slice of .text is /GL+/LTCG output whose register conventions were
@@ -55,6 +124,16 @@ extern "C" int FUN_00b9f3b0(LState* L) {
 // __fastcall's ECX/EDX on entry, and call callees that do the same.  Such
 // functions cannot be expressed with a real ABI (PROJECT.md section 7), so
 // they are skipped and documented here instead of being forced.
+//
+// Largest targets in this unit (not reconstructed; LTCG-ABI wall, class 5):
+//   0x00b86070 (20,107 B): entry `b86091: pushl %ebx` saves a live-in EBX
+//       argument, and at `b860ce: movl $0x16,%eax; b860d3: leal 0x288(%esp),
+//       %esi; b860da: calll 0x42fba0` the callee 0x0042fba0 reads ESI and EAX
+//       live-in (`42fba7: leal 0x4(%esi),%edi`, `42fbab: movl %eax,(%esi)`).
+//       Another custom-register callee: `b86c2a: calll 0x431090` (EAX/ECX).
+//   0x00b923e0 (11,534 B): same LTCG custom-register family (listed in Group 1
+//       below). 0x00b930a0 is NOT a function start: it is mid-instruction
+//       garbage (`24 b4 / 00 00 / ...`) inside 0x00b923e0.
 //
 // Group 1 - the function itself takes arguments in a custom register
 // (register read before any write at entry):

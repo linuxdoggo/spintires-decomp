@@ -1,5 +1,7 @@
 # Wheel steering recovery (`src/steering.hpp`)
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 Static recovery from `Spintires/SpinTires.exe` and `Spintires/Game.dll` using
 the supplied Ghidra exports plus direct `objdump` and PE byte checks. No
 original code was executed or patched, and no project build was run.

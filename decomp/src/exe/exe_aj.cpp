@@ -493,4 +493,435 @@ void Mat4::Mul(const float* a, const float* m) {
     v[3] = DotRow(a, m + 12, s);
 }
 
+// ---------------------------------------------------------------------------
+// Mask-selected component copies: for each output component, read the mask
+// nibble/bit that guards it and copy the matching component from one of two
+// source vectors.
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x00865890 _FUN_00865890 size=76
+extern "C" void __cdecl FUN_00865890(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 0xF) ? a[0] : b[0];
+    out[1] = (mask[4] & 0xF) ? a[1] : b[1];
+}
+
+// FUNCTION: SpinTires.exe 0x00865a90 _FUN_00865a90 size=123
+extern "C" void __cdecl FUN_00865a90(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 1) ? a[0] : b[0];
+    out[1] = (mask[0] & 2) ? a[1] : b[1];
+    out[2] = (mask[0] & 4) ? a[2] : b[2];
+    out[3] = (mask[0] & 8) ? a[3] : b[3];
+}
+
+// FUNCTION: SpinTires.exe 0x00865b90 _FUN_00865b90 size=103
+extern "C" void __cdecl FUN_00865b90(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 0xF) ? a[0] : b[0];
+    out[1] = (mask[4] & 0xF) ? a[1] : b[1];
+    out[2] = (mask[8] & 0xF) ? a[2] : b[2];
+}
+
+// FUNCTION: SpinTires.exe 0x00865ee0 _FUN_00865ee0 size=223
+extern "C" void __cdecl FUN_00865ee0(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 1) ? a[0] : b[0];
+    out[1] = (mask[0] & 2) ? a[1] : b[1];
+    out[2] = (mask[0] & 4) ? a[2] : b[2];
+    out[3] = (mask[0] & 8) ? a[3] : b[3];
+    out[4] = (mask[4] & 1) ? a[4] : b[4];
+    out[5] = (mask[4] & 2) ? a[5] : b[5];
+    out[6] = (mask[4] & 4) ? a[6] : b[6];
+    out[7] = (mask[4] & 8) ? a[7] : b[7];
+}
+
+// FUNCTION: SpinTires.exe 0x0086b620 _FUN_0086b620 size=127
+extern "C" void __cdecl FUN_0086b620(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 0xF) ? a[0] : b[0];
+    out[1] = (mask[4] & 0xF) ? a[1] : b[1];
+    out[2] = (mask[8] & 0xF) ? a[2] : b[2];
+    out[3] = (mask[0xC] & 0xF) ? a[3] : b[3];
+}
+
+// thiscall form of the four-component select (destination is the object).
+struct SelF4 {
+    float v[4];
+
+    void Select(const u8* mask, const float* a, const float* b);
+};
+
+// FUNCTION: SpinTires.exe 0x00871310 ?Select@SelF4@exe_aj@@QAEXPBEPBM1@Z size=127
+void SelF4::Select(const u8* mask, const float* a, const float* b) {
+    v[0] = (mask[0] & 0xF) ? a[0] : b[0];
+    v[1] = (mask[4] & 0xF) ? a[1] : b[1];
+    v[2] = (mask[8] & 0xF) ? a[2] : b[2];
+    v[3] = (mask[0xC] & 0xF) ? a[3] : b[3];
+}
+
+// ---------------------------------------------------------------------------
+// Comparison bitmasks: compare one scalar against four/four more components
+// and pack the results into one bit per comparison.
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x00865950 _FUN_00865950 size=142
+extern "C" void __cdecl FUN_00865950(const float* a, const float* m, u32* out) {
+    float v = Splat(*a).w;
+    *out = (v < m[0] ? 1 : 0) | (v < m[1] ? 2 : 0) | (v < m[2] ? 4 : 0) | (v < m[3] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x008659e0 _FUN_008659e0 size=142
+extern "C" void __cdecl FUN_008659e0(const float* a, const float* m, u32* out) {
+    float v = Splat(*a).w;
+    *out = (v > m[0] ? 1 : 0) | (v > m[1] ? 2 : 0) | (v > m[2] ? 4 : 0) | (v > m[3] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00865ca0 _FUN_00865ca0 size=247
+extern "C" void __cdecl FUN_00865ca0(const float* a, const float* m, u32* out) {
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w < m[0] ? 1 : 0) | (vx.w < m[1] ? 2 : 0) | (vx.w < m[2] ? 4 : 0) | (vx.w < m[3] ? 8 : 0);
+    out[1] = (vy.w < m[4] ? 1 : 0) | (vy.w < m[5] ? 2 : 0) | (vy.w < m[6] ? 4 : 0) | (vy.w < m[7] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00865da0 _FUN_00865da0 size=247
+extern "C" void __cdecl FUN_00865da0(const float* a, const float* m, u32* out) {
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w > m[0] ? 1 : 0) | (vx.w > m[1] ? 2 : 0) | (vx.w > m[2] ? 4 : 0) | (vx.w > m[3] ? 8 : 0);
+    out[1] = (vy.w > m[4] ? 1 : 0) | (vy.w > m[5] ? 2 : 0) | (vy.w > m[6] ? 4 : 0) | (vy.w > m[7] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x0086b5e0 @FUN_0086b5e0@4 size=60
+// RELOC: 0x13 DIR32 _g_AJ_Alloc
+// RELOC: 0x27 DIR32 _g_AJ_Alloc
+extern "C" void __fastcall FUN_0086b5e0(Span16* s) {
+    s32 n = s->m_size;
+    s->m_04 = 0;
+    if ((n & 0x80000000) == 0) {
+        Allocator& alloc = g_AJ_Alloc;
+        alloc.Deallocate(s->m_data, (n & 0x3fffffff) * 16);
+    }
+    s->m_data = 0;
+    s->m_size = 0x80000000;
+}
+
+// FUNCTION: SpinTires.exe 0x008657a0 _FUN_008657a0 size=69
+// RELOC: 0x1 DIR32 _g_AJ_TlsIndex
+// RELOC: 0x40 REL32 ?Shrink@TlsHeap@exe_aj@@QAEXPAXI@Z
+extern "C" void __cdecl FUN_008657a0(void* p, int count) {
+    TlsHeap* h = (TlsHeap*) TlsGetValue(g_AJ_TlsIndex);
+    u32 n = (count * 16 + 0x7f) & ~0x7f;
+    u32 a = (n + 0xf) & ~0xf;
+    if ((s32) n > h->m_limit || (u32) p + a != h->m_bump || h->m_last == (u32) p) {
+        h->Shrink(p, a);
+        return;
+    }
+    h->m_bump = (u32) p;
+}
+
+// ---------------------------------------------------------------------------
+// Span with capacity: data, spare word, tagged size, second data view and a
+// capacity word. Initialises from an element count, bump-allocating the
+// backing store when the TLS heap has room.
+// ---------------------------------------------------------------------------
+
+struct Span5 {
+    void* m_data;       // +0x00
+    u32 m_04;           // +0x04
+    s32 m_size;         // +0x08
+    void* m_0C;         // +0x0C
+    u32 m_cap;          // +0x10
+
+    Span5* Init(u32 count);
+    void Release();
+};
+DECOMP_SIZE_ASSERT(Span5, 0x14);
+
+// FUNCTION: SpinTires.exe 0x00871210 ?Init@Span5@exe_aj@@QAEPAU12@I@Z size=106
+// RELOC: 0x1e DIR32 _g_AJ_TlsIndex
+// RELOC: 0x50 REL32 ?Allocate@TlsHeap@exe_aj@@QAEPAXI@Z
+Span5* Span5::Init(u32 count) {
+    m_data = 0;
+    m_04 = 0;
+    m_size = 0x80000000;
+    m_cap = count;
+    void* p = 0;
+    if (count != 0) {
+        TlsHeap* h = (TlsHeap*) TlsGetValue(g_AJ_TlsIndex);
+        u32 n = (count * 16 + 0x7f) & ~0x7f;
+        u8* old = (u8*) h->m_bump;
+        u8* end = old + n;
+        if ((s32) n > h->m_limit || (u32) end > h->m_end) {
+            p = h->Allocate(n);
+        } else {
+            h->m_bump = (u32) end;
+            p = old;
+        }
+    }
+    m_size = count | 0x80000000;
+    m_data = p;
+    m_0C = p;
+    return this;
+}
+
+// FUNCTION: SpinTires.exe 0x00871280 ?Release@Span5@exe_aj@@QAEXXZ size=141
+// RELOC: 0x14 DIR32 _g_AJ_TlsIndex
+// RELOC: 0x4d REL32 ?Shrink@TlsHeap@exe_aj@@QAEXPAXI@Z
+// RELOC: 0x66 DIR32 _g_AJ_Alloc
+// RELOC: 0x7a DIR32 _g_AJ_Alloc
+void Span5::Release() {
+    void* p = m_0C;
+    if (m_0C == m_data) {
+        m_04 = 0;
+    }
+    u32 cap = m_cap;
+    TlsHeap* h = (TlsHeap*) TlsGetValue(g_AJ_TlsIndex);
+    u32 n = (cap * 16 + 0x7f) & ~0x7f;
+    u32 a = (n + 0xf) & ~0xf;
+    if ((s32) n > h->m_limit || (u32) p + a != h->m_bump || h->m_last == (u32) p) {
+        h->Shrink(p, a);
+    } else {
+        h->m_bump = (u32) p;
+    }
+    m_04 = 0;
+    if ((m_size & 0x80000000) == 0) {
+        Allocator& alloc = g_AJ_Alloc;
+        alloc.Deallocate(m_data, (m_size & 0x3fffffff) * 16);
+    }
+    m_size = 0x80000000;
+    m_data = 0;
+}
+
+// ---------------------------------------------------------------------------
+// Split a packed nibble byte and copy from two tables: the high nibble selects
+// a run from the first table, the low nibble from the second.
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x008655c0 _FUN_008655c0@28 size=75
+extern "C" void __stdcall FUN_008655c0(const u8* idx, Table* t1, Table* t2,
+                                       u32* c1, Quad* d1, u32* c2, Quad* d2) {
+    u32 v = idx[4];
+    *c1 = v >> 4;
+    *c2 = v & 0xf;
+    t1->CopyIndexed(idx, *c1, d1);
+    t2->CopyIndexed(idx + *c1, *c2, d2);
+}
+
+// FUNCTION: SpinTires.exe 0x00865870 _FUN_00865870@28 size=31
+extern "C" void __stdcall FUN_00865870(void* u1, Table* t, void* u3, void* u4, Quad* dst, void* u6, void* u7) {
+    u8 index = 0;
+    t->CopyIndexed(&index, 1, dst);
+}
+
+// ---------------------------------------------------------------------------
+// Virtual dispatch thunk: forward to vtable slot 4 with the index scaled by
+// the element size (16 bytes).
+// ---------------------------------------------------------------------------
+
+struct Disp {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Call(void* p, int index);
+
+    void Wrap(void* p, int index);
+};
+
+// FUNCTION: SpinTires.exe 0x008654c0 ?Wrap@Disp@exe_aj@@QAEXPAXH@Z size=18
+void Disp::Wrap(void* p, int index) {
+    Call(p, index * 16);
+}
+
+// ---------------------------------------------------------------------------
+// Integer mask-selected copies (same shape as the float selects, u32 data).
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x008710c0 _FUN_008710c0 size=323
+extern "C" void __cdecl FUN_008710c0(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 1) ? a[0] : b[0];
+    out[1] = (mask[0] & 2) ? a[1] : b[1];
+    out[2] = (mask[0] & 4) ? a[2] : b[2];
+    out[3] = (mask[0] & 8) ? a[3] : b[3];
+    out[4] = (mask[4] & 1) ? a[4] : b[4];
+    out[5] = (mask[4] & 2) ? a[5] : b[5];
+    out[6] = (mask[4] & 4) ? a[6] : b[6];
+    out[7] = (mask[4] & 8) ? a[7] : b[7];
+    out[8] = (mask[8] & 1) ? a[8] : b[8];
+    out[9] = (mask[8] & 2) ? a[9] : b[9];
+    out[10] = (mask[8] & 4) ? a[10] : b[10];
+    out[11] = (mask[8] & 8) ? a[11] : b[11];
+}
+
+// FUNCTION: SpinTires.exe 0x00871960 _FUN_00871960 size=423
+extern "C" void __cdecl FUN_00871960(float* out, const u8* mask, const float* a, const float* b) {
+    out[0] = (mask[0] & 1) ? a[0] : b[0];
+    out[1] = (mask[0] & 2) ? a[1] : b[1];
+    out[2] = (mask[0] & 4) ? a[2] : b[2];
+    out[3] = (mask[0] & 8) ? a[3] : b[3];
+    out[4] = (mask[4] & 1) ? a[4] : b[4];
+    out[5] = (mask[4] & 2) ? a[5] : b[5];
+    out[6] = (mask[4] & 4) ? a[6] : b[6];
+    out[7] = (mask[4] & 8) ? a[7] : b[7];
+    out[8] = (mask[8] & 1) ? a[8] : b[8];
+    out[9] = (mask[8] & 2) ? a[9] : b[9];
+    out[10] = (mask[8] & 4) ? a[10] : b[10];
+    out[11] = (mask[8] & 8) ? a[11] : b[11];
+    out[12] = (mask[0xC] & 1) ? a[12] : b[12];
+    out[13] = (mask[0xC] & 2) ? a[13] : b[13];
+    out[14] = (mask[0xC] & 4) ? a[14] : b[14];
+    out[15] = (mask[0xC] & 8) ? a[15] : b[15];
+}
+
+struct SelI16 {
+    float v[16];
+
+    void Select(const u8* mask, const float* a, const float* b);
+};
+
+// FUNCTION: SpinTires.exe 0x00871f20 ?Select@SelI16@exe_aj@@QAEXPBEPBM1@Z size=423
+void SelI16::Select(const u8* mask, const float* a, const float* b) {
+    v[0] = (mask[0] & 1) ? a[0] : b[0];
+    v[1] = (mask[0] & 2) ? a[1] : b[1];
+    v[2] = (mask[0] & 4) ? a[2] : b[2];
+    v[3] = (mask[0] & 8) ? a[3] : b[3];
+    v[4] = (mask[4] & 1) ? a[4] : b[4];
+    v[5] = (mask[4] & 2) ? a[5] : b[5];
+    v[6] = (mask[4] & 4) ? a[6] : b[6];
+    v[7] = (mask[4] & 8) ? a[7] : b[7];
+    v[8] = (mask[8] & 1) ? a[8] : b[8];
+    v[9] = (mask[8] & 2) ? a[9] : b[9];
+    v[10] = (mask[8] & 4) ? a[10] : b[10];
+    v[11] = (mask[8] & 8) ? a[11] : b[11];
+    v[12] = (mask[0xC] & 1) ? a[12] : b[12];
+    v[13] = (mask[0xC] & 2) ? a[13] : b[13];
+    v[14] = (mask[0xC] & 4) ? a[14] : b[14];
+    v[15] = (mask[0xC] & 8) ? a[15] : b[15];
+}
+
+// ---------------------------------------------------------------------------
+// Multi-row comparison bitmasks: one row per source component, four
+// comparisons per row.
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x00870db0 _FUN_00870db0 size=351
+extern "C" void __cdecl FUN_00870db0(const float* a, const float* m, u32* out) {
+    Vec4 vz = Splat(a[2]);
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w < m[0] ? 1 : 0) | (vx.w < m[1] ? 2 : 0) | (vx.w < m[2] ? 4 : 0) | (vx.w < m[3] ? 8 : 0);
+    out[1] = (vy.w < m[4] ? 1 : 0) | (vy.w < m[5] ? 2 : 0) | (vy.w < m[6] ? 4 : 0) | (vy.w < m[7] ? 8 : 0);
+    out[2] = (vz.w < m[8] ? 1 : 0) | (vz.w < m[9] ? 2 : 0) | (vz.w < m[10] ? 4 : 0) | (vz.w < m[11] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00870f10 _FUN_00870f10 size=351
+extern "C" void __cdecl FUN_00870f10(const float* a, const float* m, u32* out) {
+    Vec4 vz = Splat(a[2]);
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w > m[0] ? 1 : 0) | (vx.w > m[1] ? 2 : 0) | (vx.w > m[2] ? 4 : 0) | (vx.w > m[3] ? 8 : 0);
+    out[1] = (vy.w > m[4] ? 1 : 0) | (vy.w > m[5] ? 2 : 0) | (vy.w > m[6] ? 4 : 0) | (vy.w > m[7] ? 8 : 0);
+    out[2] = (vz.w > m[8] ? 1 : 0) | (vz.w > m[9] ? 2 : 0) | (vz.w > m[10] ? 4 : 0) | (vz.w > m[11] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00871550 _FUN_00871550 size=455
+extern "C" void __cdecl FUN_00871550(const float* a, const float* m, u32* out) {
+    Vec4 vw = Splat(a[3]);
+    Vec4 vz = Splat(a[2]);
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w < m[0] ? 1 : 0) | (vx.w < m[1] ? 2 : 0) | (vx.w < m[2] ? 4 : 0) | (vx.w < m[3] ? 8 : 0);
+    out[1] = (vy.w < m[4] ? 1 : 0) | (vy.w < m[5] ? 2 : 0) | (vy.w < m[6] ? 4 : 0) | (vy.w < m[7] ? 8 : 0);
+    out[2] = (vz.w < m[8] ? 1 : 0) | (vz.w < m[9] ? 2 : 0) | (vz.w < m[10] ? 4 : 0) | (vz.w < m[11] ? 8 : 0);
+    out[3] = (vw.w < m[12] ? 1 : 0) | (vw.w < m[13] ? 2 : 0) | (vw.w < m[14] ? 4 : 0) | (vw.w < m[15] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00871720 _FUN_00871720 size=455
+extern "C" void __cdecl FUN_00871720(const float* a, const float* m, u32* out) {
+    Vec4 vw = Splat(a[3]);
+    Vec4 vz = Splat(a[2]);
+    Vec4 vy = Splat(a[1]);
+    Vec4 vx = Splat(a[0]);
+    out[0] = (vx.w > m[0] ? 1 : 0) | (vx.w > m[1] ? 2 : 0) | (vx.w > m[2] ? 4 : 0) | (vx.w > m[3] ? 8 : 0);
+    out[1] = (vy.w > m[4] ? 1 : 0) | (vy.w > m[5] ? 2 : 0) | (vy.w > m[6] ? 4 : 0) | (vy.w > m[7] ? 8 : 0);
+    out[2] = (vz.w > m[8] ? 1 : 0) | (vz.w > m[9] ? 2 : 0) | (vz.w > m[10] ? 4 : 0) | (vz.w > m[11] ? 8 : 0);
+    out[3] = (vw.w > m[12] ? 1 : 0) | (vw.w > m[13] ? 2 : 0) | (vw.w > m[14] ? 4 : 0) | (vw.w > m[15] ? 8 : 0);
+}
+
+struct MaskRows4 {
+    float v[4];
+
+    void Less(const float* m, u32* out);
+    void Greater(const float* m, u32* out);
+};
+
+// FUNCTION: SpinTires.exe 0x00871b10 ?Less@MaskRows4@exe_aj@@QAEXPBMPAI@Z size=456
+void MaskRows4::Less(const float* m, u32* out) {
+    Vec4 vw = Splat(v[3]);
+    Vec4 vz = Splat(v[2]);
+    Vec4 vy = Splat(v[1]);
+    Vec4 vx = Splat(v[0]);
+    out[0] = (vx.w < m[0] ? 1 : 0) | (vx.w < m[1] ? 2 : 0) | (vx.w < m[2] ? 4 : 0) | (vx.w < m[3] ? 8 : 0);
+    out[1] = (vy.w < m[4] ? 1 : 0) | (vy.w < m[5] ? 2 : 0) | (vy.w < m[6] ? 4 : 0) | (vy.w < m[7] ? 8 : 0);
+    out[2] = (vz.w < m[8] ? 1 : 0) | (vz.w < m[9] ? 2 : 0) | (vz.w < m[10] ? 4 : 0) | (vz.w < m[11] ? 8 : 0);
+    out[3] = (vw.w < m[12] ? 1 : 0) | (vw.w < m[13] ? 2 : 0) | (vw.w < m[14] ? 4 : 0) | (vw.w < m[15] ? 8 : 0);
+}
+
+// FUNCTION: SpinTires.exe 0x00871ce0 ?Greater@MaskRows4@exe_aj@@QAEXPBMPAI@Z size=456
+void MaskRows4::Greater(const float* m, u32* out) {
+    Vec4 vw = Splat(v[3]);
+    Vec4 vz = Splat(v[2]);
+    Vec4 vy = Splat(v[1]);
+    Vec4 vx = Splat(v[0]);
+    out[0] = (vx.w > m[0] ? 1 : 0) | (vx.w > m[1] ? 2 : 0) | (vx.w > m[2] ? 4 : 0) | (vx.w > m[3] ? 8 : 0);
+    out[1] = (vy.w > m[4] ? 1 : 0) | (vy.w > m[5] ? 2 : 0) | (vy.w > m[6] ? 4 : 0) | (vy.w > m[7] ? 8 : 0);
+    out[2] = (vz.w > m[8] ? 1 : 0) | (vz.w > m[9] ? 2 : 0) | (vz.w > m[10] ? 4 : 0) | (vz.w > m[11] ? 8 : 0);
+    out[3] = (vw.w > m[12] ? 1 : 0) | (vw.w > m[13] ? 2 : 0) | (vw.w > m[14] ? 4 : 0) | (vw.w > m[15] ? 8 : 0);
+}
+
+// ---------------------------------------------------------------------------
+// Zero two 4-float blocks, then forward to the big matrix helper.
+// ---------------------------------------------------------------------------
+
+struct Big {
+    void Run(void* a, void* b);
+};
+
+// FUNCTION: SpinTires.exe 0x0087f520 _FUN_0087f520@28 size=54
+// RELOC: 0x2f REL32 ?Run@Big@exe_aj@@QAEXPAX0@Z
+extern "C" void __stdcall FUN_0087f520(Big* self, void* a, void* c, void* d, void* b, float* p6, float* p7) {
+    p6[0] = 0;
+    p6[1] = 0;
+    p6[2] = 0;
+    p6[3] = 0;
+    p7[0] = 0;
+    p7[1] = 0;
+    p7[2] = 0;
+    p7[3] = 0;
+    self->Run(a, b);
+}
+
+// ---------------------------------------------------------------------------
+// Coverage survey (third pass): the only functions.tsv entries in
+// 0x00860000..0x0087ffff with no // FUNCTION: owner are the nine below. All
+// are large aligned-frame x87 solver/matrix bodies (2,491..32,490 B) or a
+// wrapper over one. WALL CLASSIFICATION: FP/frame/EH + LTCG-ABI (not attempted
+// as byte-exact reconstructions). Their entry instructions already witness the
+// wall: `andl $-0x10, %esp` plus `__alloca_probe(0x10f4)` at 0x0087f56b,
+// `__alloca_probe(0x1094)` at 0x008776ab, `__alloca_probe(0x1154)` at
+// 0x0085cdbb (0x005a25a0 __thiscall slow path), and multi-KB aligned frames
+// (`subl $0xcb4,%esp` at 0x00865fc6, `subl $0xc94,%esp` at 0x0086b7e6,
+// `subl $0x664,%esp` at 0x00840876) with opaque 2..3 KB local layouts and
+// custom-register `this` (e.g. `movl (%ecx), %edx` at 0x00840886 before any
+// write to ecx). Under single-TU MSVC 9 neither the dynamic aligned frame nor
+// the LTCG register ABI can be expressed in clean C++.
+//   0x00865fc0 (21932 B) - aligned 0xcb4 frame, x87 solver loop, ret $0x20
+//   0x0086b7e0 (21850 B) - aligned 0xc94 frame, __stdcall ret 0x20, bool out
+//   0x008714d0 (113 B)   - wrapper calling 0x0086b7e0 with a 0xdc frame,
+//                          literal table 0xc10e10 and global 0x00becf90
+//   0x008720d0 (2491 B)  - aligned 0xf4 frame, x87 matrix-vector loop
+//   0x00872a90 (8461 B)  - aligned 0x1a4 frame, negated x87 vector math
+//   0x00874ba0 (2492 B)  - aligned 0xf4 frame, x87 row dot products
+//   0x00875560 (8499 B)  - aligned 0x1b4 frame, negated x87 vector math
+//   0x008776a0 (32243 B) - __alloca_probe(0x1094), x87 solver body, ret $0x20
+//   0x0087f560 (32490 B) - __alloca_probe(0x10f4), x87 solver body, ret $0x18
+// ---------------------------------------------------------------------------
+
 } // namespace exe_aj

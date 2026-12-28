@@ -1,5 +1,7 @@
 # Native decoder evidence
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants, layouts and format evidence remain reference material for the byte-exact decompilation in `decomp/`.
+
 Addresses below are RVAs in the supplied `SpinTires.exe`. The executable's
 SHA-256 is `30a68bf819f9f88e769d3c01b5142b800af918b31037aab35d7ecf23a65c9257`.
 

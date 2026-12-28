@@ -329,6 +329,15 @@ DECOMP_OFFSET_ASSERT(ScaleA, m_fc, 0x0FC);
 DECOMP_OFFSET_ASSERT(ScaleA, m_scale, 0x100);
 DECOMP_OFFSET_ASSERT(ScaleA, m_flag, 0x1C0);
 
+// 0x0042f880: 64-bit value returned in EAX:EDX from a thiscall getter.
+struct PairHolder {
+    unsigned __int64 m_v; // +0x00
+
+    unsigned __int64 get();
+};
+DECOMP_OFFSET_ASSERT(PairHolder, m_v, 0x00);
+DECOMP_SIZE_ASSERT(PairHolder, 0x08);
+
 // 0x00439dc0: fastcall rectangle hit test (x in ECX, y in EDX, box on stack).
 struct Box4 {
     int m_x0;            // +0x00

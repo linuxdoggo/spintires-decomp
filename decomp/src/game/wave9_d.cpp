@@ -45,12 +45,19 @@ combine::DIALOG_PLAY::~DIALOG_PLAY() {
 }
 
 // FUNCTION: Game.dll 0x100285f0 ?ServerResponded@DIALOG_PLAY@combine@@UAEXPAXH@Z size=245
-// 97.3% residual (245B): EH-cleanup schedule swap only. Target 0x100286c0 emits
+// 97.3% residual (245B): register/schedule wall in the EH-cleanup tail only.
+// Every other instruction is identical (same prologue/frame 0x24, same offsets).
+// Target 0x100286c0:
 //   lea ecx,[esp+0xc] ; mov dword ptr [esp+0x34],-1 ; call ??1basic_string
-// while single-TU emits the state store before the lea:
+// Single-TU /EHa emits the state store before the lea:
 //   mov dword ptr [esp+0x34],-1 ; lea ecx,[esp+0xc] ; call ??1basic_string
-// Not source-controllable here: block-scoping the string or reordering the
-// aligned local both change the frame to 0x28/247B (91.2%).
+// Not source-controllable under /EHa: 30+ defensible shapes (string/aligned
+// local in nested scopes or reordered, early return, do/for wrappers,
+// copy-init/assign, pointer/reference aliases, aggregate holder, std::pair,
+// throw()/nothrow, /Os /Ot /Oa /Ob1 /Oz /Oy variants) all keep store-first at
+// 245 B. /EHs and /EHsc do flip the tail to lea-first, but they replace the
+// post-ctor `mov [esp+0x34],0` with `mov [esp+0x50],0` before the call, so they
+// lose more than they gain. Keep /EHa and this source; residual is scheduler-only.
 // RELOC: 0x0f DIR32 __ehhandler$?ServerResponded@DIALOG_PLAY@combine@@UAEXPAXH@Z
 // RELOC: 0x24 DIR32 __imp__SteamMatchmakingServers
 // RELOC: 0x45 DIR32 __imp__SteamUtils

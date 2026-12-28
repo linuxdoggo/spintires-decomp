@@ -9,6 +9,13 @@
 // at [ebp+8] but ends with caller-clean `ret` (c3) at 0x100d4786/0x100d47a5;
 // MSVC 9 single-TU __thiscall emits `ret 4` (c2 04 00). Source body otherwise
 // matches instruction-for-instruction.
+// LTCG probe evidence (tools/ltcg_probe.py --target iscleared): exact 1-TU and
+// LTCG both 94.8%; the cdecl variant `__cdecl iscleared(const Wave8CLuaValue*
+// self, int iskey)` reaches MATCH under /GL+/LTCG (79.1% single-TU). This
+// verifies the source, not a single-TU match: no standard single-TU ABI passes
+// `this` in ECX plus a stack argument and still ends caller-clean, and the
+// __thiscall declaration lives in wave8_c.h, so the epilogue is not reachable
+// from this file's source. Declared symbol unchanged.
 int Wave8CLuaValue::iscleared(int iskey) const {
     if (tt < LUA_TSTRING) {
         return 0;
@@ -39,6 +46,11 @@ extern "C" void __cdecl FUN_100d6910(void) {
 //     (read-before-write at `inc eax` before any write to EAX); returns
 //     [ecx+0x134] when [ecx+0x130]&1 == 0, else scans items from EAX+1 to
 //     [ecx+0x144] for item flag bit 0 at item+0x414 and returns -1 if none.
+// Probe policy (PROJECT.md §8.3): 0x100db1c0 is callee-clean (`ret 4`) and is
+// never probed; 0x100db1f0 is caller-clean but its EAX input cannot be produced
+// by any standard single-TU declaration, so there is no parameter-order
+// hypothesis to test and no probe target key exists. Both remain LTCG-ABI
+// blocked, verified above from the retail instruction stream.
 
 // ---- Unwind@ guard bit-clear stubs (0x100eb3e5..0x100efa76) ----
 // Shape: mov eax, [g]; and eax, -2; mov [g], eax; ret.

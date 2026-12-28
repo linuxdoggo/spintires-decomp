@@ -1,0 +1,11 @@
+{
+  "units": [
+    {
+      "name": "game/w47_c",
+      "module": "Game.dll",
+      "source": "src/game/w47_c.cpp",
+      "flags": { "msvc9": ["/GS-"] },
+      "complete": false
+    }
+  ]
+}

@@ -95,10 +95,11 @@ DECOMP_OFFSET_ASSERT(Node, m_tag, 0x04);
 DECOMP_OFFSET_ASSERT(Node, m_values, 0x08);
 
 // Virtual interface whose third slot (vtable +0x08) is invoked by Reset.
+// Slot 2 receives the object on the stack (callee-clean, `ret 4`).
 struct VB {
     virtual void V0();
     virtual void V1();
-    virtual void __cdecl V2();
+    virtual void __stdcall V2();
 };
 
 // Object with an optional VB* at +0x08 and four int limits at +0x10..+0x1c.
@@ -139,7 +140,9 @@ struct GObj {
 // unit calls are named, at their real offsets.
 struct Iface;
 struct IfaceVtbl {
-    u8 m_pad000[0xe4];
+    u8 m_pad000[0x5c];
+    s32 (__thiscall* m_5c)(Iface* self, u32 a, u32 b, s32 c, s32 d, s32 e, s32 f, void* g, s32 h, void* i);  // +0x5c
+    u8 m_pad060[0xe4 - 0x60];
     s32 (__stdcall* m_57)(Iface* self, s32 a, s32 b);  // +0x0e4
     u8 m_pad0e8[0x114 - 0xe8];
     s32 (__stdcall* m_69)(Iface* self, s32 i, s32 a, s32 b);  // +0x114
@@ -150,6 +153,7 @@ struct Iface {
     IfaceVtbl* m_vtbl;  // +0x00
 };
 DECOMP_OFFSET_ASSERT(Iface, m_vtbl, 0x00);
+DECOMP_OFFSET_ASSERT(IfaceVtbl, m_5c, 0x5c);
 DECOMP_OFFSET_ASSERT(IfaceVtbl, m_57, 0x0e4);
 DECOMP_OFFSET_ASSERT(IfaceVtbl, m_69, 0x114);
 DECOMP_OFFSET_ASSERT(IfaceVtbl, m_reg, 0x158);

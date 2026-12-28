@@ -207,12 +207,21 @@ void Holder::Reset() {
 // mantissa scaled by its exponent (sign-magnitude result).
 //
 // Best known: 84.5%. The residual is register/schedule only (wall class 4):
-// the target keeps the exponent in esi and the mantissa in edx, this build
-// keeps the exponent in edx and the mantissa in eax; every instruction and
-// the 113-byte size agree.
+// every instruction and the 113-byte size agree, only the register assignment
+// differs. The target saves esi before the float spill and keeps the exponent
+// in esi / the mantissa in edx / the factor in eax:
+//     flds [esp+4]; push esi; fstps [esp+8]; mov eax,[esp+8]
+//     mov esi,eax; shr esi,0x17; ... ; imul eax,edx
+// This build spills to [esp+4] first and keeps the exponent in edx / the
+// mantissa in eax / the factor in esi:
+//     flds [esp+4]; fstps [esp+4]; mov ecx,[esp+4]
+//     mov edx,ecx; shr edx,0x17; ... ; imul eax,esi
+// Roughly forty equivalent source shapes (union/pointer-cast bit reads,
+// statement orders, ternary/multiply spellings, shift temporaries, local
+// `#pragma optimize` toggles) all reproduce 84.5% or less, so this is the
+// /GL+/LTCG backend's allocation, not a source-order effect. Documented, not
+// forced.
 // ---------------------------------------------------------------------------
-
-// Residue: target `push esi` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00add300 ?FloatScale_d300@exe_bc@@YAHM@Z size=113
 s32 __cdecl FloatScale_d300(float x) {
     float f = x;

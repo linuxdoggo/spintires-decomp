@@ -1170,6 +1170,25 @@ struct BitAdvance {
 DECOMP_OFFSET_ASSERT(BitAdvance, m_20, 0x20);
 DECOMP_OFFSET_ASSERT(BitAdvance, m_24, 0x24);
 
+// Signed count variant of the take1 state.
+struct SignedBitReader {
+    u8 m_pad00[0x10];
+    u16 m_10;
+    u8 m_pad12[0x0e];
+    s32 m_20;
+    s32 take1(BitOut* o);
+};
+DECOMP_OFFSET_ASSERT(SignedBitReader, m_20, 0x20);
+
+// Link-word pointer variant: +0x20 points at the next link word.
+struct BitLink {
+    u8 m_pad00[0x20];
+    u32* m_20;
+    s32 nextA(BitOut* o);
+    s32 nextB(BitOut* o);
+};
+DECOMP_OFFSET_ASSERT(BitLink, m_20, 0x20);
+
 struct BitReader {
     u8 m_00;
     u8 m_pad01[0x0f];
@@ -1196,6 +1215,9 @@ struct BitReader {
     s32 take4D(BitOut* o);
     s32 take4E(BitOut* o);
     s32 take4F(BitOut* o);
+    s32 take4G(BitOut* o);
+    s32 take4H(BitOut* o);
+    s32 take4I(BitOut* o);
     s32 nextA(BitOut* o);
     s32 nextB(BitOut* o);
     s32 treeNext(BitOut* o);
@@ -1210,6 +1232,107 @@ DECOMP_OFFSET_ASSERT(BitReader, m_34, 0x34);
 DECOMP_OFFSET_ASSERT(BitReader, m_36, 0x36);
 DECOMP_OFFSET_ASSERT(BitReader, m_40, 0x40);
 DECOMP_OFFSET_ASSERT(BitReader, m_44, 0x44);
+
+// ---------------------------------------------------------------------------
+// Wide-offset integer getters and a vtable installer.
+// ---------------------------------------------------------------------------
+struct GetC0 {
+    u8 m_pad00[0xc0];
+    s32 m_c0;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetC0, m_c0, 0xc0);
+
+struct GetAC {
+    u8 m_pad00[0xac];
+    s32 m_ac;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetAC, m_ac, 0xac);
+
+struct VtblBECE58 {
+    void* m_vptr;
+    void set();
+};
+DECOMP_OFFSET_ASSERT(VtblBECE58, m_vptr, 0x00);
+
+struct Big128 {
+    u8 m_data[0x80];
+    s32 copyTo(void* dst);
+};
+DECOMP_OFFSET_ASSERT(Big128, m_data, 0x00);
+
+// Positive-float output helpers.
+struct ZeroF44 {
+    u8 m_pad00[0x44];
+    float m_44;
+    u8* isPos(u8* out) const;
+};
+DECOMP_OFFSET_ASSERT(ZeroF44, m_44, 0x44);
+
+struct ZeroF70 {
+    u8 m_pad00[0x70];
+    float m_70;
+    float m_74;
+    u8* chk(u8* out) const;
+};
+DECOMP_OFFSET_ASSERT(ZeroF70, m_74, 0x74);
+
+// Conditional flag-OR across a linked sub-object.
+struct Ptr30 {
+    u8 m_pad00[0x12];
+    u8 m_12;
+    u8 m_pad13[0x0d];
+    u32 m_20;
+    u8 m_pad24[0x0c];
+    u32 m_30;
+};
+DECOMP_OFFSET_ASSERT(Ptr30, m_12, 0x12);
+DECOMP_OFFSET_ASSERT(Ptr30, m_20, 0x20);
+DECOMP_OFFSET_ASSERT(Ptr30, m_30, 0x30);
+
+struct OrHost3 {
+    u8 m_pad00[0x20];
+    u32 m_20;
+    void orFlag(Ptr30* p, u32 v);
+};
+DECOMP_OFFSET_ASSERT(OrHost3, m_20, 0x20);
+
+struct SpanInfo {
+    u8 m_pad00[0x0c];
+    s32 m_0c;
+    s32 m_10;
+    s32 m_14;
+};
+DECOMP_OFFSET_ASSERT(SpanInfo, m_0c, 0x0c);
+DECOMP_OFFSET_ASSERT(SpanInfo, m_14, 0x14);
+
+struct PackedA {
+    u8 m_pad00[0x0a];
+    u16 m_a[1];
+    void set(int index, u32 v);
+};
+DECOMP_OFFSET_ASSERT(PackedA, m_a, 0x0a);
+
+struct Out12 {
+    u32 m_00;
+    u32 m_04;
+};
+struct Out6 {
+    u32 m_00;
+    u32 m_04;
+    u32 m_08;
+    u32 m_0c;
+    u32 m_10;
+    u32 m_14;
+};
+struct Src1c {
+    u8 m_pad00[0x1c];
+    u32 m_1c;
+    void calc(s32 unused, Out12* out);
+    void calcFull(Out6* out);
+};
+DECOMP_OFFSET_ASSERT(Src1c, m_1c, 0x1c);
 
 // ---------------------------------------------------------------------------
 // Vtable-storing initializers: plain vtable-pointer field at +0x00 (the
@@ -1458,5 +1581,455 @@ struct RelObj {
 };
 DECOMP_OFFSET_ASSERT(RelObj, m_sub, 0x10);
 DECOMP_OFFSET_ASSERT(RelSub, m_08, 0x08);
+
+struct SelfA {
+    SelfA* self();
+};
+struct SelfB {
+    SelfB* self();
+};
+struct SelfC {
+    SelfC* self();
+};
+struct SelfD {
+    SelfD* self();
+};
+struct SelfE {
+    SelfE* self();
+};
+struct SelfF {
+    SelfF* self();
+};
+struct SelfG {
+    SelfG* self();
+};
+struct SelfH {
+    SelfH* self();
+};
+struct SelfI {
+    SelfI* self();
+};
+struct SelfJ {
+    SelfJ* self();
+};
+struct SelfK {
+    SelfK* self();
+};
+struct SelfL {
+    SelfL* self();
+};
+struct SelfM {
+    SelfM* self();
+};
+struct SelfN {
+    SelfN* self();
+};
+struct SelfO {
+    SelfO* self();
+};
+struct SelfP {
+    SelfP* self();
+};
+struct SelfQ {
+    SelfQ* self();
+};
+struct SelfR {
+    SelfR* self();
+};
+struct SelfS {
+    SelfS* self();
+};
+struct SelfT {
+    SelfT* self();
+};
+struct SelfU {
+    SelfU* self();
+};
+struct SelfV {
+    SelfV* self();
+};
+struct SelfW {
+    SelfW* self();
+};
+struct Get00A {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00A, m_00, 0x00);
+struct Get00B {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00B, m_00, 0x00);
+struct Get00C {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00C, m_00, 0x00);
+struct Get00D {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00D, m_00, 0x00);
+struct Get00E {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00E, m_00, 0x00);
+struct Get00F {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00F, m_00, 0x00);
+struct Get00G {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00G, m_00, 0x00);
+struct Get00H {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00H, m_00, 0x00);
+struct Get00I {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00I, m_00, 0x00);
+struct Get00J {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00J, m_00, 0x00);
+struct Get00K {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00K, m_00, 0x00);
+struct Get00L {
+    s32 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get00L, m_00, 0x00);
+struct Get04A {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04A, m_04, 0x04);
+struct Get04B {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04B, m_04, 0x04);
+struct Get04C {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04C, m_04, 0x04);
+struct Get04D {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04D, m_04, 0x04);
+struct Get04E {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04E, m_04, 0x04);
+struct Get04F {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04F, m_04, 0x04);
+struct Get04G {
+    u8 m_pad00[0x04];
+    s32 m_04;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get04G, m_04, 0x04);
+struct Get0cA {
+    u8 m_pad00[0x0c];
+    s32 m_0c;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get0cA, m_0c, 0x0c);
+struct Get18A {
+    u8 m_pad00[0x18];
+    s32 m_18;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get18A, m_18, 0x18);
+struct Get18B {
+    u8 m_pad00[0x18];
+    s32 m_18;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get18B, m_18, 0x18);
+struct Get1cA {
+    u8 m_pad00[0x1c];
+    s32 m_1c;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get1cA, m_1c, 0x1c);
+struct Get34A {
+    u8 m_pad00[0x34];
+    s32 m_34;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(Get34A, m_34, 0x34);
+struct Addr10A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr10A, m_10, 0x10);
+struct Addr10B {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr10B, m_10, 0x10);
+struct Addr28A {
+    u8 m_pad00[0x28];
+    u8 m_28;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr28A, m_28, 0x28);
+struct Addr40A {
+    u8 m_pad00[0x40];
+    u8 m_40;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr40A, m_40, 0x40);
+struct Addr40B {
+    u8 m_pad00[0x40];
+    u8 m_40;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr40B, m_40, 0x40);
+struct Addr40C {
+    u8 m_pad00[0x40];
+    u8 m_40;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr40C, m_40, 0x40);
+struct Addr50A {
+    u8 m_pad00[0x50];
+    u8 m_50;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr50A, m_50, 0x50);
+struct Addr50B {
+    u8 m_pad00[0x50];
+    u8 m_50;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr50B, m_50, 0x50);
+struct Addr60A {
+    u8 m_pad00[0x60];
+    u8 m_60;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr60A, m_60, 0x60);
+struct Addr70A {
+    u8 m_pad00[0x70];
+    u8 m_70;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(Addr70A, m_70, 0x70);
+struct AddrA0A {
+    u8 m_pad00[0xa0];
+    u8 m_a0;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(AddrA0A, m_a0, 0xa0);
+struct GetByteA {
+    u8 m_00;
+    u32 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetByteA, m_00, 0x00);
+struct GetByteB {
+    u8 m_00;
+    u32 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetByteB, m_00, 0x00);
+struct GetSByteA {
+    s8 m_00;
+    s32 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetSByteA, m_00, 0x00);
+struct GetFloat08A {
+    u8 m_pad00[0x08];
+    float m_08;
+    float get() const;
+};
+DECOMP_OFFSET_ASSERT(GetFloat08A, m_08, 0x08);
+struct GetWord10A {
+    u8 m_pad00[0x10];
+    u16 m_10;
+    u16 get() const;
+};
+DECOMP_OFFSET_ASSERT(GetWord10A, m_10, 0x10);
+struct Sub14A {
+    u8* owner();
+};
+struct Sum04A {
+    s32 m_00;
+    s32 m_04;
+    s32 sum() const;
+};
+DECOMP_OFFSET_ASSERT(Sum04A, m_04, 0x04);
+struct IntToFloat24A {
+    u8 m_pad00[0x24];
+    s32 m_24;
+    float get() const;
+};
+DECOMP_OFFSET_ASSERT(IntToFloat24A, m_24, 0x24);
+struct CountPairA {
+    u8 m_pad00[0x18];
+    s32 m_18;
+    void* m_1c;
+    void push(void* p);
+};
+DECOMP_OFFSET_ASSERT(CountPairA, m_18, 0x18);
+DECOMP_OFFSET_ASSERT(CountPairA, m_1c, 0x1c);
+struct CountPairB {
+    u8 m_pad00[0x18];
+    s32 m_18;
+    void* m_1c;
+    void push(void* p);
+};
+DECOMP_OFFSET_ASSERT(CountPairB, m_18, 0x18);
+DECOMP_OFFSET_ASSERT(CountPairB, m_1c, 0x1c);
+struct ByteOut0cA {
+    u8 m_pad00[0x0c];
+    s8 m_0c;
+    s8* get(s8* out) const;
+};
+DECOMP_OFFSET_ASSERT(ByteOut0cA, m_0c, 0x0c);
+struct ThisArgA {
+    ThisArgA* tag(s32 value);
+};
+struct ThisArgB {
+    ThisArgB* tag(s32 value);
+};
+struct RelPtrA {
+    s32 m_00;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(RelPtrA, m_00, 0x00);
+struct RelPtrB {
+    s32 m_00;
+    u8* get();
+};
+DECOMP_OFFSET_ASSERT(RelPtrB, m_00, 0x00);
+struct ZeroFloatA {
+    float get() const;
+};
+struct FlagByteA {
+    u8 m_pad00[0x9a];
+    u8 m_9a;
+    void set(bool b);
+};
+DECOMP_OFFSET_ASSERT(FlagByteA, m_9a, 0x9a);
+struct DispV8 {
+    virtual void v0(s32 a, s32 b);
+    virtual void v1(s32 a, s32 b);
+    virtual void v2(s32 a, s32 b);
+    void invokeA(s32 a, s32 b);
+    void invokeB(s32 a, s32 b);
+};
+struct DispV16 {
+    virtual void v0(s32 a, s32 b);
+    virtual void v1(s32 a, s32 b);
+    virtual void v2(s32 a, s32 b);
+    virtual void v3(s32 a, s32 b);
+    virtual void v4(s32 a, s32 b);
+    void invoke4A(s32 a, s32 b);
+    void invoke4B(s32 a, s32 b);
+    void invoke16(s32 a, s32 b);
+    void invoke64(s32 a, s32 b);
+};
+
+// ---------------------------------------------------------------------------
+// Two-dword output record written by the stdcall record initializers.
+// ---------------------------------------------------------------------------
+struct Out2 {
+    s32 m_00;
+    s32 m_04;
+};
+DECOMP_OFFSET_ASSERT(Out2, m_00, 0x00);
+DECOMP_OFFSET_ASSERT(Out2, m_04, 0x04);
+
+// ---------------------------------------------------------------------------
+// Sub-object initializers: forward (&m_10, tag, arg) to a shared helper.
+// ---------------------------------------------------------------------------
+struct Init94A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init94A, m_10, 0x10);
+
+struct Init9cA {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init9cA, m_10, 0x10);
+
+struct Init38A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init38A, m_10, 0x10);
+
+struct Init74A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init74A, m_10, 0x10);
+
+struct Init84A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init84A, m_10, 0x10);
+
+struct InitAcA {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(InitAcA, m_10, 0x10);
+
+struct Init70A {
+    u8 m_pad00[0x10];
+    u8 m_10;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(Init70A, m_10, 0x10);
+
+struct Node2 {
+    u16 m_00;
+    u16 m_02;
+};
+DECOMP_OFFSET_ASSERT(Node2, m_02, 0x02);
+
+struct InitOdd {
+    u8 m_pad00[0x28];
+    Node2* m_28;
+    void init(void* p);
+};
+DECOMP_OFFSET_ASSERT(InitOdd, m_28, 0x28);
 
 } // namespace exe_ad

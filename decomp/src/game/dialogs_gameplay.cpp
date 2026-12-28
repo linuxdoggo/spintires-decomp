@@ -162,6 +162,9 @@ DIALOG_LOAD_AREA::~DIALOG_LOAD_AREA() {
     load_area_dtor(this);
 }
 
+// 97.78% (66/68 B) LTCG custom-ABI wall: first differing instruction at 0x1001d947
+// is `mov eax,esi; call 0x1001e4d0` (target; callee reads 0x40(%eax), bare `ret`)
+// vs `push esi; call ?load_area_get_selected@...` (base; __stdcall, `ret 4`).
 // FUNCTION: Game.dll 0x1001d930 ?OnDialogEvent@DIALOG_LOAD_AREA@combine@@UAE_NIHPAVCDXUTControl@@@Z size=68
 // RELOC: 0x1a REL32 ?load_area_get_selected@combine@@YGIPAVDIALOG_LOAD_AREA@1@@Z
 // RELOC: 0x3a REL32 ?OnDialogEvent@DIALOG_CARGO_SOURCE_BASE@combine@@UAE_NIHPAVCDXUTControl@@@Z

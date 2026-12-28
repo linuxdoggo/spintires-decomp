@@ -150,7 +150,11 @@ extern "C" void __stdcall FUN_00a92060(bool enter) {
     }
 }
 
-// Residue: target `push edi` vs base `<nop>` (register/schedule).
+// Residue (register/schedule, 84.5%): the two limit constants are materialized
+// into eax/edx up front and the first pair is stored through ecx/edi scratch;
+// the base stores the first constant directly and materializes the second
+// later. First differing instruction: target `mov edx,0x80000001` vs base
+// `mov [esi+0x10],eax`.
 // FUNCTION: SpinTires.exe 0x00a9b030 ?Reset@Ctxb030@exe_ba@@QAEXXZ size=55
 void exe_ba::Ctxb030::Reset() {
     VB* p = m_08;
@@ -158,10 +162,9 @@ void exe_ba::Ctxb030::Reset() {
         p->V2();
         m_08 = 0;
     }
-    m_10 = 0x7fffffff;
-    m_14 = 0x80000001;
-    m_18 = 0x7fffffff;
-    m_1c = 0x80000001;
+    struct Limits { s32 m_a; s32 m_b; s32 m_c; s32 m_d; };
+    Limits lim = { 0x7fffffff, 0x80000001, 0x7fffffff, 0x80000001 };
+    *(Limits*)&m_10 = lim;
 }
 
 // FUNCTION: SpinTires.exe 0x00a857e0 ?Sqrt_57e0@@YAMM@Z size=29
@@ -181,28 +184,26 @@ extern "C" const double g_BA_00c56dd0;  // lower limit
 
 namespace exe_ba {
 
-// Residue: target `fld st, qword ptr [_g_BA_00c56dd8]` vs base `fxch` (register/schedule).
+// Residue (register/schedule, 81.9%): the three limits are locals so x87 keeps
+// them live, but MSVC hoists all three loads to the top of the clamp block
+// while the target loads each at first use and keeps span on the x87 stack
+// across all four branches. First differing instruction: target
+// `fld qword ptr [_g_BA_00c56dd8]` at first compare vs base loading
+// `_g_BA_00c56dd0`/`_g_BA_00c56dc0`/`_g_BA_00c56dd8` together before it.
 // FUNCTION: SpinTires.exe 0x00a8d620 ?Update@Vec2@exe_ba@@QAEXMM@Z size=138
 // RELOC: 0x24 DIR32 _g_BA_00c56dd8
 // RELOC: 0x2e DIR32 _g_BA_00c56dc0
 // RELOC: 0x45 DIR32 _g_BA_00c56dd0
 void Vec2::Update(float dx, float dy) {
-    float x = m_x + dx;
-    m_x = x;
-    float y = m_y + dy;
-    m_y = y;
-    if (g_BA_00c56dd8 < x) {
-        m_x = x - g_BA_00c56dc0;
-    }
-    if (g_BA_00c56dd0 > m_x) {
-        m_x = m_x + g_BA_00c56dc0;
-    }
-    if (g_BA_00c56dd8 < y) {
-        m_y = y - g_BA_00c56dc0;
-    }
-    if (g_BA_00c56dd0 > m_y) {
-        m_y = g_BA_00c56dc0 + m_y;
-    }
+    m_x += dx;
+    m_y += dy;
+    double lower = g_BA_00c56dd0;
+    double upper = g_BA_00c56dd8;
+    double span = g_BA_00c56dc0;
+    if (upper < m_x) { m_x = m_x - span; }
+    if (lower > m_x) { m_x = m_x + span; }
+    if (upper < m_y) { m_y = m_y - span; }
+    if (lower > m_y) { m_y = m_y + span; }
 }
 
 } // namespace exe_ba
@@ -425,6 +426,69 @@ extern "C" void __cdecl FUN_00a90de0() {
         g_BA_00cadc48 = g_BA_00ccc55c->m_vtbl->m_69(g_BA_00ccc55c, i, 7, 2);
     }
 }
+
+// ---------------------------------------------------------------------------
+// 0x00a85790 (77 B): startup/teardown sequence: nine void initializers, a
+// guarded stdcall diagnostic call, one finalizer and a tail jump.
+// ---------------------------------------------------------------------------
+
+extern "C" u32 g_BA_00cc615c;      // SpinTires.exe 0x00cc615c
+extern "C" char g_BA_007c96c0[];   // SpinTires.exe 0x007c96c0
+
+extern "C" void __cdecl FUN_006c4fd0();
+extern "C" void __cdecl FUN_0076c3e0();
+extern "C" void __cdecl FUN_00770eb0();
+extern "C" void __cdecl FUN_00778620();
+extern "C" void __cdecl FUN_0077a920();
+extern "C" void __cdecl FUN_007c15a0();
+extern "C" void __cdecl FUN_006c7240();
+extern "C" void __cdecl FUN_006c7d50();
+extern "C" void __cdecl FUN_006c8f30();
+extern "C" void __stdcall FUN_007c27f0(const char*, int);
+extern "C" void __cdecl FUN_006d2d50();
+extern "C" void __cdecl FUN_0065f6b0();
+
+// FUNCTION: SpinTires.exe 0x00a85790 _FUN_00a85790 size=77
+// RELOC: 0x1 REL32 _FUN_006c4fd0
+// RELOC: 0x6 REL32 _FUN_0076c3e0
+// RELOC: 0xb REL32 _FUN_00770eb0
+// RELOC: 0x10 REL32 _FUN_00778620
+// RELOC: 0x15 REL32 _FUN_0077a920
+// RELOC: 0x1a REL32 _FUN_007c15a0
+// RELOC: 0x1f REL32 _FUN_006c7240
+// RELOC: 0x24 REL32 _FUN_006c7d50
+// RELOC: 0x29 REL32 _FUN_006c8f30
+// RELOC: 0x2f DIR32 _g_BA_00cc615c
+// RELOC: 0x3a DIR32 _g_BA_007c96c0
+// RELOC: 0x3f REL32 _FUN_007c27f0@8
+// RELOC: 0x44 REL32 _FUN_006d2d50
+// RELOC: 0x49 REL32 _FUN_0065f6b0
+extern "C" void __cdecl FUN_00a85790() {
+    FUN_006c4fd0();
+    FUN_0076c3e0();
+    FUN_00770eb0();
+    FUN_00778620();
+    FUN_0077a920();
+    FUN_007c15a0();
+    FUN_006c7240();
+    FUN_006c7d50();
+    FUN_006c8f30();
+    if (g_BA_00cc615c != 0) {
+        FUN_007c27f0(g_BA_007c96c0, 0x11);
+    }
+    FUN_006d2d50();
+    FUN_0065f6b0();
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x00a9afb0 (61 B) - register/schedule residue (documented, not forced):
+//   guarded virtual creation through g_BA_00ccc55c slot +0x5c. Target keeps
+//   `this+8` in EDX (loaded from 0xc(%esp)) and loads the factory after the
+//   `imull`; cl.exe keeps `this+8` in ESI and hoists the global load. First
+//   differing instruction at offset 0x04: target `leal 0x8(%ecx),%edx` vs
+//   base `pushl %esi`.
+// ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
 // LTCG custom-register blockers (NOT annotated; documented evidence only).

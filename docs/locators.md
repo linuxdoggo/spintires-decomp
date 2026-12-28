@@ -1,5 +1,7 @@
 # STG locators (garages, fuel stations, missions and zones)
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 `src/locators.hpp` / `src/locators.cpp` provide a standalone, bounds-checked
 decoder for the gameplay locator table that follows the model placements in
 every `.stg`.

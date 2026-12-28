@@ -423,7 +423,9 @@ extern "C" void __cdecl FUN_009fc9d0(exe_av::Elem12* dst, int count, const exe_a
     } while (--count != 0);
 }
 
-// Residue: target `mov edx, [ecx+0x1c]` vs base `<nop>` (register/schedule).
+// Residue: single-TU MSVC 9 CSE turns the constant `1` store into the induction
+// value (`movb dl`) and folds it into the increment (`add eax,edx`); the LTCG
+// target stores the immediate and does `inc eax` (LTCG-blocked).
 // FUNCTION: SpinTires.exe 0x009fe600 _FUN_009fe600 size=48
 extern "C" void __cdecl FUN_009fe600(exe_av::LoopObjB* o, u8 force) {
     for (int i = 0; i < o->m_count; ++i) {
@@ -801,19 +803,19 @@ s32 ElemArr::FindValue2(u32 key) {
     return 0;
 }
 
-// Residue (99.7%): target stores the invalid result through eax
-// (`mov eax,[esp+0xc]; movb [eax],0`), base through edx - the two registers are
-// both dead there (register/schedule).
+// The target epilogue leaves `out` in eax on both exits, so the helper returns
+// the out pointer it was given.
 // FUNCTION: SpinTires.exe 0x009fe720 _FUN_009fe720 size=66
-extern "C" void __cdecl FUN_009fe720(u8* out, const exe_av::LimitA* b, const exe_av::WordArrA* a) {
+extern "C" u8* __cdecl FUN_009fe720(u8* out, const exe_av::LimitA* b, const exe_av::WordArrA* a) {
     for (int i = 0; i < a->m_count; ++i) {
         s16 w = a->m_array[i];
         if (w < 0 || w >= b->m_limit) {
             *out = 0;
-            return;
+            return out;
         }
     }
     *out = 1;
+    return out;
 }
 
 // FUNCTION: SpinTires.exe 0x009fe3c0 _FUN_009fe3c0 size=76
@@ -898,17 +900,19 @@ void BufObj::Release(AllocBase* alloc) {
 // (register/schedule).
 // FUNCTION: SpinTires.exe 0x009ed5a0 _FUN_009ed5a0 size=85
 // RELOC: 0x22 DIR32 __real@3e80000000000000
+extern "C" double g_Av_eps_3e80000000000000;
 extern "C" void __cdecl FUN_009ed5a0(const exe_av::Src6F* a, const exe_av::Src2F* b,
                                      exe_av::OutC* c, exe_av::Rec50** cur) {
     c->m_c = a->m_0 * b->m_8;
-    exe_av::Rec50* r = (*cur)++;
-    r->m_time += 1.1920928955078125e-07;
-    *reinterpret_cast<u8*>(&r->m_time) = 0x0A;
-    r->m_30 = a->m_8 * b->m_4;
-    r->m_34 = a->m_c * b->m_4;
-    r->m_38 = a->m_4;
-    r->m_3c = a->m_10;
-    r->m_40 = a->m_14;
+    exe_av::Rec50* end = (*cur) + 1;
+    end[-1].m_time += g_Av_eps_3e80000000000000;
+    *reinterpret_cast<u8*>(&end[-1].m_time) = 0x0A;
+    *cur = end;
+    end[-1].m_30 = a->m_8 * b->m_4;
+    end[-1].m_34 = a->m_c * b->m_4;
+    end[-1].m_38 = a->m_4;
+    end[-1].m_3c = a->m_10;
+    end[-1].m_40 = a->m_14;
 }
 
 // FUNCTION: SpinTires.exe 0x009fac80 ??0QuadHolder@exe_av@@QAE@XZ size=21
@@ -1083,4 +1087,634 @@ void BlockC0::CopyFrom(const BlockC0* src) {
     m_q[11] = src->m_q[11];
 }
 
+// Blocked (LTCG-ABI wall): SpinTires.exe 0x009ef840 (19 B) is a byte-exact
+// twin of 0x009ef8b0 (both absent from functions.tsv; 9 int3 pad bytes
+// after the 19 B body).  The target takes inputs in eax (dst), ecx (src)
+// and edx (count) and ends with `pop esi; ret 0x10`; no standard C++ ABI
+// places three arguments in eax/ecx/edx alongside 16 stack bytes.
+// First differing instruction: `mov esi, [ecx]` (a standard ABI loads its
+// first argument from `[esp+4]`).  Documented, not forced.
+
 } // namespace exe_av
+
+// === WAVE 30 BEGIN ===
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+extern "C" void __cdecl FUN_00597460(void* alloc, void* cont, int size);
+extern "C" __declspec(dllimport) int __cdecl memmove_s(void* dst, unsigned dstSize, const void* src, unsigned srcSize);
+// Wave 30 shared type/referent support (copied from the verified exe_a / exe_b strata).
+extern "C" {
+extern unsigned long g_TlsIdx_00CBA834;
+extern u32 g_exe_00c9d034;
+}
+namespace w30_support {
+
+struct TlsVtable28;
+struct TlsObj28 {
+    TlsVtable28* m_vt;
+    void* Set(short arg);
+    void Notify(void* p, u16 w);
+};
+struct TlsVtable28 {
+    u8 m_pad00[4];
+    void* (__thiscall TlsObj28::*m_set)(short);        // +0x04
+    void (__thiscall TlsObj28::*m_notify)(void*, u16); // +0x08
+};
+DECOMP_OFFSET_ASSERT(TlsVtable28, m_set, 0x04);
+DECOMP_OFFSET_ASSERT(TlsVtable28, m_notify, 0x08);
+struct TlsContext28 {
+    u8 m_pad00[0x2c];
+    TlsObj28* m_obj; // +0x2c
+};
+DECOMP_OFFSET_ASSERT(TlsContext28, m_obj, 0x2c);
+struct TlsVtbl4 {
+    void* m_pad0;
+    u8* (__stdcall *slot1)(u32 p);
+};
+DECOMP_OFFSET_ASSERT(TlsVtbl4, slot1, 4);
+struct TlsHolder4 { TlsVtbl4* m_vt; };
+struct TlsBlock4 { u8 m_pad00[0x2c]; TlsHolder4* m_holder; };
+DECOMP_OFFSET_ASSERT(TlsBlock4, m_holder, 0x2c);
+
+inline void NotifyTls28(void* p) {
+    TlsContext28* ctx = (TlsContext28*)TlsGetValue(g_TlsIdx_00CBA834);
+    TlsObj28* obj = ctx->m_obj;
+    (obj->*obj->m_vt->m_notify)(p, *(u16*)((char*)p + 4));
+}
+inline void SetTls28(u32 p) {
+    TlsBlock4* b = (TlsBlock4*)TlsGetValue(g_TlsIdx_00CBA834);
+    u8* r = b->m_holder->m_vt->slot1(p);
+    *(u16*)(r + 4) = (u16)p;
+}
+inline void FreeTlsFlag28(void* self) {
+    TlsContext28* tb = (TlsContext28*)TlsGetValue(g_TlsIdx_00CBA834);
+    TlsObj28* obj = tb->m_obj;
+    (obj->*obj->m_vt->m_notify)(self, *(u16*)((char*)self + 4));
+}
+
+struct GlobalAlloc28 {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Free(void* p, u32 size);
+};
+struct GlobVec28 {
+    u8* m_first; // +0x00
+    int m_count; // +0x04
+    u32 m_cap;   // +0x08
+};
+DECOMP_OFFSET_ASSERT(GlobVec28, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(GlobVec28, m_cap, 0x08);
+
+template <u32 Scale>
+inline void ReleaseGlob(GlobVec28* v) {
+    v->m_count = 0;
+    u32 cap = v->m_cap;
+    if ((cap & 0x80000000u) == 0) {
+        ((GlobalAlloc28*)&g_exe_00c9d034)->Free(v->m_first, (cap & 0x3fffffffu) * Scale);
+    }
+    v->m_first = 0;
+    v->m_cap = 0x80000000u;
+}
+
+} // namespace w30_support
+using namespace w30_support;
+
+
+// Wave 30 second-stratum allocator / table types.
+extern "C" char g_w30_alloc_c9d034[];
+extern "C" unsigned long g_w30_tls_cba834[];
+
+struct W30_WAlloc2 {
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4(void* p, int bytes);
+};
+struct W30_WCont {
+    void* m_data;    // +0x00
+    int m_count;     // +0x04
+    int m_flags;     // +0x08
+};
+DECOMP_OFFSET_ASSERT(W30_WCont, m_count, 0x04);
+DECOMP_OFFSET_ASSERT(W30_WCont, m_flags, 0x08);
+inline void W30_ReleaseWCont(W30_WCont* self, u32 scale) {
+    self->m_count = 0;
+    if (!(self->m_flags & 0x80000000)) {
+        ((W30_WAlloc2*)g_w30_alloc_c9d034)->m4(self->m_data, (self->m_flags & 0x3fffffff) * (int)scale);
+    }
+    self->m_data = 0;
+    self->m_flags = 0x80000000;
+}
+
+struct W30_SBufAlloc {
+    virtual void Pad0(); virtual void Pad1(); virtual void Pad2();
+    virtual void* Alloc(int* bytes);         // +0x0c
+    virtual void Free(void* ptr, u32 bytes); // +0x10
+};
+inline void W30_ReleaseSBuf(void* ptr, int unused, u32* size, u32 scale) {
+    unused = 0;
+    if ((*size & 0x80000000u) == 0) {
+        ((W30_SBufAlloc*)g_w30_alloc_c9d034)->Free(ptr, (*size & 0x3fffffffu) * scale);
+    }
+    ptr = 0;
+    *size = 0x80000000u;
+}
+
+struct W30_Alloc2 {
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2(void* p, u32 size);
+    virtual void Slot3();
+    virtual void Deallocate(void* p, u32 size);
+};
+inline void W30_ReleaseRelVec(u32*& first, u32& count, u32& cap, u32 elem) {
+    count = 0;
+    u32 c = cap;
+    if ((c & 0x80000000u) == 0) {
+        ((W30_Alloc2*)g_w30_alloc_c9d034)->Deallocate(first, (c & 0x3fffffffu) * elem);
+    }
+    first = 0;
+    cap = 0x80000000u;
+}
+
+struct W30_DeallocVtblThis {
+    void* m_slot0; void* m_slot1; void* m_slot2; void* m_slot3;
+    void (__thiscall* m_dealloc)(void* self, void* p, u32 bytes); // +0x10
+};
+inline void W30_ReleaseTaggedBuf(void*& data, int& size, u32& cap, void* alloc, u32 scale) {
+    u32 c = cap;
+    size = 0;
+    if ((c & 0x80000000u) == 0) {
+        W30_DeallocVtblThis* vt = *(W30_DeallocVtblThis**)alloc;
+        vt->m_dealloc(alloc, data, (c & 0x3fffffffu) * scale);
+    }
+    data = 0;
+    cap = 0x80000000u;
+}
+
+struct W30_ZeroArg { u32 x; };
+struct W30_ReleaseTail { void Method(); };
+namespace exe_q { struct TlsAllocHelper { void Alloc(void* p, u32 n); }; }
+struct W30_ResAlloc {
+    virtual void P0() {} virtual void P1() {} virtual void P2() {}
+    virtual u32 Reserve(int* bytes) = 0; // +0x0c
+};
+struct W30_SResReq { u32 m_count; };
+template<int Tag> struct W30_SReserve : W30_ResAlloc {
+    u32 F(W30_SResReq* req) {
+        int bytes = req->m_count * 4;
+        u32 ret = Reserve(&bytes);
+        req->m_count = bytes / 4;
+        return ret;
+    }
+};
+
+struct W30_VtFwd {
+    virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3();
+    virtual void slot(s32 a, s32 b);
+};
+template<int Scale>
+struct W30_ScaleFwd {
+    void Forward(s32 a, s32 b) { ((W30_VtFwd*)this)->slot(a, b * Scale); }
+};
+
+struct W30_DispInner;
+struct W30_Dispatch28 {
+    W30_DispInner* m_p;
+    void* m_pad[2];
+    void Dispatch(int a, int b);
+};
+struct W30_DispInner {
+    void* m_pad[4];
+    void (__thiscall* m_fn)(void*, int, int);
+};
+DECOMP_OFFSET_ASSERT(W30_DispInner, m_fn, 0x10);
+
+struct W30_Disp4506a0 {
+    u8 m_pad00[0x0C];
+    void* m_obj; // +0x0C
+    void* m_fn;  // +0x10
+    void invoke(int a, int b, int c, int d);
+};
+DECOMP_OFFSET_ASSERT(W30_Disp4506a0, m_obj, 0x0C);
+DECOMP_OFFSET_ASSERT(W30_Disp4506a0, m_fn, 0x10);
+
+struct W30_AoSwap3 {
+    s32 m_0, m_4, m_8;
+    void Swap(W30_AoSwap3* other);
+};
+struct W30_Rec8 { int m_key; int m_value; };
+struct W30_KeyList {
+    W30_Rec8* m_data; // +0x00
+    int m_pad04;
+    int m_limit;      // +0x08
+    int Next(int index) const;
+};
+DECOMP_OFFSET_ASSERT(W30_KeyList, m_limit, 0x08);
+
+struct W30_TlsAlloc2 {
+    u8 m_pad[8];
+    u32 m_limit;  // +0x08
+    u32 m_cur;    // +0x0C
+    u8 m_pad2[4];
+    u32 m_14;     // +0x14
+};
+DECOMP_OFFSET_ASSERT(W30_TlsAlloc2, m_limit, 0x08);
+DECOMP_OFFSET_ASSERT(W30_TlsAlloc2, m_cur, 0x0C);
+DECOMP_OFFSET_ASSERT(W30_TlsAlloc2, m_14, 0x14);
+
+
+extern "C" int __cdecl FUN_005973d0(void*, void*, u32, u32);
+template <u32 Unit>
+inline int EnsureImpl(u32* cap, void* self, void* alloc, int n) {
+    int c = (int)(*cap & 0x3fffffffu);
+    if (c < n) {
+        return FUN_005973d0(alloc, self, n, Unit);
+    }
+    return 0;
+}
+template <u32 Unit>
+inline int EnsureDoubledImpl(u32* cap, void* self, void* alloc, int n) {
+    int c = (int)(*cap & 0x3fffffffu);
+    if (c < n) {
+        int next = c * 2;
+        if (n >= next) next = n;
+        return FUN_005973d0(alloc, self, next, Unit);
+    }
+    return 0;
+}
+
+
+struct W30_AfAllocObj;
+struct W30_AfAllocVtbl {
+    u8 m_pad[0x10];
+    void (W30_AfAllocObj::*m_dealloc)(void*, u32); // +0x10
+};
+DECOMP_OFFSET_ASSERT(W30_AfAllocVtbl, m_dealloc, 0x10);
+struct W30_AfAllocObj {
+    W30_AfAllocVtbl* m_vt;
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void Dealloc(void*, u32);
+};
+inline void W30_AfDealloc(void* p, u32 sz) {
+    void (W30_AfAllocObj::*fn)(void*, u32) = ((W30_AfAllocVtbl*)*(void**)&g_exe_00c9d034)->m_dealloc;
+    (((W30_AfAllocObj*)&g_exe_00c9d034)->*fn)(p, sz);
+}
+struct W30_AfTlsArena {
+    u8 m_pad00[8];
+    u32 m_limit; // +0x08
+    u32 m_cur;   // +0x0c
+    u32 m_end;   // +0x10
+    u32 m_guard; // +0x14
+};
+DECOMP_OFFSET_ASSERT(W30_AfTlsArena, m_limit, 8);
+DECOMP_OFFSET_ASSERT(W30_AfTlsArena, m_cur, 0x0c);
+DECOMP_OFFSET_ASSERT(W30_AfTlsArena, m_guard, 0x14);
+
+extern "C" char g_w30_alloc_c9d02c[];
+
+// ---------------------------------------------------------------------------
+// Wave 30 systematic twin harvest (verified 100% MATCH shape templates).
+// ---------------------------------------------------------------------------
+// FUNCTION: SpinTires.exe 0x009ea8e0 ?sqrtA_009ea8e0@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009ea8e0(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009ea900 _FUN_009ea900 size=1
+extern "C" void FUN_009ea900(void) {}
+
+// FUNCTION: SpinTires.exe 0x009eca10 @FUN_009eca10@4 size=4
+extern "C" u32* __fastcall FUN_009eca10(void* self) { return (u32*)((char*)self + 0xc); }
+
+// FUNCTION: SpinTires.exe 0x009eca20 @FUN_009eca20@4 size=3
+extern "C" void* __fastcall FUN_009eca20(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009eca30 @FUN_009eca30@4 size=3
+extern "C" void* __fastcall FUN_009eca30(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009eca40 @FUN_009eca40@4 size=3
+extern "C" void* __fastcall FUN_009eca40(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009ecc10 ?sqrtA_009ecc10@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009ecc10(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009ed600 _FUN_009ed600 size=1
+extern "C" void FUN_009ed600(void) {}
+
+// FUNCTION: SpinTires.exe 0x009ed610 @FUN_009ed610@4 size=3
+extern "C" void* __fastcall FUN_009ed610(void* self) { return *(void**)self; }
+
+struct S8At0_009ed620 { int Get() const; };
+// FUNCTION: SpinTires.exe 0x009ed620 ?Get@S8At0_009ed620@@QBEHXZ size=4
+int S8At0_009ed620::Get() const { return *(const s8*)this; }
+
+extern "C" void __cdecl FUN_009ef9b0();
+// FUNCTION: SpinTires.exe 0x009f1e60 _FUN_009f1e60 size=5
+// RELOC: 0x1 REL32 _FUN_009ef9b0
+extern "C" void FUN_009f1e60(void) { FUN_009ef9b0(); }
+
+// FUNCTION: SpinTires.exe 0x009f1e70 @FUN_009f1e70@4 size=4
+extern "C" float __fastcall FUN_009f1e70(void* self) { return *(float*)((char*)self + 0xc); }
+
+// FUNCTION: SpinTires.exe 0x009f1e80 @FUN_009f1e80@4 size=5
+extern "C" int __fastcall FUN_009f1e80(void* self) { return ((unsigned char*)self)[4]; }
+
+// FUNCTION: SpinTires.exe 0x009f2490 ?sqrtA_009f2490@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009f2490(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009f72e0 @FUN_009f72e0@4 size=4
+extern "C" u8* __fastcall FUN_009f72e0(void* self) { return (u8*)self + 0x10; }
+
+// FUNCTION: SpinTires.exe 0x009f7340 @FUN_009f7340@4 size=3
+extern "C" void* __fastcall FUN_009f7340(void* self) { return self; }
+
+// FUNCTION: SpinTires.exe 0x009f74a0 @FUN_009f74a0@4 size=3
+extern "C" void* __fastcall FUN_009f74a0(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009f8300 ?sqrtA_009f8300@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009f8300(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009f8330 _FUN_009f8330 size=22
+extern "C" float __cdecl FUN_009f8330(float x, float y) { return (float)pow(x, y); }
+
+// FUNCTION: SpinTires.exe 0x009faaf0 _FUN_009faaf0 size=1
+extern "C" void FUN_009faaf0(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fab00 _FUN_009fab00 size=1
+extern "C" void FUN_009fab00(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fac20 ?sqrtA_009fac20@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009fac20(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009fc650 _FUN_009fc650 size=1
+extern "C" void FUN_009fc650(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fc670 @FUN_009fc670@4 size=4
+extern "C" u32 __fastcall FUN_009fc670(const void* self) { return *(const u32*)((const u8*)self + 4); }
+
+// FUNCTION: SpinTires.exe 0x009fc680 @FUN_009fc680@4 size=3
+extern "C" void* __fastcall FUN_009fc680(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009fc6b0 _FUN_009fc6b0 size=1
+extern "C" void FUN_009fc6b0(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fc6e0 @FUN_009fc6e0@4 size=4
+extern "C" u32 __fastcall FUN_009fc6e0(const void* self) { return *(const u32*)((const u8*)self + 4); }
+
+// FUNCTION: SpinTires.exe 0x009fc740 _FUN_009fc740 size=1
+extern "C" void FUN_009fc740(void) {}
+
+struct Dispatch28_009fc750 { W30_DispInner* m_p; void* m_pad[2]; void Dispatch(int a, int b); };
+// FUNCTION: SpinTires.exe 0x009fc750 ?Dispatch@Dispatch28_009fc750@@QAEXHH@Z size=19
+void Dispatch28_009fc750::Dispatch(int a, int b) {
+    void (__thiscall* fn)(void*, int, int) = m_p->m_fn;
+    fn(this, a, b * 4);
+}
+
+// FUNCTION: SpinTires.exe 0x009fc7b0 _FUN_009fc7b0 size=1
+extern "C" void FUN_009fc7b0(void) {}
+
+struct PushView_009fc910 { s32* m_data; int m_size; u32 m_cap; s32* Push(void* alloc, s32* item); };
+DECOMP_OFFSET_ASSERT(PushView_009fc910, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushView_009fc910, m_cap, 0x08);
+// FUNCTION: SpinTires.exe 0x009fc910 ?Push@PushView_009fc910@@QAEPAHPAXPAH@Z size=55
+s32* PushView_009fc910::Push(void* alloc, s32* item) {
+    if (m_size == (m_cap & 0x3fffffff))
+        FUN_00597460(alloc, this, 4);
+    s32* dst = &m_data[m_size];
+    *dst = *item;
+    m_size++;
+    return dst;
+}
+
+struct PushView_009fca90 { s32* m_data; int m_size; u32 m_cap; s32* Push4(s32* item); };
+DECOMP_OFFSET_ASSERT(PushView_009fca90, m_size, 0x04);
+DECOMP_OFFSET_ASSERT(PushView_009fca90, m_cap, 0x08);
+// FUNCTION: SpinTires.exe 0x009fca90 ?Push4@PushView_009fca90@@QAEPAHPAH@Z size=55
+s32* PushView_009fca90::Push4(s32* item) {
+    if (m_size == (m_cap & 0x3fffffff))
+        FUN_00597460((void*)0x00c9d034, this, 4);
+    s32* dst = &m_data[m_size];
+    *dst = *item;
+    m_size++;
+    return dst;
+}
+
+struct W30_SBufRel_009fcb20 { void* m_ptr; int m_unused; u32 m_size; void Release(); };
+// FUNCTION: SpinTires.exe 0x009fcb20 ?Release@W30_SBufRel_009fcb20@@QAEXXZ size=64
+// RELOC: 0x15 DIR32 _g_exe_00c9d034
+// RELOC: 0x2b DIR32 _g_exe_00c9d034
+void W30_SBufRel_009fcb20::Release() {
+    m_unused = 0;
+    if ((m_size & 0x80000000u) == 0) {
+        ((W30_SBufAlloc*)&g_exe_00c9d034)->Free(m_ptr, (m_size & 0x3fffffffu) * 12);
+    }
+    m_ptr = 0; m_size = 0x80000000u;
+}
+
+struct BufVec28_009fcb60 { void* m_data; int m_size; u32 m_cap; void ReleaseWithAlloc(void* alloc); };
+// FUNCTION: SpinTires.exe 0x009fcb60 ?ReleaseWithAlloc@BufVec28_009fcb60@@QAEXPAX@Z size=58
+void BufVec28_009fcb60::ReleaseWithAlloc(void* alloc) {
+    u32 cap = m_cap;
+    m_size = 0;
+    if ((cap & 0x80000000u) == 0) {
+        W30_DeallocVtblThis* vt = *(W30_DeallocVtblThis**)alloc;
+        vt->m_dealloc(alloc, m_data, (cap & 0x3fffffffu) * 4);
+    }
+    m_data = 0; m_cap = 0x80000000u;
+}
+
+struct W30_SBufRel_009fcbf0 { void* m_ptr; int m_unused; u32 m_size; void Release(); };
+// FUNCTION: SpinTires.exe 0x009fcbf0 ?Release@W30_SBufRel_009fcbf0@@QAEXXZ size=64
+// RELOC: 0x15 DIR32 _g_exe_00c9d034
+// RELOC: 0x2b DIR32 _g_exe_00c9d034
+void W30_SBufRel_009fcbf0::Release() {
+    m_unused = 0;
+    if ((m_size & 0x80000000u) == 0) {
+        ((W30_SBufAlloc*)&g_exe_00c9d034)->Free(m_ptr, (m_size & 0x3fffffffu) * 12);
+    }
+    m_ptr = 0; m_size = 0x80000000u;
+}
+
+// FUNCTION: SpinTires.exe 0x009fcc30 @FUN_009fcc30@4 size=61
+// RELOC: 0x13 DIR32 _g_exe_00c9d034
+// RELOC: 0x28 DIR32 _g_exe_00c9d034
+extern "C" void __fastcall FUN_009fcc30(GlobVec28* self) { ReleaseGlob<4>(self); }
+
+// FUNCTION: SpinTires.exe 0x009fccf0 @FUN_009fccf0@4 size=61
+// RELOC: 0x13 DIR32 _g_exe_00c9d034
+// RELOC: 0x28 DIR32 _g_exe_00c9d034
+extern "C" void __fastcall FUN_009fccf0(GlobVec28* self) { ReleaseGlob<4>(self); }
+
+// FUNCTION: SpinTires.exe 0x009fd0e0 _FUN_009fd0e0 size=1
+extern "C" void FUN_009fd0e0(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fd110 @FUN_009fd110@4 size=4
+extern "C" u32 __fastcall FUN_009fd110(const void* self) { return *(const u32*)((const u8*)self + 4); }
+
+// FUNCTION: SpinTires.exe 0x009fd120 @FUN_009fd120@4 size=3
+extern "C" void* __fastcall FUN_009fd120(void* self) { return *(void**)self; }
+
+// FUNCTION: SpinTires.exe 0x009fd170 _FUN_009fd170 size=1
+extern "C" void FUN_009fd170(void) {}
+
+// FUNCTION: SpinTires.exe 0x009fd180 _FUN_009fd180 size=1
+extern "C" void FUN_009fd180(void) {}
+
+extern "C" int __cdecl FUN_005973d0(void*, void*, u32, u32);
+struct GrowVec_009fd220 { void* m_data; u32 m_size; u32 m_cap; int Grow(void* alloc, int desired); };
+// FUNCTION: SpinTires.exe 0x009fd220 ?Grow@GrowVec_009fd220@@QAEHPAXH@Z size=49
+int GrowVec_009fd220::Grow(void* alloc, int desired) {
+    int cap = (int)(m_cap & 0x3fffffffu);
+    if (cap < desired) {
+        int next = cap * 2;
+        if (desired >= next) next = desired;
+        return FUN_005973d0(alloc, this, next, 8);
+    }
+    return 0;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd330 _FUN_009fd330 size=35
+// RELOC: 0x1 DIR32 _g_TlsIdx_00CBA834
+// RELOC: 0x9 DIR32 __imp__TlsGetValue@4
+extern "C" void __cdecl FUN_009fd330(void* p) { NotifyTls28(p); }
+
+struct FlagCtor_009fe2f0 { u8 m_pad00[4]; u16 m_size; void* Construct(bool freeBlock); };
+extern "C" void __fastcall W30Fast_009fd070(void*);
+// FUNCTION: SpinTires.exe 0x009fe2f0 ?Construct@FlagCtor_009fe2f0@@QAEPAX_N@Z size=49
+// RELOC: 0x4 REL32 @FUN_009fd070@4
+// RELOC: 0x10 DIR32 _g_TlsIdx_00CBA834
+// RELOC: 0x17 DIR32 __imp__TlsGetValue@4
+void* FlagCtor_009fe2f0::Construct(bool freeBlock) {
+    W30Fast_009fd070(this);
+    if (freeBlock & 1) {
+        FreeTlsFlag28(this);
+    }
+    return this;
+}
+
+// FUNCTION: SpinTires.exe 0x009fe370 ?sqrtA_009fe370@@YAMM@Z size=18
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl sqrtA_009fe370(float x) { return sqrt(x); }
+
+// FUNCTION: SpinTires.exe 0x009fe390 ?rsqrtA_009fe390@@YAMM@Z size=30
+// RELOC: 0x5 REL32 _CIsqrt
+float __cdecl rsqrtA_009fe390(float x) { return 1.0f / sqrt(x); }
+
+// === WAVE 30 END ===
+
+// === WAVE 31 EXACT-TWIN HARVEST (exe_av) ===
+extern "C" char g_exe_r_alloc[];
+extern "C" char g_Alloc[];
+extern "C" void __cdecl FUN_00597460(void* alloc, void* cont, int size);
+
+namespace w31_av {
+struct Alloc_0059dc00 {
+    virtual void m0(); virtual void m1(); virtual void m2();
+    virtual void m3(); virtual void Free(void* p, u32 bytes);
+};
+struct BufRelA_009fc990 {
+    void* m_ptr; int m_count; u32 m_size;
+    void Release(Alloc_0059dc00* a);
+};
+struct AoTriple3 { u32 m_0; u32 m_4; u32 m_8; };
+struct AoPushRec3A_009fcad0 {
+    void* m_data; s32 m_count; u32 m_cap;
+    void Push(void* buf, const AoTriple3* src);
+};
+struct AoPushRec3B_009fcba0 {
+    void* m_data; s32 m_count; u32 m_cap;
+    void Push(const AoTriple3* src);
+};
+struct Elem8 { u32 m_d[2]; };
+struct Vec8B_009fd360 { Elem8* m_first; u32 m_count; u32 m_cap; int Reserve(int n); };
+DECOMP_OFFSET_ASSERT(Vec8B_009fd360, m_cap, 0x08);
+struct Vec8A_009fd3a0 { Elem8* m_first; u32 m_count; u32 m_cap; Elem8* MakeRoom(); };
+DECOMP_OFFSET_ASSERT(Vec8A_009fd3a0, m_cap, 0x08);
+struct MakeRoomAlloc_009fd260 { u32* m_first; u32 m_count; u32 m_cap; u32* MakeRoom(void* alloc); };
+DECOMP_OFFSET_ASSERT(MakeRoomAlloc_009fd260, m_cap, 0x08);
+struct Callee_009fd8b0 { void Method(); };
+struct TailLoad_009fd030 { u8 m_pad[8]; void* m_target; void Go(); };
+DECOMP_OFFSET_ASSERT(TailLoad_009fd030, m_target, 0x8);
+} // namespace w31_av
+
+// FUNCTION: SpinTires.exe 0x009fc990 ?Release@BufRelA_009fc990@w31_av@@QAEXPAUAlloc_0059dc00@2@@Z size=61
+void w31_av::BufRelA_009fc990::Release(Alloc_0059dc00* a) {
+    m_count = 0;
+    if (!(m_size & 0x80000000u)) a->Free(m_ptr, (m_size & 0x3fffffffu) * 12);
+    m_ptr = 0; m_size = 0x80000000u;
+}
+
+// FUNCTION: SpinTires.exe 0x009fcad0 ?Push@AoPushRec3A_009fcad0@w31_av@@QAEXPAXPBUAoTriple3@2@@Z size=74
+// RELOC: 0x19 REL32 _FUN_00597460
+void w31_av::AoPushRec3A_009fcad0::Push(void* buf, const AoTriple3* src) {
+    if (m_count == (s32)(m_cap & 0x3fffffff)) {
+        FUN_00597460(buf, this, 12);
+    }
+    AoTriple3* slot = (AoTriple3*)((char*)m_data + m_count * sizeof(AoTriple3));
+    if (slot) {
+        slot->m_0 = src->m_0; slot->m_4 = src->m_4; slot->m_8 = src->m_8;
+    }
+    ++m_count;
+}
+
+// FUNCTION: SpinTires.exe 0x009fcba0 ?Push@AoPushRec3B_009fcba0@w31_av@@QAEXPBUAoTriple3@2@@Z size=74
+// RELOC: 0x14 DIR32 _g_Alloc
+// RELOC: 0x19 REL32 _FUN_00597460
+void w31_av::AoPushRec3B_009fcba0::Push(const AoTriple3* src) {
+    if (m_count == (s32)(m_cap & 0x3fffffff)) {
+        FUN_00597460(&g_Alloc, this, 12);
+    }
+    AoTriple3* slot = (AoTriple3*)((char*)m_data + m_count * sizeof(AoTriple3));
+    if (slot) {
+        slot->m_0 = src->m_0; slot->m_4 = src->m_4; slot->m_8 = src->m_8;
+    }
+    ++m_count;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd030 ?Go@TailLoad_009fd030@w31_av@@QAEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@Callee_009fd8b0@w31_av@@QAEXXZ
+void w31_av::TailLoad_009fd030::Go() {
+    ((Callee_009fd8b0*)m_target)->Method();
+}
+
+// FUNCTION: SpinTires.exe 0x009fd260 ?MakeRoom@MakeRoomAlloc_009fd260@w31_av@@QAEPAIPAX@Z size=48
+// RELOC: 0x19 REL32 _FUN_00597460
+u32* w31_av::MakeRoomAlloc_009fd260::MakeRoom(void* alloc) {
+    if (m_count == (m_cap & 0x3fffffffu)) {
+        FUN_00597460(alloc, this, 8);
+    }
+    u32& n = m_count;
+    u32* p = m_first + n * 2;
+    ++n;
+    return p;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd360 ?Reserve@Vec8B_009fd360@w31_av@@QAEHH@Z size=49
+// RELOC: 0x1d DIR32 _g_exe_r_alloc
+// RELOC: 0x22 REL32 _FUN_005973d0
+int w31_av::Vec8B_009fd360::Reserve(int n) {
+    int cap = m_cap & 0x3fffffff;
+    if (cap < n) {
+        cap += cap;
+        if (n >= cap) cap = n;
+        return FUN_005973d0(g_exe_r_alloc, this, cap, 8);
+    }
+    return 0;
+}
+
+// FUNCTION: SpinTires.exe 0x009fd3a0 ?MakeRoom@Vec8A_009fd3a0@w31_av@@QAEPAUElem8@2@XZ size=46
+// RELOC: 0x14 DIR32 _g_exe_r_alloc
+// RELOC: 0x19 REL32 _FUN_00597460
+w31_av::Elem8* w31_av::Vec8A_009fd3a0::MakeRoom() {
+    if (m_count == (m_cap & 0x3fffffffu)) {
+        FUN_00597460(g_exe_r_alloc, this, 8);
+    }
+    return &m_first[m_count++];
+}

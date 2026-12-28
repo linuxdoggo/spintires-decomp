@@ -9,7 +9,7 @@
 // references are raw immediates, so each site names its symbol explicitly.
 // ---------------------------------------------------------------------------
 extern "C" void* g_EB_BF40; // SpinTires.exe 0x00ccc468
-extern std::string g_EB_Str; // SpinTires.exe 0x00ccdef4
+extern "C" std::string g_EB_Str; // SpinTires.exe 0x00ccdef4
 
 extern "C" void FUN_0058dfb0(void* self, int mode);
 extern "C" void FUN_00a93890(const char* fmt, ...);
@@ -26,16 +26,17 @@ extern "C" __time64_t __cdecl FUN_00b529d0() {
     return _time64(0);
 }
 
-// Residue: target `<nop>` vs base `push eax` (register/schedule).
-// FUNCTION: SpinTires.exe 0x00b529a0 _FUN_00b529a0 size=22
+// FUNCTION: SpinTires.exe 0x00b529a0 _FUN_00b529a0@4 size=22
 // RELOC: 0xc DIR32 _g_EB_Str
-// LTCG tail-call wall (44.0%): the target overwrites its own incoming argument
-// slot and ends in `jmp dword ptr [__imp_??4basic_string...]`, i.e. a tail call
-// into std::string::operator=(char const*). Single-TU MSVC 9.0 SP1 always emits
-// `push eax; ...; call ...; ret` here (verified for the plain assignment, the
-// explicit operator= call, and the char* + 8 form); the argument-slot reuse
-// only appears after /LTCG. Best-known source kept.
-extern "C" void FUN_00b529a0(exe_bg::Named* p) {
+// Tail-call thunk into std::string::operator=(char const*): the target
+// overwrites its own incoming argument slot (`mov [esp+4], eax`) and ends in
+// `jmp dword ptr [__imp_??4basic_string...]`. A tail call from a __cdecl body
+// into a callee-clean (__thiscall, `ret 4`) operator= would unbalance the
+// stack, so the function must be callee-clean itself: with __stdcall MSVC 9.0
+// SP1 emits exactly the target's 22 bytes (the pointer argument at [esp+4],
+// no `push`/`call`/`ret`). The global is C-linkage so its COFF name is
+// `_g_EB_Str`, as the RELOC line names it.
+extern "C" void __stdcall FUN_00b529a0(exe_bg::Named* p) {
     g_EB_Str = p->m_name;
 }
 
@@ -115,8 +116,10 @@ extern "C" void** FUN_0043f520();
 extern "C" int FUN_0043d0b0();
 extern "C" void __fastcall FUN_00ac4100(int a, int b, int c);
 
-// Residue: target `mov ecx,edi; mov edx,esi` vs base `mov edx,esi; mov ecx,edi`
-// (register/schedule: argument-register assignment order).
+// BLOCKED (register/schedule, 99.58%, 110B): first differing instruction at
+// +0x50 target `mov ecx, edi` vs base `mov edx, esi` (the two __fastcall
+// argument-register stores are swapped).  Invariant across hoisted locals and
+// direct/inlined third-argument evaluation orders.
 // FUNCTION: SpinTires.exe 0x00b52c20 _FUN_00b52c20@4 size=110
 // RELOC: 0x41 REL32 _FUN_0043f520
 // RELOC: 0x4b REL32 _FUN_0043d0b0

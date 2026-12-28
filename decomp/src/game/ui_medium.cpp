@@ -4,9 +4,11 @@
 // Callee models: 0x100e0c00 is declared __fastcall(pDialog, hWnd, dummy, uMsg, wParam,
 // lParam) so the four stack args keep the target order (target still passes pDialog in
 // EAX, not ECX); 0x10027b30 is __fastcall(langData, idx) (target uses ESI/EDI).
-// - 0x10011930 DialogAchievementsMsg::MsgProc (92B, 94.1%): target calls 0x100dca80
-//   with ECX=scrollbar, EAX=delta, no stack args (single-TU emits `push eax; xor edx,edx`),
-//   and 0x100e0c00 with EAX=dialog + 4 stack args.
+// - 0x10011930 DialogAchievementsMsg::MsgProc (92B, 96.7%): both callees are modeled as
+//   __thiscall members (ScrollBarView / MsgProcUIMView below) so the target's stack shapes
+//   and callee cleanup match. Remaining: 0x100dca80 (CDXUTScrollBar::Scroll) wants EAX=delta
+//   and 0x100e0c00 (CDXUTDialog::MsgProc, 1000B, not reconstructed, no unit owns it) wants
+//   EAX=this - both LTCG custom-register inputs (probe best variant: 94.5%).
 // - 0x1001d050 DialogLanguageEvent::OnDialogEvent (96B, 80.3%): target calls
 //   0x100dbff0 with EAX=dialog, EDI=1, stack arg 4 (ret 4), and 0x10027b30 with
 //   ESI=&m_langData, EDI=index, no stack args; target also keeps EDI across the calls.
@@ -20,25 +22,39 @@
 //   0x100dbff0, EDI=ctrl for 0x100e2170, ECX/EDX colors + 2 stack args (ret 8) for
 //   0x100dab80, EAX=this+0x48 for 0x1002de10, and EAX=-1/ESI=ctrl for 0x100df030;
 //   same aligned frame (this lives in EBX there, ESI here).
-// - 0x10086440 UpdateRects (194B, 96.2%): no custom calls; remaining delta is LTCG
-//   register coloring only (target ECX=count / EDX=cursor / EBP=cand / m_ID reloaded
-//   per iteration vs single-TU symmetric ECX<->EDX assignment).
+// - 0x10086440 UpdateRects (194B): MATCH after hoisting `int id = m_ID;` out of the
+//   item-search loop; that live local flips C2's symmetric ECX<->EDX register coloring.
 
 // ---------------------------------------------------------------------------
 // combine::DIALOG_ACHIEVEMENTS::MsgProc (0x10011930, 92B)
 // ---------------------------------------------------------------------------
 
+// 0x100e0c00 is CDXUTDialog::MsgProc (1000 B, not reconstructed; no unit owns it).
+// The target call site is EAX=dialog, then push hWnd, uMsg, wParam, lParam, with
+// callee-clean ret 0x10. Modeled as a __thiscall member (this in ECX, four stack
+// args, callee cleanup) so only the LTCG custom register input differs (EAX vs ECX).
+struct MsgProcUIMView {
+    bool MsgProc(void* hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+};
+
+// 0x100dca80 CDXUTScrollBar::Scroll: target call site has ECX=scrollbar and the
+// delta already in EAX (LTCG custom register input). Modeled as a __thiscall
+// member so the stack shape/cleanup match; single-TU still pushes the delta.
+struct ScrollBarView {
+    void Scroll(int nDelta);
+};
+
 // FUNCTION: Game.dll 0x10011930 ?MsgProc@DialogAchievementsMsg@combine@@UAE_NPAXIIJ@Z size=92
-// RELOC: 0x30 REL32 @DXUTScrollBar_Scroll@12
-// RELOC: 0x52 REL32 @DXUTDialog_MsgProc_UIM@24
+// RELOC: 0x30 REL32 ?Scroll@ScrollBarView@@QAEXH@Z
+// RELOC: 0x52 REL32 ?MsgProc@MsgProcUIMView@@QAE_NPAXIIJ@Z
 bool combine::DialogAchievementsMsg::MsgProc(void* hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     if (uMsg == 0x20a && m_pScrollBar != 0) {
-        DXUTScrollBar_Scroll(m_pScrollBar, 0, -static_cast<int>(wParam) / (120 * 65536));
+        reinterpret_cast<ScrollBarView*>(m_pScrollBar)->Scroll(-static_cast<int>(wParam) / (120 * 65536));
     }
     if (m_bDisabled) {
         return false;
     }
-    return DXUTDialog_MsgProc_UIM(m_pDialog, hWnd, 0, uMsg, wParam, lParam);
+    return reinterpret_cast<MsgProcUIMView*>(m_pDialog)->MsgProc(hWnd, uMsg, wParam, lParam);
 }
 
 // ---------------------------------------------------------------------------
@@ -178,18 +194,17 @@ have_found:
 // FUNCTION: Game.dll 0x10086440 ?UpdateRects@VehiclePreviewAnimatedLayout@combine@@UAEXXZ size=194
 // RELOC: 0x33 DIR32 __imp__SetRect@20
 // RELOC: 0xa9 REL32 _VehiclePreviewAnimated_Rebuild@4
-// LTCG register-coloring residue (96.2%): target colors the post-SetRect loop
-// count in ECX / cursor+base in EDX / cand in EBP / m_ID reloaded into EDX,
-// while single-TU /O2 colors the symmetric ECX<->EDX pair. Instruction shapes
-// and CFG match; only register assignment differs.
+// Hoisting `int id = m_ID;` before the search loop reproduces the target's
+// ECX=count / EDX=cursor / EBP=cand coloring (194B MATCH).
 void combine::VehiclePreviewAnimatedLayout::UpdateRects() {
     int oldW = m_rcBoundingBox.right - m_rcBoundingBox.left;
     int oldH = m_rcBoundingBox.bottom - m_rcBoundingBox.top;
     SetRect(&m_rcBoundingBox, m_x, m_y, m_x + m_width, m_y + m_height);
     UiMediumDialogView* dlg = reinterpret_cast<UiMediumDialogView*>(m_pDialog);
+    int id = m_ID;
     PreviewLayoutItem* item;
     for (u32 i = 0; i < dlg->m_itemCount; ++i) {
-        if (dlg->m_items[i]->m_id == m_ID) {
+        if (dlg->m_items[i]->m_id == id) {
             item = dlg->m_items[i];
             goto have_item;
         }

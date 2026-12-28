@@ -456,10 +456,107 @@ struct SlotIndexed {
 DECOMP_OFFSET_ASSERT(SlotIndexed, m_value, 0x00);
 
 // ---------------------------------------------------------------------------
-// Return-this stub at 0x009ccc00 (no field touched).
+// 3x4 float matrix at +0x00..+0x2f. AddDiag adds a scalar to the main
+// diagonal (row-major indices 0, 5, 10) and zero to every other element.
+// ---------------------------------------------------------------------------
+struct Mat34 {
+    float m[12];            // +0x00..+0x2f
+    void AddDiag(const float* p);
+};
+
+// ---------------------------------------------------------------------------
+// 4x4 float matrix at +0x00..+0x3f (rows of four floats).
+// ---------------------------------------------------------------------------
+struct Mat44 {
+    float m[16];            // +0x00..+0x3f
+};
+
+// ---------------------------------------------------------------------------
+// Return-this stubs (no field touched): 0x009c5d70, 0x009c5fb0, 0x009ccc00.
 // ---------------------------------------------------------------------------
 struct SlotH {
     SlotH* Self();
 };
+
+struct SlotI {
+    SlotI* Self();
+};
+
+struct SlotJ {
+    SlotJ* Self();
+};
+
+// ---------------------------------------------------------------------------
+// Contact constraint data and rigid-body motion state used by the wheel /
+// suspension solver around 0x009caf80..0x009cfed0. Four 16-byte float vectors
+// followed by one scalar threshold (0x44 bytes total).
+// ---------------------------------------------------------------------------
+struct SolverContact {
+    float m_a[4];           // +0x00..+0x0f
+    float m_b[4];           // +0x10..+0x1f
+    float m_c[4];           // +0x20..+0x2f
+    float m_d[4];           // +0x30..+0x3f
+    float m_limit;          // +0x40
+};
+DECOMP_OFFSET_ASSERT(SolverContact, m_a, 0x00);
+DECOMP_OFFSET_ASSERT(SolverContact, m_b, 0x10);
+DECOMP_OFFSET_ASSERT(SolverContact, m_c, 0x20);
+DECOMP_OFFSET_ASSERT(SolverContact, m_d, 0x30);
+DECOMP_OFFSET_ASSERT(SolverContact, m_limit, 0x40);
+DECOMP_SIZE_ASSERT(SolverContact, 0x44);
+
+struct SolverBody {
+    u8 m_pad00[0x10];       // +0x00..+0x0f
+    float m_vel[3];         // +0x10..+0x1b
+    u8 m_pad1c[0x04];       // +0x1c..+0x1f
+    float m_ang[3];         // +0x20..+0x2b
+    u8 m_pad2c[0x04];       // +0x2c..+0x2f
+    float m_basis[3];       // +0x30..+0x3b
+    float m_basisW;         // +0x3c
+    float m_rot[3][4];      // +0x40..+0x6f
+};
+DECOMP_OFFSET_ASSERT(SolverBody, m_vel, 0x10);
+DECOMP_OFFSET_ASSERT(SolverBody, m_ang, 0x20);
+DECOMP_OFFSET_ASSERT(SolverBody, m_basis, 0x30);
+DECOMP_OFFSET_ASSERT(SolverBody, m_basisW, 0x3c);
+DECOMP_OFFSET_ASSERT(SolverBody, m_rot, 0x40);
+
+// Rigid-body inertia / world-transform block used by the impulse-projection
+// family at 0x009c6d80 and 0x009c70d0: three 16-byte vector rows at +0x10,
+// +0x20 and +0x40..+0x5c.
+struct Rot60 {
+    u8 m_pad00[0x10];       // +0x00..+0x0f
+    float m_row0[3];        // +0x10..+0x1b
+    u8 m_pad1c[0x04];       // +0x1c..+0x1f
+    float m_row1[3];        // +0x20..+0x2b
+    u8 m_pad2c[0x14];       // +0x2c..+0x3f
+    float m_row2[8];        // +0x40..+0x5f
+};
+DECOMP_OFFSET_ASSERT(Rot60, m_row0, 0x10);
+DECOMP_OFFSET_ASSERT(Rot60, m_row1, 0x20);
+DECOMP_OFFSET_ASSERT(Rot60, m_row2, 0x40);
+DECOMP_SIZE_ASSERT(Rot60, 0x60);
+
+// Extended contact-block layout used by the two-axis solver at 0x009cb660:
+// six 16-byte float blocks plus two scalar limits.
+struct SolverContactLong {
+    float m_00[4];          // +0x00..+0x0f
+    float m_10[4];          // +0x10..+0x1f
+    float m_20[4];          // +0x20..+0x2f
+    float m_30[4];          // +0x30..+0x3f
+    float m_40[4];          // +0x40..+0x4f
+    float m_50[4];          // +0x50..+0x5f
+    float m_60;             // +0x60
+    float m_64;             // +0x64
+};
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_00, 0x00);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_20, 0x20);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_30, 0x30);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_40, 0x40);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_50, 0x50);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_60, 0x60);
+DECOMP_OFFSET_ASSERT(SolverContactLong, m_64, 0x64);
+DECOMP_SIZE_ASSERT(SolverContactLong, 0x68);
 
 } // namespace exe_au

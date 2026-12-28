@@ -9,15 +9,18 @@ extern "C" void* g_vtbl_hkBaseObject;      // SpinTires.exe 0x00bece58
 extern "C" void* g_vtbl_hkpMoppMediator;   // SpinTires.exe 0x00c1f37c
 extern "C" void* g_vtbl_hkpMoppShapeMediator;        // SpinTires.exe 0x00c1f3a4
 extern "C" void* g_vtbl_hkpMoppCachedShapeMediator;   // SpinTires.exe 0x00c1f3cc
+extern "C" void* g_vtbl_00c1f370;           // SpinTires.exe 0x00c1f370
 extern "C" float g_half;                    // SpinTires.exe 0x00bf48a8 (0.5f)
 extern "C" double g_zero_double;           // SpinTires.exe 0x00c56d58 (0.0)
 
 // Base-object destructor shared by the deleting destructor at 0x009497b0
 // (this VA is reconstructed as a bare __fastcall self argument, PROJECT.md 5.8).
 extern "C" void __fastcall FUN_009494f0(void* self);
+extern "C" void* __stdcall GrowArena(unsigned size);   // SpinTires.exe 0x005a25a0
 extern "C" float g_tenth;                  // SpinTires.exe 0x00bf5570 (0.1f)
 extern "C" float g_twentieth;              // SpinTires.exe 0x00bfa4b4 (0.05f)
 extern "C" float g_fifth;                  // SpinTires.exe 0x00bfa4c0 (0.2f)
+extern "C" float g_zero_float;             // SpinTires.exe 0x00becf90 (0.0f)
 
 namespace exe_aq {
 
@@ -752,27 +755,27 @@ void Vec108::Release(Allocator* alloc) {
     m_capacityFlags = 0x80000000;
 }
 
-// Residue: target `mov edx, [_g_alloc_00c9d034]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00949700 ?ReleaseGlobal@Vec108@exe_aq@@QAEXXZ size=60
 // RELOC: 0x13 DIR32 _g_alloc_00c9d034
 // RELOC: 0x27 DIR32 _g_alloc_00c9d034
 void Vec108::ReleaseGlobal() {
     m_count = 0;
     if (!(m_capacityFlags & 0x80000000u)) {
-        g_alloc_00c9d034.Free(m_data, (m_capacityFlags & 0x3fffffff) * 108);
+        AllocVtbl* vt = *(AllocVtbl**)&g_alloc_00c9d034;
+        vt->m_deallocate(&g_alloc_00c9d034, m_data, (m_capacityFlags & 0x3fffffff) * 108);
     }
     m_data = 0;
     m_capacityFlags = 0x80000000;
 }
 
-// Residue: target `mov edx, [_g_alloc_00c9d034]` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x00949740 ?ReleaseGlobal2@Vec108@exe_aq@@QAEXXZ size=60
 // RELOC: 0x13 DIR32 _g_alloc_00c9d034
 // RELOC: 0x27 DIR32 _g_alloc_00c9d034
 void Vec108::ReleaseGlobal2() {
     m_count = 0;
     if (!(m_capacityFlags & 0x80000000u)) {
-        g_alloc_00c9d034.Free(m_data, (m_capacityFlags & 0x3fffffff) * 108);
+        AllocVtbl* vt = *(AllocVtbl**)&g_alloc_00c9d034;
+        vt->m_deallocate(&g_alloc_00c9d034, m_data, (m_capacityFlags & 0x3fffffff) * 108);
     }
     m_data = 0;
     m_capacityFlags = 0x80000000;
@@ -847,6 +850,231 @@ void Loop66::Run(Out14* out) {
     }
 }
 
+// FUNCTION: SpinTires.exe 0x0095e560 _CopyV4 size=31
+extern "C" void __cdecl CopyV4(V4* dst, const V4* src) {
+    dst->m_a = src->m_a;
+    dst->m_b = src->m_b;
+    dst->m_c = src->m_c;
+    dst->m_d = src->m_d;
+}
+
+// FUNCTION: SpinTires.exe 0x009495b0 ?Fwd_95b0@Fwd95@exe_aq@@QAEXHH@Z size=18
+void Fwd95::Fwd_95b0(int a, int b) {
+    v4(a, b * 108);
+}
+
+// FUNCTION: SpinTires.exe 0x00948210 ?Compute@CalcA@exe_aq@@QAEHPAUCalcArg@2@@Z size=46
+int CalcA::Compute(CalcArg* arg) {
+    int r = arg->v3() + m_c;
+    int base = m_flag ? 0x1000 : r;
+    return base * 0xe0 + r * 0x14;
+}
+
+// FUNCTION: SpinTires.exe 0x00941140 _ArenaAlloc size=57
+// RELOC: 0x1 DIR32 _g_tls_index
+// RELOC: 0x33 REL32 _GrowArena@4
+extern "C" void* __cdecl ArenaAlloc(int size) {
+    ArenaBlock* b = (ArenaBlock*)TlsGetValue(g_tls_index);
+    u8* p = b->m_cur;
+    unsigned n = ((unsigned)size << 9) + 0x7f;
+    n &= ~0x7fu;
+    if ((int)n > b->m_limit || p + n > b->m_end) {
+        return GrowArena(n);
+    }
+    b->m_cur = p + n;
+    return p;
+}
+
+// FUNCTION: SpinTires.exe 0x009495e0 ?Get@Holder95E0@exe_aq@@QAEXPBUSrcIdx@2@HPAM1@Z size=52
+void Holder95E0::Get(const SrcIdx* src, int index, float* a, float* b) {
+    *a = *(float*)(m_base + src->m_4 * 108 + index * 8 + 4);
+    *b = *(float*)(m_base + src->m_4 * 108 + index * 8 + 8);
+}
+
+// FUNCTION: SpinTires.exe 0x00948920 ??0Aq920@exe_aq@@QAE@PBUS6@1@@Z size=46
+// RELOC: 0x13 DIR32 _g_vtbl_00c1f370
+// RELOC: 0x18 REL32 ??0Floats6@exe_aq@@QAE@H@Z
+// RELOC: 0x24 REL32 ?Copy@C24B@exe_aq@@QAEXPBUS6@2@@Z
+Aq920Hdr::Aq920Hdr() {
+    m_flags6 = 1;
+    m_vtbl = &g_vtbl_00c1f370;
+}
+
+Aq920::Aq920(const S6* src)
+    : Floats6(0) {
+    // The 24-byte block at +0x08 is the payload C24B models; the copy is the
+    // out-of-line helper.
+    ((C24B*)this)->Copy(src);
+}
+
+// FUNCTION: SpinTires.exe 0x0095e380 ?Shift95@exe_aq@@YAXPAUHdr95@1@HH@Z size=53
+void Shift95(Hdr95* h, int from, int to) {
+    u32* dst = (u32*)((u8*)h + to * 8 + 4);
+    u32* src = (u32*)((u8*)h + from * 8 + 4);
+    int n = (h->m_1 + h->m_0 - 1) >> 1;
+    if (n >= 0) {
+        do {
+            *dst++ = *src++;
+        } while (--n >= 0);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x0095e3c0 ?ShiftBack95@exe_aq@@YAXPAUHdr95@1@HH@Z size=65
+void ShiftBack95(Hdr95* h, int from, int to) {
+    int n = (h->m_1 + h->m_0 - 1) >> 1;
+    u32* dst = (u32*)((u8*)h + to * 8 + 4);
+    u32* src = (u32*)((u8*)h + from * 8 + 4);
+    if (n >= 0) {
+        do {
+            *dst-- = *src--;
+        } while (--n >= 0);
+    }
+}
+
+// functions.tsv stops at 82 B; the real body ends after the three byte clears
+// at +0/+1/+2 and the plain `ret` (89 B, verified with decomp_inspect).
+// FUNCTION: SpinTires.exe 0x0095a240 ?RunTable@exe_aq@@YAXPAUTable8@1@PAUDispatchArg@1@I@Z size=89
+void RunTable(Table8* table, DispatchArg* target, u32 arg) {
+    Entry8* e = table->m_entries;
+    unsigned i = 0;
+    while (i < table->m_count) {
+        if (e->m_word != 0xffff) {
+            target->v4(e->m_word, arg);
+        }
+        ++i;
+        ++e;
+    }
+    table->m_count = 0;
+    table->m_0 = 0;
+    table->m_1 = 0;
+}
+
+// FUNCTION: SpinTires.exe 0x00948fc0 ?Run@Loop95@exe_aq@@QAEXPAUOut14@2@@Z size=63
+void Loop95::Run(Out14* out) {
+    int n = m_count18;
+    void* value = m_p14->Fetch();
+    for (int i = 0; i < n; ++i) {
+        out->m_a = value;
+        out->m_b = i;
+        value = m_p14->Step(value);
+        out = (Out14*)((u8*)out + 0x14);
+    }
+}
+
+// FUNCTION: SpinTires.exe 0x009406e0 ?ConvertA@exe_aq@@YAHM@Z size=116
+int ConvertA(float x) {
+    FloatBits u;
+    u.m_f = x;
+    int exp = ((u.m_u >> 23) & 0xff) - 0x7f;
+    if (exp < 0) {
+        return -1;
+    }
+    int sign = (u.m_u & 0x80000000) ? -1 : 1;
+    u32 mant = (u.m_u & 0x7fffff) | 0x800000;
+    int v;
+    if (exp > 23) {
+        v = mant << (exp - 23);
+    } else {
+        v = (int)mant >> (23 - exp);
+    }
+    return ((sign * v ^ (int)u.m_u) & 0x7fffffff ^ (int)u.m_u) - 1;
+}
+
+// FUNCTION: SpinTires.exe 0x00940760 ?ConvertB@exe_aq@@YAHM@Z size=116
+int ConvertB(float x) {
+    FloatBits u;
+    u.m_f = x;
+    int exp = ((u.m_u >> 23) & 0xff) - 0x7f;
+    if (exp < 0) {
+        return 1;
+    }
+    int sign = (u.m_u & 0x80000000) ? -1 : 1;
+    u32 mant = (u.m_u & 0x7fffff) | 0x800000;
+    int v;
+    if (exp > 23) {
+        v = mant << (exp - 23);
+    } else {
+        v = (int)mant >> (23 - exp);
+    }
+    return ((sign * v ^ (int)u.m_u) & 0x7fffffff ^ (int)u.m_u) + 1;
+}
+
+// FUNCTION: SpinTires.exe 0x0094a8e0 ?SetDelta@Delta95@exe_aq@@QAEXPBM0@Z size=105
+void Delta95::SetDelta(const float* a, const float* b) {
+    __declspec(align(16)) float t[4];
+    t[0] = a[0] - b[4];
+    t[1] = a[1] - b[5];
+    t[2] = a[2] - b[6];
+    t[0] += t[0];
+    t[1] += t[1];
+    t[2] += t[2];
+    m_x = t[0];
+    m_y = t[1];
+    m_z = t[2];
+    m_w = a[3] + a[3];
+}
+
+// FUNCTION: SpinTires.exe 0x009494f0 ?Release@VecVtbl@exe_aq@@QAEXXZ size=81
+// RELOC: 0x5 DIR32 _g_vtbl_hkpMoppCachedShapeMediator
+// RELOC: 0x20 DIR32 _g_alloc_00c9d034
+// RELOC: 0x35 DIR32 _g_alloc_00c9d034
+// RELOC: 0x4b DIR32 _g_vtbl_hkBaseObject
+void VecVtbl::Release() {
+    m_vtbl = &g_vtbl_hkpMoppCachedShapeMediator;
+    m_14 = 0;
+    u32 cap = m_capacityFlags;
+    m_count = 0;
+    if (!(cap & 0x80000000u)) {
+        AllocVtbl* vt = *(AllocVtbl**)&g_alloc_00c9d034;
+        vt->m_deallocate(&g_alloc_00c9d034, m_data, (cap & 0x3fffffff) * 108);
+    }
+    m_data = 0;
+    m_capacityFlags = 0x80000000;
+    m_vtbl = &g_vtbl_hkBaseObject;
+}
+
+// FUNCTION: SpinTires.exe 0x00947e00 ?Copy@Blob100@exe_aq@@QAEXPBUS100@2@@Z size=113
+void Blob100::Copy(const S100* src) {
+    m_value.m_elems[0] = src->m_elems[0];
+    m_value.m_elems[1] = src->m_elems[1];
+    m_value.m_tail = src->m_tail;
+}
+
+// FUNCTION: SpinTires.exe 0x00958270 ?InvLen@Vec3Len@exe_aq@@QAEXPAM@Z size=103
+// RELOC: 0x11 DIR32 _g_zero_double
+// RELOC: 0x44 DIR32 _g_zero_float
+void Vec3Len::InvLen(float* out) {
+    float s = m_0 * m_0 + g_zero_double + m_8 * m_8 + m_4 * m_4;
+    if (s == 0.0f) {
+        *out = g_zero_float;
+    } else {
+        *out = (float)(1.0 / sqrt(s));
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 0x00948830 (51 B): thiscall record initializer with four zero floats.
+// ---------------------------------------------------------------------------
+
+// FUNCTION: SpinTires.exe 0x00948830 ?Init@Init51@exe_aq@@QAEPAU12@XZ size=51
+Init51* Init51::Init() {
+    const float zero = 0.0f;
+    const u32 zero32 = 0;
+    m_00 = 0x00bf5e0cu;
+    m_06 = 1;
+    m_28 = 0x80000000u;
+    m_20 = zero32;
+    m_24 = zero32;
+    m_10[0] = zero;
+    m_10[1] = zero;
+    m_10[2] = zero;
+    m_10[3] = zero;
+    m_2c = 2;
+    return this;
+}
+
+
 } // namespace exe_aq
 
 // FUNCTION: SpinTires.exe 0x0095e410 _Sum2 size=11
@@ -879,10 +1107,10 @@ extern "C" int __cdecl Sum2(int a, int b) {
 //                  pointer mid-copy: after `mov %edx,0x1c(%eax)` it has
 //                  `add %ecx,0x20` and then reads `(%ecx)..0xc(%ecx)`; our
 //                  field-wise copy keeps using disp8 offsets from the base.
-//      0x00949700/0x00949740  ReleaseGlobal/2  86.1% - target loads the
-//                  allocator vptr early (`mov %edx,[0x00c9d034]` right after
-//                  the sign test) and reuses edx; our build loads it at the
-//                  call site (`mov %ecx,[...]; mov %eax,[%ecx]; mov %eax,[%eax+0x10]`).
+//      0x009494f0  Release@VecVtbl  93.2% - target schedules
+//                  `mov eax,[esi+0x10]` after the first two field stores;
+//                  single-TU MSVC hoists the capacity load to the top of the
+//                  body (register/schedule, same shape as ReleaseGlobal/2).
 //      0x009494b0  CachedMediator ctor  75.6% - target store order is
 //                  vtable, zeros at +8/+0xc, 0x10, +0x14; our build emits the
 //                  vtable store after the two zero stores.
@@ -904,4 +1132,147 @@ extern "C" int __cdecl Sum2(int a, int b) {
 // 4) The remaining functions of 0x00940000..0x0095ffff belong to larger
 //    Havok/CRT machinery (126 KB total in the range) and are not part of this
 //    unit; every function above is annotated at its site with its VA.
+//
+// 5) Newly claimed near matches (kept, with their exact first difference):
+//      _CopyV4            84.4% - target loads dst before the first source
+//                  dword and hoists `mov eax,[eax+0xc]` above the
+//                  `mov [ecx+8],edx` store; our build reverses both.
+//      _ArenaAlloc        69.5% - register/schedule only: target keeps the
+//                  size in edx, the block in ecx, cur in eax and cur+n in esi;
+//                  our build uses ecx/esi/edx/eax for the same values.
+//      ShiftBack95        64.7% - target keeps two decrementing pointers;
+//                  our build strength-reduces to one pointer plus a
+//                  difference register (`sub edx,eax`).
+//      RunTable           70.8% - target keeps table in ebp, index in esi,
+//                  entry in edi; ours permutes them (ebp/esi/edi rotated).
+//      Loop95             87.1% - target schedules `add edi,0x14` before the
+//                  virtual step call and pads two nops; ours calls first.
+//      ConvertA/ConvertB  83.1% - target materialises the early return as
+//                  `xor eax,eax; dec eax` and keeps sign in eax / mantissa in
+//                  edx; ours emits `or eax,0xffffffff` and the other split.
+//      VecVtbl::Release   81.1% - target stores the vtable and +0x14 before
+//                  loading +0x10, and keeps the allocator call virtual
+//                  (`mov edx,[_g_alloc]; call [edx+0x10]`); ours hoists the
+//                  load and devirtualises to ?Free@Allocator.
+//      Blob100::Copy      18.9% - target unrolls a 12-dword element copy inside
+//                  a 2-iteration loop; our 48-byte element copies become
+//                  `rep movsl`.
+//      InvLen             73.7% - x87 stack scheduling: target loads x, y, z
+//                  in that order, ours loads z first.
 // ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// 0x009498f0 (53 B): aligned 0xd0 local driven by three thiscall helpers.
+// ---------------------------------------------------------------------------
+
+struct AcV4_16 { u32 x, y, z, w; };
+struct __declspec(align(16)) AqAlignedD0 {
+    AcV4_16 m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12;
+    void Ctor();
+    void Run(s32 a, s32 b, s32 c);
+    void Dtor();
+};
+DECOMP_SIZE_ASSERT(AqAlignedD0, 0xd0);
+
+// FUNCTION: SpinTires.exe 0x009498f0 _FUN_009498f0 size=53
+// RELOC: 0x10 REL32 ?Ctor@AqAlignedD0@exe_aq@@QAEXXZ
+// RELOC: 0x25 REL32 ?Run@AqAlignedD0@exe_aq@@QAEXHHH@Z
+// RELOC: 0x2d REL32 ?Dtor@AqAlignedD0@exe_aq@@QAEXXZ
+extern "C" void __cdecl FUN_009498f0(s32 a, s32 b, s32 c) {
+    AqAlignedD0 local;
+    local.Ctor();
+    local.Run(a, b, c);
+    local.Dtor();
+}
+
+// ---------------------------------------------------------------------------
+// Near-match/register-schedule residue (documented, not forced):
+//   0x00943350 (17,044 B) - LTCG-ABI wall (class 5). Standard __thiscall entry
+//       (`943366: movl %ecx,%edi`), but at `9446ad: leal 0x140(%esp),%eax;
+//       9446b4: leal 0x130(%esp),%ecx; 9446c2: calll 0x942b50` the callee
+//       0x00942b50 reads two pointer inputs in ECX and EAX live-in
+//       (`942b59: flds (%ecx)`, `942b5c: fmuls (%eax)`); 0x00942c10 similarly
+//       reads EDX and ECX live-in. Documented, not forced.
+//   0x00948830 (51 B) 26.7% - identical 15-instruction multiset; target keeps
+//       all integer stores ahead of the four `fsts` from ST0, cl.exe /O2
+//       interleaves them. First differing instruction:
+//       target `movl $0xbf5e0c,(%eax)` at 0x04 vs base `movl $1,%ecx`.
+//   0x0094a8a0 (42 B) - target keeps src pointer in EDX (`movl 0xc(%esp),%edx`)
+//       while cl.exe reuses ECX (`movl 0xc(%esp),%ecx`), first differing
+//       instruction at offset 0x09. Four source orderings all stayed at 0.0%.
+// ---------------------------------------------------------------------------
+
+
+// ---------------------------------------------------------------------------
+// 0x00941180 (69 B): TLS region grow-check with 512-byte entries.
+// ---------------------------------------------------------------------------
+
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long index);
+extern "C" unsigned long g_AqTlsIndex;   // SpinTires.exe 0x00cba834
+
+struct AqTlsRegion27 {
+    u8 m_pad00[8];
+    s32 m_08;
+    u32 m_0c;
+    u8 m_pad10[4];
+    u32 m_14;
+    void Grow2(u32 first, u32 aligned);  // 0x005a27d0
+};
+DECOMP_OFFSET_ASSERT(AqTlsRegion27, m_08, 0x08);
+DECOMP_OFFSET_ASSERT(AqTlsRegion27, m_0c, 0x0c);
+DECOMP_OFFSET_ASSERT(AqTlsRegion27, m_14, 0x14);
+
+// FUNCTION: SpinTires.exe 0x00941180 _FUN_00941180 size=69
+// RELOC: 0x1 DIR32 _g_AqTlsIndex
+// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x40 REL32 ?Grow2@AqTlsRegion27@@QAEXII@Z
+extern "C" void __cdecl FUN_00941180(u32 a, u32 b) {
+    AqTlsRegion27* t = (AqTlsRegion27*)TlsGetValue(g_AqTlsIndex);
+    u32 scaled = b * 512u;
+    u32 delta = (scaled + 0x7fu) & ~0x7fu;
+    u32 aligned = (delta + 0xf) & ~0xfu;
+    if ((s32)delta > t->m_08 || aligned + a != t->m_0c || t->m_14 == a) {
+        t->Grow2(a, aligned);
+    } else {
+        t->m_0c = a;
+    }
+}
+
+// === WAVE 31 EXACT-TWIN HARVEST (exe_aq) ===
+namespace w31_aq_m {
+struct Mat4;
+struct __declspec(align(16)) Vec4 { float x, y, z, w; void setMulAdd(const Mat4& m, const Vec4& v); };
+struct Mat4 { Vec4 m_col0, m_col1, m_col2, m_col3; };
+DECOMP_SIZE_ASSERT(Mat4, 0x40);
+}
+// FUNCTION: SpinTires.exe 0x0094a9b0 ?setMulAdd@Vec4@w31_aq_m@@QAEXABUMat4@2@ABU12@@Z size=193
+void w31_aq_m::Vec4::setMulAdd(const Mat4& m, const Vec4& v) {
+    float vx = v.x, vy = v.y, vz = v.z;
+    Vec4 r;
+    r.x = m.m_col0.x * vx + m.m_col1.x * vy + m.m_col2.x * vz;
+    r.y = m.m_col0.y * vx + m.m_col1.y * vy + m.m_col2.y * vz;
+    r.z = m.m_col0.z * vx + m.m_col1.z * vy + m.m_col2.z * vz;
+    r.w = m.m_col0.w * vx + m.m_col1.w * vy + m.m_col2.w * vz;
+    x = r.x + m.m_col3.x;
+    y = r.y + m.m_col3.y;
+    z = r.z + m.m_col3.z;
+    w = r.w + m.m_col3.w;
+}
+
+namespace w31_aq_h {
+struct Vec4 { float x, y, z, w; };
+struct Mat4 { float m[12]; };
+DECOMP_SIZE_ASSERT(Mat4, 48);
+struct Vec4Out { float x, y, z, w; void Transform(const Mat4* mat, const Vec4* v); };
+}
+// FUNCTION: SpinTires.exe 0x0094aa80 ?Transform@Vec4Out@w31_aq_h@@QAEXPBUMat4@2@PBUVec4@2@@Z size=143
+void w31_aq_h::Vec4Out::Transform(const Mat4* mat, const Vec4* v) {
+    float a = v->x;
+    float b = v->y;
+    float c = v->z;
+    x = b * mat->m[4] + a * mat->m[0] + c * mat->m[8];
+    y = b * mat->m[5] + a * mat->m[1] + c * mat->m[9];
+    z = b * mat->m[6] + a * mat->m[2] + c * mat->m[10];
+    w = b * mat->m[7] + a * mat->m[3] + c * mat->m[11];
+}

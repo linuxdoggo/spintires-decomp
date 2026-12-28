@@ -646,6 +646,33 @@
       }
     },
     {
+      "name": "exe/exe_w40_b",
+      "target_path": "build/target/exe/exe_w40_b.obj",
+      "base_path": "build/base/exe/exe_w40_b.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_w40_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_wave40_nvapi",
+      "target_path": "build/target/exe/exe_wave40_nvapi.obj",
+      "base_path": "build/base/exe/exe_wave40_nvapi.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_wave40_nvapi.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/exe_wave40_twins",
+      "target_path": "build/target/exe/exe_wave40_twins.obj",
+      "base_path": "build/base/exe/exe_wave40_twins.obj",
+      "metadata": {
+        "source_path": "src/exe/exe_wave40_twins.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "exe/exe_x",
       "target_path": "build/target/exe/exe_x.obj",
       "base_path": "build/base/exe/exe_x.obj",
@@ -723,6 +750,240 @@
       "base_path": "build/base/game/ui_medium.obj",
       "metadata": {
         "source_path": "src/game/ui_medium.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w41_lo_twins",
+      "target_path": "build/target/exe/w41_lo_twins.obj",
+      "base_path": "build/base/exe/w41_lo_twins.obj",
+      "metadata": {
+        "source_path": "src/exe/w41_lo_twins.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w42_grp0",
+      "target_path": "build/target/exe/w42_grp0.obj",
+      "base_path": "build/base/exe/w42_grp0.obj",
+      "metadata": {
+        "source_path": "src/exe/w42_grp0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w42_grp1",
+      "target_path": "build/target/exe/w42_grp1.obj",
+      "base_path": "build/base/exe/w42_grp1.obj",
+      "metadata": {
+        "source_path": "src/exe/w42_grp1.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w42_grp2",
+      "target_path": "build/target/exe/w42_grp2.obj",
+      "base_path": "build/base/exe/w42_grp2.obj",
+      "metadata": {
+        "source_path": "src/exe/w42_grp2.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w42_grp3",
+      "target_path": "build/target/exe/w42_grp3.obj",
+      "base_path": "build/base/exe/w42_grp3.obj",
+      "metadata": {
+        "source_path": "src/exe/w42_grp3.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w43_leaf0",
+      "target_path": "build/target/exe/w43_leaf0.obj",
+      "base_path": "build/base/exe/w43_leaf0.obj",
+      "metadata": {
+        "source_path": "src/exe/w43_leaf0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w43_leaf1",
+      "target_path": "build/target/exe/w43_leaf1.obj",
+      "base_path": "build/base/exe/w43_leaf1.obj",
+      "metadata": {
+        "source_path": "src/exe/w43_leaf1.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w43_leaf2",
+      "target_path": "build/target/exe/w43_leaf2.obj",
+      "base_path": "build/base/exe/w43_leaf2.obj",
+      "metadata": {
+        "source_path": "src/exe/w43_leaf2.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w43_leaf3",
+      "target_path": "build/target/exe/w43_leaf3.obj",
+      "base_path": "build/base/exe/w43_leaf3.obj",
+      "metadata": {
+        "source_path": "src/exe/w43_leaf3.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w44_fam0",
+      "target_path": "build/target/exe/w44_fam0.obj",
+      "base_path": "build/base/exe/w44_fam0.obj",
+      "metadata": {
+        "source_path": "src/exe/w44_fam0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w44_fam1",
+      "target_path": "build/target/exe/w44_fam1.obj",
+      "base_path": "build/base/exe/w44_fam1.obj",
+      "metadata": {
+        "source_path": "src/exe/w44_fam1.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w44_fam2",
+      "target_path": "build/target/exe/w44_fam2.obj",
+      "base_path": "build/base/exe/w44_fam2.obj",
+      "metadata": {
+        "source_path": "src/exe/w44_fam2.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w45_solo0",
+      "target_path": "build/target/exe/w45_solo0.obj",
+      "base_path": "build/base/exe/w45_solo0.obj",
+      "metadata": {
+        "source_path": "src/exe/w45_solo0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w45_solo1",
+      "target_path": "build/target/exe/w45_solo1.obj",
+      "base_path": "build/base/exe/w45_solo1.obj",
+      "metadata": {
+        "source_path": "src/exe/w45_solo1.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w45_solo2",
+      "target_path": "build/target/exe/w45_solo2.obj",
+      "base_path": "build/base/exe/w45_solo2.obj",
+      "metadata": {
+        "source_path": "src/exe/w45_solo2.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w45_solo3",
+      "target_path": "build/target/exe/w45_solo3.obj",
+      "base_path": "build/base/exe/w45_solo3.obj",
+      "metadata": {
+        "source_path": "src/exe/w45_solo3.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w46_twin0",
+      "target_path": "build/target/exe/w46_twin0.obj",
+      "base_path": "build/base/exe/w46_twin0.obj",
+      "metadata": {
+        "source_path": "src/exe/w46_twin0.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w46_twin1",
+      "target_path": "build/target/exe/w46_twin1.obj",
+      "base_path": "build/base/exe/w46_twin1.obj",
+      "metadata": {
+        "source_path": "src/exe/w46_twin1.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w46_twin2",
+      "target_path": "build/target/exe/w46_twin2.obj",
+      "base_path": "build/base/exe/w46_twin2.obj",
+      "metadata": {
+        "source_path": "src/exe/w46_twin2.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w46_twin3",
+      "target_path": "build/target/exe/w46_twin3.obj",
+      "base_path": "build/base/exe/w46_twin3.obj",
+      "metadata": {
+        "source_path": "src/exe/w46_twin3.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w47_a",
+      "target_path": "build/target/game/w47_a.obj",
+      "base_path": "build/base/game/w47_a.obj",
+      "metadata": {
+        "source_path": "src/game/w47_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w47_b",
+      "target_path": "build/target/game/w47_b.obj",
+      "base_path": "build/base/game/w47_b.obj",
+      "metadata": {
+        "source_path": "src/game/w47_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w47_c",
+      "target_path": "build/target/game/w47_c.obj",
+      "base_path": "build/base/game/w47_c.obj",
+      "metadata": {
+        "source_path": "src/game/w47_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave37_vtables",
+      "target_path": "build/target/game/wave37_vtables.obj",
+      "base_path": "build/base/game/wave37_vtables.obj",
+      "metadata": {
+        "source_path": "src/game/wave37_vtables.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave38_helpers",
+      "target_path": "build/target/game/wave38_helpers.obj",
+      "base_path": "build/base/game/wave38_helpers.obj",
+      "metadata": {
+        "source_path": "src/game/wave38_helpers.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/wave39_leaves",
+      "target_path": "build/target/game/wave39_leaves.obj",
+      "base_path": "build/base/game/wave39_leaves.obj",
+      "metadata": {
+        "source_path": "src/game/wave39_leaves.cpp",
         "complete": false
       }
     },

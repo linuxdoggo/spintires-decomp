@@ -86,6 +86,9 @@ bool SINGLE_COLISION_DETECTOR::checkCollision(const hkpCollidable* collidable, h
 #pragma optimize("y", on)
 #endif
 
+// 98.16% (49/50 B) C2 callee-saved register-coloring wall in a compiler-generated
+// deleting dtor: first differing instruction at 0x1000ced0 is `push edi; mov edi,ecx`
+// (target) vs `push esi; mov esi,ecx` (base); all later uses of edi/esi match.
 // FUNCTION: Game.dll 0x1000ced0 ??_GCOLLISION_DETECTOR_WITH_SYSTEM_ID_WHITELIST@combine@@UAEPAXI@Z size=50
 // RELOC: 0x04 REL32 ??1COLLISION_DETECTOR_WITH_SYSTEM_ID_WHITELIST@combine@@UAE@XZ
 // RELOC: 0x1b DIR32 __imp__TlsGetValue@4

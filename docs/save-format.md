@@ -1,5 +1,7 @@
 # Original `.sts` user-save format
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered format and layout evidence remain reference material for the byte-exact decompilation in `decomp/`.
+
 This document maps the binary user-save format written by
 `combine::SaveUserSave` (`00756c40`) and read by `combine::LoadUserSave`
 (`00761250`) in the supplied `SpinTires.exe`.

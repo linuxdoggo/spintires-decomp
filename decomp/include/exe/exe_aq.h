@@ -323,7 +323,7 @@ DECOMP_OFFSET_ASSERT(C24A, m_value, 0x08);
 struct C24B {
     u32 m_pad00[2];      // +0x00..+0x07
     S6 m_value;          // +0x08
-    void Copy(const S6* src);
+    __declspec(noinline) void Copy(const S6* src);
 };
 DECOMP_OFFSET_ASSERT(C24B, m_value, 0x08);
 
@@ -872,6 +872,16 @@ struct Allocator {
     virtual void Free(void* p, int size);
 };
 
+// Explicit vtable view of the process-global allocator object at 0x00c9d034.
+struct AllocVtbl {
+    void* m_slot0;   // +0x00
+    void* m_slot1;   // +0x04
+    void* m_slot2;   // +0x08
+    void* m_slot3;   // +0x0C
+    void (__thiscall* m_deallocate)(void* self, void* p, int size);   // +0x10
+};
+DECOMP_OFFSET_ASSERT(AllocVtbl, m_deallocate, 0x10);
+
 extern "C" Allocator g_alloc_00c9d034;   // SpinTires.exe 0x00c9d034
 extern "C" void* __cdecl GrowArray(void* alloc, void* vec, int elemSize);
 
@@ -911,5 +921,241 @@ DECOMP_OFFSET_ASSERT(VecHolder, m_vec, 0x00);
 // fabs(a - b) < c
 // ---------------------------------------------------------------------------
 bool NearA(float a, float b, float c);
+
+// ---------------------------------------------------------------------------
+// Forwarder: scales the index argument by 0x6c and tail-calls virtual slot 4.
+// ---------------------------------------------------------------------------
+struct Fwd95 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4(int a, int b);
+    void Fwd_95b0(int a, int b);
+};
+
+// ---------------------------------------------------------------------------
+// Element-address calculator: virtual fetch on the argument plus a cached
+// count, then a two-part scaled offset.
+// ---------------------------------------------------------------------------
+struct CalcArg {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual int v3();
+};
+
+struct CalcA {
+    u8 m_pad0[0x0c];     // +0x00..+0x0b
+    int m_c;             // +0x0c
+    u8 m_pad10[0x0c];    // +0x10..+0x1b
+    u8 m_flag;           // +0x1c
+    int Compute(CalcArg* arg);
+};
+DECOMP_OFFSET_ASSERT(CalcA, m_c, 0x0c);
+DECOMP_OFFSET_ASSERT(CalcA, m_flag, 0x1c);
+
+// ---------------------------------------------------------------------------
+// TLS arena bump allocator: aligned size, then current/limit/end checks.
+// ---------------------------------------------------------------------------
+struct ArenaBlock {
+    u8 m_pad0[0x08];     // +0x00..+0x07
+    int m_limit;         // +0x08
+    u8* m_cur;           // +0x0c
+    u8* m_end;           // +0x10
+};
+DECOMP_OFFSET_ASSERT(ArenaBlock, m_limit, 0x08);
+DECOMP_OFFSET_ASSERT(ArenaBlock, m_cur, 0x0c);
+DECOMP_OFFSET_ASSERT(ArenaBlock, m_end, 0x10);
+
+// ---------------------------------------------------------------------------
+// Index record and a holder whose +0x08 pointer is the element base: the
+// getter reads two floats from one 8-byte-stride slot selected by m_4.
+// ---------------------------------------------------------------------------
+struct SrcIdx {
+    u32 m_0;             // +0x00
+    int m_4;             // +0x04
+};
+DECOMP_OFFSET_ASSERT(SrcIdx, m_4, 0x04);
+
+struct Holder95E0 {
+    u8 m_pad0[0x08];     // +0x00..+0x07
+    u8* m_base;          // +0x08
+    void Get(const SrcIdx* src, int index, float* a, float* b);
+};
+DECOMP_OFFSET_ASSERT(Holder95E0, m_base, 0x08);
+
+// ---------------------------------------------------------------------------
+// Object constructor: vtable and flag word, a six-float block at +0x08
+// initialised to 1.0/0.5 and then overwritten by the 24-byte payload copy.
+// ---------------------------------------------------------------------------
+struct Aq920Hdr {
+    void* m_vtbl;        // +0x00
+    u16 m_pad4;          // +0x04
+    u16 m_flags6;        // +0x06
+    Aq920Hdr();
+};
+DECOMP_OFFSET_ASSERT(Aq920Hdr, m_vtbl, 0x00);
+DECOMP_OFFSET_ASSERT(Aq920Hdr, m_flags6, 0x06);
+DECOMP_SIZE_ASSERT(Aq920Hdr, 0x08);
+
+struct Aq920 : Aq920Hdr, Floats6 {
+    Aq920(const S6* src);
+};
+
+// ---------------------------------------------------------------------------
+// Header with two byte counts; the helper shifts 4-byte words between two
+// 8-byte-stride slots.
+// ---------------------------------------------------------------------------
+struct Hdr95 {
+    u8 m_0;              // +0x00
+    u8 m_1;              // +0x01
+};
+DECOMP_OFFSET_ASSERT(Hdr95, m_1, 0x01);
+
+void Shift95(Hdr95* h, int from, int to);
+
+// ---------------------------------------------------------------------------
+// Float bit-twiddling family: recover the mantissa scaled by the exponent and
+// re-apply the sign of the input, then bias the result by +/- 1.
+// ---------------------------------------------------------------------------
+union FloatBits {
+    float m_f;
+    u32 m_u;
+};
+
+int ConvertA(float x);
+int ConvertB(float x);
+
+// ---------------------------------------------------------------------------
+// Vector-array object: vtable at +0x00, data at +0x08, count at +0x0c,
+// capacity|flags at +0x10, extra dword at +0x14. Release frees the storage
+// through the global allocator and re-initialises the header.
+// ---------------------------------------------------------------------------
+struct VecVtbl {
+    void* m_vtbl;            // +0x00
+    u32 m_4;                 // +0x04
+    u8* m_data;              // +0x08
+    u32 m_count;             // +0x0c
+    u32 m_capacityFlags;     // +0x10
+    u32 m_14;                // +0x14
+    void Release();
+};
+DECOMP_OFFSET_ASSERT(VecVtbl, m_data, 0x08);
+DECOMP_OFFSET_ASSERT(VecVtbl, m_count, 0x0c);
+DECOMP_OFFSET_ASSERT(VecVtbl, m_capacityFlags, 0x10);
+DECOMP_OFFSET_ASSERT(VecVtbl, m_14, 0x14);
+
+// ---------------------------------------------------------------------------
+// Three-float vector whose inverse length is written through an out pointer.
+// ---------------------------------------------------------------------------
+struct Vec3Len {
+    float m_0;              // +0x00
+    float m_4;              // +0x04
+    float m_8;              // +0x08
+    void InvLen(float* out);
+};
+DECOMP_OFFSET_ASSERT(Vec3Len, m_8, 0x08);
+
+// ---------------------------------------------------------------------------
+// 0x64-byte record copied whole by an assignment-like method.
+// ---------------------------------------------------------------------------
+struct Elem48 {
+    V4 m_0;              // +0x00
+    V4 m_1;              // +0x10
+    V4 m_2;              // +0x20
+};
+DECOMP_OFFSET_ASSERT(Elem48, m_1, 0x10);
+DECOMP_OFFSET_ASSERT(Elem48, m_2, 0x20);
+DECOMP_SIZE_ASSERT(Elem48, 0x30);
+
+struct S100 {
+    Elem48 m_elems[2];   // +0x00..+0x5f
+    u32 m_tail;          // +0x60
+};
+DECOMP_OFFSET_ASSERT(S100, m_tail, 0x60);
+DECOMP_SIZE_ASSERT(S100, 0x64);
+
+struct Blob100 {
+    S100 m_value;        // +0x00
+    void Copy(const S100* src);
+};
+DECOMP_OFFSET_ASSERT(Blob100, m_value, 0x00);
+
+// ---------------------------------------------------------------------------
+// Difference of two vectors, doubled, stored at +0x10.
+// ---------------------------------------------------------------------------
+struct Delta95 {
+    u8 m_pad0[0x10];         // +0x00..+0x0f
+    float m_x;              // +0x10
+    float m_y;              // +0x14
+    float m_z;              // +0x18
+    float m_w;              // +0x1c
+    void SetDelta(const float* a, const float* b);
+};
+DECOMP_OFFSET_ASSERT(Delta95, m_x, 0x10);
+DECOMP_OFFSET_ASSERT(Delta95, m_w, 0x1c);
+
+// ---------------------------------------------------------------------------
+// Element table at +0x06 (8-byte stride) with a byte count at +0x02; every
+// non-0xffff word is dispatched to a virtual method.
+// ---------------------------------------------------------------------------
+struct Entry8 {
+    u16 m_word;          // +0x00
+    u16 m_rest[3];       // +0x02..+0x07 (only the word is read here)
+};
+DECOMP_SIZE_ASSERT(Entry8, 8);
+
+struct Table8 {
+    u8 m_0;              // +0x00
+    u8 m_1;              // +0x01
+    u8 m_count;          // +0x02
+    u8 m_pad3[3];        // +0x03..+0x05
+    Entry8 m_entries[1]; // +0x06
+};
+DECOMP_OFFSET_ASSERT(Table8, m_count, 0x02);
+DECOMP_OFFSET_ASSERT(Table8, m_entries, 0x06);
+
+struct DispatchArg {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4(u16 word, u32 arg);
+};
+
+void RunTable(Table8* table, DispatchArg* target, u32 arg);
+
+// ---------------------------------------------------------------------------
+// Loop over m_count18 elements of 0x14 bytes, threading a virtual fetch/step
+// through a second object at +0x14.
+// ---------------------------------------------------------------------------
+struct Loop95 {
+    u8 m_pad0[0x14];     // +0x00..+0x13
+    VirtObj* m_p14;      // +0x14
+    int m_count18;       // +0x18
+    void Run(Out14* out);
+};
+DECOMP_OFFSET_ASSERT(Loop95, m_p14, 0x14);
+DECOMP_OFFSET_ASSERT(Loop95, m_count18, 0x18);
+
+// ---------------------------------------------------------------------------
+// 0x00948830: 0x2d-byte record initializer (four zero floats, one sentinel).
+// ---------------------------------------------------------------------------
+struct Init51 {
+    u32 m_00;          // +0x00 = 0xbf5e0c
+    u8 m_pad04[2];     // +0x04..+0x05
+    u16 m_06;          // +0x06 = 1
+    u8 m_pad08[8];     // +0x08..+0x0f
+    float m_10[4];     // +0x10..+0x1c = 0.0f
+    u32 m_20;          // +0x20 = 0
+    u32 m_24;          // +0x24 = 0
+    u32 m_28;          // +0x28 = 0x80000000
+    u8 m_2c;           // +0x2c = 2
+    Init51* Init();
+};
+DECOMP_OFFSET_ASSERT(Init51, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(Init51, m_28, 0x28);
+DECOMP_OFFSET_ASSERT(Init51, m_2c, 0x2c);
 
 } // namespace exe_aq

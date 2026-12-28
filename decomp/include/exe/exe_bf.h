@@ -84,6 +84,8 @@ extern "C" s32 g_BF_00c4455c;  // SpinTires.exe 0x00c4455c
 extern "C" s32 g_BF_00c44590;  // SpinTires.exe 0x00c44590
 extern "C" s32 g_BF_00c43920;  // SpinTires.exe 0x00c43920
 extern "C" s32 g_BF_00c43948;  // SpinTires.exe 0x00c43948
+extern "C" s32 g_BF_00c438c8;  // SpinTires.exe 0x00c438c8
+extern "C" s32 g_BF_00c438fc;  // SpinTires.exe 0x00c438fc
 extern "C" double g_BF_00c571a0;  // SpinTires.exe 0x00c571a0
 
 // Global flags touched by the Steam init helpers.
@@ -203,5 +205,59 @@ struct BfInfo {
 DECOMP_OFFSET_ASSERT(BfInfo, m_name, 0x09);
 DECOMP_OFFSET_ASSERT(BfInfo, m_field8c, 0x8c);
 DECOMP_OFFSET_ASSERT(BfInfo, m_field90, 0x90);
+
+// One entry of the 57-element achievement-description table at 0x00cadd6c,
+// walked by 0x00b35b50 (BfOverlay::Process). Stride is 0x190 bytes:
+//   +0x00  achievement API name
+//   +0x04  display title (strcpy_s, 0x80)
+//   +0x84  display description (strcpy_s, 0x100)
+//   +0x184 attribute key ("name")
+//   +0x188 terminator word
+struct BfAchievementEntry {
+    const char* m_name;     // +0x000
+    char m_title[0x80];     // +0x004
+    char m_desc[0x100];     // +0x084
+    const char* m_key;      // +0x184
+    s32 m_zero;             // +0x188
+    u8 m_pad18c[4];         // +0x18c
+};
+DECOMP_OFFSET_ASSERT(BfAchievementEntry, m_name, 0x000);
+DECOMP_OFFSET_ASSERT(BfAchievementEntry, m_title, 0x004);
+DECOMP_OFFSET_ASSERT(BfAchievementEntry, m_desc, 0x084);
+DECOMP_OFFSET_ASSERT(BfAchievementEntry, m_key, 0x184);
+DECOMP_OFFSET_ASSERT(BfAchievementEntry, m_zero, 0x188);
+DECOMP_SIZE_ASSERT(BfAchievementEntry, 0x190);
+
+// Steam interfaces consumed by 0x00b35b50. The slot numbers are fixed by the
+// disassembly: ISteamUtils::GetAppID (+0x24), ISteamUserStats::SetStat(float)
+// (+0x04), SetStat(int) (+0x08), ClearAchievement (+0x18), and
+// GetAchievementDisplayAttribute (+0x30).
+struct BfSteamUtilsVt {
+    void* m_pad00[9];
+    unsigned (__thiscall* m_getAppId)(void* self);  // +0x24
+};
+DECOMP_OFFSET_ASSERT(BfSteamUtilsVt, m_getAppId, 0x24);
+
+struct BfSteamUtilsObj {
+    BfSteamUtilsVt* m_vt;  // +0x00
+};
+
+struct BfSteamStatsVt {
+    void* m_pad00[1];
+    void (__thiscall* m_setStatFloat)(void*, const char*, void*);  // +0x04
+    void (__thiscall* m_setStatInt)(void*, const char*, void*);    // +0x08
+    void* m_pad0c[3];
+    void (__thiscall* m_clearAchievement)(void*, const char*, const char*);  // +0x18
+    void* m_pad1c[5];
+    const char* (__thiscall* m_getDisplayAttribute)(void*, const char*, const char*);  // +0x30
+};
+DECOMP_OFFSET_ASSERT(BfSteamStatsVt, m_setStatFloat, 0x04);
+DECOMP_OFFSET_ASSERT(BfSteamStatsVt, m_setStatInt, 0x08);
+DECOMP_OFFSET_ASSERT(BfSteamStatsVt, m_clearAchievement, 0x18);
+DECOMP_OFFSET_ASSERT(BfSteamStatsVt, m_getDisplayAttribute, 0x30);
+
+struct BfSteamStatsObj {
+    BfSteamStatsVt* m_vt;  // +0x00
+};
 
 }

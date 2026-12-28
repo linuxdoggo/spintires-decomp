@@ -1,5 +1,7 @@
 # Trailer hitches and initial trailer placement
 
+> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+
 `src/hitch.hpp` is a standalone header-only reader/helper for the trailer hitch
 XML and the initial attached-trailer transform used by the STG spawn path. It
 depends only on the C++23 standard library, `src/media.hpp` (`spin::Media`), and
