@@ -1223,23 +1223,25 @@ template struct SpliceLoopClear<0x804, 8>;
 
 template<int TAG>
 void VecOfVec<TAG>::Destroy() {
-    int n = m_count - 1;
+    Elem12Vec* elems = m_elems;
+    Elem12Vec* const* elemsView = &elems;
+    int n = (int)m_count - 1;
     if (n >= 0) {
-        Elem12Vec* e = m_elems + n;
+        u32* e = (u32*)((u8*)(*elemsView) + 8 + n * 12);
         do {
-            e->m_count = 0;
-            u32 cap = e->m_cap;
+            u32 cap = e[0];
+            e[-1] = 0;
             if ((cap & 0x80000000u) == 0) {
-                ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e->m_first, (cap & 0x3fffffffu) * 8);
+                ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e[-2], (cap & 0x3fffffffu) * 8);
             }
-            e->m_first = 0;
-            e->m_cap = 0x80000000u;
+            e[-2] = 0;
+            e[0] = 0x80000000u;
             --n;
-            e -= 1;
+            e -= 3;
         } while (n >= 0);
     }
-    m_count = 0;
     u32 cap = m_cap;
+    m_count = 0;
     if ((cap & 0x80000000u) == 0) {
         ((Alloc2*)g_exe_r_alloc)->Deallocate(m_elems, (cap & 0x3fffffffu) * 12);
     }
@@ -1570,6 +1572,12 @@ template struct MakeRoomGlobal<0x40, 12>;
 template struct MakeRoomAlloc<0x40, 13>;
 
 
+struct ResizeAllocVtbl {
+    void* m_pad[4];
+    void (__thiscall* m_free)(void*, void*, u32);
+};
+DECOMP_OFFSET_ASSERT(ResizeAllocVtbl, m_free, 0x10);
+
 template<int ELEM, int TAG>
 void ResizeDestroyAlloc<ELEM, TAG>::Resize(void* alloc, int n) {
     int cap = m_cap & 0x3fffffff;
@@ -1580,19 +1588,22 @@ void ResizeDestroyAlloc<ELEM, TAG>::Resize(void* alloc, int n) {
         }
         FUN_005973d0(alloc, this, cap, 12);
     }
+    Elem12Vec* start = m_elems + n;
+    Elem12Vec* const* startView = &start;
     int k = m_count - n - 1;
     if (k >= 0) {
-        Elem12Vec* e = m_elems + n + k;
+        u32* e = (u32*)((u8*)(*startView) + 8 + k * 12);
         do {
-            e->m_count = 0;
-            u32 c = e->m_cap;
+            u32 c = e[0];
+            e[-1] = 0;
             if ((c & 0x80000000u) == 0) {
-                ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e->m_first, (c & 0x3fffffffu) * ELEM);
+                ResizeAllocVtbl* vt = *(ResizeAllocVtbl**)&g_exe_r_alloc;
+                vt->m_free(&g_exe_r_alloc, (void*)e[-2], (c & 0x3fffffffu) * ELEM);
             }
-            e->m_first = 0;
-            e->m_cap = 0x80000000u;
+            e[-2] = 0;
+            e[0] = 0x80000000u;
             --k;
-            e -= 1;
+            e -= 3;
         } while (k >= 0);
     }
     int add = n - m_count;
@@ -1621,19 +1632,22 @@ void ResizeDestroyGlobal<ELEM, TAG>::Resize(int n) {
         }
         FUN_005973d0(g_exe_r_alloc, this, cap, 12);
     }
+    Elem12Vec* start = m_elems + n;
+    Elem12Vec* const* startView = &start;
     int k = m_count - n - 1;
     if (k >= 0) {
-        Elem12Vec* e = m_elems + n + k;
+        u32* e = (u32*)((u8*)(*startView) + 8 + k * 12);
         do {
-            e->m_count = 0;
-            u32 c = e->m_cap;
+            u32 c = e[0];
+            e[-1] = 0;
             if ((c & 0x80000000u) == 0) {
-                ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e->m_first, (c & 0x3fffffffu) * ELEM);
+                ResizeAllocVtbl* vt = *(ResizeAllocVtbl**)&g_exe_r_alloc;
+                vt->m_free(&g_exe_r_alloc, (void*)e[-2], (c & 0x3fffffffu) * ELEM);
             }
-            e->m_first = 0;
-            e->m_cap = 0x80000000u;
+            e[-2] = 0;
+            e[0] = 0x80000000u;
             --k;
-            e -= 1;
+            e -= 3;
         } while (k >= 0);
     }
     int add = n - m_count;
@@ -1743,14 +1757,17 @@ DelD* DelD::Destroy(u8 flags) {
 }
 
 
-void PushFieldThis::Push(Src30* src) {
+u32 PushFieldThis::Push(Src30* src) {
     u32* field = src->m_field28;
     if (m_count == (m_cap & 0x3fffffffu)) {
         FUN_00597460(g_exe_r_alloc, this, 4);
     }
-    u32 v = *(u32*)((u8*)field + 0x28);
-    m_first[m_count] = v;
-    m_count = m_count + 1;
+    u32* slot = m_first + m_count;
+    u32* const* slotView = &slot;
+    **slotView = *(u32*)((u8*)field + 0x28);
+    u32 one = 1;
+    m_count += one;
+    return one;
 }
 
 void PushFieldHolder::Push(Src30* src) {
@@ -1766,31 +1783,39 @@ void PushFieldHolder::Push(Src30* src) {
     m_flag = 1;
 }
 
-void __cdecl PushFieldHolderCdecl(PushFieldHolder* holder, Src30* src) {
+u32 __stdcall PushFieldHolderCdecl(PushFieldHolder* holder, Src30* src) {
     u32* field = src->m_field28;
+    u32* const* fieldView = &field;
     PushFieldThis* v = holder->m_vec;
     if (v->m_count == (v->m_cap & 0x3fffffffu)) {
         FUN_00597460(g_exe_r_alloc, v, 4);
     }
-    u32 val = *(u32*)((u8*)field + 0x28);
-    v->m_first[v->m_count] = val;
-    v->m_count += 1;
-    holder->m_flag = 1;
+    u32* slot = v->m_first + v->m_count;
+    u32* const* slotView = &slot;
+    **slotView = *(u32*)((u8*)(*fieldView) + 0x28);
+    u32 one = 1;
+    v->m_count += one;
+    holder->m_flag = one;
+    return one;
 }
 
-void __cdecl PushFieldHolderCdecl4(u32 a, u32 b, PushFieldHolder* holder, Src30* src) {
+u32 __cdecl PushFieldHolderCdecl4(u32 a, u32 b, PushFieldHolder* holder, Src30* src) {
     u32* field = src->m_field28;
+    u32* const* fieldView = &field;
     PushFieldThis* v = holder->m_vec;
     if (v->m_count == (v->m_cap & 0x3fffffffu)) {
         FUN_00597460(g_exe_r_alloc, v, 4);
     }
-    u32 val = *(u32*)((u8*)field + 0x28);
-    v->m_first[v->m_count] = val;
-    v->m_count += 1;
-    holder->m_flag = 1;
+    u32* slot = v->m_first + v->m_count;
+    u32* const* slotView = &slot;
+    **slotView = *(u32*)((u8*)(*fieldView) + 0x28);
+    u32 one = 1;
+    v->m_count += one;
+    holder->m_flag = one;
+    return one;
 }
 
-// FUNCTION: SpinTires.exe 0x00622b00 ?Push@PushFieldThis@exe_r@@QAEXPAUSrc30@2@@Z size=67
+// FUNCTION: SpinTires.exe 0x00622b00 ?Push@PushFieldThis@exe_r@@QAEIPAUSrc30@2@@Z size=67
 // RELOC: 0x1d DIR32 _g_exe_r_alloc
 // RELOC: 0x22 REL32 _FUN_00597460
 
@@ -1798,11 +1823,11 @@ void __cdecl PushFieldHolderCdecl4(u32 a, u32 b, PushFieldHolder* holder, Src30*
 // RELOC: 0x20 DIR32 _g_exe_r_alloc
 // RELOC: 0x25 REL32 _FUN_00597460
 
-// FUNCTION: SpinTires.exe 0x00632f50 ?PushFieldHolderCdecl@exe_r@@YAXPAUPushFieldHolder@1@PAUSrc30@1@@Z size=76
+// FUNCTION: SpinTires.exe 0x00632f50 ?PushFieldHolderCdecl@exe_r@@YGIPAUPushFieldHolder@1@PAUSrc30@1@@Z size=76
 // RELOC: 0x22 DIR32 _g_exe_r_alloc
 // RELOC: 0x27 REL32 _FUN_00597460
 
-// FUNCTION: SpinTires.exe 0x0063ae40 ?PushFieldHolderCdecl4@exe_r@@YAXIIPAUPushFieldHolder@1@PAUSrc30@1@@Z size=74
+// FUNCTION: SpinTires.exe 0x0063ae40 ?PushFieldHolderCdecl4@exe_r@@YAIIIPAUPushFieldHolder@1@PAUSrc30@1@@Z size=74
 // RELOC: 0x22 DIR32 _g_exe_r_alloc
 // RELOC: 0x27 REL32 _FUN_00597460
 
@@ -2023,36 +2048,43 @@ template void __fastcall PoolRefill<0x610, 0x30, 0x600, 2>::Refill(void**);
 template void __fastcall PoolRefill<0x810, 0x40, 0x800, 3>::Refill(void**);
 
 // FUNCTION: SpinTires.exe 0x0063ac10 ?Release@RelCapVec@exe_r@@QAEXXZ size=63
-// RELOC: 0x14 DIR32 _g_exe_r_alloc
-// RELOC: 0x2b DIR32 _g_exe_r_alloc
+// RELOC: 0x13 DIR32 _g_exe_r_alloc
+// RELOC: 0x29 DIR32 _g_exe_r_alloc
 void RelCapVec::Release() {
+    u32 cap = m_cap;
     m_count = 0;
-    if ((s32)m_cap >= 0) {
-        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_first, (m_cap & 0x3fffffffu) * 4);
+    if ((cap & 0x80000000u) == 0) {
+        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_first, (cap & 0x3fffffffu) * 4);
     }
-    m_cap = 0x80000000u;
+    u32* pCap = &m_cap;
+    *pCap = 0x80000000u;
     m_first = 0;
 }
 
 // FUNCTION: SpinTires.exe 0x0063cad0 ?ReleaseTwo@RelCapVec@exe_r@@QAEXXZ size=77
-// RELOC: 0x20 DIR32 _g_exe_r_alloc
-// RELOC: 0x37 DIR32 _g_exe_r_alloc
+// RELOC: 0x1f DIR32 _g_exe_r_alloc
+// RELOC: 0x35 DIR32 _g_exe_r_alloc
 void RelCapVec::ReleaseTwo() {
-    RelCapVec* p = (RelCapVec*)((u8*)this + 0x1C);
-    for (int i = 1; i >= 0; --i, p -= 6) {
-        p->m_count = 0;
-        if ((s32)p->m_cap >= 0) {
-            ((Alloc2*)g_exe_r_alloc)->Deallocate(p->m_first, (p->m_cap & 0x3fffffffu) * 4);
+    int i = 1;
+    u32* p = (u32*)((u8*)this + 0x3c);
+    u32 zero = 0;
+    do {
+        u32 cap = p[-6];
+        p -= 6;
+        p[-1] = zero;
+        if ((cap & 0x80000000u) == 0) {
+            ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)p[-2], (cap & 0x3fffffffu) * 4);
         }
-        p->m_cap = 0x80000000u;
-        p->m_first = 0;
-    }
+        --i;
+        p[-2] = zero;
+        p[0] = 0x80000000u;
+    } while (i >= 0);
 }
 
-// FUNCTION: SpinTires.exe 0x0062a480 ?Push@PushPair8Vec@exe_r@@QAEXPBI@Z size=70
+// FUNCTION: SpinTires.exe 0x0062a480 ?Push@PushPair8Vec@exe_r@@QAEIPBI@Z size=70
 // RELOC: 0x14 DIR32 _g_exe_r_alloc
 // RELOC: 0x19 REL32 _FUN_00597460
-void PushPair8Vec::Push(const u32* src) {
+u32 PushPair8Vec::Push(const u32* src) {
     if (m_count == (m_cap & 0x3fffffffu)) {
         FUN_00597460(g_exe_r_alloc, this, 8);
     }
@@ -2063,6 +2095,7 @@ void PushPair8Vec::Push(const u32* src) {
     }
     u32 one = 1;
     m_count += one;
+    return one;
 }
 
 // FUNCTION: SpinTires.exe 0x006225a0 ?Push@PushZero16Vec@exe_r@@QAEPAIPAX@Z size=70
@@ -2318,7 +2351,7 @@ VtDrainB* VtDrainB::DestroyRelease(u8 flags) {
 }
 
 // FUNCTION: SpinTires.exe 0x00638d50 ?Compare@FlaggedCmp@exe_r@@QAEPAU12@PAIH@Z size=128
-// RELOC: 0x71 REL32 @FUN_006313f0@4
+// RELOC: 0x73 REL32 @FUN_006313f0@4
 FlaggedCmp* __thiscall FlaggedCmp::Compare(u32* objA, s32 idx) {
     m_holder = objA;
     m_index = idx;
@@ -2329,18 +2362,17 @@ FlaggedCmp* __thiscall FlaggedCmp::Compare(u32* objA, s32 idx) {
         float* p = (float*)((u8*)b + 0x20);
         int i = 0;
         do {
-            if (*(float*)((u8*)p + off) > *p) {
-                if (*(float*)((u8*)p + off) == *p) {
-                    if ((*(u32*)((u8*)objA + 0x14 + idx * 4) & ~3u) != 0) {
-                        FUN_006313f0(this);
-                    }
-                    break;
-                }
-                ++i;
-                ++p;
-            } else {
+            if (*(float*)((u8*)p + off) < *p) {
                 break;
             }
+            if (*(float*)((u8*)p + off) > *p) {
+                if ((*(u32*)((u8*)objA + 0x14 + idx * 4) & ~3u) != 0) {
+                    FUN_006313f0(this);
+                }
+                break;
+            }
+            ++i;
+            ++p;
         } while (i < 3);
     }
     return this;
@@ -2348,10 +2380,10 @@ FlaggedCmp* __thiscall FlaggedCmp::Compare(u32* objA, s32 idx) {
 
 template<int SHIFT, int TLS_SIZE, int TAG>
 DestroyVec<SHIFT, TLS_SIZE, TAG>* DestroyVec<SHIFT, TLS_SIZE, TAG>::Destroy(u8 flags) {
-    m_count = 0;
     u32 cap = m_cap;
-    if ((s32)cap >= 0) {
-        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_first, (((u32*)this)[2] & 0x3fffffffu) << SHIFT);
+    m_count = 0;
+    if ((cap & 0x80000000u) == 0) {
+        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_first, (cap & 0x3fffffffu) * (1u << SHIFT));
     }
     m_first = 0;
     m_cap = 0x80000000u;
@@ -2411,13 +2443,13 @@ void __thiscall InitFromPop::Init(u32 a, u32 b, u32 flags) {
 
 // FUNCTION: SpinTires.exe 0x0063cb90 ?Release@VecWithOwner@exe_r@@QAEXPAU12@@Z size=93
 // RELOC: 0x1c DIR32 _g_exe_r_alloc
-// RELOC: 0x32 DIR32 _g_exe_r_alloc
-// RELOC: 0x54 REL32 @FUN_00611cd0@4
+// RELOC: 0x31 DIR32 _g_exe_r_alloc
+// RELOC: 0x54 REL32 ?Release@OwnerReleaser@exe_r@@QAEXPAX@Z
 void __thiscall VecWithOwner::Release(VecWithOwner* v) {
     if (v != 0) {
         u32 cap = v->m_cap;
         v->m_count = 0;
-        if ((s32)cap >= 0) {
+        if ((cap & 0x80000000u) == 0) {
             ((Alloc2*)g_exe_r_alloc)->Deallocate(v->m_first, (cap & 0x3fffffffu) * 4);
         }
         v->m_first = 0;
@@ -2511,15 +2543,17 @@ template u32* HashTable<4, 0, 1>::Find(u32, const u32*);
 
 template<int INNER_SIZE, int TAG>
 void __fastcall DestroyNested<INNER_SIZE, TAG>::Destroy() {
+    RelCapVec12* elems = m_elems;
+    RelCapVec12* const* elemsView = &elems;
     int n = (int)m_count - 1;
     if (n >= 0) {
-        u32* e = (u32*)((u8*)m_elems + 8 + n * 12);
+        u32* e = (u32*)((u8*)(*elemsView) + 8 + n * 12);
         do {
             u32 cap = e[0];
             e[-1] = 0;
-            if ((s32)cap >= 0) {
+            if ((cap & 0x80000000u) == 0) {
                 ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e[-2],
-                    (((cap & 0x3fffffffu) + cap * 4) * 4) * (INNER_SIZE / 20));
+                    (cap & 0x3fffffffu) * INNER_SIZE);
             }
             e[-2] = 0;
             e[0] = 0x80000000u;
@@ -2527,9 +2561,10 @@ void __fastcall DestroyNested<INNER_SIZE, TAG>::Destroy() {
             e -= 3;
         } while (n >= 0);
     }
+    u32 cap = m_cap;
     m_count = 0;
-    if ((s32)m_cap >= 0) {
-        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_elems, (m_cap & 0x3fffffffu) * 12);
+    if ((cap & 0x80000000u) == 0) {
+        ((Alloc2*)g_exe_r_alloc)->Deallocate(m_elems, (cap & 0x3fffffffu) * 12);
     }
     m_elems = 0;
     m_cap = 0x80000000u;
@@ -2537,9 +2572,9 @@ void __fastcall DestroyNested<INNER_SIZE, TAG>::Destroy() {
 
 // FUNCTION: SpinTires.exe 0x0063f510 ?Destroy@?$DestroyNested@$0BE@$0A@@exe_r@@QAIXXZ size=146
 // RELOC: 0x3b DIR32 _g_exe_r_alloc
-// RELOC: 0x45 DIR32 _g_exe_r_alloc
-// RELOC: 0x72 DIR32 _g_exe_r_alloc
-// RELOC: 0x80 DIR32 _g_exe_r_alloc
+// RELOC: 0x44 DIR32 _g_exe_r_alloc
+// RELOC: 0x71 DIR32 _g_exe_r_alloc
+// RELOC: 0x7f DIR32 _g_exe_r_alloc
 template void __fastcall DestroyNested<20, 0>::Destroy();
 
 // FUNCTION: SpinTires.exe 0x00611080 ?Find@Vec12Vec@exe_r@@QBEHPBMHH@Z size=186
@@ -2591,30 +2626,32 @@ s32 FindPair20Vec::Find(const u32* key, s32 start, s32 end) const {
 
 template<int INNER_SIZE, int TAG>
 void __fastcall ClearInner<INNER_SIZE, TAG>::Clear() {
+    RelCapVec12* elems = m_elems;
+    RelCapVec12* const* elemsView = &elems;
     int n = (int)m_count - 1;
-    if (n < 0) {
+    if (n >= 0) {
+        u32* e = (u32*)((u8*)(*elemsView) + 8 + n * 12);
+        do {
+            u32 cap = e[0];
+            e[-1] = 0;
+            if ((cap & 0x80000000u) == 0) {
+                ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e[-2],
+                    (cap & 0x3fffffffu) * INNER_SIZE);
+            }
+            e[-2] = 0;
+            e[0] = 0x80000000u;
+            --n;
+            e -= 3;
+        } while (n >= 0);
         m_count = 0;
         return;
     }
-    u32* e = (u32*)((u8*)m_elems + 8 + n * 12);
-    do {
-        u32 cap = e[0];
-        e[-1] = 0;
-        if ((s32)cap >= 0) {
-            ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e[-2],
-                (((cap & 0x3fffffffu) + cap * 4) * 4) * (INNER_SIZE / 20));
-        }
-        e[-2] = 0;
-        e[0] = 0x80000000u;
-        --n;
-        e -= 3;
-    } while (n >= 0);
     m_count = 0;
 }
 
 // FUNCTION: SpinTires.exe 0x0063b960 ?Clear@?$ClearInner@$0BE@$0A@@exe_r@@QAIXXZ size=109
 // RELOC: 0x3b DIR32 _g_exe_r_alloc
-// RELOC: 0x45 DIR32 _g_exe_r_alloc
+// RELOC: 0x44 DIR32 _g_exe_r_alloc
 template void __fastcall ClearInner<20, 0>::Clear();
 
 } // namespace exe_r

@@ -891,13 +891,10 @@ void Vec32P::Push(u32 index, Elem32V* src) {
     Commit(index, slot);
 }
 
-// Residue: target `mov ecx, [ecx+0x18]` vs base `mov edx, [ecx+0x18]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0069c1b0 ?F1B0@exe_u@@YAXPAUObj1B0@1@HHHH@Z size=60
-// RELOC: 0x24 REL32 _FUN_00820df0
+// RELOC: 0x34 REL32 _FUN_00820df0
 void __cdecl F1B0(Obj1B0* a, int b, int c, int d, int e) {
-    Local1B0 local;
-    local.m_4 = a->m_p4->m_p18;
-    local.m_0 = a->m_p0->m_p18;
+    Local1B0 local(a->m_p0->m_p18, a->m_p4->m_p18);
     FUN_00820df0(&local, b, c, d, e);
 }
 

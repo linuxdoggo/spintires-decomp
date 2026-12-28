@@ -1112,27 +1112,37 @@ void TripleSet::Set(int a, int b, int c) {
     m_c = c;
 }
 
-// Residue: target `mov [eax], ax` vs base `mov [eax+0x6], cx` (referent).
-// FUNCTION: SpinTires.exe 0x007054f0 ?Init@VtblSet2@exe_y@@QAEPAU12@XZ size=50
-// BLOCKED (dead-store, 65.3%): the target keeps both vtable stores at +0x08
-// (two inlined base initializers); this source's first `mov [eax+8], 0xbf7f18`
-// is eliminated as dead.
-// RELOC: 0x9 DIR32 _g_exe_y_vtbl_bf7f18
-// RELOC: 0xf DIR32 _g_exe_y_vtbl_bf81a0
-// RELOC: 0x15 DIR32 _g_exe_y_vtbl_bf8190
-VtblSet2* VtblSet2::Init() {
-    short one = 1;
-    m_w6 = one;
-    m_08 = &g_exe_y_vtbl_bf7f18;
-    int zero = 0;
-    m_00 = &g_exe_y_vtbl_bf81a0;
-    m_08 = &g_exe_y_vtbl_bf8190;
-    m_0C = zero;
-    m_10 = zero;
-    m_14 = 0x80000000u;
-    m_18 = zero;
-    return this;
-}
+struct __declspec(novtable) VtblSet2Base0 {
+    virtual void f0();
+    s16 m_w4;
+    s16 m_w6;
+    VtblSet2Base0() : m_w6(1) {}
+};
+struct VtblSet2Base1 {
+    virtual void f1();
+    VtblSet2Base1() {}
+};
+struct VtblSet2MI : VtblSet2Base0, VtblSet2Base1 {
+    int m_0C;
+    int m_10;
+    unsigned int m_14;
+    int m_18;
+    VtblSet2MI();
+    virtual void f0();
+    virtual void f1();
+};
+DECOMP_SIZE_ASSERT(VtblSet2MI, 0x1c);
+DECOMP_OFFSET_ASSERT(VtblSet2MI, m_w6, 0x06);
+DECOMP_OFFSET_ASSERT(VtblSet2MI, m_0C, 0x0c);
+DECOMP_OFFSET_ASSERT(VtblSet2MI, m_10, 0x10);
+DECOMP_OFFSET_ASSERT(VtblSet2MI, m_14, 0x14);
+DECOMP_OFFSET_ASSERT(VtblSet2MI, m_18, 0x18);
+
+// FUNCTION: SpinTires.exe 0x007054f0 ??0VtblSet2MI@exe_y@@QAE@XZ size=50
+// RELOC: 0x0e DIR32 ??_7VtblSet2Base1@exe_y@@6B@
+// RELOC: 0x16 DIR32 ??_7VtblSet2MI@exe_y@@6BVtblSet2Base0@1@@
+// RELOC: 0x1d DIR32 ??_7VtblSet2MI@exe_y@@6BVtblSet2Base1@1@@
+VtblSet2MI::VtblSet2MI() : m_0C(0), m_10(0), m_14(0x80000000u), m_18(0) {}
 
 
 // FUNCTION: SpinTires.exe 0x0071bc00 ?InitTableE@exe_y@@YAXPAUObjTableA@1@@Z size=85

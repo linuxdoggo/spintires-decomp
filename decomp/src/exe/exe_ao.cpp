@@ -5595,8 +5595,8 @@ void NAME::Push(AoSrcHolder* h, u32 p3, s32 flag) {                             
         slot->m_0 = v0;                                                         \
         slot->m_4 = v1;                                                         \
         slot->m_8 = p3;                                                         \
-        slot->m_c = (CFLAG);                                                    \
         slot->m_d = (flag != 0);                                                \
+        slot->m_c = (CFLAG);                                                    \
     }                                                                           \
 }
 
@@ -5607,7 +5607,7 @@ void NAME::Push(AoSrcHolder* h, u32 p3, s32 flag) {                             
 AO_VAL_PUSH_DEF(AoValPushA, 0);
 
 // FUNCTION: SpinTires.exe 0x0090f920 ?Push@AoValPushB@exe_ao@@QAEXPAUAoSrcHolder@2@IH@Z size=144
-// RELOC: 0x56 REL32 _FUN_00597460
+// RELOC: 0x57 REL32 _FUN_00597460
 AO_VAL_PUSH_DEF(AoValPushB, 1);
 
 #undef AO_VAL_PUSH_DEF

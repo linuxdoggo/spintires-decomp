@@ -4154,8 +4154,8 @@ template <int Tag> void __cdecl Clear8N(void* arr, int count) {
     }
 }
 // FUNCTION: SpinTires.exe 0x005c6970 ??$Clear8N@$0A@@exe_o@@YAXPAXH@Z size=44
-// RELOC: 0x10 REL32 @FUN_00595ad0@4
-// RELOC: 0x1b REL32 @FUN_00595ad0@4
+// RELOC: 0x16 REL32 @FUN_00595ad0@4
+// RELOC: 0x1d REL32 @FUN_00595ad0@4
 template void __cdecl Clear8N<0>(void*, int);
 
 // Bulk copy of 16-byte records (relative-pointer schedule residue in retail).

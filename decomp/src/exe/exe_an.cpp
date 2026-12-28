@@ -157,27 +157,25 @@ void Copy8x2_8e3390(s32* dst, s32 n, s32* src) {
     }
 }
 
-// Residue: target `mov dword ptr [eax], 0xc168e8` vs base `mov [eax+0x10], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e3740 ?Init136_8e3740@VtblWide@exe_an@@QAEAAU12@HHH@Z
-// RELOC: 0x1f DIR32 _g_AN_Vtbl_c168e8
+// RELOC: 0x1c DIR32 _g_AN_Vtbl_c168e8
 VtblWide& VtblWide::Init136_8e3740(s32 a, s32 b, s32 c) {
     m_type = 1;
     m_c = a;
-    m_10 = b;
     m_vtable = &g_AN_Vtbl_c168e8;
+    m_10 = b;
     m_14 = 1;
     m_8 = c;
     return *this;
 }
 
-// Residue: target `mov dword ptr [eax], 0xc168e8` vs base `mov [eax+0x10], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008e37d0 ?Init137_8e37d0@VtblWide@exe_an@@QAEAAU12@HHH@Z
-// RELOC: 0x1f DIR32 _g_AN_Vtbl_c168e8
+// RELOC: 0x1c DIR32 _g_AN_Vtbl_c168e8
 VtblWide& VtblWide::Init137_8e37d0(s32 a, s32 b, s32 c) {
     m_type = 1;
     m_c = a;
-    m_10 = b;
     m_vtable = &g_AN_Vtbl_c168e8;
+    m_10 = b;
     m_14 = 0;
     m_8 = c;
     return *this;
@@ -2452,11 +2450,11 @@ u32 Range3::Mask30_8fd620() const {
 
 // Residue: target `mov dword ptr [eax], 0xc1799c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fdb80 ?Init130_8fdb80@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c1799c
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c1799c
 VtblWide& VtblWide::Init130_8fdb80(s32 a, s32 b) {
+    m_vtable = &g_AN_Vtbl_c1799c;
     m_type = 0;
     m_8 = 0;
-    m_vtable = &g_AN_Vtbl_c1799c;
     m_c = 0;
     m_10 = 0;
     m_14 = 0x80000000;
@@ -2510,7 +2508,7 @@ bool* Count8::CheckLE_8fe1a0(bool* result, s32 v) const {
 
 // Residue: target `mov dword ptr [eax], 0xc17adc` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe1c0 ?Init131_8fe1c0@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c17adc
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c17adc
 VtblWide& VtblWide::Init131_8fe1c0(s32 a, s32 b) {
     m_type = 0;
     m_8 = 0;
@@ -2525,7 +2523,7 @@ VtblWide& VtblWide::Init131_8fe1c0(s32 a, s32 b) {
 
 // Residue: target `mov dword ptr [eax], 0xc17b7c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe230 ?Init132_8fe230@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c17b7c
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c17b7c
 VtblWide& VtblWide::Init132_8fe230(s32 a, s32 b) {
     m_type = 0;
     m_8 = 0;
@@ -2540,7 +2538,7 @@ VtblWide& VtblWide::Init132_8fe230(s32 a, s32 b) {
 
 // Residue: target `mov dword ptr [eax], 0xc17c1c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe2a0 ?Init133_8fe2a0@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c17c1c
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c17c1c
 VtblWide& VtblWide::Init133_8fe2a0(s32 a, s32 b) {
     m_type = 0;
     m_8 = 0;
@@ -2555,7 +2553,7 @@ VtblWide& VtblWide::Init133_8fe2a0(s32 a, s32 b) {
 
 // Residue: target `mov dword ptr [eax], 0xc17cbc` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe310 ?Init134_8fe310@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c17cbc
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c17cbc
 VtblWide& VtblWide::Init134_8fe310(s32 a, s32 b) {
     m_type = 0;
     m_8 = 0;
@@ -2570,7 +2568,7 @@ VtblWide& VtblWide::Init134_8fe310(s32 a, s32 b) {
 
 // Residue: target `mov dword ptr [eax], 0xc17d5c` vs base `mov [eax+0xc], ecx` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008fe380 ?Init135_8fe380@VtblWide@exe_an@@QAEAAU12@HH@Z
-// RELOC: 0x1b DIR32 _g_AN_Vtbl_c17d5c
+// RELOC: 0x11 DIR32 _g_AN_Vtbl_c17d5c
 VtblWide& VtblWide::Init135_8fe380(s32 a, s32 b) {
     m_type = 0;
     m_8 = 0;

@@ -3108,17 +3108,6 @@ extern "C" int __fastcall W_6c95a0(void* self) {
 extern "C" void* __fastcall W_6c97a0(void* self) {
     return static_cast<char*>(self) + 0x20;
 }
-extern "C" void __fastcall FUN_6c0ca0(void* self);
-extern "C" void __fastcall FUN_6dc8c0(void* self);
-extern "C" void __fastcall FUN_6de010(void* self);
-extern "C" void __fastcall FUN_6dc6f0(void* self);
-extern "C" void __fastcall FUN_6dd5e0(void* self);
-extern "C" void __fastcall FUN_6df000(void* self);
-extern "C" void __fastcall FUN_6dd7f0(void* self);
-extern "C" float __cdecl FUN_8bab04(float x);
-extern "C" void __fastcall FUN_6dd680(void* self);
-extern "C" void __fastcall FUN_6df360(void* self);
-
 // FUNCTION: SpinTires.exe 0x6db820 _W_6db820 size=13
 extern "C" void __cdecl W_6db820(WIface* p) {
     p->m0(0);
@@ -3339,26 +3328,46 @@ extern "C" void __fastcall W_6dc450(WIface4* self, int pad, int a, int x) {
     self->m4(a, x * 4);
 }
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6c0c60 @W_6c0c60@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6c0ca0@4
-extern "C" void __fastcall W_6c0c60(void* self) {
-    FUN_6c0ca0(reinterpret_cast<int*>(self) - 4);
-}
+template<unsigned Off> struct WAdjBaseA {
+    char m_pad[Off - 4];
+    virtual void Method();
+};
+template<unsigned Off> struct WAdjBaseB {
+    virtual void Method();
+};
+// Instantiate the vtables so MSVC emits the secondary-base entry points.
+// The primary method is declared here; its body has a separate retail VA.
+#define DEF_W_ADJ(target, off) \
+    struct WAdj_##target : WAdjBaseA<off>, WAdjBaseB<off> { void Method(); }; \
+    DECOMP_SIZE_ASSERT(WAdjBaseA<off>, off); \
+    WAdj_##target g_wadj_##target;
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc880 @W_6dc880@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc8c0@4
-extern "C" void __fastcall W_6dc880(void* self) {
-    FUN_6dc8c0(reinterpret_cast<int*>(self) - 4);
-}
+#define DEF_W_ADJ_FAMILY(target) \
+    struct WAdj_##target : WAdjBaseA<8>, WAdjBaseB<8>, WAdjBaseB<12>, \
+                           WAdjBaseB<16>, WAdjBaseB<20> { void Method(); }; \
+    DECOMP_SIZE_ASSERT(WAdj_##target, 0x18); \
+    WAdj_##target g_wadj_##target;
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6ddfd0 @W_6ddfd0@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6de010@4
-extern "C" void __fastcall W_6ddfd0(void* self) {
-    FUN_6de010(reinterpret_cast<int*>(self) - 4);
-}
+DEF_W_ADJ_FAMILY(6c0ca0)
+DEF_W_ADJ_FAMILY(6dc6f0)
+DEF_W_ADJ_FAMILY(6dc8c0)
+DEF_W_ADJ_FAMILY(6dd5e0)
+DEF_W_ADJ(6de010, 0x10)
+DEF_W_ADJ(6df000, 0x10)
+DEF_W_ADJ(6dd7f0, 0x14)
+DEF_W_ADJ(6dd680, 0x08)
+DEF_W_ADJ(6df360, 0x10)
+#undef DEF_W_ADJ_FAMILY
+#undef DEF_W_ADJ
+
+// FUNCTION: SpinTires.exe 0x6c0c60 ?Method@WAdj_6c0ca0@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6c0ca0@@UAEXXZ
+
+// FUNCTION: SpinTires.exe 0x6dc880 ?Method@WAdj_6dc8c0@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc8c0@@UAEXXZ
+
+// FUNCTION: SpinTires.exe 0x6ddfd0 ?Method@WAdj_6de010@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6de010@@UAEXXZ
 
 // FUNCTION: SpinTires.exe 0x6c5750 _W_6c5750@4 size=3
 extern "C" void __stdcall W_6c5750(int a) {
@@ -3372,54 +3381,29 @@ extern "C" void __stdcall W_6df780(int a) {
 extern "C" void __stdcall W_6df790(int a) {
 }
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc6a0 @W_6dc6a0@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc6f0@4
-extern "C" void __fastcall W_6dc6a0(void* self) {
-    FUN_6dc6f0(reinterpret_cast<int*>(self) - 4);
-}
+// FUNCTION: SpinTires.exe 0x6dc6a0 ?Method@WAdj_6dc6f0@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc6f0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd590 @W_6dd590@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd5e0@4
-extern "C" void __fastcall W_6dd590(void* self) {
-    FUN_6dd5e0(reinterpret_cast<int*>(self) - 4);
-}
+// FUNCTION: SpinTires.exe 0x6dc6b0 ?Method@WAdj_6dc6f0@@WBE@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc6f0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6defb0 @W_6defb0@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6df000@4
-extern "C" void __fastcall W_6defb0(void* self) {
-    FUN_6df000(reinterpret_cast<int*>(self) - 4);
-}
+// FUNCTION: SpinTires.exe 0x6dd590 ?Method@WAdj_6dd5e0@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd5e0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x8` vs base `add ecx, 0xfffffff8` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc680 @W_6dc680@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc6f0@4
-extern "C" void __fastcall W_6dc680(void* self) {
-    FUN_6dc6f0(reinterpret_cast<int*>(self) - 2);
-}
+// FUNCTION: SpinTires.exe 0x6defb0 ?Method@WAdj_6df000@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6df000@@UAEXXZ
 
-// Residue: target `sub ecx, 0x8` vs base `add ecx, 0xfffffff8` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd570 @W_6dd570@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd5e0@4
-extern "C" void __fastcall W_6dd570(void* self) {
-    FUN_6dd5e0(reinterpret_cast<int*>(self) - 2);
-}
+// FUNCTION: SpinTires.exe 0x6dc680 ?Method@WAdj_6dc6f0@@W7AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc6f0@@UAEXXZ
 
-// Residue: target `sub ecx, 0xc` vs base `add ecx, 0xfffffff4` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc690 @W_6dc690@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc6f0@4
-extern "C" void __fastcall W_6dc690(void* self) {
-    FUN_6dc6f0(reinterpret_cast<int*>(self) - 3);
-}
+// FUNCTION: SpinTires.exe 0x6dd570 ?Method@WAdj_6dd5e0@@W7AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd5e0@@UAEXXZ
 
-// Residue: target `sub ecx, 0xc` vs base `add ecx, 0xfffffff4` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd580 @W_6dd580@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd5e0@4
-extern "C" void __fastcall W_6dd580(void* self) {
-    FUN_6dd5e0(reinterpret_cast<int*>(self) - 3);
-}
+// FUNCTION: SpinTires.exe 0x6dc690 ?Method@WAdj_6dc6f0@@WM@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc6f0@@UAEXXZ
+
+// FUNCTION: SpinTires.exe 0x6dd580 ?Method@WAdj_6dd5e0@@WM@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd5e0@@UAEXXZ
 
 // FUNCTION: SpinTires.exe 0x6dc800 _W_6dc800@12 size=10
 extern "C" void __stdcall W_6dc800(char* p, int a, int b) {
@@ -3431,19 +3415,11 @@ extern "C" void __stdcall W_6dc840(char* p, int a, int b) {
     *p = 1;
 }
 
-// Residue: target `sub ecx, 0x14` vs base `add ecx, 0xffffffec` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd5a0 @W_6dd5a0@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd5e0@4
-extern "C" void __fastcall W_6dd5a0(void* self) {
-    FUN_6dd5e0(reinterpret_cast<int*>(self) - 5);
-}
+// FUNCTION: SpinTires.exe 0x6dd5a0 ?Method@WAdj_6dd5e0@@WBE@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd5e0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x14` vs base `add ecx, 0xffffffec` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd7b0 @W_6dd7b0@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd7f0@4
-extern "C" void __fastcall W_6dd7b0(void* self) {
-    FUN_6dd7f0(reinterpret_cast<int*>(self) - 5);
-}
+// FUNCTION: SpinTires.exe 0x6dd7b0 ?Method@WAdj_6dd7f0@@WBE@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd7f0@@UAEXXZ
 
 // FUNCTION: SpinTires.exe 0x6c0690 @W_6c0690@4 size=7
 // RELOC: 0x2 DIR32 _g_W_bf64d4
@@ -3469,32 +3445,19 @@ extern "C" void __fastcall W_6c0720(void* self) {
     *reinterpret_cast<void**>(self) = &g_W_bf6500;
 }
 
-// Residue: target `sub ecx, 0x14` vs base `add ecx, 0xffffffec` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6c0c70 @W_6c0c70@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6c0ca0@4
-extern "C" void __fastcall W_6c0c70(void* self) {
-    FUN_6c0ca0(reinterpret_cast<int*>(self) - 5);
-}
+// FUNCTION: SpinTires.exe 0x6c0c70 ?Method@WAdj_6c0ca0@@WBE@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6c0ca0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x8` vs base `add ecx, 0xfffffff8` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6c0c80 @W_6c0c80@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6c0ca0@4
-extern "C" void __fastcall W_6c0c80(void* self) {
-    FUN_6c0ca0(reinterpret_cast<int*>(self) - 2);
-}
+// FUNCTION: SpinTires.exe 0x6c0c80 ?Method@WAdj_6c0ca0@@W7AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6c0ca0@@UAEXXZ
 
-// Residue: target `sub ecx, 0xc` vs base `add ecx, 0xfffffff4` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6c0c90 @W_6c0c90@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6c0ca0@4
-extern "C" void __fastcall W_6c0c90(void* self) {
-    FUN_6c0ca0(reinterpret_cast<int*>(self) - 3);
-}
+// FUNCTION: SpinTires.exe 0x6c0c90 ?Method@WAdj_6c0ca0@@WM@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6c0ca0@@UAEXXZ
 
-// Residue: target `call _FUN_8bab04` vs base `push ecx` (inline/call-set).
 // FUNCTION: SpinTires.exe 0x6c0da0 _W_6c0da0 size=18
-// RELOC: 0x5 DIR32 _FUN_8bab04
+// RELOC: 0x5 REL32 __CIsqrt
 extern "C" float __cdecl W_6c0da0(float x) {
-    return FUN_8bab04(x);
+    return (float)sqrt((double)x);
 }
 
 // FUNCTION: SpinTires.exe 0x6c3d90 @W_6c3d90@4 size=7
@@ -3549,40 +3512,20 @@ extern "C" void* __fastcall W_6d5860(void* self) {
     return static_cast<char*>(self) + 2;
 }
 
-// Residue: target `sub ecx, 0x14` vs base `add ecx, 0xffffffec` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc850 @W_6dc850@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc8c0@4
-extern "C" void __fastcall W_6dc850(void* self) {
-    FUN_6dc8c0(reinterpret_cast<int*>(self) - 5);
-}
+// FUNCTION: SpinTires.exe 0x6dc850 ?Method@WAdj_6dc8c0@@WBE@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc8c0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x8` vs base `add ecx, 0xfffffff8` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc860 @W_6dc860@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc8c0@4
-extern "C" void __fastcall W_6dc860(void* self) {
-    FUN_6dc8c0(reinterpret_cast<int*>(self) - 2);
-}
+// FUNCTION: SpinTires.exe 0x6dc860 ?Method@WAdj_6dc8c0@@W7AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc8c0@@UAEXXZ
 
-// Residue: target `sub ecx, 0xc` vs base `add ecx, 0xfffffff4` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dc870 @W_6dc870@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dc8c0@4
-extern "C" void __fastcall W_6dc870(void* self) {
-    FUN_6dc8c0(reinterpret_cast<int*>(self) - 3);
-}
+// FUNCTION: SpinTires.exe 0x6dc870 ?Method@WAdj_6dc8c0@@WM@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dc8c0@@UAEXXZ
 
-// Residue: target `sub ecx, 0x8` vs base `add ecx, 0xfffffff8` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6dd640 @W_6dd640@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6dd680@4
-extern "C" void __fastcall W_6dd640(void* self) {
-    FUN_6dd680(reinterpret_cast<int*>(self) - 2);
-}
+// FUNCTION: SpinTires.exe 0x6dd640 ?Method@WAdj_6dd680@@W7AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6dd680@@UAEXXZ
 
-// Residue: target `sub ecx, 0x10` vs base `add ecx, 0xfffffff0` (register/schedule).
-// FUNCTION: SpinTires.exe 0x6df270 @W_6df270@4 size=8
-// RELOC: 0x4 DIR32 @FUN_6df360@4
-extern "C" void __fastcall W_6df270(void* self) {
-    FUN_6df360(reinterpret_cast<int*>(self) - 4);
-}
+// FUNCTION: SpinTires.exe 0x6df270 ?Method@WAdj_6df360@@WBA@AEXXZ size=8
+// RELOC: 0x4 REL32 ?Method@WAdj_6df360@@UAEXXZ
 extern "C" int g_W_00bf5f4c;
 extern "C" int g_W_00bf5f94;
 extern "C" int g_W_00bf6144;

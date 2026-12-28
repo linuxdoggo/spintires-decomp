@@ -159,10 +159,12 @@ extern "C" double g_AT_Zero; // SpinTires.exe 0x00c56d58 (0.0)
 // RELOC: 0x178 DIR32 _g_AT_Zero
 float Mat4::Eval(const Mat4* A, const Mat4* B, const float* p) const {
     V4 v[4];
+    const float* pm = m + 2;
+    const float* pp4 = p + 4;
     v[3].x = p[0] * m[0];
     v[3].y = p[1] * m[1];
     v[3].z = p[2] * m[2];
-    v[0].x = m[4] * p[4];
+    v[0].x = pm[2] * pp4[0];
     v[0].y = m[5] * p[5];
     v[0].z = m[6] * p[6];
     v[1].x = m[8] * p[8];
@@ -176,15 +178,17 @@ float Mat4::Eval(const Mat4* A, const Mat4* B, const float* p) const {
     v[3].x = v[3].x * bw;
     v[3].y = v[3].y * bw;
     v[3].z = v[3].z * bw;
-    v[0].x = v[0].x * A->m[12];
+    const float* pa12 = A->m + 12;
+    v[0].x = v[0].x * pa12[0];
     v[0].y = v[0].y * A->m[13];
     v[0].z = v[0].z * A->m[14];
     v[1].x = v[1].x * B->m[12];
     v[1].y = v[1].y * B->m[13];
     v[1].z = v[1].z * B->m[14];
-    v[2].x = v[2].x + v[3].x;
-    v[2].y = v[2].y + v[3].y;
-    v[2].z = v[2].z + v[3].z;
+    const V4& addend = v[3];
+    v[2].x = addend.x + v[2].x;
+    v[2].y = addend.y + v[2].y;
+    v[2].z = addend.z + v[2].z;
     v[0].x = v[0].x + v[1].x;
     v[0].y = v[0].y + v[1].y;
     v[0].z = v[0].z + v[1].z;
@@ -241,18 +245,22 @@ DECOMP_SIZE_ASSERT(AT_Manifold, 0x60);
 // RELOC: 0x179 DIR32 _g_AT_Zero
 extern "C" float __cdecl FUN_009a21d0(AT_Body* a, AT_Body* b, AT_Manifold* m, float scale, float dt) {
     V4 v[4];
+    const V4& ra = m->m_ra;
+    const V4& iaVector = m->m_ia;
+    const V4& rb = m->m_rb;
+    const V4& ibVector = m->m_ib;
 
     v[3].x = m->m_n.x * m->m_dir.x;
     v[3].y = m->m_n.y * m->m_dir.y;
     v[3].z = m->m_n.z * m->m_dir.z;
 
-    v[0].x = m->m_ra.x * m->m_ia.x;
-    v[0].y = m->m_ra.y * m->m_ia.y;
-    v[0].z = m->m_ra.z * m->m_ia.z;
+    v[0].x = ra.x * iaVector.x;
+    v[0].y = ra.y * iaVector.y;
+    v[0].z = ra.z * iaVector.z;
 
-    v[1].x = m->m_rb.x * m->m_ib.x;
-    v[1].y = m->m_rb.y * m->m_ib.y;
-    v[1].z = m->m_rb.z * m->m_ib.z;
+    v[1].x = rb.x * ibVector.x;
+    v[1].y = rb.y * ibVector.y;
+    v[1].z = rb.z * ibVector.z;
 
     float ma = a->m_rot.w;
     float mb = b->m_rot.w;
@@ -273,9 +281,12 @@ extern "C" float __cdecl FUN_009a21d0(AT_Body* a, AT_Body* b, AT_Manifold* m, fl
     v[1].y = b->m_rot.y * v[1].y;
     v[1].z = b->m_rot.z * v[1].z;
 
-    v[2].x = v[2].x + v[3].x;
-    v[2].y = v[2].y + v[3].y;
-    v[2].z = v[2].z + v[3].z;
+    float v3x = v[3].x;
+    float v3y = v[3].y;
+    float v3z = v[3].z;
+    v[2].x = v3x + v[2].x;
+    v[2].y = v3y + v[2].y;
+    v[2].z = v3z + v[2].z;
 
     v[0].x = v[0].x + v[1].x;
     v[0].y = v[0].y + v[1].y;
@@ -285,13 +296,15 @@ extern "C" float __cdecl FUN_009a21d0(AT_Body* a, AT_Body* b, AT_Manifold* m, fl
     v[0].y = v[0].y + v[2].y;
     v[0].z = v[0].z + v[2].z;
 
+    float ib;
     float w = v[0].x + g_AT_Zero;
     w = w + v[0].y;
     w = w + v[0].z;
-    w = w * dt;
+    float* pw = &w;
 
     float ia = m->m_rb.w;
-    float ib = m->m_ib.w;
+    ib = m->m_ib.w;
+    w = (*pw) * dt;
     float s = scale / (ia * ib - w * w);
     m->m_rb.w = ib * s;
     m->m_ib.w = ia * s;
@@ -299,8 +312,8 @@ extern "C" float __cdecl FUN_009a21d0(AT_Body* a, AT_Body* b, AT_Manifold* m, fl
 }
 
 // FUNCTION: SpinTires.exe 0x009a1f10 _FUN_009a1f10 size=701
-// RELOC: 0x279 DIR32 _g_AT_Eps
-// RELOC: 0x28d DIR32 _g_AT_Zero
+// RELOC: 0x278 DIR32 _g_AT_Eps
+// RELOC: 0x286 DIR32 _g_AT_Zero
 extern "C" void __cdecl FUN_009a1f10(AT_Body* a, AT_Body* b, const V4* p, const V4* n, float k, V4* out) {
     out[0] = *n;
 

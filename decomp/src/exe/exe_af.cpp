@@ -6527,12 +6527,12 @@ struct Ctor82 {
     u8 m_pad24[4];
     u32 m_28;                                  // +0x28
     u32 m_2c;                                  // +0x2c
-    u32 m_30;                                  // +0x30
-    u32 m_34;                                  // +0x34
+    u32 m_30[2];                               // +0x30
     u32 m_38;                                  // +0x38
     void* Init(void* arg);
 };
 typedef Ctor82<0, 0, 0, 0, 0, 0, 0, 0> Ctor82Probe;
+DECOMP_OFFSET_ASSERT(Ctor82Probe, m_30, 0x30);
 DECOMP_OFFSET_ASSERT(Ctor82Probe, m_38, 0x38);
 
 template<u32 A28, u32 A2c, u32 V0, u32 V8, u32 V20, u32 V28, u32 V2c, int Tag>
@@ -6545,18 +6545,20 @@ void* Ctor82<A28, A2c, V0, V8, V20, V28, V2c, Tag>::Init(void* arg) {
     m_8 = V8;
     m_20 = V20;
     m_28 = V28;
-    m_2c = V2c;
-    *(unsigned __int64*)((char*)this + 0x30) = 0;
+    u32* p2c = &m_2c;
+    u32* const* v2c = &p2c;
+    **v2c = V2c;
+    memset(m_30, 0, sizeof(m_30));
     m_38 = 0x80000000u;
     return this;
 }
 
-// FUNCTION: SpinTires.exe 0x007e1a20 ?Init@?$Ctor82@$0MAEPHA@$0LPNLOA@$0MALAAE@$0MAKPOA@$0MAKPNA@$0MAKPLE@$0MAKPKE@$00@exe_af@@QAEPAXPAX@Z size=82
-// RELOC: 0x8 REL32 @FUN_007edd50@4
+// FUNCTION: SpinTires.exe 0x007e1a20 ?Init@?$Ctor82@$0MAEPIM@$0LPNLOA@$0MAKKLE@$0MAKKJA@$0MAKKIA@$0MAKKGI@$0MAKKFI@$0A@@exe_af@@QAEPAXPAX@Z size=82
+// RELOC: 0x9 REL32 ?Init@Ctor82Base@exe_af@@QAEXPAX@Z
 template void* Ctor82<0x00c04f8cu, 0x00bfdbe0u, 0x00c0aab4u, 0x00c0aa90u, 0x00c0aa80u, 0x00c0aa68u, 0x00c0aa58u, 0>::Init(void*);
 
-// FUNCTION: SpinTires.exe 0x007e7480 ?Init@?$Ctor82@$0MAEPIM@$0LPNLOA@$0MAKKLE@$0MAKKJA@$0MAKKIA@$0MAKKGI@$0MAKKFI@$0A@@exe_af@@QAEPAXPAX@Z size=82
-// RELOC: 0x8 REL32 @FUN_007edd50@4
+// FUNCTION: SpinTires.exe 0x007e7480 ?Init@?$Ctor82@$0MAEPHA@$0LPNLOA@$0MALAAE@$0MAKPOA@$0MAKPNA@$0MAKPLE@$0MAKPKE@$00@exe_af@@QAEPAXPAX@Z size=82
+// RELOC: 0x9 REL32 ?Init@Ctor82Base@exe_af@@QAEXPAX@Z
 template void* Ctor82<0x00c04f70u, 0x00bfdbe0u, 0x00c0b004u, 0x00c0afe0u, 0x00c0afd0u, 0x00c0afb4u, 0x00c0afa4u, 1>::Init(void*);
 
 // ===== fourth-pass coverage: stdcall-mask vtable constructors (2 x 51B) =====
@@ -6650,7 +6652,7 @@ void VtInstallThis::InstallB(u32 flag) {
 }
 
 // ===== fourth-pass coverage: 64B TLS object factory (2 x 64B) =====
-// Near-match (59.7%, 64 B exact length): scheduler residue — target emits
+// Near-match: scheduler residue — target emits
 // `xor %ecx,%ecx` after `movl $0xc0ab00,(%eax)`, single-TU cl.exe hoists it
 // before `mov $0x1,%edx; mov %dx,0x6(%eax)`.
 struct Make64Obj {
@@ -6671,9 +6673,9 @@ void* __cdecl Make64_007e1d60() {
     Tls34Block* b = (Tls34Block*)TlsGetValue(g_ExeAf_TlsIndex);
     Make64Obj* p = (Make64Obj*)b->m_holder->m_vt->m_slot1(0x14);
     p->m_size = 0x14;
-    u16* pk = &p->m_kind;
+    u16* kind = &p->m_kind;
     u32* pvt = &p->m_vt;
-    *pk = 1;
+    *kind = 1;
     *pvt = 0x00c0ab00u;
     u32 z = 0;
     p->m_8 = z;
@@ -6689,9 +6691,9 @@ void* __cdecl Make64_007f1ff0() {
     Tls34Block* b = (Tls34Block*)TlsGetValue(g_ExeAf_TlsIndex);
     Make64Obj* p = (Make64Obj*)b->m_holder->m_vt->m_slot1(0x14);
     p->m_size = 0x14;
-    u16* pk = &p->m_kind;
+    u16* kind = &p->m_kind;
     u32* pvt = &p->m_vt;
-    *pk = 1;
+    *kind = 1;
     *pvt = 0x00c0ab00u;
     u32 z = 0;
     p->m_8 = z;
@@ -6714,37 +6716,37 @@ struct Arena70 {
 DECOMP_OFFSET_ASSERT(Arena70, m_guard, 0x14);
 struct Arena70Method { u32 Reserve(u32 sz, u32 p); };
 
-// FUNCTION: SpinTires.exe 0x007e2390 ?Reserve70_007e2390@exe_af@@YGXII@Z size=70
+// FUNCTION: SpinTires.exe 0x007e2390 ?Reserve70_007e2390@exe_af@@YAXII@Z size=70
 // RELOC: 0x1 DIR32 _g_ExeAf_TlsIndex
-// RELOC: 0x7 DIR32 __imp__TlsGetValue@4
-// RELOC: 0x42 REL32 @FUN_005a27d0@8
-void __stdcall Reserve70_007e2390(u32 p, u32 n) {
+// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x41 REL32 ?Reserve@Arena70Method@exe_af@@QAEIII@Z
+void __cdecl Reserve70_007e2390(u32 p, u32 n) {
     Arena70* a = (Arena70*)TlsGetValue(g_ExeAf_TlsIndex);
     u32 sz = (n * 4 + 0x7f) & ~0x7fu;
     u32 aligned = (sz + 0xf) & ~0x0fu;
     u32 q = p;
     if ((s32)sz > (s32)a->m_limit ||
-        a->m_cur != aligned + q ||
+        aligned + q != a->m_cur ||
         a->m_guard == q) {
-        ((Arena70Method*)a)->Reserve(aligned, q);
+        ((Arena70Method*)a)->Reserve(q, aligned);
         return;
     }
     a->m_cur = q;
 }
 
-// FUNCTION: SpinTires.exe 0x007fb8a0 ?Reserve70_007fb8a0@exe_af@@YGXII@Z size=70
+// FUNCTION: SpinTires.exe 0x007fb8a0 ?Reserve70_007fb8a0@exe_af@@YAXII@Z size=70
 // RELOC: 0x1 DIR32 _g_ExeAf_TlsIndex
-// RELOC: 0x7 DIR32 __imp__TlsGetValue@4
-// RELOC: 0x42 REL32 @FUN_005a27d0@8
-void __stdcall Reserve70_007fb8a0(u32 p, u32 n) {
+// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x41 REL32 ?Reserve@Arena70Method@exe_af@@QAEIII@Z
+void __cdecl Reserve70_007fb8a0(u32 p, u32 n) {
     Arena70* a = (Arena70*)TlsGetValue(g_ExeAf_TlsIndex);
     u32 sz = (n * 4 + 0x7f) & ~0x7fu;
     u32 aligned = (sz + 0xf) & ~0x0fu;
     u32 q = p;
     if ((s32)sz > (s32)a->m_limit ||
-        a->m_cur != aligned + q ||
+        aligned + q != a->m_cur ||
         a->m_guard == q) {
-        ((Arena70Method*)a)->Reserve(aligned, q);
+        ((Arena70Method*)a)->Reserve(q, aligned);
         return;
     }
     a->m_cur = q;
@@ -6766,8 +6768,8 @@ DECOMP_OFFSET_ASSERT(FindOrPush96, m_data, 8);
 DECOMP_OFFSET_ASSERT(FindOrPush96, m_cap, 0x10);
 
 // FUNCTION: SpinTires.exe 0x007ef2c0 ?FindOrPush@FindOrPush96@exe_af@@QAEPAXII@Z size=96
-// RELOC: 0x42 REL32 _FUN_00597460
-void* FindOrPush96::FindOrPush(u32 key, u32 val) {
+// RELOC: 0x3f REL32 _FUN_00597460
+void* FindOrPush96::FindOrPush(u32 val, u32 key) {
     s32 n = m_count;
     s32 i = 0;
     if (n > 0) {
@@ -6795,8 +6797,8 @@ void* FindOrPush96::FindOrPush(u32 key, u32 val) {
 }
 
 // FUNCTION: SpinTires.exe 0x007f0dc0 ?FindOrPushB@FindOrPush96@exe_af@@QAEPAXII@Z size=96
-// RELOC: 0x42 REL32 _FUN_00597460
-void* FindOrPush96::FindOrPushB(u32 key, u32 val) {
+// RELOC: 0x3f REL32 _FUN_00597460
+void* FindOrPush96::FindOrPushB(u32 val, u32 key) {
     s32 n = m_count;
     s32 i = 0;
     if (n > 0) {
@@ -6901,13 +6903,14 @@ struct Destroy100Host {
 DECOMP_OFFSET_ASSERT(Destroy100Host, m_cap, 8);
 
 // FUNCTION: SpinTires.exe 0x007e3cb0 ?Destroy@Destroy100Host@exe_af@@QAEXXZ size=100
-// RELOC: 0x3b DIR32 _g_ExeAf_00C9D034
-// RELOC: 0x50 DIR32 _g_ExeAf_00C9D034
+// RELOC: 0x3d DIR32 _g_ExeAf_00C9D034
+// RELOC: 0x51 DIR32 _g_ExeAf_00C9D034
 void Destroy100Host::Destroy() {
-    u32 data = (u32)m_data;
+    void* data = m_data;
+    void* const* dataView = &data;
     s32 n = (s32)m_count - 1;
     if (n >= 0) {
-        char* p = (char*)(data + n * 112);
+        char* p = (char*)(*dataView) + n * 112;
         do {
             void** vt = *(void***)p;
             ((void (__thiscall*)(void*, int))vt[0])(p, 0);
@@ -6925,13 +6928,14 @@ void Destroy100Host::Destroy() {
 }
 
 // FUNCTION: SpinTires.exe 0x007e3db0 ?DestroyB@Destroy100Host@exe_af@@QAEXXZ size=100
-// RELOC: 0x3b DIR32 _g_ExeAf_00C9D034
-// RELOC: 0x50 DIR32 _g_ExeAf_00C9D034
+// RELOC: 0x3d DIR32 _g_ExeAf_00C9D034
+// RELOC: 0x51 DIR32 _g_ExeAf_00C9D034
 void Destroy100Host::DestroyB() {
-    u32 data = (u32)m_data;
+    void* data = m_data;
+    void* const* dataView = &data;
     s32 n = (s32)m_count - 1;
     if (n >= 0) {
-        char* p = (char*)(data + n * 112);
+        char* p = (char*)(*dataView) + n * 112;
         do {
             void** vt = *(void***)p;
             ((void (__thiscall*)(void*, int))vt[0])(p, 0);
@@ -7261,9 +7265,9 @@ void __stdcall Make168_007fd620(Src168* a, u8 idx, Out168* out) {
     v = *(const float*)(table + idx * 48 + 0x20);
     Src168* p = (Src168*)(a->m_48 + idx * 224);
     out->m_24 = 0;
+    out->m_48 = v;
     float zero = 0.0f;
     out->m_4c = zero;
-    out->m_48 = v;
     out->m_0 = p->m_60;
     out->m_4 = p->m_64;
     out->m_8 = p->m_68;
@@ -7274,15 +7278,11 @@ void __stdcall Make168_007fd620(Src168* a, u8 idx, Out168* out) {
     out->m_10 = aligned.m_pad[0];
     out->m_14 = aligned.m_pad[1];
     out->m_18 = aligned.m_pad[2];
-    out->m_20 = v;
+    out->m_20 = zero;
     out->m_50 = one;
-    out->m_1c = one;
+    out->m_1c = v;
 }
 
-// Near-match (87.5%, 168B) of the byte-identical twin at 0x007ffc00:
-// x87 stack-scheduling residue only — target keeps `fsts 0x4c` (0.0f) live and
-// closes with `fstps 0x1c`, while single-TU cl.exe emits `fstps 0x4c` and
-// `fsts 0x1c` (two bytes at 0x45 and 0x9d).
 // FUNCTION: SpinTires.exe 0x007ffc00 ?Make168_007ffc00@exe_af@@YGXPAUSrc168@1@EPAUOut168@1@@Z size=168
 void __stdcall Make168_007ffc00(Src168* a, u8 idx, Out168* out) {
     Aligned16Local aligned;
@@ -7305,9 +7305,9 @@ void __stdcall Make168_007ffc00(Src168* a, u8 idx, Out168* out) {
     out->m_10 = aligned.m_pad[0];
     out->m_14 = aligned.m_pad[1];
     out->m_18 = aligned.m_pad[2];
-    out->m_20 = v;
+    out->m_20 = zero;
     out->m_50 = one;
-    out->m_1c = one;
+    out->m_1c = v;
 }
 
 // ===== fourth-pass coverage: adjustor thunk and tail-forwarding stubs =====

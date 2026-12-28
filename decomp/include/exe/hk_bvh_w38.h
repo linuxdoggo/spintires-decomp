@@ -183,8 +183,8 @@ int __stdcall chooseBestChild(const HkAabb* query, const HkAabb* a, const HkAabb
     bExtent.setSub4(vols[1].m_max, vols[1].m_min);
     aCenter.setSub4(aCenter, query->m_min);
     bCenter.setSub4(bCenter, query->m_min);
-    aExtent.setAdd4(query->m_max, aExtent);
-    bExtent.setAdd4(query->m_max, bExtent);
+    aExtent.setAdd4(aExtent, query->m_max);
+    bExtent.setAdd4(bExtent, query->m_max);
     HkRealBox bVol = hkSum3Box(bExtent);
     HkRealBox bDist = hkDot3Box(bCenter, bCenter);
     HkRealBox bScore(bDist.m_v * bVol.m_v);

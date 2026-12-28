@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 50** (idiom propagation + shape-twin sweep + RELOC-offset fix: +30 exact functions, +2,595 B; gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
+> Last updated after **Wave 51** (+94 exact functions, +12,468 B in `SpinTires.exe`). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the wave audit and §10 for the handoff and idiom ledger.
 
 This repository focuses on one effort:
 
@@ -61,7 +61,7 @@ python3 tools/decomp_build.py
 python3 tools/decomp_build.py --unit game/dxut_control
 
 # Side-by-side readable assembly diff for one symbol
-python3 tools/decomp_build.py --diff-text game/dxut_widgets '?UpdateRects@CDXUTSlider@@UAEXXZ'
+python3 tools/decomp_build.py --unit game/dxut_widgets --diff-text game/dxut_widgets '?UpdateRects@CDXUTSlider@@UAEXXZ'
 
 # Machine-readable JSON diff for one symbol
 python3 tools/decomp_build.py --diff game/dxut_control '?SetEnabled@CDXUTControl@@UAEX_N@Z'
@@ -168,7 +168,23 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 50 — Audited; Dec 20–25 Campaign Summary Below)
+## 6. Current Status (After Wave 51)
+
+### Wave 51 audit (`SpinTires.exe`)
+
+| Work | New exact functions | Exact bytes gained |
+| --- | ---: | ---: |
+| `exe/w51_havok59`: quaternion multiplication and inverse transforms | 5 | 2,178 B |
+| `exe/w51_leaves8c`: matrix subtraction, transform constructors, Jacobian evaluation, event queue trimming, and orthogonal projection | 13 | 3,820 B |
+| `exe/exe_r`: tagged-capacity vector destruction, resizing, and insertion | 22 | 2,885 B |
+| `exe/exe_w`: compiler-emitted adjustor thunks and x87 square-root wrapper | 22 | 186 B |
+| Other existing exe units: relocation operands, TLS allocation and forwarding, constructors, BVH child selection, and x87 scheduling | 32 | 3,399 B |
+| **Total** | **94** | **12,468 B** |
+
+- Registered 42 new function VAs: 41 in the two new units and the `0x006dc6b0` adjustor thunk in `exe_w`. Checked all 42 for overlapping annotated ranges. `0x006dc6b0` is referenced by the secondary-vtable slot at `0x00bf7f28` and subtracts `0x14` from `this` before jumping to `0x006dc6f0`. Thunks that jump to the same primary method share its declaration.
+- In `exe_af`, the two 82 B initializers (`0x007e1a20`, `0x007e7480`) use a two-word zeroed field. `memset` on that field keeps the zeroing after the vtable stores, reproducing the retail schedule.
+- In `w51_leaves8c`, `OrthProj::AddOrth` matches with a named projected vector. The matrix add at `0x00a021e0` still differs at the `fld`/`fadd` operand order for lane `+0xb0`. `w51_havok59`'s `quatToRotation` (`0x0059bd40`) first differs on the x87 spill to `[esp+0x40]` versus `[esp+0x30]`. These remain near-matches.
+- The TLS wrappers at `0x0084dc20` and `0x00852eb0` share index `0x00cba834` and allocator `0x00c9d034`. Both reach 99.75%; the remaining difference starts at `lea esi, [edx+0xf]` versus `lea ecx, [edx+0xf]` for the rounded allocation size.
 
 ### December 20–25 Campaign (Waves 21–37)
 
@@ -204,19 +220,20 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | **W20** | **Weak-unit refill (`exe_av`, `exe_bg`, `exe_be`, `exe_bf`, `exe_bh`) + `fill_*` polish; Game.dll exacts unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W49** | **Controller-only campaign: `dxut_medium` +2 MATCH (+390 B), `ctrl_c` purecall (+6 B); all 64 unowned controller vtables surveyed** | **431 / 551** | **20,643 B** | **34,181 B** |
 | **W50** | **Idiom propagation (`dxut_widgets` +158 B), Game.dll `w50_bodies` (+333 B), exe twins (+1,162 B), exe_av RELOC-offset fix (+942 B)** | **436 / 559** | **21,134 B** | **34,951 B** |
+| **W51** | **Exe math, container and ABI reconstruction** | **436 / 559** | **21,134 B** | **34,951 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 130 units):** `26,706 / 28,186` functions MATCH, `678,235 / 810,212 B` (`83.7%`)
+- **Raw (all 132 units):** `26,800 / 28,228` functions MATCH, `690,703 / 826,588 B` (`83.6%`)
 - **Unique (`Game.dll`):** **`436 / 559` functions MATCH, `21,134 / 34,951 B` (`60.5%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
     - Exact 100.0% match: **`21,134 / 944,552 B` (`2.237%`)**, **`436 / 5,925` functions (`7.36%`)**
     - Reconstructed (exact + near-match): **`34,951 / 944,552 B` (`3.700%`)**, **`559 / 5,925` functions (`9.43%`)**
   - vs PE `.text` `VirtualSize` (984,743 B): `21,134 / 984,743 B` (`2.146%`) exact
-- **Unique (`SpinTires.exe`):** **`26,269 / 27,626` functions MATCH, `657,098 / 775,258 B` (`84.8%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `657,098 / 7,704,027 B` (`8.529%`) exact, `26,269 / 68,355` functions (`38.43%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `657,098 / 8,298,496 B` (`7.918%`) exact
-- **Layout assertions across 123 headers (excl. `decomp_macros.h`):** **8,395 `DECOMP_OFFSET_ASSERT`**, **617 `DECOMP_SIZE_ASSERT`**
+- **Unique (`SpinTires.exe`):** **`26,363 / 27,668` functions MATCH, `669,566 / 791,634 B` (`84.6%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `669,566 / 7,704,027 B` (`8.691%`) exact, `26,363 / 68,355` functions (`38.57%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `669,566 / 8,298,496 B` (`8.069%`) exact
+- **Layout assertions across 125 headers (excl. `decomp_macros.h`):** **8,498 `DECOMP_OFFSET_ASSERT`**, **644 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -393,7 +410,7 @@ The metaphor is never allowed to replace evidence:
 ```sh
 python3 tools/decomp_build.py                       # full build + report.json (from repo root)
 python3 tools/decomp_build.py --unit exe/exe_x      # single-unit inner loop
-python3 tools/decomp_build.py --diff-text exe/exe_x '<mangled symbol>'
+python3 tools/decomp_build.py --unit exe/exe_x --diff-text exe/exe_x '<mangled symbol>'
 python3 tools/byte_gate.py                          # must stay green after every wave
 python3 tools/find_abi_leaves.py --module SpinTires.exe --range 0xSTART 0xEND
 ```

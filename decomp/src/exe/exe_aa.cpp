@@ -2021,14 +2021,13 @@ void Byte9D::Set_87f0(char value) {
     m9d = value;
 }
 
-// Residue: target `mov dword ptr [eax], 0x2c` vs base `<nop>` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0075ab70 ?Init_ab70@VtFloat80@exe_aa@@QAEAAU12@XZ size=28
-// RELOC: 0x2 DIR32 _g_exe_00beff60
-// RELOC: 0xb DIR32 _g_exe_00bfdc2c
+// RELOC: 0x2 DIR32 __real@34000000
+// RELOC: 0xa DIR32 _g_exe_00bfdc2c
 VtFloat80& VtFloat80::Init_ab70() {
-    m80 = g_exe_00beff60;
     m_vt = &g_exe_00bfdc2c;
     m28 = 0;
+    m80 = 1.192092896e-07f;
     return *this;
 }
 

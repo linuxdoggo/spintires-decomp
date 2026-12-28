@@ -643,7 +643,7 @@ struct VtblBig {
     u8 m_2a;   // +0x2a
     VtblBig& Init_8c0150();
     VtblBig& Init_8c5710();
-    VtblBig& Init_8cd490(s32 a);
+    VtblBig& Init_8cd490(s32 a, u8 b, u16 c);
     VtblBig& Init_8db3b0(s32 a, s32 b);
     VtblBig& Init_8dc4e0();
 };

@@ -2167,11 +2167,6 @@ template u32 hk_bvh_w38::CompareAabbMetricOut<0>::eval(int, int) const;
 // RELOC: 0x101 DIR32 _g_hkHalf_00bed080 addend=0xc
 template u32 hk_bvh_w38::CompareAabbCenterAxisOut<0>::eval(int, int) const;
 
-// BLOCKED (register/schedule, 99.95122%, 703B): first differing instruction
-// at +0x412 target `fld st, dword ptr [eax+0x10]; fadd st, dword ptr [esp+0x10]`
-// vs base `fld st, dword ptr [esp+0x10]; fadd st, dword ptr [eax+0x10]` (the
-// first lane of aExtent.setAdd4(query->m_max, aExtent)).  Commutative x87 FADD
-// load order; a local-hoist operand probe dropped to 94.1%.
 // FUNCTION: SpinTires.exe 0x005f4e50 ??$chooseBestChild@$0A@@hk_bvh_w38@@YGHPBUHkAabb@0@00@Z size=703
 template int __stdcall hk_bvh_w38::chooseBestChild<0>(
     const hk_bvh_w38::HkAabb*, const hk_bvh_w38::HkAabb*, const hk_bvh_w38::HkAabb*);

@@ -586,7 +586,7 @@ extern "C" void FUN_009c82e0(float* a, float* b, exe_au::Mat44* m1, exe_au::Mat4
 extern "C" void FUN_009c8a00(float* a, float* b, exe_au::Mat44* m1, exe_au::Mat44* m2, float* out) {
     float s = *a;
     Vec4A q;
-    q.x = m1->m[12] * s;
+    q.x = s * m1->m[12];
     q.y = m1->m[13] * s;
     q.z = s * m1->m[14];
     float t = *a;
@@ -615,18 +615,21 @@ extern "C" void FUN_009c8a00(float* a, float* b, exe_au::Mat44* m1, exe_au::Mat4
 // FUNCTION: SpinTires.exe 0x009c7420 _FUN_009c7420 size=266
 // RELOC: 0xda DIR32 _g_AU_c56d58
 extern "C" void FUN_009c7420(float* out, const float* v, const exe_au::Mat44* a, const exe_au::Mat44* b) {
+    const float* pb = b->m;
+    const float* pa = a->m;
     Vec4A d;
-    d.x = a->m[4] - b->m[4];
-    d.y = a->m[5] - b->m[5];
-    d.z = a->m[6] - b->m[6];
+    d.x = pa[4] - pb[4];
+    d.y = pa[5] - pb[5];
+    d.z = pa[6] - pb[6];
     Vec4A c;
-    c.x = a->m[8] * v[4];
-    c.y = a->m[9] * v[5];
-    c.z = a->m[10] * v[6];
+    c.x = pa[8] * v[4];
+    c.y = pa[9] * v[5];
+    c.z = pa[10] * v[6];
     Vec4A e;
-    e.x = b->m[8] * v[8];
-    e.y = b->m[9] * v[9];
-    e.z = b->m[10] * v[10];
+    const float* pb2 = b->m + 4;
+    e.x = pb2[4] * v[8];
+    e.y = pb2[5] * v[9];
+    e.z = pb2[6] * v[10];
     d.x *= v[0];
     d.y *= v[1];
     d.z *= v[2];
@@ -636,10 +639,11 @@ extern "C" void FUN_009c7420(float* out, const float* v, const exe_au::Mat44* a,
     c.x += d.x;
     c.y += d.y;
     c.z += d.z;
-    c.x += g_AU_c56d58;
-    c.x += c.y;
-    c.x += c.z;
-    *out = v[3] - c.x;
+    float s = c.x + g_AU_c56d58;
+    s = s + c.y;
+    s = s + c.z;
+    float* ps = &s;
+    *out = v[3] - *ps;
 }
 
 // FUNCTION: SpinTires.exe 0x009c83e0 _FUN_009c83e0 size=390
@@ -783,7 +787,7 @@ extern "C" void FUN_009c7fc0(float* a, float* b, exe_au::Mat44* m1, exe_au::Mat4
 
 // Residue: target `fld st, dword ptr [ecx+0x20]` vs base `fld st, dword ptr [eax+0x10]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x009c7950 _FUN_009c7950 size=167
-// RELOC: 0x75 DIR32 _g_AU_c56d58
+// RELOC: 0x77 DIR32 _g_AU_c56d58
 // BLOCKED (register/schedule wall, 49.5%): the frame prologue
 // (`and esp,-16; sub esp,0x30`, reproduced by the 16-byte-aligned locals) and
 // the whole instruction multiset agree, but two scheduling choices differ:
@@ -800,16 +804,18 @@ extern "C" float* FUN_009c7950(float* out, const float* v, const float* m1, cons
     a.x = m1[8] * v[0];
     a.y = m1[9] * v[1];
     a.z = m1[10] * v[2];
-    b.x = m2[8] * v[4];
-    b.y = m2[9] * v[5];
-    b.z = m2[10] * v[6];
+    const float* pm2 = m2 + 4;
+    b.x = pm2[4] * v[4];
+    b.y = pm2[5] * v[5];
+    b.z = pm2[6] * v[6];
     a.x = b.x + a.x;
     a.y = b.y + a.y;
     a.z = b.z + a.z;
     s = a.x + g_AU_c56d58;
     s = s + a.y;
     s = s + a.z;
-    *out = v[7] - s;
+    float* ps = &s;
+    *out = v[7] - *ps;
     return out;
 }
 
@@ -1090,25 +1096,30 @@ extern "C" void __cdecl FUN_009cb660(void*, const exe_au::SolverContactLong* c,
 // 0x009c7a4d, 0x009c7a57, 0x009c7a75 and 0x009c7a7f (single-TU cl prefers
 // [eax] as flds; LTCG emitted source order).
 // FUNCTION: SpinTires.exe 0x009c7a00 _FUN_009c7a00 size=299
-// RELOC: 0xf9 DIR32 _g_AU_c56d58
+// RELOC: 0xfb DIR32 _g_AU_c56d58
 extern "C" void __cdecl FUN_009c7a00(float* out, const float* v,
                                       const exe_au::Rot60* a,
                                       const exe_au::Rot60* b) {
     struct __declspec(align(16)) Scratch { float f[19]; } t;
     float sum;
 
-    t.f[4] = v[0] * a->m_row0[0];
+    const float* pa1 = a->m_row1;
+    const float* pb0 = b->m_row0;
+    const float* pb1 = b->m_row1;
+    const float* pv = v;
+
+    t.f[4] = pv[0] * a->m_row0[0];
     t.f[5] = a->m_row0[1] * v[1];
     t.f[6] = a->m_row0[2] * v[2];
     t.f[8] = v[4] * b->m_row0[0];
-    t.f[9] = b->m_row0[1] * v[5];
-    t.f[10] = b->m_row0[2] * v[6];
-    t.f[0] = a->m_row1[0] * v[8];
-    t.f[1] = a->m_row1[1] * v[9];
-    t.f[2] = a->m_row1[2] * v[10];
+    t.f[9] = pb0[1] * v[5];
+    t.f[10] = pb0[2] * v[6];
+    t.f[0] = pa1[0] * v[8];
+    t.f[1] = pa1[1] * v[9];
+    t.f[2] = pa1[2] * v[10];
     t.f[12] = v[12] * b->m_row1[0];
-    t.f[13] = b->m_row1[1] * v[13];
-    t.f[14] = b->m_row1[2] * v[14];
+    t.f[13] = pb1[1] * v[13];
+    t.f[14] = pb1[2] * v[14];
     t.f[16] = t.f[4] - t.f[8];
     t.f[17] = t.f[5] - t.f[9];
     t.f[18] = t.f[6] - t.f[10];
@@ -1121,7 +1132,8 @@ extern "C" void __cdecl FUN_009c7a00(float* out, const float* v,
     sum = t.f[0] + g_AU_c56d58;
     sum = sum + t.f[1];
     sum = sum + t.f[2];
-    *out = v[3] - sum;
+    float* ps = &sum;
+    *out = v[3] - *ps;
 }
 
 // BLOCKED (register/schedule wall, 98.6%, 284B): every instruction, register,
@@ -1144,9 +1156,10 @@ extern "C" void __cdecl FUN_009c8b00(const float* v, const float* v2,
     t.f[5] = m2->m[13] * v3[1];
     t.f[6] = m2->m[14] * v3[2];
     float* p1 = m1->m;
+    float* p10 = &p1[10];
     p1[8] += t.f[0];
     p1[9] += t.f[1];
-    p1[10] = t.f[2] + p1[10];
+    *p10 = t.f[2] + p10[0];
     m2->m[8] -= t.f[4];
     m2->m[9] -= t.f[5];
     m2->m[10] -= t.f[6];

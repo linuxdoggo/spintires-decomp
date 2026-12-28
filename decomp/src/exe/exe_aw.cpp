@@ -2250,6 +2250,7 @@ struct TlsBumpBlock {
     int m_limit;         // +0x08
     unsigned m_cursor;   // +0x0c
     unsigned m_end;      // +0x10
+    void* GrowHook(unsigned size);
     void ShrinkHook(void* p, int aligned);
 };
 DECOMP_OFFSET_ASSERT(TlsBumpBlock, m_limit, 0x08);
@@ -2258,20 +2259,21 @@ DECOMP_OFFSET_ASSERT(TlsBumpBlock, m_end, 0x10);
 
 template<int Scale, int Tag>
 struct TlsBump {
-    static void Grow(int n);
+    static void* Grow(int n);
     static void Shrink(void* p, int n);
 };
 
 template<int Scale, int Tag>
-void TlsBump<Scale, Tag>::Grow(int n) {
+void* TlsBump<Scale, Tag>::Grow(int n) {
     TlsBumpBlock* tb = (TlsBumpBlock*) TlsGetValue(g_AW_TlsIndex);
     int size = (n * Scale + 0x7f) & 0xffffff80;
-    unsigned end = tb->m_cursor + size;
+    unsigned old = tb->m_cursor;
+    unsigned end = old + size;
     if (size > tb->m_limit || end > tb->m_end) {
-        FUN_005a25a0(size);
-        return;
+        return tb->GrowHook(size);
     }
     tb->m_cursor = end;
+    return (void*) old;
 }
 
 template<int Scale, int Tag>
@@ -2287,14 +2289,16 @@ void TlsBump<Scale, Tag>::Shrink(void* p, int n) {
     tb->m_cursor = (unsigned) p;
 }
 
-// FUNCTION: SpinTires.exe 0x00a055c0 ?Grow@?$TlsBump@$0BA@$00@exe_aw@@SAXH@Z size=57
+// FUNCTION: SpinTires.exe 0x00a055c0 ?Grow@?$TlsBump@$0BA@$00@exe_aw@@SAPAXH@Z size=57
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex
-// RELOC: 0x32 REL32 _FUN_005a25a0
-template void TlsBump<16, 1>::Grow(int);
+// RELOC: 0x09 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x33 REL32 ?GrowHook@TlsBumpBlock@exe_aw@@QAEPAXI@Z
+template void* TlsBump<16, 1>::Grow(int);
 
 // FUNCTION: SpinTires.exe 0x00a05600 ?Shrink@?$TlsBump@$0BA@$00@exe_aw@@SAXPAXH@Z size=69
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex
-// RELOC: 0x3f REL32 _FUN_005a27d0
+// RELOC: 0x08 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x40 REL32 ?ShrinkHook@TlsBumpBlock@exe_aw@@QAEXPAXH@Z
 template void TlsBump<16, 1>::Shrink(void*, int);
 
 } // namespace exe_aw
@@ -2304,20 +2308,22 @@ template void TlsBump<16, 1>::Shrink(void*, int);
 // ---------------------------------------------------------------------------
 namespace exe_aw {
 
-// FUNCTION: SpinTires.exe 0x00a009c0 ?Grow@?$TlsBump@$01$01@exe_aw@@SAXH@Z size=55
+// FUNCTION: SpinTires.exe 0x00a009c0 ?Grow@?$TlsBump@$01$01@exe_aw@@SAPAXH@Z size=55
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex
-// RELOC: 0x31 REL32 _FUN_005a25a0
-template void TlsBump<2, 2>::Grow(int);
+// RELOC: 0x09 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x31 REL32 ?GrowHook@TlsBumpBlock@exe_aw@@QAEPAXI@Z
+template void* TlsBump<2, 2>::Grow(int);
 
 // FUNCTION: SpinTires.exe 0x00a00a00 ?Shrink@?$TlsBump@$01$01@exe_aw@@SAXPAXH@Z size=67
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex
 // RELOC: 0x3e REL32 _FUN_005a27d0
 template void TlsBump<2, 2>::Shrink(void*, int);
 
-// FUNCTION: SpinTires.exe 0x00a0e8f0 ?Grow@?$TlsBump@$0BEM@$02@exe_aw@@SAXH@Z size=60
+// FUNCTION: SpinTires.exe 0x00a0e8f0 ?Grow@?$TlsBump@$0BEM@$02@exe_aw@@SAPAXH@Z size=60
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex
-// RELOC: 0x36 REL32 _FUN_005a25a0
-template void TlsBump<332, 3>::Grow(int);
+// RELOC: 0x09 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x36 REL32 ?GrowHook@TlsBumpBlock@exe_aw@@QAEPAXI@Z
+template void* TlsBump<332, 3>::Grow(int);
 
 // FUNCTION: SpinTires.exe 0x00a0e9e0 ?Shrink@?$TlsBump@$0BEM@$02@exe_aw@@SAXPAXH@Z size=72
 // RELOC: 0x01 DIR32 _g_AW_TlsIndex

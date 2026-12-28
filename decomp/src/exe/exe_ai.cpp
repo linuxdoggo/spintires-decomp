@@ -506,7 +506,6 @@ ObjA* ObjA::Destroy(u32 flags) {
 
 extern "C" u32 g_TlsIndexAI;      // SpinTires.exe 0x00cba834
 extern "C" u32 g_AJ_AllocAI;      // SpinTires.exe 0x00c9d034
-extern "C" void* (__stdcall* g_pfnTlsGetValue)(unsigned long index);
 
 struct Span20 {
     void* m_data;       // +0x00
@@ -523,61 +522,80 @@ struct AllocVtblAI {
 };
 DECOMP_OFFSET_ASSERT(AllocVtblAI, m_free, 0x10);
 
-extern "C" void __stdcall FUN_00856780(void* arg, Span20* s, void* arg2);
+extern "C" void __cdecl FUN_00856780(void* arg1, Span20* s, void* arg2);
 
-template<int BUMP, int STRIDE, void (__stdcall* FN)(void*, Span20*, void*)>
-static __forceinline void __cdecl TlsSpanWrap(void* arg) {
-    const u32 zero = 0;
-    exe_aj::TlsHeap* h = (exe_aj::TlsHeap*) g_pfnTlsGetValue(g_TlsIndexAI);
-    Span20 s;
-    s.m_data = (void*) zero;
-    s.m_04 = zero;
-    s.m_size = 0x80000000;
-    s.m_cap = 0x40;
-    const int n = (BUMP + 0x7f) & ~0x7f;
-    u32 old = h->m_bump;
-    u32 end = old + n;
-    void* p;
-    if ((s32) n <= h->m_limit && end <= h->m_end) {
-        h->m_bump = end;
-        p = (void*) old;
-    } else {
-        p = h->Allocate(n);
+template<int BUMP, int STRIDE>
+struct LocalArrayAI {
+    void* m_data;       // +0x00
+    u32 m_04;           // +0x04
+    s32 m_size;         // +0x08
+    void* m_0C;         // +0x0C
+    u32 m_cap;          // +0x10
+
+    __forceinline LocalArrayAI() {
+        m_data = 0;
+        m_04 = 0;
+        m_size = 0x80000000;
+        m_cap = 0x40;
+        exe_aj::TlsHeap* h = (exe_aj::TlsHeap*) TlsGetValue(g_TlsIndexAI);
+        const int n = (BUMP + 0x7f) & ~0x7f;
+        u32 old = h->m_bump;
+        u32 end = old + n;
+        void* p;
+        if ((s32) n <= h->m_limit && end <= h->m_end) {
+            h->m_bump = end;
+            p = (void*) old;
+        } else {
+            p = h->Allocate(n);
+        }
+        m_data = p;
+        m_0C = p;
+        m_size = 0x80000040;
     }
-    s.m_data = p;
-    s.m_0C = p;
-    FN(arg, &s, arg);
-    if (s.m_data == s.m_0C) {
-        s.m_04 = zero;
+
+    static __forceinline void deallocateLocal(void* buf, int cap) {
+        exe_aj::TlsHeap* h2 = (exe_aj::TlsHeap*) TlsGetValue(g_TlsIndexAI);
+        int n2 = (cap * STRIDE + 0x7f) & ~0x7f;
+        int a = (n2 + 0xf) & ~0xf;
+        if (n2 <= h2->m_limit) {
+            if ((u8*) buf + a == (u8*) h2->m_bump && (void*) h2->m_last != buf) {
+                h2->m_bump = (u32) buf;
+                return;
+            }
+        }
+        h2->Shrink(buf, a);
     }
-    u32 n2 = (s.m_cap * STRIDE + 0x7f) & ~0x7f;
-    u32 a = (n2 + 0xf) & ~0xf;
-    if ((s32) n2 > h->m_limit || (u32) s.m_0C + a != h->m_bump || h->m_last == (u32) s.m_0C) {
-        h->Shrink(s.m_0C, a);
-    } else {
-        h->m_bump = (u32) s.m_0C;
+
+    __forceinline ~LocalArrayAI() {
+        if (m_0C == m_data) {
+            m_04 = 0;
+        }
+        deallocateLocal(m_0C, (int) m_cap);
+        m_04 = 0;
+        if ((m_size & 0x80000000) == 0) {
+            AllocVtblAI* vt = *(AllocVtblAI**)&g_AJ_AllocAI;
+            vt->m_free(&g_AJ_AllocAI, m_data, (m_size & 0x3fffffff) * STRIDE);
+        }
     }
-    if ((s32) s.m_size >= 0) {
-        AllocVtblAI* vt = *(AllocVtblAI**)&g_AJ_AllocAI;
-        vt->m_free(&g_AJ_AllocAI, s.m_data, (s.m_size & 0x3fffffff) * STRIDE);
-    }
+};
+
+template<int BUMP, int STRIDE, void (__cdecl* FN)(void*, Span20*, void*)>
+static __forceinline void __cdecl TlsSpanWrap(void* arg1, void* arg2) {
+    LocalArrayAI<BUMP, STRIDE> s;
+    FN(arg1, (Span20*)&s, arg2);
 }
 
-// WALL (60.2%, register/schedule / LTCG-ABI): the bump allocation, filler call,
-// TLS shrink test and global deallocation all agree semantically. The /GL
-// backend hoists the `TlsGetValue` IAT pointer into ebx and the zero constant
-// into ebp across the two TLS calls (`call *%ebx`), whereas single-TU MSVC 9
-// emits `calll *[__imp__TlsGetValue@4]` with immediate span stores.
-// First differing instruction: target `pushl %ebx; movl 0xbeb1e0, %ebx` vs
-// base `pushl %esi; pushl %eax`.
 // FUNCTION: SpinTires.exe 0x0085ab30 _FUN_0085ab30 size=257
-// RELOC: 0x4 DIR32 _g_TlsIndex
-// RELOC: 0xa DIR32 __imp__TlsGetValue@4
-// RELOC: 0x8f DIR32 _g_TlsIndex
-// RELOC: 0xe1 DIR32 _g_Alloc
-// RELOC: 0xf7 DIR32 _g_Alloc
-extern "C" void __cdecl FUN_0085ab30(void* arg) {
-    TlsSpanWrap<0xc00, 48, FUN_00856780>(arg);
+// RELOC: 0x4 DIR32 _g_TlsIndexAI
+// RELOC: 0xb DIR32 __imp__TlsGetValue@4
+// RELOC: 0x55 REL32 ?Allocate@TlsHeap@exe_aj@@QAEPAXI@Z
+// RELOC: 0x79 REL32 _FUN_00856780
+// RELOC: 0x90 DIR32 _g_TlsIndexAI
+// RELOC: 0xc9 REL32 ?Shrink@TlsHeap@exe_aj@@QAEXPAXI@Z
+// RELOC: 0xe2 DIR32 _g_AJ_AllocAI
+// RELOC: 0xf7 DIR32 _g_AJ_AllocAI
+extern "C" void __cdecl FUN_0085ab30(void* arg1, void* arg2) {
+    TlsSpanWrap<0xc00, 48, FUN_00856780>(arg1, arg2);
 }
 
 // ---------------------------------------------------------------------------

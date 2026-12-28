@@ -1293,7 +1293,7 @@ struct PushFieldThis {
     u32* m_first;        // +0x00
     u32 m_count;         // +0x04
     u32 m_cap;           // +0x08
-    void Push(Src30* src);
+    u32 Push(Src30* src);
 };
 DECOMP_OFFSET_ASSERT(PushFieldThis, m_cap, 0x08);
 
@@ -1452,7 +1452,7 @@ struct PushPair8Vec {
     u32* m_first;        // +0x00
     u32 m_count;         // +0x04
     u32 m_cap;           // +0x08
-    void Push(const u32* src);
+    u32 Push(const u32* src);
 };
 struct PushZero16Vec {
     u32* m_first;        // +0x00
@@ -1691,19 +1691,16 @@ DECOMP_SIZE_ASSERT(RelCapVec12, 0x0C);
 
 template<int SHIFT, int TAG>
 void __cdecl ClearVecRange(u32* base, int n) {
-    --n;
-    if (n >= 0) {
-        RelCapVec12* e = (RelCapVec12*)(base + 8 + n * 12);
-        do {
-            e->m_count = 0;
-            if ((s32)e->m_cap >= 0) {
-                ((Alloc2*)g_exe_r_alloc)->Deallocate(e->m_first, (e->m_cap & 0x3fffffffu) << SHIFT);
-            }
-            e->m_first = 0;
-            e->m_cap = 0x80000000u;
-            --n;
-            e -= 1;
-        } while (n >= 0);
+    u32 zero = 0;
+    for (int i = n - 1; i >= (int)zero; --i) {
+        u32* e = (u32*)((u8*)base + 8 + i * 12);
+        u32 cap = e[0];
+        e[-1] = zero;
+        if ((cap & 0x80000000u) == 0) {
+            ((Alloc2*)g_exe_r_alloc)->Deallocate((void*)e[-2], (cap & 0x3fffffffu) * (1u << SHIFT));
+        }
+        e[-2] = zero;
+        e[0] = 0x80000000u;
     }
 }
 

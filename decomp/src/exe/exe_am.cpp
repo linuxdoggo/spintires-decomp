@@ -1412,10 +1412,9 @@ VtblBig& VtblBig::Init_8c5710() {
     return *this;
 }
 
-// Residue: target `mov edx, [esp+0x4]` vs base `mov eax, ecx` (register/schedule).
-// FUNCTION: SpinTires.exe 0x008cd490 ?Init_8cd490@VtblBig@exe_am@@QAEAAU12@H@Z size=77
-// RELOC: 0xc DIR32 _g_AM_Vtbl_c15b40
-VtblBig& VtblBig::Init_8cd490(s32 a) {
+// FUNCTION: SpinTires.exe 0x008cd490 ?Init_8cd490@VtblBig@exe_am@@QAEAAU12@HEG@Z size=77
+// RELOC: 0xb DIR32 _g_AM_Vtbl_c15b40
+VtblBig& VtblBig::Init_8cd490(s32 a, u8 b, u16 c) {
     m_08 = a;
     m_vtable = &g_AM_Vtbl_c15b40;
     m_type = 1;
@@ -1425,8 +1424,8 @@ VtblBig& VtblBig::Init_8cd490(s32 a) {
     m_18 = 0;
     m_1c = 0;
     m_20 = 0x80000000;
-    m_24 = 0;
-    m_26 = 0;
+    m_24 = b;
+    m_26 = c;
     m_28 = 0;
     m_29 = 0;
     m_2a = 0;

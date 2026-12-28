@@ -712,6 +712,8 @@ DECOMP_OFFSET_ASSERT(Obj1B0, m_p4, 0x04);
 struct Local1B0 {
     void* m_0;          // +0x00
     void* m_4;          // +0x04
+    Local1B0() {}
+    Local1B0(void* a, void* b) : m_0(a), m_4(b) {}
 };
 DECOMP_OFFSET_ASSERT(Local1B0, m_0, 0x00);
 DECOMP_OFFSET_ASSERT(Local1B0, m_4, 0x04);

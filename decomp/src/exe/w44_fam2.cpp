@@ -9,7 +9,9 @@
 
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(void*);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(void*);
+extern "C" __declspec(dllimport) void* __stdcall TlsGetValue(unsigned long);
 extern "C" double __cdecl floor(double);
+extern "C" w44_u32 g_O_alloc0; // 0x00c9d034
 
 // ---------------------------------------------------------------------------
 // 0x00402930 family (3 x 53 B): two-pointer owning record destructor.
@@ -345,62 +347,71 @@ W44_767420_DEFINE(W44_767420_b, FUN_007a6e50_b, FUN_005a31b0_b)
 // ---------------------------------------------------------------------------
 // 0x0084dc20 family (2 x 249 B): 2-arg allocator-backed buffer fill.
 // ---------------------------------------------------------------------------
-#define W44_84DC20_DEFINE(Name, Fn, G1, AllocPtr, AllocVal)                   \
+static __forceinline char* W44_84dc_AllocFast(W44_84dc_Buf* buf) {
+    char* p = buf->m0c;
+    char* q = p + 0x80;
+    if ((w44_s32)buf->m08 >= 0x80 && q <= buf->m10) {
+        buf->m0c = q;
+        return p;
+    }
+    return ((W44_84dc_BufCall*)buf)->take(0x80);
+}
+
+static __forceinline void W44_84dc_FreeFast(W44_84dc_Buf* buf2, void* ptr, w44_u32 numBytes) {
+    w44_u32 alignSize = (numBytes + 0x7f) & ~0x7fu;
+    w44_u32 cap = (alignSize + 0xf) & ~0xfu;
+    if ((w44_s32)alignSize <= (w44_s32)buf2->m08 &&
+        (char*)ptr + cap == buf2->m0c &&
+        buf2->m14 != (w44_u32)ptr) {
+        buf2->m0c = (char*)ptr;
+    } else {
+        ((W44_84dc_BufCall*)buf2)->grow((w44_u32)ptr, cap);
+    }
+}
+
+#define W44_84DC20_DEFINE(Name, Fn)                                           \
     void __cdecl Name(void* a1, void* a2) {                                   \
-        void* (__stdcall *alloc)(void*) = *(void* (__stdcall **)(void*))&AllocPtr; \
         W44_84dc_Local loc;                                                   \
         loc.m00 = 0;                                                          \
         loc.m04 = 0;                                                          \
         loc.m08 = 0x80000000u;                                                \
         loc.m10 = 0x40;                                                       \
-        W44_84dc_Buf* buf = (W44_84dc_Buf*)alloc(G1);                         \
-        char* p = buf->m0c;                                                   \
-        char* q = p + 0x80;                                                   \
-        if ((int)0x80 >= 0 && q <= buf->m10) {                                \
-            buf->m0c = q;                                                     \
-        } else {                                                              \
-            p = ((W44_84dc_BufCall*)buf)->take(0x80);                         \
-        }                                                                     \
+        W44_84dc_Buf* buf = (W44_84dc_Buf*)TlsGetValue(g_W44_cba834);         \
+        char* p = W44_84dc_AllocFast(buf);                                    \
         loc.m00 = p;                                                          \
         loc.m0c = p;                                                          \
         loc.m08 = 0x80000040u;                                                \
-        Fn(a2, &loc, a2);                                                     \
-        w44_u32 n = (w44_u32)loc.m0c;                                         \
-        if (n == (w44_u32)loc.m00) loc.m00 = 0;                               \
-        W44_84dc_Buf* buf2 = (W44_84dc_Buf*)alloc(G1);                        \
-        w44_u32 alignSize = ((n * 2 + 0x7f) & ~0x7fu);                        \
-        w44_u32 cap = (alignSize + 0xf) & ~0xfu;                              \
-        if ((int)alignSize > (int)buf2->m08 ||                                \
-            buf2->m0c + cap != buf2->m10 || buf2->m14 == n) {                 \
-            ((W44_84dc_BufCall*)buf2)->grow(cap, n);                          \
-        } else {                                                              \
-            buf2->m0c = (char*)n;                                             \
-        }                                                                     \
-        w44_u32 status = (w44_u32)loc.m04;                                    \
+        Fn(a1, &loc, a2);                                                     \
+        void* ptr = loc.m0c;                                                  \
+        if (ptr == loc.m00) loc.m04 = 0;                                      \
+        w44_u32 n = loc.m10;                                                  \
+        W44_84dc_Buf* buf2 = (W44_84dc_Buf*)TlsGetValue(g_W44_cba834);        \
+        W44_84dc_FreeFast(buf2, ptr, n * 2);                                  \
+        w44_u32 status = loc.m08;                                             \
         loc.m04 = 0;                                                          \
-        if ((int)status >= 0) {                                               \
-            W44_AllocVtblO* vt = *(W44_AllocVtblO**)&AllocVal;                \
-            vt->m_free(&AllocVal, p, (status & 0x3fffffffu) * 2);             \
+        if ((status & 0x80000000u) == 0) {                                    \
+            W44_AllocVtblO* vt = *(W44_AllocVtblO**)&g_O_alloc0;              \
+            vt->m_free(&g_O_alloc0, loc.m00, (status & 0x3fffffffu) * 2);     \
         }                                                                     \
     }
-W44_84DC20_DEFINE(W44_84dc20, FUN_008499d0, g_W44_cba834, g_W44_beb1e0, g_W44_alloc_84dc20)
-W44_84DC20_DEFINE(W44_84dc20_b, FUN_00852210, g_W44_cba834_b, g_W44_beb1e0_b, g_W44_alloc_84dc20_b)
+W44_84DC20_DEFINE(W44_84dc20, FUN_008499d0)
+W44_84DC20_DEFINE(W44_84dc20_b, FUN_00852210)
 // FUNCTION: SpinTires.exe 0x0084dc20 _W44_84dc20 size=249
-// RELOC: 0x05 DIR32 _g_W44_cba834
-// RELOC: 0x0b DIR32 _g_W44_beb1e0
-// RELOC: 0x55 REL32 _FUN_005a25a0
+// RELOC: 0x04 DIR32 _g_W44_cba834
+// RELOC: 0x0b DIR32 __imp__TlsGetValue@4
+// RELOC: 0x55 REL32 ?take@W44_84dc_BufCall@@QAEPADI@Z
 // RELOC: 0x79 REL32 _FUN_008499d0
 // RELOC: 0x90 DIR32 _g_W44_cba834
-// RELOC: 0xc4 REL32 _FUN_005a27d0
+// RELOC: 0xc4 REL32 ?grow@W44_84dc_BufCall@@QAEXII@Z
 // RELOC: 0xda DIR32 _g_O_alloc0
 // RELOC: 0xef DIR32 _g_O_alloc0
 // FUNCTION: SpinTires.exe 0x00852eb0 _W44_84dc20_b size=249
-// RELOC: 0x05 DIR32 _g_W44_cba834
-// RELOC: 0x0b DIR32 _g_W44_beb1e0
-// RELOC: 0x55 REL32 _FUN_005a25a0
+// RELOC: 0x04 DIR32 _g_W44_cba834
+// RELOC: 0x0b DIR32 __imp__TlsGetValue@4
+// RELOC: 0x55 REL32 ?take@W44_84dc_BufCall@@QAEPADI@Z
 // RELOC: 0x79 REL32 _FUN_00852210
 // RELOC: 0x90 DIR32 _g_W44_cba834
-// RELOC: 0xc4 REL32 _FUN_005a27d0
+// RELOC: 0xc4 REL32 ?grow@W44_84dc_BufCall@@QAEXII@Z
 // RELOC: 0xda DIR32 _g_O_alloc0
 // RELOC: 0xef DIR32 _g_O_alloc0
 

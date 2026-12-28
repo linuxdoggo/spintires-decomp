@@ -316,17 +316,16 @@ extern "C" u8 __stdcall FUN_00b2c370(int mode, int unused) {
 extern "C" void** __cdecl FUN_004746c0();
 extern "C" void __stdcall FUN_00b23db0(void* record);
 
-// Residue: target keeps the outer `cmp dword ptr [eax], 0x0 / je` and the
-// downcast's own null-check merge (`test eax,eax / je / add eax,-0x28 / jmp /
-// xor eax,eax`); base forwards the outer compare into the cast and drops the
-// merge (optimizer/register-schedule class).
+// Residue: target reserves a word with `push ecx` and releases it with
+// `pop ecx`; the single-TU build omits the stack slot.
 // FUNCTION: SpinTires.exe 0x00b29f80 _FUN_00b29f80 size=38
-// RELOC: 0x1 REL32 _FUN_004746c0
-// RELOC: 0x21 REL32 _FUN_00b23db0@4
+// RELOC: 0x2 REL32 _FUN_004746c0
+// RELOC: 0x20 REL32 _FUN_00b23db0@4
 extern "C" void __cdecl FUN_00b29f80() {
     exe_bf::BfBase** pp = reinterpret_cast<exe_bf::BfBase**>(FUN_004746c0());
+    exe_bf::BfBase** const* view = &pp;
     if (*pp != 0) {
-        exe_bf::BfSub* sub = static_cast<exe_bf::BfSub*>(*pp);
+        exe_bf::BfSub* sub = static_cast<exe_bf::BfSub*>(**view);
         if (sub->m_state0c == 3) {
             FUN_00b23db0(sub);
         }

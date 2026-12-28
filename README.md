@@ -14,7 +14,7 @@ playable port — decompilation is the project.
 python3 tools/decomp_build.py                        # compile all units, refresh decomp/build/report.json
 python3 tools/byte_gate.py                           # hash contract, report, no regressions, duplicate VAs, coverage
 python3 tools/decomp_build.py --unit exe/exe_x        # single-unit inner loop
-python3 tools/decomp_build.py --diff-text exe/exe_x '<mangled symbol>'
+python3 tools/decomp_build.py --unit exe/exe_x --diff-text exe/exe_x '<mangled symbol>'
 python3 tools/decomp_inspect.py --module SpinTires.exe --func 0x00401000 --size 64
 python3 tools/find_abi_leaves.py --module Game.dll --range 0x10001000 0x100e7000
 python3 tools/find.py --class-name 'combine::TRUCK'
@@ -25,14 +25,14 @@ Toolchain: MSVC 9.0 SP1 `cl`/`link` under `wibo` (`.tools/msvc9`,
 pins the tools into `.tools/` once. `/GL`+`/LTCG` is a verification mode only,
 never part of the build or gate.
 
-## Gated coverage (Wave 50, gate GREEN)
+## Gated coverage (Wave 51)
 
 | Module | Exact functions | Exact bytes | % of PE `.text` | % of `functions.tsv` |
 |---|---:|---:|---:|---:|
-| `SpinTires.exe` | 26,269 / 27,626 annotated | 657,098 / 775,258 | **7.918%** | **8.529%** (38.43% of indexed functions) |
+| `SpinTires.exe` | 26,363 / 27,668 annotated | 669,566 / 791,634 | **8.069%** | **8.691%** (38.57% of indexed functions) |
 | `Game.dll` | 436 / 559 annotated | 21,134 / 34,951 | **2.146%** | **2.237%** (7.36% of indexed functions) |
 
-Zero regressions against `decomp/gate_baseline.json` across 28,185 annotated
+Zero regressions against `decomp/gate_baseline.json` across 28,227 annotated
 functions; zero unexpected duplicate VAs (one known expected `/OPT:ICF` fold at
 `0x100b8a40`). All exacts come from pure clean C++ with real ABIs and
 `DECOMP_OFFSET_ASSERT` layouts — no `__asm`, `naked`, `__emit`, hardcoded code

@@ -1547,13 +1547,11 @@ bool* Has8::Has(bool* out) const {
 // Float defaults from a global constant.
 // ---------------------------------------------------------------------------
 
-// Residue: target `<nop>` vs base `fstp dword ptr [eax+0x10], st` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x007d3b70 ??0TwoF@exe_ae@@QAE@XZ size=15
-// RELOC: 0x2 DIR32 _g_beff60
-// RELOC: 0x9 DIR32 _g_beff60
+// RELOC: 0x2 DIR32 __real@34000000
 TwoF::TwoF() {
-    m_a = g_beff60;
-    m_b = g_beff60;
+    m_a = 1.192092896e-07f;
+    m_b = 1.192092896e-07f;
 }
 
 // ---------------------------------------------------------------------------

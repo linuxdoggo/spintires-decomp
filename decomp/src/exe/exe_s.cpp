@@ -2415,9 +2415,9 @@ template void __cdecl TLS_CheckForward36<0x64a300, 0xc>(void*);
 // RELOC: 0xa DIR32 _g_S_TlsIndex
 // RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 template void __cdecl TLS_CheckForward36<0x64b3f0, 0x18>(void*);
-// FUNCTION: SpinTires.exe 0x006513d0 ??$TLS_Forward28@$0GFBDNA@@@@YAXPAX@Z size=28
+// FUNCTION: SpinTires.exe 0x006513d0 ??$TLS_Forward28@$0GFBDNA@@@YAXPAX@Z size=28
 // RELOC: 0x1 DIR32 _g_S_TlsIndex
-// RELOC: 0x9 DIR32 __imp__TlsGetValue@4
+// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
 template void __cdecl TLS_Forward28<0x6513d0>(void*);
 
 // Flagged TLS dispatch with an upfront thiscall helper.
@@ -3549,8 +3549,8 @@ int __stdcall StubOne_df80(int, int, int, int, int, int, int, int) { return 1; }
 // Two-field initialiser and flag accessor.
 extern "C" u32 g_S_Obj_c9f574;  // SpinTires.exe 0x00c9f574
 // FUNCTION: SpinTires.exe 0x0064e540 ?InitPair_e540@@YGXPAIPAH@Z size=23
-// RELOC: 0x9 DIR32 _g_S_Obj_c9f574
-void __stdcall InitPair_e540(void* a, int* b) { *(u32*)a = (u32)&g_S_Obj_c9f574; *b = 3; }
+// RELOC: 0xa DIR32 _g_S_Obj_c9f574
+void __stdcall InitPair_e540(u32* a, int* b) { *a = (u32)&g_S_Obj_c9f574; *b = 3; }
 struct S_Flag38 { u8 m_pad[0x38]; u8 m_flag; void Get(u8* out); };
 DECOMP_OFFSET_ASSERT(S_Flag38, m_flag, 0x38);
 // 95.0% (register/schedule): target `mov cl,[ecx+0x38]; mov eax,[esp+4];

@@ -1773,11 +1773,11 @@ extern "C" void** __stdcall FUN_00426740(void* unused1, void* unused2) {
 // agree; first differing instruction is `flds (%ecx)` vs `fldz` at 0x01.
 // FUNCTION: SpinTires.exe 0x0042fd50 @FUN_0042fd50@4 size=101
 // RELOC: 0x0d DIR32 _g_ExeB_00CCC560
-// RELOC: 0x14 DIR32 _g_ExeB_00CCC560
-// RELOC: 0x1e DIR32 _g_fC56D88
-// RELOC: 0x3a DIR32 _g_ExeB_00CCC564
-// RELOC: 0x40 DIR32 _g_ExeB_00CCC564
-// RELOC: 0x4a DIR32 _g_fC56D88
+// RELOC: 0x15 DIR32 _g_ExeB_00CCC560
+// RELOC: 0x1f DIR32 __real@4f800000
+// RELOC: 0x3b DIR32 _g_ExeB_00CCC564
+// RELOC: 0x41 DIR32 _g_ExeB_00CCC564
+// RELOC: 0x4b DIR32 __real@4f800000
 extern "C" int __fastcall FUN_0042fd50(const float* p) {
     const float zero = 0.0f;
     float a = (float)g_ExeB_00CCC560;

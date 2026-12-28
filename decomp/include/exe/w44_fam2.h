@@ -238,15 +238,10 @@ extern "C" void __cdecl W44_767420(W44_767420_Arg*, void*, void*, void*);
 extern "C" void __cdecl W44_767420_b(W44_767420_Arg*, void*, void*, void*);
 
 // 0x0084dc20 family: 2-arg allocator-backed buffer fill.
-extern "C" void* g_W44_cba834;
-extern "C" void* g_W44_cba834_b;
-extern "C" void* g_W44_beb1e0;
-extern "C" void* g_W44_beb1e0_b;
-extern "C" w44_u32 g_W44_alloc_84dc20;
-extern "C" w44_u32 g_W44_alloc_84dc20_b;
+extern "C" unsigned long g_W44_cba834;
 extern "C" void* __cdecl FUN_005a25a0(void*, w44_u32);
-extern "C" void __stdcall FUN_008499d0(void*, void*, void*);
-extern "C" void __stdcall FUN_00852210(void*, void*, void*);
+extern "C" void __cdecl FUN_008499d0(void*, void*, void*);
+extern "C" void __cdecl FUN_00852210(void*, void*, void*);
 extern "C" void __cdecl FUN_005a27d0(void*, w44_u32, w44_u32);
 struct W44_84dc_Local {
     void* m00;    // +0x00

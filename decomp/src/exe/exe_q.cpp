@@ -2687,8 +2687,8 @@ extern "C" void* __cdecl FUN_006130c0(void* first, Rec4* r) {
 // ---------------------------------------------------------------------------
 
 // FUNCTION: SpinTires.exe 0x00616740 _FUN_00616740
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_00616740(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -2698,8 +2698,8 @@ extern "C" void __cdecl FUN_00616740(void* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x006172a0 _FUN_006172a0
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_006172a0(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -2709,8 +2709,8 @@ extern "C" void __cdecl FUN_006172a0(void* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x006177e0 _FUN_006177e0
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_006177e0(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -2720,8 +2720,8 @@ extern "C" void __cdecl FUN_006177e0(void* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x00617830 _FUN_00617830
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_00617830(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -2731,8 +2731,8 @@ extern "C" void __cdecl FUN_00617830(void* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x00618850 _FUN_00618850
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_00618850(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -2742,8 +2742,8 @@ extern "C" void __cdecl FUN_00618850(void* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x00618a10 _FUN_00618a10
-// RELOC: 0x1 DIR32 _g_ExeQ_CBA834
-// RELOC: 0x8 DIR32 __imp__TlsGetValue@4
+// RELOC: 0xa DIR32 _g_ExeQ_CBA834
+// RELOC: 0x11 DIR32 __imp__TlsGetValue@4
 extern "C" void __cdecl FUN_00618a10(void* p) {
     if (p) {
         TlsBlock2* block = (TlsBlock2*)TlsGetValue(g_ExeQ_CBA834);
@@ -4126,7 +4126,7 @@ DECOMP_OFFSET_ASSERT(GrowVec42, m_cap, 0x08);
 extern "C" s32* __cdecl FUN_005973d0(void* pool, void* self, int n, int elemSize);
 
 // FUNCTION: SpinTires.exe 0x006154a0 ?Reserve@GrowVec42@exe_q@@QAEPAHPAXH@Z size=42
-// RELOC: 0x1a REL32 _FUN_005973d0
+// RELOC: 0x1b REL32 _FUN_005973d0
 s32* GrowVec42::Reserve(void* pool, int n) {
     u32 cap = m_cap & 0x3fffffffu;
     if ((int)cap < n) {
