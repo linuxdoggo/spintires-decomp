@@ -52,7 +52,6 @@ public:
     virtual void UpdateRects();                                                  // [19] 0x100df0b0
     void cleanup();
     void initScrollBar(CDXUTDialog* pDialog);
-    void showScrollItem(int nItem);
 
     CDXUTScrollBar m_ScrollBar; // +0x50..+0xF3 (size 0xA4; 0x100e5947, 0x100df12f)
     u8 m_padF4[0x14];           // +0xF4..+0x107

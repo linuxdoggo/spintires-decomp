@@ -48,6 +48,12 @@ void CDXUT3StatePictureButton::Render(float fElapsedTime) {
     UpdateState();
 }
 
+// 90.2% (Wave 50). Residue is callee-saved register placement only: the target
+// saves ebx and edi in the prologue (`push ebx; push esi; ... push edi`), while
+// single-TU MSVC 9.0 saves ebx at the texture branch and edi at the divide. The
+// body, frame (sub esp,0x24) and instruction set otherwise agree. Declaring
+// `nThird` before the texture branch, hoisting `desc`, and a `pPicture` local
+// were tried and change nothing.
 // FUNCTION: Game.dll 0x100da890 ?UpdateState@CDXUT3StatePictureButton@@UAEXXZ size=148
 void CDXUT3StatePictureButton::UpdateState() {
     if (m_pPicture == 0) {

@@ -223,7 +223,7 @@ extern "C" void __stdcall FUN_00b39da0(Int64Holder* holder) {
 // RELOC: 0x21 REL32 _FUN_0043e730
 // RELOC: 0x3f DIR32 _g_BF_00c43920
 // RELOC: 0x44 REL32 _FUN_00a93890
-// RELOC: 0x5c DIR32 _g_BF_00c43948
+// RELOC: 0x5d DIR32 _g_BF_00c43948
 // RELOC: 0x62 REL32 _FUN_00a93890
 extern "C" void __stdcall FUN_00b34690(exe_bf::BfInfo* info) {
     int zero = 0;

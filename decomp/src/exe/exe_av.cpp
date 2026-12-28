@@ -8,6 +8,9 @@
 // See exe_av.h for the recovered layouts.
 // ---------------------------------------------------------------------------
 
+extern "C" double g_00c56d58;
+extern "C" double g_Av_eps_3e80000000000000;
+
 namespace exe_av {
 
 // FUNCTION: SpinTires.exe 0x009fc6f0 ?GetFlags@Mask8A@exe_av@@QBEIXZ size=9
@@ -451,17 +454,19 @@ void Vec12F::Sub(const Vec12F* p) {
 }
 
 // FUNCTION: SpinTires.exe 0x009f7690 ?Dot@DotObj@exe_av@@QBEMPBU12@0@Z size=125
-// RELOC: 0x37 DIR32 __real@0000000000000000
+// RELOC: 0x53 DIR32 _g_00c56d58
 float DotObj::Dot(const DotObj* p, const DotObj* q) const {
-    float x = m_v.m_x * q->m_a.m_x;
-    float y = m_v.m_y * q->m_a.m_y;
-    float z = m_v.m_z * q->m_a.m_z;
-    x *= p->m_b.m_x;
-    y *= p->m_b.m_y;
-    z *= p->m_b.m_z;
-    float r = x + 0.0;
-    r += y;
-    r += z;
+    __declspec(align(16)) Vec3F t;
+    t.m_x = m_v.m_x * q->m_a.m_x;
+    t.m_y = m_v.m_y * q->m_a.m_y;
+    t.m_z = m_v.m_z * q->m_a.m_z;
+    const float& mx = p->m_b.m_x;
+    t.m_x = t.m_x * mx;
+    t.m_y = p->m_b.m_y * t.m_y;
+    t.m_z = p->m_b.m_z * t.m_z;
+    float r = t.m_x + g_00c56d58;
+    r += t.m_y;
+    r += t.m_z;
     return r;
 }
 
@@ -503,21 +508,23 @@ void TimeBigA::Set(const Block48* a, const Block48* b) {
 
 // Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009f2390 _FUN_009f2390 size=178
-// RELOC: 0x3b DIR32 __real@0000000000000000
+// RELOC: 0x77 DIR32 _g_00c56d58
 extern "C" float __cdecl FUN_009f2390(const exe_av::VecAt50A* a, const exe_av::VecAt50B* b,
                                       const exe_av::CtxC* c, float s1, float s2) {
-    float t1 = a->m_v.m_x * c->m_p0.m_x;
-    float t2 = a->m_v.m_y * c->m_p0.m_y;
-    float t3 = a->m_v.m_z * c->m_p0.m_z;
-    float t4 = b->m_v.m_x * c->m_p1.m_x;
-    float t5 = c->m_p1.m_y * b->m_v.m_y;
-    float t6 = c->m_p1.m_z * b->m_v.m_z;
-    t1 += t4;
-    t2 += t5;
-    t3 += t6;
-    float s = t1 + 0.0;
-    s += t2;
-    s += t3;
+    __declspec(align(16)) float t[4];
+    __declspec(align(16)) float u[4];
+    t[0] = a->m_v.m_x * c->m_p0.m_x;
+    t[1] = a->m_v.m_y * c->m_p0.m_y;
+    t[2] = a->m_v.m_z * c->m_p0.m_z;
+    u[0] = b->m_v.m_x * c->m_p1.m_x;
+    u[1] = c->m_p1.m_y * b->m_v.m_y;
+    u[2] = c->m_p1.m_z * b->m_v.m_z;
+    t[0] = u[0] + t[0];
+    t[1] = t[1] + u[1];
+    t[2] = u[2] + t[2];
+    float s = t[0] + g_00c56d58;
+    s += t[1];
+    s += t[2];
     float x = c->m_w * s1;
     return s * s2 - x;
 }
@@ -579,30 +586,30 @@ void Big48F::Clear() {
 
 // Residue: target `and esp, 0xfffffff0` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009f74b0 ?Dot@DotObj2@exe_av@@QBEMPBUDotA@2@PBUDotB@2@PBUDotC@2@@Z size=226
-// RELOC: 0xb6 DIR32 __real@0000000000000000
-#pragma optimize("y", off)
+// RELOC: 0xb8 DIR32 _g_00c56d58
 float DotObj2::Dot(const DotA* a, const DotB* b, const DotC* c) const {
-    float tx = c->m_0.m_x * m_a.m_x;
-    float ty = c->m_0.m_y * m_a.m_y;
-    float tz = c->m_0.m_z * m_a.m_z;
-    float ux = c->m_1.m_x * m_b.m_x;
-    float uy = c->m_1.m_y * m_b.m_y;
-    float uz = c->m_1.m_z * m_b.m_z;
-    tx *= a->m_w.m_x;
-    ty *= a->m_w.m_y;
-    tz *= a->m_w.m_z;
-    ux *= b->m_w.m_x;
-    uy *= b->m_w.m_y;
-    uz *= b->m_w.m_z;
-    tx += ux;
-    ty += uy;
-    tz += uz;
-    float s = tx + 0.0;
-    s += ty;
-    s += tz;
+    __declspec(align(16)) float t[4];
+    __declspec(align(16)) float u[4];
+    t[0] = c->m_0.m_x * m_a.m_x;
+    t[1] = c->m_0.m_y * m_a.m_y;
+    t[2] = c->m_0.m_z * m_a.m_z;
+    u[0] = c->m_1.m_x * m_b.m_x;
+    u[1] = c->m_1.m_y * m_b.m_y;
+    u[2] = c->m_1.m_z * m_b.m_z;
+    t[0] *= a->m_w.m_x;
+    t[1] *= a->m_w.m_y;
+    t[2] *= a->m_w.m_z;
+    u[0] *= b->m_w.m_x;
+    u[1] *= b->m_w.m_y;
+    u[2] *= b->m_w.m_z;
+    t[0] = u[0] + t[0];
+    t[1] = u[1] + t[1];
+    t[2] = u[2] + t[2];
+    float s = t[0] + g_00c56d58;
+    s += t[1];
+    s += t[2];
     return s;
 }
-#pragma optimize("y", on)
 
 } // namespace exe_av
 
@@ -610,53 +617,59 @@ namespace exe_av {
 
 // Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009ef6f0 ?DotC@MixThisA@exe_av@@QBEMPBUMixSrc2@2@PBUMixSrc1@2@@Z size=229
-// RELOC: 0xb9 DIR32 __real@0000000000000000
+// RELOC: 0xbb DIR32 _g_00c56d58
 float MixThisA::DotC(const MixSrc2* s2, const MixSrc1* s1) const {
-    float t0 = s1->m_p0.m_x * m_a.m_x;
-    float t1 = s1->m_p0.m_y * m_a.m_y;
-    float t2 = s1->m_p0.m_z * m_a.m_z;
-    float t3 = s1->m_p1.m_x * m_c.m_x;
-    float t4 = s1->m_p1.m_y * m_c.m_y;
-    float t5 = s1->m_p1.m_z * m_c.m_z;
+    __declspec(align(16)) float t[4];
+    __declspec(align(16)) float u[4];
+    __declspec(align(16)) float v[4];
+    t[0] = s1->m_p0.m_x * m_a.m_x;
+    t[1] = s1->m_p0.m_y * m_a.m_y;
+    t[2] = s1->m_p0.m_z * m_a.m_z;
+    u[0] = s1->m_p1.m_x * m_c.m_x;
+    u[1] = s1->m_p1.m_y * m_c.m_y;
+    u[2] = s1->m_p1.m_z * m_c.m_z;
     float w = s2->m_k;
-    float u0 = w * t0;
-    float u1 = w * t1;
-    float u2 = w * t2;
-    t0 *= s2->m_w.m_x;
-    t1 *= s2->m_w.m_y;
-    t2 *= s2->m_w.m_z;
-    t0 -= u0;
-    t1 -= u1;
-    t2 -= u2;
-    float s = t0 + 0.0;
-    s += t1;
-    s += t2;
+    v[0] = w * t[0];
+    v[1] = w * t[1];
+    v[2] = w * t[2];
+    u[0] *= s2->m_w.m_x;
+    u[1] *= s2->m_w.m_y;
+    u[2] *= s2->m_w.m_z;
+    u[0] -= v[0];
+    u[1] -= v[1];
+    u[2] -= v[2];
+    float s = u[0] + g_00c56d58;
+    s += u[1];
+    s += u[2];
     return s;
 }
 
 // Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009fa650 ?DotB@MixThisA@exe_av@@QBEMPBUMixSrc2@2@PBUMixSrc1@2@@Z size=229
-// RELOC: 0xb9 DIR32 __real@0000000000000000
+// RELOC: 0xbb DIR32 _g_00c56d58
 float MixThisA::DotB(const MixSrc2* s2, const MixSrc1* s1) const {
-    float t0 = s1->m_p0.m_x * m_a.m_x;
-    float t1 = s1->m_p0.m_y * m_a.m_y;
-    float t2 = s1->m_p0.m_z * m_a.m_z;
-    float t3 = s1->m_p1.m_x * m_b.m_x;
-    float t4 = s1->m_p1.m_y * m_b.m_y;
-    float t5 = s1->m_p1.m_z * m_b.m_z;
+    __declspec(align(16)) float t[4];
+    __declspec(align(16)) float u[4];
+    __declspec(align(16)) float v[4];
+    t[0] = s1->m_p0.m_x * m_a.m_x;
+    t[1] = s1->m_p0.m_y * m_a.m_y;
+    t[2] = s1->m_p0.m_z * m_a.m_z;
+    u[0] = s1->m_p1.m_x * m_b.m_x;
+    u[1] = s1->m_p1.m_y * m_b.m_y;
+    u[2] = s1->m_p1.m_z * m_b.m_z;
     float w = s2->m_k;
-    float u0 = w * t0;
-    float u1 = w * t1;
-    float u2 = w * t2;
-    t0 *= s2->m_w.m_x;
-    t1 *= s2->m_w.m_y;
-    t2 *= s2->m_w.m_z;
-    t0 -= u0;
-    t1 -= u1;
-    t2 -= u2;
-    float s = t0 + 0.0;
-    s += t1;
-    s += t2;
+    v[0] = w * t[0];
+    v[1] = w * t[1];
+    v[2] = w * t[2];
+    u[0] *= s2->m_w.m_x;
+    u[1] *= s2->m_w.m_y;
+    u[2] *= s2->m_w.m_z;
+    u[0] = v[0] + u[0];
+    u[1] = v[1] + u[1];
+    u[2] = v[2] + u[2];
+    float s = u[0] + g_00c56d58;
+    s += u[1];
+    s += u[2];
     return s;
 }
 
@@ -664,29 +677,32 @@ float MixThisA::DotB(const MixSrc2* s2, const MixSrc1* s1) const {
 
 // Residue: target `push ebp` vs base `<nop>` (FP/frame/EH).
 // FUNCTION: SpinTires.exe 0x009ea7a0 _FUN_009ea7a0 size=258
-// RELOC: 0xd8 DIR32 __real@0000000000000000
+// RELOC: 0xda DIR32 _g_00c56d58
 extern "C" float __cdecl FUN_009ea7a0(const exe_av::FrmA* a, const exe_av::FrmB* b, const exe_av::FrmC* c) {
-    float t0 = a->m_e.m_x * c->m_1.m_x;
-    float t1 = a->m_e.m_y * c->m_1.m_y;
-    float t2 = a->m_e.m_z * c->m_1.m_z;
-    float d0 = a->m_d.m_x - b->m_d.m_x;
-    float d1 = a->m_d.m_y - b->m_d.m_y;
-    float d2 = a->m_d.m_z - b->m_d.m_z;
-    float u0 = b->m_e.m_x * c->m_2.m_x;
-    float u1 = b->m_e.m_y * c->m_2.m_y;
-    float u2 = b->m_e.m_z * c->m_2.m_z;
-    d0 *= c->m_0.m_x;
-    d1 *= c->m_0.m_y;
-    d2 *= c->m_0.m_z;
-    t0 += u0;
-    t1 += u1;
-    t2 += u2;
-    t0 += d0;
-    t1 += d1;
-    t2 += d2;
-    float s = t0 + 0.0;
-    s += t1;
-    s += t2;
+    __declspec(align(16)) float t[4];
+    __declspec(align(16)) float d[4];
+    __declspec(align(16)) float u[4];
+    t[0] = a->m_e.m_x * c->m_1.m_x;
+    t[1] = a->m_e.m_y * c->m_1.m_y;
+    t[2] = a->m_e.m_z * c->m_1.m_z;
+    d[0] = a->m_d.m_x - b->m_d.m_x;
+    d[1] = a->m_d.m_y - b->m_d.m_y;
+    d[2] = a->m_d.m_z - b->m_d.m_z;
+    u[0] = b->m_e.m_x * c->m_2.m_x;
+    u[1] = b->m_e.m_y * c->m_2.m_y;
+    u[2] = b->m_e.m_z * c->m_2.m_z;
+    d[0] *= c->m_0.m_x;
+    d[1] *= c->m_0.m_y;
+    d[2] *= c->m_0.m_z;
+    t[0] = u[0] + t[0];
+    t[1] = u[1] + t[1];
+    t[2] = u[2] + t[2];
+    t[0] = d[0] + t[0];
+    t[1] = d[1] + t[1];
+    t[2] = d[2] + t[2];
+    float s = t[0] + g_00c56d58;
+    s += t[1];
+    s += t[2];
     return s;
 }
 
@@ -867,9 +883,9 @@ extern "C" void __cdecl FUN_009f3d40(int a, int b, u8* base) {
 // advancing pointers (`add eax,0x4 / add ecx,0x4 / sub edx,0x1 / jne`); base
 // strength-reduces it to a pointer-difference loop (`sub ecx,eax`).
 // FUNCTION: SpinTires.exe 0x009ef7f0 ?Begin@Rec130@exe_av@@QAEXHPBIMM@Z size=99
-// RELOC: 0x8 DIR32 __real@3e80000000000000
+// RELOC: 0x8 DIR32 _g_Av_eps_3e80000000000000
 void Rec130::Begin(int index, const u32* src, float a, float b) {
-    m_time += 1.1920928955078125e-07;
+    m_time += g_Av_eps_3e80000000000000;
     m_a = a;
     m_b = b;
     u32* d = reinterpret_cast<u32*>(reinterpret_cast<u8*>(this) + 0x30 + (u16)index * 0x130);
@@ -900,7 +916,6 @@ void BufObj::Release(AllocBase* alloc) {
 // (register/schedule).
 // FUNCTION: SpinTires.exe 0x009ed5a0 _FUN_009ed5a0 size=85
 // RELOC: 0x22 DIR32 __real@3e80000000000000
-extern "C" double g_Av_eps_3e80000000000000;
 extern "C" void __cdecl FUN_009ed5a0(const exe_av::Src6F* a, const exe_av::Src2F* b,
                                      exe_av::OutC* c, exe_av::Rec50** cur) {
     c->m_c = a->m_0 * b->m_8;

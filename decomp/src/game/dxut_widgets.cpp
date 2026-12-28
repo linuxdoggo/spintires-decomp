@@ -17,18 +17,24 @@ BOOL CDXUTSlider::ContainsPoint(POINT pt) {
     return (PtInRect(&m_rcBoundingBox, pt) || PtInRect(&m_rcButton, pt));
 }
 
+// Wave 50 MATCH. `pBox` is declared before SetRect so the width in the
+// m_nButtonX expression is addressed through the live bounding-box pointer
+// (`mov ecx,[ebx+8]`). The right edge is stored through `m_rcButton` but
+// re-read through the separate `pBtn` view, so MSVC cannot forward the stored
+// value and reloads it (`mov eax,[edi+8]; sub eax,[edi]`).
 // FUNCTION: Game.dll 0x100db510 ?UpdateRects@CDXUTSlider@@UAEXXZ size=158
 // RELOC: 0x23 DIR32 __imp__SetRect@20
 // RELOC: 0x5d DIR32 __imp__OffsetRect@12
 // RELOC: 0x93 DIR32 __imp__OffsetRect@12
 // RELOC: 0x86 REL32 __ftol2_sse
 void CDXUTSlider::UpdateRects() {
+    RECT* pBox = &m_rcBoundingBox;
     SetRect(&m_rcBoundingBox, m_x, m_y, m_x + m_width, m_y + m_height);
     m_rcButton = m_rcBoundingBox;
-    m_rcButton.right = m_rcButton.left + (m_rcButton.bottom - m_rcButton.top);
-    OffsetRect(&m_rcButton, -(m_rcButton.right - m_rcButton.left) / 2, 0);
-    int nWidth = m_rcBoundingBox.right - m_rcBoundingBox.left;
-    m_nButtonX = (int)((m_nValue - m_nMin) * (float)nWidth / (m_nMax - m_nMin));
+    RECT* pBtn = &m_rcButton;
+    m_rcButton.right = pBtn->left + (pBtn->bottom - pBtn->top);
+    OffsetRect(&m_rcButton, -(pBtn->right - pBtn->left) / 2, 0);
+    m_nButtonX = (int)((m_nValue - m_nMin) * (float)(pBox->right - pBox->left) / (m_nMax - m_nMin));
     OffsetRect(&m_rcButton, m_nButtonX, 0);
 }
 

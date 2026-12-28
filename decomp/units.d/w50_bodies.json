@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/w50_bodies",
+      "module": "Game.dll",
+      "source": "src/game/w50_bodies.cpp",
+      "complete": false
+    }
+  ]
+}

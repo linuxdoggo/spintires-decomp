@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 49** (controller-only campaign committed; 6 new `game/ctrl_*` units + `dxut_medium` wall cracked, gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
+> Last updated after **Wave 50** (idiom propagation + shape-twin sweep + RELOC-offset fix: +30 exact functions, +2,595 B; gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
 
 This repository focuses on one effort:
 
@@ -168,7 +168,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 49 — Audited; Dec 20–25 Campaign Summary Below)
+## 6. Current Status (After Wave 50 — Audited; Dec 20–25 Campaign Summary Below)
 
 ### December 20–25 Campaign (Waves 21–37)
 
@@ -203,19 +203,20 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | **W19** | **LTCG candidate probe + residue-note sweep (602 notes); no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W20** | **Weak-unit refill (`exe_av`, `exe_bg`, `exe_be`, `exe_bf`, `exe_bh`) + `fill_*` polish; Game.dll exacts unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W49** | **Controller-only campaign: `dxut_medium` +2 MATCH (+390 B), `ctrl_c` purecall (+6 B); all 64 unowned controller vtables surveyed** | **431 / 551** | **20,643 B** | **34,181 B** |
+| **W50** | **Idiom propagation (`dxut_widgets` +158 B), Game.dll `w50_bodies` (+333 B), exe twins (+1,162 B), exe_av RELOC-offset fix (+942 B)** | **436 / 559** | **21,134 B** | **34,951 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 126 units):** `26,676 / 28,155` functions MATCH, `675,640 / 808,204 B` (`83.6%`)
-- **Unique (`Game.dll`):** **`431 / 551` functions MATCH, `20,643 / 34,181 B` (`60.4%`)**, 1 expected duplicate VA
+- **Raw (all 130 units):** `26,706 / 28,186` functions MATCH, `678,235 / 810,212 B` (`83.7%`)
+- **Unique (`Game.dll`):** **`436 / 559` functions MATCH, `21,134 / 34,951 B` (`60.5%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
-    - Exact 100.0% match: **`20,643 / 944,552 B` (`2.185%`)**, **`431 / 5,925` functions (`7.27%`)**
-    - Reconstructed (exact + near-match): **`34,181 / 944,552 B` (`3.619%`)**, **`551 / 5,925` functions (`9.30%`)**
-  - vs PE `.text` `VirtualSize` (984,743 B): `20,643 / 984,743 B` (`2.096%`) exact
-- **Unique (`SpinTires.exe`):** **`26,244 / 27,603` functions MATCH, `654,994 / 774,020 B` (`84.6%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `654,994 / 7,704,027 B` (`8.502%`) exact, `26,244 / 68,355` functions (`38.39%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `654,994 / 8,298,496 B` (`7.893%`) exact
-- **Layout assertions across 119 headers (excl. `decomp_macros.h`):** **8,365 `DECOMP_OFFSET_ASSERT`**, **614 `DECOMP_SIZE_ASSERT`**
+    - Exact 100.0% match: **`21,134 / 944,552 B` (`2.237%`)**, **`436 / 5,925` functions (`7.36%`)**
+    - Reconstructed (exact + near-match): **`34,951 / 944,552 B` (`3.700%`)**, **`559 / 5,925` functions (`9.43%`)**
+  - vs PE `.text` `VirtualSize` (984,743 B): `21,134 / 984,743 B` (`2.146%`) exact
+- **Unique (`SpinTires.exe`):** **`26,269 / 27,626` functions MATCH, `657,098 / 775,258 B` (`84.8%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `657,098 / 7,704,027 B` (`8.529%`) exact, `26,269 / 68,355` functions (`38.43%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `657,098 / 8,298,496 B` (`7.918%`) exact
+- **Layout assertions across 123 headers (excl. `decomp_macros.h`):** **8,395 `DECOMP_OFFSET_ASSERT`**, **617 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -414,6 +415,7 @@ python3 tools/find_abi_leaves.py --module SpinTires.exe --range 0xSTART 0xEND
    - `__declspec(align(16))` scratch for aligned frames; `__forceinline`/`__declspec(noinline)` on tiny helpers where call/frame shape matters.
    - Wave 39 additions: hoist a member read into a local before a loop (`int id = m_ID;`) to flip C2 ECX↔EDX coloring; 1-byte POD struct by value for 37 B forwarders; `T* end = base + n; end[-1] = v;` one-past-end negative indexing for 85 B cursor writers; `extern "C" void* g` global pointer to turn `push imm32` into `mov ecx,[g]; push ecx`; `(float)fmod((double)a,(double)b)` for the 22 B `_CIfmod` x87 wrapper.
    - Waves 40–46 additions: `/GS-` for cookie-free aligned frames; `/Od` local slot order is a local-name-hash artifact (`result`/`wide` reproduce target `[ebp-X]` order); zero-initialized 4-byte struct by value emits `xor eax,eax; push eax`; `__thiscall` member instantiation for callee-clean `ret N` with ECX receiver; operand-order comparison flips; `slotView` non-CSE aliases; per-site `extern` aliases to defeat `/Gy` folding; `align(8/16/64)` x87 scratch; raw `*(void**)((char*)TlsGetValue(g) + 0x2c)` to force `mov eax,[eax+0x2c]`; `(v+v)*2` multiplier spelling to force `add eax,eax` TLS scale dispatch; `NVAPI_ENTRY_DEF` parameterized `/Od` macro with local-name ranked search.
+   - Wave 49–50 additions: LTCG callees whose `this`/argument arrives in ESI/EDI (e.g. `requestFocus`/`clearFocus`) can be modelled as **no-argument `extern "C"` functions with the RELOC pinned to the real mangled symbol**, suppressing MSVC's `mov ecx,esi` insertion; `RECT* pBtn = &m_rcButton` non-CSE views kill store-to-load forwarding; two `align(16)` float locals at +0x10/+0x20 reproduce `and esp,-16` x87 stack frames; `extern "C" double g_00c56d58` (`.rdata` 0.0) used as `x + g` emits `faddl [0xc56d58]`. **RELOC offsets are operand offsets, not opcode offsets** - a wrong offset zeroes the opcode+2 operand bytes and corrupts the extracted target (detector: the u32 at `VA+offset` must be a plausible image VA `0x400000..0xcd0000`); fixing 4 stale RELOCs in `exe_av` converted 20–30% functions to MATCH.
 
 ### Proven walls — do NOT re-litigate without new evidence
 

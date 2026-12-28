@@ -1006,6 +1006,42 @@
       }
     },
     {
+      "name": "game/w50_bodies",
+      "target_path": "build/target/game/w50_bodies.obj",
+      "base_path": "build/base/game/w50_bodies.obj",
+      "metadata": {
+        "source_path": "src/game/w50_bodies.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w50_twins_a",
+      "target_path": "build/target/exe/w50_twins_a.obj",
+      "base_path": "build/base/exe/w50_twins_a.obj",
+      "metadata": {
+        "source_path": "src/exe/w50_twins_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w50_twins_b",
+      "target_path": "build/target/exe/w50_twins_b.obj",
+      "base_path": "build/base/exe/w50_twins_b.obj",
+      "metadata": {
+        "source_path": "src/exe/w50_twins_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w50_twins_c",
+      "target_path": "build/target/exe/w50_twins_c.obj",
+      "base_path": "build/base/exe/w50_twins_c.obj",
+      "metadata": {
+        "source_path": "src/exe/w50_twins_c.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/wave37_vtables",
       "target_path": "build/target/game/wave37_vtables.obj",
       "base_path": "build/base/game/wave37_vtables.obj",

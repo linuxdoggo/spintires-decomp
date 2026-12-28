@@ -82,33 +82,54 @@ bool CDXUTListBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     return false;
 }
 
+// 98.2% (Wave 50). The store order and register colouring come from naming the
+// bounding-box edges and the scrollbar extents as temporaries before storing
+// them through a `pSB` local: the target stores x before y (0x100df13a/0x100df13d)
+// and width before height (0x100df152/0x100df155) while loading them in the
+// opposite order.
+// Remaining residue is the LTCG call to ShowItem (0x100dca40): the target loads
+// the item index into EAX and `this` into ECX and tail-jumps
+// (`mov eax,[esi+0x134]; mov ecx,edi; jmp 0x100dca40`). Modelled as a no-argument
+// member so `this` lands in ECX and MSVC tail-jumps; the EAX argument is not
+// expressible in single-TU codegen, so the 6-byte load is the only difference.
 // FUNCTION: Game.dll 0x100df0b0 ?UpdateRects@CDXUTListBox@@UAEXXZ size=254
 // RELOC: 0x1f DIR32 __imp__SetRect@20
 // RELOC: 0x52 DIR32 __imp__InflateRect@12
-// RELOC: 0xf6 REL32 ?showScrollItem@CDXUTListBox@@QAEXH@Z
+// RELOC: 0xf6 REL32 ?ShowItem@CDXUTScrollBar@@QAEXXZ
 void CDXUTListBox::UpdateRects() {
     SetRect(&m_rcBoundingBox, m_x, m_y, m_x + m_width, m_y + m_height);
     m_rcText = m_rcBoundingBox;
     m_rcText.right -= m_nSBWidth;
     InflateRect(&m_rcText, -1, -1);
     m_rcSelection = m_rcText;
-    m_ScrollBar.m_y = m_rcBoundingBox.top;
-    m_ScrollBar.m_x = m_rcBoundingBox.right - m_nSBWidth;
-    m_ScrollBar.UpdateRects();
-    m_ScrollBar.m_height = m_height;
-    m_ScrollBar.m_width = m_nSBWidth;
-    m_ScrollBar.UpdateRects();
+    CDXUTScrollBar* pSB = &m_ScrollBar;
+    int nTop = m_rcBoundingBox.top;
+    int nLeft = m_rcBoundingBox.right - m_nSBWidth;
+    pSB->m_x = nLeft;
+    pSB->m_y = nTop;
+    pSB->UpdateRects();
+    int nHeight = m_height;
+    int nWidth = m_nSBWidth;
+    pSB->m_width = nWidth;
+    pSB->m_height = nHeight;
+    pSB->UpdateRects();
     DXUTDialogResourceManagerSlice* pMgr =
         reinterpret_cast<DXUTDialogResourceManagerSlice*>(m_pDialog->m_pManager);
     DXUTFontNodeSlice* pFontNode = pMgr->m_pFonts[m_Elements.m_pData[0]->iFont];
     if (pFontNode != 0 && pFontNode->m_nHeight != 0) {
-        m_ScrollBar.SetPageSize((m_rcSelection.bottom - m_rcSelection.top) / pFontNode->m_nHeight);
-        showScrollItem(m_nSelected);
+        pSB->SetPageSize((m_rcSelection.bottom - m_rcSelection.top) / pFontNode->m_nHeight);
+        return pSB->ShowItem();
     }
 }
 
 // ---- CDXUTListBoxEx ----
 
+// 90.0% (Wave 50). The whole body matches; the only residue is the 8-byte
+// aligned zero-size frame: target `push ebp; mov ebp,esp; and esp,-8; push esi;
+// push edi` plus two `mov esp,ebp` epilogue restores, which single-TU MSVC 9.0
+// does not emit (docs/walls.md §6, LTCG backend artifact). A used 8-byte local
+// was tried and refuted: `__int64` scratch turns the division into __alldiv,
+// and `__declspec(align(8)) int` switches the frame to the ebx/`push ecx` form.
 // FUNCTION: Game.dll 0x100e1890 ?HandleMouse@CDXUTListBoxEx@@UAE_NIUtagPOINT@@IJ@Z size=135
 // RELOC: 0x21 REL32 ?HandleMouse@CDXUTListBox@@UAE_NIUtagPOINT@@IJ@Z
 bool CDXUTListBoxEx::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam) {

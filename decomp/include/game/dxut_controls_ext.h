@@ -117,6 +117,9 @@ public:
 
     void UpdateThumbRect();                                        // 0x100db3b0
     void cap();                                                    // 0x100db370
+    // 0x100dca40: item index arrives in EAX (LTCG custom convention), `this` in ECX.
+    // Declared without arguments so the call site sets up no argument register.
+    void ShowItem();
 
     bool m_bVisibleFlag;  // +0x50 (0x100c1780)
     bool m_bShowThumb;    // +0x51 (0x100db409, 0x100db428)
