@@ -1,0 +1,17 @@
+{
+  "units": [
+    {
+      "name": "game/ctrl_a",
+      "module": "Game.dll",
+      "source": "src/game/ctrl_a.cpp",
+      "no_sse2": true,
+      "flags": {
+        "msvc9": [
+          "/Oy-",
+          "/GS-"
+        ]
+      },
+      "complete": false
+    }
+  ]
+}

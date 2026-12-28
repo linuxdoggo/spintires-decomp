@@ -1,0 +1,15 @@
+{
+  "units": [
+    {
+      "name": "game/ctrl_c",
+      "module": "Game.dll",
+      "source": "src/game/ctrl_c.cpp",
+      "complete": false,
+      "flags": {
+        "msvc9": [
+          "/GS-"
+        ]
+      }
+    }
+  ]
+}

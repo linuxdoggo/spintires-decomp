@@ -34,6 +34,51 @@
       }
     },
     {
+      "name": "game/ctrl_a",
+      "target_path": "build/target/game/ctrl_a.obj",
+      "base_path": "build/base/game/ctrl_a.obj",
+      "metadata": {
+        "source_path": "src/game/ctrl_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/ctrl_b",
+      "target_path": "build/target/game/ctrl_b.obj",
+      "base_path": "build/base/game/ctrl_b.obj",
+      "metadata": {
+        "source_path": "src/game/ctrl_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/ctrl_c",
+      "target_path": "build/target/game/ctrl_c.obj",
+      "base_path": "build/base/game/ctrl_c.obj",
+      "metadata": {
+        "source_path": "src/game/ctrl_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/ctrl_d",
+      "target_path": "build/target/game/ctrl_d.obj",
+      "base_path": "build/base/game/ctrl_d.obj",
+      "metadata": {
+        "source_path": "src/game/ctrl_d.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/ctrl_e",
+      "target_path": "build/target/game/ctrl_e.obj",
+      "base_path": "build/base/game/ctrl_e.obj",
+      "metadata": {
+        "source_path": "src/game/ctrl_e.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/dialogs_gameplay",
       "target_path": "build/target/game/dialogs_gameplay.obj",
       "base_path": "build/base/game/dialogs_gameplay.obj",

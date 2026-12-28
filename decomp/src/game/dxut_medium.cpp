@@ -16,12 +16,12 @@
 // - 0x100dd600 dxut_draw_sprite: custom (EAX=pElement, ECX=&rc, EDX=pDialog, float on stack).
 // - 0x100db6f0 vtable slot 20: called with no stack args in target (this in ECX).
 // Near-matches caused by the same custom-ABI callees (exact first differing site):
-// - 0x100e04f0 CDXUTCheckBox::HandleMouse (174B, 98.55%): target at 0x100e0592 has
-//   `call 0x100da200` with no `mov ecx,esi`; base inserts `mov ecx,esi` (2 B) for the
-//   standard __thiscall requestFocus. Caller expects `this` in ESI (LTCG-ABI wall).
-// - 0x100e0760 CDXUTButton::HandleMouse (216B, 97.56%): same insertion at 0x100e07a6
-//   (`call 0x100da110` clearFocus) and 0x100e082c (`call 0x100da200` requestFocus);
-//   both callees expect `this` in ESI (LTCG-ABI wall).
+// - 0x100e04f0 CDXUTCheckBox::HandleMouse (174B): MATCH. The target calls
+//   requestFocus with `this` already in ESI (0x100e0592 has no `mov ecx,esi`); modelling
+//   the callee as a no-argument extern (relocation pinned to ?requestFocus@...) removes
+//   the standard __thiscall `mov ecx,esi` insertion.
+// - 0x100e0760 CDXUTButton::HandleMouse (216B): MATCH via the same no-argument model
+//   for clearFocus (0x100e07a6) and requestFocus (0x100e082c).
 // - 0x100df780 CDXUTSlider::Render (274B, 60.59%): first differing instruction at
 //   0x100df783 `and esp,-8` (8-byte aligned LTCG frame, base `push ecx`), followed by
 //   custom-register calls to 0x100daac0 (ESI=pBlend, EAX=iState) and 0x100dd600
@@ -40,6 +40,11 @@
 //   (LTCG-ABI wall).
 
 // ---- CDXUTCheckBox ----
+
+// requestFocus is LTCG-rewritten to take `this` in ESI (the caller already holds it);
+// the call site sets up no argument register, so model it as a no-argument callee and
+// pin the relocation to the real symbol.
+extern "C" void requestFocus_esi();
 
 // FUNCTION: Game.dll 0x100e04f0 ?HandleMouse@CDXUTCheckBox@@UAE_NIUtagPOINT@@IJ@Z size=174
 // RELOC: 0x39 DIR32 __imp__ReleaseCapture@0
@@ -60,7 +65,7 @@ bool CDXUTCheckBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPara
             m_bPressed = true;
             SetCapture(dxut_get_hwnd());
             if (!m_bHasFocus && g_pDXUTControlFocus != this) {
-                requestFocus();
+                requestFocus_esi();
             }
             return true;
         }
@@ -80,6 +85,10 @@ bool CDXUTCheckBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPara
 }
 
 // ---- CDXUTButton ----
+
+// clearFocus is likewise LTCG-rewritten to take `this` in ESI (no argument register set
+// up at the call site); model it as a no-argument callee and pin the relocation.
+extern "C" void clearFocus_esi();
 
 // FUNCTION: Game.dll 0x100e0760 ?HandleMouse@CDXUTButton@@UAE_NIUtagPOINT@@IJ@Z size=216
 // RELOC: 0x39 DIR32 __imp__ReleaseCapture@0
@@ -103,7 +112,7 @@ bool CDXUTButton::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam)
             m_bPressed = true;
             SetCapture(dxut_get_hwnd());
             if (!m_bHasFocus && g_pDXUTControlFocus != this) {
-                requestFocus();
+                requestFocus_esi();
             }
             return true;
         }
@@ -113,7 +122,7 @@ bool CDXUTButton::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam)
             m_bPressed = false;
             ReleaseCapture();
             if (!m_pDialog->m_bKeyboardInput) {
-                clearFocus();
+                clearFocus_esi();
             }
             if (ContainsPoint(pt)) {
                 CDXUTDialog* pDialog = m_pDialog;

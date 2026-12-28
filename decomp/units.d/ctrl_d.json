@@ -1,0 +1,1 @@
+{"units": [{"name": "game/ctrl_d", "module": "Game.dll", "source": "src/game/ctrl_d.cpp", "complete": false, "flags": {"msvc9": ["/GS-"]}}]}

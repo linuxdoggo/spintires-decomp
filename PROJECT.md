@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 48** (audited; all Wave 21–48 work committed, gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
+> Last updated after **Wave 49** (controller-only campaign committed; 6 new `game/ctrl_*` units + `dxut_medium` wall cracked, gate GREEN). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the exact `msvc9` 9.0 SP1 pipeline. See §10 for the campaign handoff and idiom/wall ledger.
 
 This repository focuses on one effort:
 
@@ -168,7 +168,7 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 48 — Audited; Dec 20–25 Campaign Summary Below)
+## 6. Current Status (After Wave 49 — Audited; Dec 20–25 Campaign Summary Below)
 
 ### December 20–25 Campaign (Waves 21–37)
 
@@ -202,19 +202,20 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | **W18** | **LTCG verification mode + inventory + Game.dll fuzzy polish; no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W19** | **LTCG candidate probe + residue-note sweep (602 notes); no new exacts** | **256 / 351** | **11,690 B** | **23,142 B** |
 | **W20** | **Weak-unit refill (`exe_av`, `exe_bg`, `exe_be`, `exe_bf`, `exe_bh`) + `fill_*` polish; Game.dll exacts unchanged** | **256 / 351** | **11,690 B** | **23,142 B** |
+| **W49** | **Controller-only campaign: `dxut_medium` +2 MATCH (+390 B), `ctrl_c` purecall (+6 B); all 64 unowned controller vtables surveyed** | **431 / 551** | **20,643 B** | **34,181 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 120 units):** `26,673 / 28,146` functions MATCH, `675,244 / 806,857 B` (`83.7%`)
-- **Unique (`Game.dll`):** **`428 / 542` functions MATCH, `20,247 / 32,834 B` (`61.7%`)**, 1 expected duplicate VA
+- **Raw (all 126 units):** `26,676 / 28,155` functions MATCH, `675,640 / 808,204 B` (`83.6%`)
+- **Unique (`Game.dll`):** **`431 / 551` functions MATCH, `20,643 / 34,181 B` (`60.4%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
-    - Exact 100.0% match: **`20,247 / 944,552 B` (`2.144%`)**, **`428 / 5,925` functions (`7.22%`)**
-    - Reconstructed (exact + near-match): **`32,834 / 944,552 B` (`3.476%`)**, **`542 / 5,925` functions (`9.15%`)**
-  - vs PE `.text` `VirtualSize` (984,743 B): `20,247 / 984,743 B` (`2.056%`) exact
+    - Exact 100.0% match: **`20,643 / 944,552 B` (`2.185%`)**, **`431 / 5,925` functions (`7.27%`)**
+    - Reconstructed (exact + near-match): **`34,181 / 944,552 B` (`3.619%`)**, **`551 / 5,925` functions (`9.30%`)**
+  - vs PE `.text` `VirtualSize` (984,743 B): `20,643 / 984,743 B` (`2.096%`) exact
 - **Unique (`SpinTires.exe`):** **`26,244 / 27,603` functions MATCH, `654,994 / 774,020 B` (`84.6%`)**, 0 duplicate VAs
   - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `654,994 / 7,704,027 B` (`8.502%`) exact, `26,244 / 68,355` functions (`38.39%`)
   - vs PE `.text` `VirtualSize` (8,298,496 B): `654,994 / 8,298,496 B` (`7.893%`) exact
-- **Layout assertions across 114 headers (excl. `decomp_macros.h`):** **8,345 `DECOMP_OFFSET_ASSERT`**, **610 `DECOMP_SIZE_ASSERT`**
+- **Layout assertions across 119 headers (excl. `decomp_macros.h`):** **8,365 `DECOMP_OFFSET_ASSERT`**, **614 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
