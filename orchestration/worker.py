@@ -78,15 +78,21 @@ def send(proc, data):
     proc.stdin.flush()
 
 
-def run(cwd, effort, prompt, timeout, model=MODEL):
+def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None):
     with subprocess.Popen(["albedo", "acp"], cwd=cwd, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
         def event(msg):
             if msg["method"] == "session/request_permission":
                 send(proc, dict(jsonrpc="2.0", id=msg["id"], result={"outcome": {"outcome": "cancelled"}}))
             update = msg.get("params", {}).get("update", {})
+            if reply is not None and update.get("sessionUpdate") == "tool_call":
+                raise RuntimeError("Unexpected tool call during a proposal-only turn")
             if update.get("sessionUpdate") == "agent_message_chunk":
-                print(update["content"].get("text", ""), end="", flush=True)
+                text = update["content"].get("text", "")
+                if reply is None:
+                    print(text, end="", flush=True)
+                else:
+                    reply.write(text)
 
         try:
             rpc(proc, 1, "initialize", {"protocolVersion": 1, "clientCapabilities": {}})

@@ -189,3 +189,35 @@ Cancellation sometimes leaves the last request without token counts.
 In that case the tracker preserves unknown totals and also prints
 `metered_only` and `unmetered_requests`. Use the recorded subtotal as a
 lower bound. It excludes requests missing either input or output counts.
+
+### One-turn proposals with local scoring
+
+To retry an existing unit in a disposable worktree, use
+
+```sh
+python3 orchestration/escalate.py --cwd "$worktree" --resume --batch low --timeout 150 exe/trial
+python3 orchestration/profile_turn.py FULL_SESSION_ID
+```
+
+Use `--batch high` for more reasoning effort. Omit the batch option for
+interactive High. Replacing `--resume` with `--prompt FILE` runs the usual
+interactive Low reconstruction first. Only the follow-up changes.
+
+The coordinator sends up to four missed definitions and compact diffs
+(16,000 characters total) in one prompt. Use simple annotated functions
+with a closing brace at column zero. The session starts in an empty
+directory and the worker aborts on a reported tool call. This is a guard,
+not a sandbox. Only use trusted projects and providers.
+
+The coordinator tries up to three proposed bodies per miss in a temporary
+source copy. It compiles the unit without running the resulting code.
+It keeps strict improvements with no score loss elsewhere in the unit.
+Inspect `results.json` and any improved `candidate.cpp` beside `low.cpp`
+in the printed handoff directory. The original source stays in place.
+Review semantics and verify retail bytes before integrating a candidate.
+
+The profiler shows matching requests in order, excluding automatic titles.
+It groups tool events between request starts using the Albedo session log
+(up to 1,000 entries). Result sizes are UTF-8 bytes. Cache hits are part of
+input and reasoning is part of output. Missing token counts appear as null.
+See the [batch experiment](benchmarks/deepseek-flash-batch.md).
