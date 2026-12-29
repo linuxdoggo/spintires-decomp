@@ -111,3 +111,27 @@ At Wave 53 the 138-byte destructor at Game.dll 0x100b93b0 scores 96.6%.
 The retail code stores the EH state before loading ECX. The compiled code
 reverses those instructions. Check the reply against the original diff.
 A correct classification gives no new matched bytes.
+
+## Measure Albedo usage locally
+
+Run from the orchestration checkout. Pass the directory where the Albedo
+session started, even if it is a separate worktree.
+
+```bash
+python3 orchestration/albedo_usage.py --worktree /path/to/trial
+python3 orchestration/albedo_usage.py --session FULL_SESSION_ID
+```
+
+The first command requires exactly one session in that directory. Use
+`albedo sessions --json` to identify the full ID when there are several.
+The helper reads Albedo's internal SQLite database in read-only mode
+(default ~/.albedo/albedo.sqlite, override with --db). It queries accounting
+columns only. The schema may change between Albedo releases.
+
+For OpenCode Go DeepSeek Flash, add input and output once. Cached input
+is part of input, and reasoning is part of output. Turn totals count the
+context each time the provider receives it. They can be much larger than
+the context window. Title requests are separate. Missing accounting stays
+unknown. An active session can still incur more requests. This measures a
+single session and excludes child sessions. The USD fields are Albedo's
+reported estimates. They do not measure subscription quota or actual charges.
