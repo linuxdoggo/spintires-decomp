@@ -59,3 +59,55 @@ Before automating assignments, compare the same small task on each viable
 client in separate worktrees. Record the starting revision, model, cached and
 uncached tokens, elapsed time, verified newly exact bytes and regressions.
 Review source quality before counting gains.
+
+## Install matching tools on Linux x86_64
+
+From the repository root, place the two retail modules in Spintires/ and run
+
+```bash
+bash orchestration/setup-matching.sh /path/to/VCForPython27.msi
+```
+
+Use an existing installer matching the SHA-256 in PROJECT.md §2. Omit the
+argument if it is in .tools/downloads/ or MSVC9 is already installed. An
+explicit MSVC9_DIR should point to the directory containing VC/ or bin/.
+The script needs Python 3.11+, curl, tar, xz, and either msiextract or Nix
+with flakes. It checks hashes for new downloads, installs wibo and objdiff-cli
+in .tools/decomp/, uses the existing LLVM bootstrap, then compiles and
+compares game/wheel_listener. No compiler or game files belong in Git.
+
+The small unit works without analysis indexes. For the full build, follow
+[the analysis workflow](../docs/analysis.md) after installing the remaining
+analysis dependencies with tools/bootstrap.py. Run `python3 tools/byte_gate.py`
+to verify the checkout. The single-unit report cannot replace that check.
+
+## Repeat the scheduling trial
+
+Build the diff and review the prompt offline first.
+
+```bash
+set -o pipefail
+python3 tools/decomp_build.py --unit game/wheel_listener \
+    --diff-text game/wheel_listener '??1combineWheelListener@combine@@UAE@XZ' |
+    python3 orchestration/triage.py > .tools/triage.txt
+cat .tools/triage.txt
+```
+
+The optional command below sends the displayed excerpt to OpenCode Go and
+uses inference allowance. A temporary working directory keeps the checkout
+out of the current directory. It does not sandbox Albedo.
+
+```bash
+(
+    prompt=$(cat .tools/triage.txt) && test -n "$prompt" || exit 1
+    work=$(mktemp -d) || exit 1
+    trap 'rmdir "$work" 2>/dev/null || true' EXIT
+    cd "$work" || exit 1
+    albedo --model opencode-go/deepseek-v4.1-flash --timeout 90s --prompt "$prompt"
+)
+```
+
+At Wave 53 the 138-byte destructor at Game.dll 0x100b93b0 scores 96.6%.
+The retail code stores the EH state before loading ECX. The compiled code
+reverses those instructions. Check the reply against the original diff.
+A correct classification gives no new matched bytes.
