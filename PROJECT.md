@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 51** (+94 exact functions, +12,468 B in `SpinTires.exe`). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the wave audit and §10 for the handoff and idiom ledger.
+> Last updated after **Wave 51** (+94 exact functions, +12,468 B in `SpinTires.exe`). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the unit-by-unit change log and §10 for the Git checkpoint and next steps.
 
 This repository focuses on one effort:
 
@@ -186,6 +186,39 @@ These findings are empirically verified against `Spintires/Game.dll`:
 - In `w51_leaves8c`, `OrthProj::AddOrth` matches with a named projected vector. The matrix add at `0x00a021e0` still differs at the `fld`/`fadd` operand order for lane `+0xb0`. `w51_havok59`'s `quatToRotation` (`0x0059bd40`) first differs on the x87 spill to `[esp+0x40]` versus `[esp+0x30]`. These remain near-matches.
 - The TLS wrappers at `0x0084dc20` and `0x00852eb0` share index `0x00cba834` and allocator `0x00c9d034`. Both reach 99.75%; the remaining difference starts at `lea esi, [edx+0xf]` versus `lea ecx, [edx+0xf]` for the rounded allocation size.
 
+#### Wave 51 change log by unit
+
+Unit names below map to `decomp/src/exe/<unit>.cpp`; related headers are in `decomp/include/exe/`. The delta counts newly exact functions and bytes, including functions already annotated in Wave 50.
+
+| Unit | Exact delta | Changes |
+| --- | ---: | --- |
+| `exe_aa` | — | `VtFloat80::Init_ab70` at `0x0075ab70`: use the retail epsilon constant and correct the vtable relocation operand; 25.00% → 33.33%, with the x87 store still scheduled early. |
+| `exe_ac` | +1 / 351 B | `AcInit351::Init`: fix both sets of table relocation offsets and preserve the order of the field and final array-element stores. |
+| `exe_ae` | +1 / 15 B | `TwoF` at `0x007d3b70`: use the shared float epsilon literal and its single constant-pool relocation. |
+| `exe_af` | +8 / 840 B | Fix the two `Ctor82` VA/template pairings, call operand, and zeroed field; correct the two `Reserve70` caller-clean signatures; match two `Destroy100Host` loops and two `Make168` routines. Two 96 B siblings at `0x007ef2c0`/`0x007f0dc0` reach 80.90%. Both `Make64` factories retain their Wave 50 score (84.33%) after the store-order probe. |
+| `exe_ai` | +1 / 257 B | Reconstruct `0x0085ab30` as a two-argument wrapper with an inlined TLS-backed span constructor/destructor, direct `TlsGetValue`, and a caller-clean fill call. |
+| `exe_am` | — | `VtblBig::Init_8cd490`: reconstruct the byte and word arguments and pin the vtable operand; 50.44% → 54.91%. |
+| `exe_an` | +2 / 96 B | Correct vtable relocation offsets and initialization order for `VtblWide`; the six `0x008fdb80`–`0x008fe380` family members reach 94.38%. |
+| `exe_ao` | — | Correct flag-store order and the `AoValPushB` call operand at `0x0090f920`; 74.19% → 86.15%. |
+| `exe_at` | — | Use typed vector accesses for the impulse calculation at `0x009a21d0` (99.85%); fix both constant relocations at `0x009a1f10` (76.02%). `Mat4::Eval` remains 99.77%. |
+| `exe_au` | +2 / 433 B | Correct x87 operand and temporary order in the projection helpers; `0x009c7420` and `0x009c7950` match, `0x009c7a00` reaches 96.16%. |
+| `exe_aw` | +4 / 241 B | Recover the TLS bump allocator's returned cursor and member slow paths, including `TlsGetValue` and slow-call operands. |
+| `exe_b` | — | Correct the global and compiler constant-pool operands in `0x0042fd50`; 62.11% → 87.00%. |
+| `exe_bf` | — | Correct the call operands and preserve the two null checks at `0x00b29f80`; 87.50%, with only `push ecx`/`pop ecx` absent. |
+| `exe_o` | +1 / 44 B | Correct both call operands in `Clear8N<0>` at `0x005c6970`. |
+| `exe_p` | +1 / 703 B | Reverse the two vector-add operand orders in shared `hk_bvh_w38.h`; `chooseBestChild<0>` at `0x005f4e50` matches. |
+| `exe_q` | +7 / 258 B | Correct `TlsGetValue` operands in six forwarders and the helper call in `GrowVec42::Reserve`. |
+| `exe_r` | +22 / 2,885 B | Reconstruct nested vector resize/clear/release loops, tagged capacity and allocator dispatch, ownership release, and insertion return values. Also correct the holder push ABIs, `FlaggedCmp` branch/call, and clear-range indexing; `0x00632f50`, `0x0063ae40`, `0x00638d50`, and `0x0063af20` remain partial. |
+| `exe_s` | +2 / 51 B | Correct the `TLS_Forward28` mangled name and import operand; recover the `InitPair_e540` output type and relocation operand. |
+| `exe_u` | +1 / 60 B | Construct the two-pointer local in `F1B0` at `0x0069c1b0` and pin the actual call operand. |
+| `exe_w` | +22 / 186 B | Group 21 compiler-generated adjustor thunks by primary method, including one new VA; use the compiler's `__CIsqrt` expansion at `0x006c0da0`. |
+| `exe_y` | +1 / 50 B | Reconstruct `0x007054f0` as a multiple-inheritance constructor with an intermediate base vtable store. |
+| `w44_fam2` | — | Correct both TLS-backed buffer wrappers' argument order, shared TLS/allocator referents, and alloc/free fast and slow paths; 99.75% apiece. |
+| `w51_havok59` | +5 / 2,178 B | New unit: 19 annotations / 7,244 B covering quaternion, matrix, and rigid-body math/initialization. Five exact inverse-transform and quaternion-multiply functions. |
+| `w51_leaves8c` | +13 / 3,820 B | New unit: 22 annotations / 9,124 B covering larger math leaves, constructors, event trimming, and projection. |
+
+Both new units use MSVC 9 x87 (`no_sse2`, `/fp:precise`) and have source, layout headers, manifests in `decomp/units.d/`, and checked-in `decomp/objdiff.json` registrations. The full build and old-baseline gate passed across 132 units and 28,227 unique VAs, with the three existing compiler warnings and one allow-listed Game.dll fold. The audited baseline was then refreshed in `decomp/gate_baseline.json`, and `README.md` was synchronized with the coverage below.
+
 ### December 20–25 Campaign (Waves 21–37)
 
 Systematic shape-twin scanning (`tools/` scripts + `/tmp/opencode/twin_scan.py`), family-fix propagation, descending-size large-body analysis, and Wave 37 unclaimed-cluster mining raised the exe from `173,905` to **`568,859` exact bytes** (`2.096%` → **`6.855%`** of `.text`; `8,499` → **`25,230`** matched functions), and Wave 37 opened `game/wave37_vtables` to lift `Game.dll` from `11,690 B` / `256` functions to **`12,753 B` / `287` functions** (`1.295%` of `.text`, `1.350%` of `functions.tsv`). All 93 unit builds and `python3 tools/byte_gate.py` pass with no regressions or unexpected duplicate VAs.
@@ -352,7 +385,7 @@ When adding or editing units in `decomp/`:
 4. **Assert layouts:** Add `DECOMP_OFFSET_ASSERT` and `DECOMP_SIZE_ASSERT` for every new/updated struct or class field verified from disassembly.
 5. **Isolate new units:** Add new translation units via `decomp/units.d/<name>.json` rather than editing `decomp/units.json`.
 6. **Verify before committing:** Run `python3 tools/decomp_build.py` (must succeed cleanly with `msvc9`, zero warnings, and zero unexpected duplicate VAs).
-7. **Git note:** This workspace is not currently a git repo; `/decomp/build/` is already listed in `.gitignore`.
+7. **Git workflow:** `main` tracks `origin/main` on [GitHub](https://github.com/linuxdoggo/spintires-decomp). Inspect the working tree and preserve any in-progress edits before syncing or starting a wave. Commit the verified source, manifests, `decomp/objdiff.json` when the unit roster changes, baseline, and progress notes; push `main` to `origin` without rewriting history. Retail binaries and `/decomp/build/` are ignored.
 
 ---
 
@@ -388,9 +421,18 @@ The metaphor is never allowed to replace evidence:
 
 ---
 
-## 10. Handoff for the Next Harness (Dec 25, 2026 — After Wave 37)
+## 10. Handoff for the Next Harness
 
-### Current state (all numbers from `decomp/build/report.json`, gate GREEN)
+### Resume from Wave 51
+
+- Wave 50 baseline: `0f4fc9c`. Wave 51 source, coverage and baseline: `33e3e3a`; checked-in objdiff registration: `5974c4f`. Both Wave 51 commits are on GitHub `main`. The working tree was clean at delivery. `origin` is `git@github.com:linuxdoggo/spintires-decomp.git`; `tangled` is the historical secondary remote.
+- Start with `git status --short --branch`, `git log -5 --oneline`, and `git remote -v`. Fetch `origin`; on a clean tree, fast-forward with `git pull --ff-only origin main` if needed. Read §6 and any commits after `5974c4f` before choosing new work.
+- Use `git diff --stat 0f4fc9c..5974c4f` for the complete Wave 51 file list, `git diff 0f4fc9c..5974c4f -- decomp/src decomp/include` for the reconstruction, and `git diff 0f4fc9c..5974c4f -- decomp/gate_baseline.json` for the complete per-VA score delta. Build locally to regenerate `decomp/build/report.json`; no temporary harness files are required.
+- Next targets with a small, isolated residue: `w51_leaves8c` matrix-add operands at `0x00a021e0` and `0x00a03960`; `w51_havok59` spill layout at `0x0059bd40`; `w44_fam2` register selection at `0x0084dc20`/`0x00852eb0`. Compare against each unit's checked-in baseline before editing. Wave 50 also identified 40 candidates in the low exe band whose relative call operands still need validation; use `tools/twin_scan.py` and the tracked annotations to rediscover candidates and check their referents before claiming them.
+- At the checkpoint, 1,305 annotated exe functions (122,068 B) and 123 annotated Game.dll functions (13,817 B) remain below exact. These counts exclude unclaimed bodies. The exe has 33 non-exact functions at or above 99%. `Game.dll` remains at 436/559 exact and 21,134 B; `CDXUTDialog::MsgProc` at `0x100e0c00` still has an EAX-`this` entry and an aligned frame.
+- Close the next wave by running the full build and `python3 tools/byte_gate.py --no-build` against the previous tracked baseline. When that passes, use `python3 tools/byte_gate.py --no-build --update-baseline`, document the exact delta and blockers here, synchronize `README.md`, and commit and `git push origin main`. Check `git status --short --branch` after the push.
+
+### Historical checkpoint (Waves 37–48)
 
 - `SpinTires.exe`: **25,230 / 26,459 annotated functions MATCH**, **568,859 / 673,045 annotated bytes (84.5%)**; **6.855% of PE `.text`**, **7.384% of `functions.tsv`**, **36.91% of indexed functions**. 0 duplicate VAs.
 - `Game.dll`: **287 / 386 functions MATCH**, **12,753 / 24,397 annotated bytes (52.3%)**, **1.295% of `.text`** (`1.350%` of `functions.tsv`), 1 known expected `/OPT:ICF` fold at `0x100b8a40`.
@@ -444,9 +486,9 @@ python3 tools/find_abi_leaves.py --module SpinTires.exe --range 0xSTART 0xEND
 - **Game.dll 36 alloc-check twins (98–112 B, e.g. `0x1000e720`):** identical `std::exception((const char*)0)` ctor/throw-info shape, but count input arrives in EAX (`mov eax,%esi` vs exe's `__fastcall` ECX `div ecx`) — LTCG custom-register ABI wall, no standard C++ entry ABI.
 - **55 B `GrowVec::PushB` / `HolderVec::PushValue` / `S_PushBack*` / `PushBackU32`:** largely cracked via `slotView`; any remaining are per-unit invariant.
 - **C2/LTCG isel residue (invariant under 20–70 source permutations):** SIB `[esi+eax]` vs `[eax+esi]`, void-returning `jmp eax` vs `jmp edx`, `mov edx,[esp+4]` vs `mov ecx,[esp+4]`, `add eax,-1` vs `sub eax,1`, `/Od` stack-slot numbering, and commutative x87 `fld/fmul` pairs in `Mat4::Eval` (418 B, 99.77%), `_FUN_009c7fc0` (390 B, 99.92%), `TestFit8` ×2 (510 B, 97.42%), `WideCopier`/`CopyWide` ×12 (85 B, 90.0%), `PlaneSource::Build` ×2 (242 B, 94.04%), `Copy16N`/`_copy20`/`_Split8` (now MATCH). Each has an exact first differing instruction in its unit's blocked note.
-- **Game.dll:** untouched since Wave 20 (11,690 B exact, 256/355 functions); 1004 B `CDXUTDialog::MsgProc` at `0x100e0c00` is still unowned, and most remaining near-matches are LTCG custom-ABI walls documented in `game/wave9_*.cpp`, `game/dxut_medium.cpp`, `game/gameplay_medium.cpp`.
+- **Game.dll:** `CDXUTDialog::MsgProc` (1,004 B) at `0x100e0c00` is still unowned. Other LTCG custom-ABI residues are documented in `game/wave9_*.cpp`, `game/dxut_medium.cpp`, and `game/gameplay_medium.cpp`.
 
-### What is left / recommended next steps
+### Historical Wave 37 follow-up notes
 
 1. Only ~27 KB of near-match code remains across ~450 annotated functions, nearly all invariant LTCG/C2 walls with documented first differing instructions; ~211 residual twin-scan candidates (mostly already-documented split fragments/thunks). A final sweep of the ~31 functions at 99–100% (2,638 B) is possible but low yield.
 2. If more exact coverage is wanted, the only untapped volume is **Game.dll** (972 KB `.text`, 1.187% exact) and the **large unclaimed exe bodies** — both require changing policy (whole-program `/GL`+`/LTCG` reconstruction or full RTTI/scratch-layout recovery), which is currently out of scope for the byte gate.
