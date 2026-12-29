@@ -27,7 +27,7 @@ def diagnostic(error):
     return f"RPC {error.get('code')}"
 
 
-def rpc(proc, number, method, params, timeout=30):
+def rpc(proc, number, method, params, timeout=30, on_event=None):
     request = dict(jsonrpc="2.0", id=number, method=method, params=params)
     proc.stdin.write((json.dumps(request) + "\n").encode())
     proc.stdin.flush()
@@ -45,7 +45,11 @@ def rpc(proc, number, method, params, timeout=30):
             while b"\n" in pending:
                 line, pending = pending.split(b"\n", 1)
                 msg = json.loads(line)
-                if "method" in msg or msg.get("id") != number:
+                if "method" in msg:
+                    if on_event:
+                        on_event(msg)
+                    continue
+                if msg.get("id") != number:
                     continue
                 if "error" in msg:
                     raise RuntimeError(f"{method} failed ({diagnostic(msg['error'])})")

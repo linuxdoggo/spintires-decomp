@@ -48,10 +48,18 @@ def report(db, session, worktree):
                output_tokens, reasoning_tokens, cost
         FROM provider_requests WHERE session = ? ORDER BY started_ms
     """, (session,))
+    rows = list(rows)
     groups = summarize(rows)
     if not groups:
         raise ValueError("No requests recorded for this session.")
-    return {"session": session, "groups": groups}
+    result = {"session": session, "groups": groups}
+    # A cancelled request can lack usage. Keep the true total unknown while
+    # exposing a lower bound from requests with complete token counts.
+    metered = [r for r in rows if r["input_tokens"] is not None and r["output_tokens"] is not None]
+    if len(metered) != len(rows):
+        result["unmetered_requests"] = len(rows) - len(metered)
+        result["metered_only"] = summarize(metered)
+    return result
 
 
 if __name__ == "__main__":

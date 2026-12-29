@@ -435,9 +435,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Build and verify Spintires matching decomp units.")
     ap.add_argument("--unit", help="Build only a single unit name")
     ap.add_argument("--no-report", action="store_true", help="Skip objdiff-cli report generation")
-    ap.add_argument("--diff", nargs=2, metavar=("UNIT", "SYMBOL"), help="Print JSON diff for one symbol")
-    ap.add_argument("--diff-text", nargs=2, metavar=("UNIT", "SYMBOL"), help="Print readable assembly diff for one symbol")
+    diff = ap.add_mutually_exclusive_group()
+    diff.add_argument("--diff", nargs=2, metavar=("UNIT", "SYMBOL"), help="Print JSON diff for one symbol")
+    diff.add_argument("--diff-text", nargs=2, metavar=("UNIT", "SYMBOL"), help="Print readable assembly diff for one symbol")
     args = ap.parse_args()
+    target = args.diff or args.diff_text
+    if target:
+        if args.unit is not None and args.unit != target[0]:
+            ap.error("--unit must match the requested diff unit")
+        args.unit = target[0]
 
     units_list = load_units()
     compiler_kind, compiler_path = detect_compiler()
@@ -458,18 +464,6 @@ def main() -> None:
 
         if args.unit is not None and args.unit != name:
             # Do not touch, parse, or fail on unrelated in-progress units.
-            if target_obj.exists() and base_obj.exists():
-                units_meta.append(
-                    {
-                        "name": name,
-                        "target_path": str(target_obj.relative_to(DECOMP_DIR)),
-                        "base_path": str(base_obj.relative_to(DECOMP_DIR)),
-                        "metadata": {
-                            "source_path": unit["source"],
-                            "complete": unit.get("complete", False),
-                        },
-                    }
-                )
             continue
 
         entries = parse_annotations(src_path, module)

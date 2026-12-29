@@ -38,4 +38,7 @@ class UsageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report(self.db, "missing", None)
         self.db.execute("UPDATE provider_requests SET output_tokens = NULL WHERE started_ms = 4")
-        self.assertNotIn("total_tokens", report(self.db, "one", None)["groups"][1])
+        result = report(self.db, "one", None)
+        self.assertNotIn("total_tokens", result["groups"][1])
+        self.assertEqual(result["unmetered_requests"], 1)
+        self.assertEqual(result["metered_only"][1]["total_tokens"], 110)

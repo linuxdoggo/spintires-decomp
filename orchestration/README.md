@@ -135,3 +135,57 @@ the context window. Title requests are separate. Missing accounting stays
 unknown. An active session can still incur more requests. This measures a
 single session and excludes child sessions. The USD fields are Albedo's
 reported estimates. They do not measure subscription quota or actual charges.
+
+## Run Low, then escalate only remaining misses
+
+Use a disposable worktree containing the current build script, a registered
+unit, and local build prerequisites. The prompt file should describe the
+initial task, permitted edits and iteration budget. Each stage starts a new
+Albedo ACP session using OpenCode Go DeepSeek V4.1 Flash. These commands
+consume inference allowance and give the worker access to local tools.
+
+```bash
+python3 orchestration/escalate.py --cwd "$worktree" --timeout 150 --prompt "$task_file" exe/trial
+```
+
+To reuse existing Low output, replace `--prompt "$task_file"` with
+`--resume`. To inspect the proposed handoff without starting a model, run
+
+```bash
+python3 orchestration/handoff.py --cwd "$worktree" exe/trial
+```
+
+The coordinator rebuilds the unit, skips High on an exact result, and
+otherwise sends only missed symbols, scores and diff excerpts. The new
+worker can still read the entire checkout. Handoffs over eight misses or
+16,000 characters fail so the caller can split the unit. A copy of Low's
+source and the prompt are saved under decomp/build/handoff-* before High
+starts. After a successful turn the coordinator rebuilds again, rejects
+changed annotations and score regressions, and reports new exact symbols.
+Review the diff and run the full byte gate before integration. No automatic
+merge or rollback takes place. Inspect interrupted edits before resuming.
+
+Both `--diff UNIT SYMBOL` and `--diff-text UNIT SYMBOL` now select UNIT
+implicitly. A conflicting explicit `--unit` is an error. Bare builds and
+the full byte gate retain their normal behavior.
+
+### Stopping and measuring a turn
+
+The timeout is in seconds per prompt. It excludes setup, compilation by
+the coordinator, and stop verification. The worker logs the full session
+ID on stderr. On timeout, interruption or protocol failure, it also calls
+`albedo stop` with that ID and sends ACP cancellation. It polls the
+daemon for idle status and checks the session's local request counters
+for four quiet seconds. An unconfirmed stop fails the run. Check the
+reported ID with `albedo sessions read ID --json` and `albedo stop ID`
+if intervention is needed. A forced process kill or host crash can bypass
+cleanup. No client-side check guarantees an absolute spending cap.
+
+Use `python3 orchestration/albedo_usage.py --session ID` for each stage.
+The status check requires Albedo's local database at ~/.albedo/albedo.sqlite.
+A worktree separates Git edits but is not a security sandbox.
+
+Cancellation sometimes leaves the last request without token counts.
+In that case the tracker preserves unknown totals and also prints
+`metered_only` and `unmetered_requests`. Use the recorded subtotal as a
+lower bound. It excludes requests missing either input or output counts.
