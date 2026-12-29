@@ -1060,6 +1060,15 @@
       }
     },
     {
+      "name": "exe/w52_leaves",
+      "target_path": "build/target/exe/w52_leaves.obj",
+      "base_path": "build/base/exe/w52_leaves.obj",
+      "metadata": {
+        "source_path": "src/exe/w52_leaves.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/wave37_vtables",
       "target_path": "build/target/game/wave37_vtables.obj",
       "base_path": "build/base/game/wave37_vtables.obj",

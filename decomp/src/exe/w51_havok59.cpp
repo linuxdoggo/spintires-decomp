@@ -81,6 +81,20 @@ static __forceinline void hkRotateInverseDirWrap(HkVec4& out, const HkVec4& q, c
     out.w = v0.w + v0.w;
 }
 
+__forceinline void HkVec4::_setRotatedInverseDirQuad(const HkVec4& q, const HkVec4& d) {
+    float qreal = q.m_quad[3];
+    float q2 = qreal * qreal;
+    float q2m1 = q2 - g_hkQuadRealHalf.m_quad[0];
+    HkVec4 v0;
+    v0.setMul4Quad(q2m1, d);
+    float dot = q.dot3Quad(d);
+    v0.addMul4Quad(dot, q);
+    HkVec4 cross;
+    cross.setCrossQuad(d, q);
+    v0.addMul4Quad(qreal, cross);
+    this->setAdd4Quad(v0, v0);
+}
+
 // ---------------------------------------------------------------------------
 // Family 1: 4 x 337 B quaternion vector rotation + 0x00760bf0 ctor (337 B).
 // ---------------------------------------------------------------------------
@@ -88,81 +102,95 @@ static __forceinline void hkRotateInverseDirWrap(HkVec4& out, const HkVec4& q, c
 // FUNCTION: SpinTires.exe 0x00598ce0 ?setRotatedDirA@HkVec4@w51_havok59@@QAEXABU12@0@Z size=337
 // RELOC: 0x28 DIR32 _g_hkQuadRealHalf
 void HkVec4::setRotatedDirA(const HkVec4& q, const HkVec4& d) {
-    float qreal = q.w;
+    float qreal = q.m_quad[3];
     float q2 = qreal * qreal;
-    float q2m1 = q2 - g_hkQuadRealHalf.x;
+    float q2m1 = q2 - g_hkQuadRealHalf.m_quad[0];
     HkVec4 v0;
-    v0.x = d.x * q2m1;
-    v0.y = d.y * q2m1;
-    v0.z = q2m1 * d.z;
-    v0.w = d.w * q2m1;
+    v0.setMul4Quad(q2m1, d);
     float dot = 0.0f;
-    dot += q.x * d.x;
-    dot += d.y * q.y;
-    dot += q.z * d.z;
-    v0.x += q.x * dot;
-    v0.y += q.y * dot;
-    v0.z += q.z * dot;
-    v0.w += q.w * dot;
+    for (int i = 0; i < 3; ++i) {
+        dot += q.m_quad[i] * d.m_quad[i];
+    }
+    for (int i = 0; i < 4; ++i) {
+        v0.m_quad[i] += q.m_quad[i] * dot;
+    }
     HkVec4 cross;
-    cross.x = q.y * d.z - d.y * q.z;
-    cross.y = q.z * d.x - q.x * d.z;
-    cross.z = d.y * q.x - q.y * d.x;
-    cross.w = 0.0f;
-    v0.x += cross.x * qreal;
-    v0.y += cross.y * qreal;
-    v0.z += cross.z * qreal;
-    v0.w += cross.w * qreal;
-    x = v0.x + v0.x;
-    y = v0.y + v0.y;
-    z = v0.z + v0.z;
-    w = v0.w + v0.w;
+    cross.m_quad[0] = q.m_quad[1] * d.m_quad[2] - q.m_quad[2] * d.m_quad[1];
+    cross.m_quad[1] = q.m_quad[2] * d.m_quad[0] - q.m_quad[0] * d.m_quad[2];
+    cross.m_quad[2] = q.m_quad[0] * d.m_quad[1] - q.m_quad[1] * d.m_quad[0];
+    cross.m_quad[3] = 0.0f;
+    for (int i = 0; i < 4; ++i) {
+        v0.m_quad[i] += cross.m_quad[i] * qreal;
+    }
+    for (int i = 0; i < 4; ++i) {
+        m_quad[i] = v0.m_quad[i] + v0.m_quad[i];
+    }
+}
+
+static __forceinline void hkRotateDirLoopWrap(HkVec4& out, const HkVec4& q, const HkVec4& d) {
+    float qreal = q.m_quad[3];
+    float q2 = qreal * qreal;
+    float q2m1 = q2 - g_hkQuadRealHalf.m_quad[0];
+    HkVec4 v0;
+    for (int i = 0; i < 4; ++i) {
+        v0.m_quad[i] = d.m_quad[i] * q2m1;
+    }
+    float dot = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        dot += q.m_quad[i] * d.m_quad[i];
+    }
+    for (int i = 0; i < 4; ++i) {
+        v0.m_quad[i] += q.m_quad[i] * dot;
+    }
+    HkVec4 cross;
+    cross.m_quad[0] = q.m_quad[1] * d.m_quad[2] - q.m_quad[2] * d.m_quad[1];
+    cross.m_quad[1] = q.m_quad[2] * d.m_quad[0] - q.m_quad[0] * d.m_quad[2];
+    cross.m_quad[2] = q.m_quad[0] * d.m_quad[1] - q.m_quad[1] * d.m_quad[0];
+    cross.m_quad[3] = 0.0f;
+    v0.addMul4Quad(qreal, cross);
+    for (int i = 0; i < 4; ++i) {
+        out.m_quad[i] = v0.m_quad[i] + v0.m_quad[i];
+    }
 }
 
 // FUNCTION: SpinTires.exe 0x0059acf0 ?setRotatedDirB@HkVec4@w51_havok59@@QAEXABU12@0@Z size=337
 // RELOC: 0x28 DIR32 _g_hkQuadRealHalf
 void HkVec4::setRotatedDirB(const HkVec4& q, const HkVec4& d) {
-    hkRotateDirWrap(*this, q, d);
+    hkRotateDirLoopWrap(*this, q, d);
 }
 
 // FUNCTION: SpinTires.exe 0x0059ae50 ?setRotatedInverseDirB@HkVec4@w51_havok59@@QAEXABU12@0@Z size=337
 // RELOC: 0x28 DIR32 _g_hkQuadRealHalf
 void HkVec4::setRotatedInverseDirB(const HkVec4& q, const HkVec4& d) {
-    hkRotateInverseDirWrap(*this, q, d);
+    _setRotatedInverseDirQuad(q, d);
 }
 
 // FUNCTION: SpinTires.exe 0x0059afb0 ?setRotatedInverseDirA@HkVec4@w51_havok59@@QAEXABU12@0@Z size=337
 // RELOC: 0x28 DIR32 _g_hkQuadRealHalf
 void HkVec4::setRotatedInverseDirA(const HkVec4& q, const HkVec4& d) {
-    float qreal = q.w;
+    float qreal = q.m_quad[3];
     float q2 = qreal * qreal;
-    float q2m1 = q2 - g_hkQuadRealHalf.x;
+    float q2m1 = q2 - g_hkQuadRealHalf.m_quad[0];
     HkVec4 v0;
-    v0.x = d.x * q2m1;
-    v0.y = d.y * q2m1;
-    v0.z = q2m1 * d.z;
-    v0.w = d.w * q2m1;
-    float dot = 0.0f;
-    dot += q.x * d.x;
-    dot += d.y * q.y;
-    dot += q.z * d.z;
-    v0.x += q.x * dot;
-    v0.y += q.y * dot;
-    v0.z += q.z * dot;
-    v0.w += q.w * dot;
+    v0.setMul4Quad(q2m1, d);
+    float dot = q.dot3Quad(d);
+    for (int i = 0; i < 4; ++i) {
+        v0.m_quad[i] += q.m_quad[i] * dot;
+    }
     HkVec4 cross;
-    cross.x = d.y * q.z - q.y * d.z;
-    cross.y = q.x * d.z - q.z * d.x;
-    cross.z = q.y * d.x - d.y * q.x;
-    cross.w = 0.0f;
-    v0.x += cross.x * qreal;
-    v0.y += cross.y * qreal;
-    v0.z += cross.z * qreal;
-    v0.w += cross.w * qreal;
-    x = v0.x + v0.x;
-    y = v0.y + v0.y;
-    z = v0.z + v0.z;
-    w = v0.w + v0.w;
+    cross.m_quad[0] = q.m_quad[2] * d.m_quad[1] - q.m_quad[1] * d.m_quad[2];
+    cross.m_quad[1] = q.m_quad[0] * d.m_quad[2] - q.m_quad[2] * d.m_quad[0];
+    cross.m_quad[2] = d.m_quad[0] * q.m_quad[1] - d.m_quad[1] * q.m_quad[0];
+    cross.m_quad[3] = 0.0f;
+    v0.addMul4Quad(qreal, cross);
+    this->setAdd4Quad(v0, v0);
+}
+
+static __forceinline void hkSetZero4(HkVec4& v) {
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    v.w = 0.0f;
 }
 
 // FUNCTION: SpinTires.exe 0x00760bf0 ??0HkRigidBodyCinfo@w51_havok59@@QAE@XZ size=337
@@ -189,20 +217,9 @@ HkRigidBodyCinfo::HkRigidBodyCinfo() {
     m_angularVelocity.y = 0.0f;
     m_angularVelocity.z = 0.0f;
     m_angularVelocity.w = 0.0f;
-    HkMatrix3* pInertia = &m_inertiaTensor;
-    HkMatrix3* const* inertiaView = &pInertia;
-    (*inertiaView)->m_col0.x = 0.0f;
-    (*inertiaView)->m_col0.y = 0.0f;
-    (*inertiaView)->m_col0.z = 0.0f;
-    (*inertiaView)->m_col0.w = 0.0f;
-    (*inertiaView)->m_col1.x = 0.0f;
-    (*inertiaView)->m_col1.y = 0.0f;
-    (*inertiaView)->m_col1.z = 0.0f;
-    (*inertiaView)->m_col1.w = 0.0f;
-    (*inertiaView)->m_col2.x = 0.0f;
-    (*inertiaView)->m_col2.y = 0.0f;
-    (*inertiaView)->m_col2.z = 0.0f;
-    (*inertiaView)->m_col2.w = 0.0f;
+    hkSetZero4(m_inertiaTensor.m_col0);
+    hkSetZero4(m_inertiaTensor.m_col1);
+    hkSetZero4(m_inertiaTensor.m_col2);
     m_inertiaTensor.m_col0.x = 1.0f;
     m_inertiaTensor.m_col1.y = 1.0f;
     m_inertiaTensor.m_col2.z = 1.0f;
@@ -210,6 +227,7 @@ HkRigidBodyCinfo::HkRigidBodyCinfo() {
     m_centerOfMass.y = 0.0f;
     m_centerOfMass.z = 0.0f;
     m_centerOfMass.w = 0.0f;
+    m_enableDeactivation = 1;
     m_mass = 1.0f;
     m_linearDamping = 0.0f;
     m_angularDamping = 0.05f;
@@ -219,7 +237,6 @@ HkRigidBodyCinfo::HkRigidBodyCinfo() {
     m_restitution = 0.4f;
     m_maxLinearVelocity = 200.0f;
     m_maxAngularVelocity = 200.0f;
-    m_enableDeactivation = 1;
     m_solverDeactivation = 1;
     m_autoRemoveLevel = 1;
     m_gravityFactor = 1.0f;
@@ -435,32 +452,37 @@ void HkVec4::setTransformedInversePosQA(const HkQTransform& a, const HkVec4& b) 
 // Family 6: 2 x 207 B hkTransform::setInverse.
 // ---------------------------------------------------------------------------
 
+static __forceinline void hkSetTranspose3(HkMatrix3& dst, const HkMatrix3& src) {
+    dst.m_col0.x = src.m_col0.x;
+    dst.m_col1.y = src.m_col1.y;
+    dst.m_col2.z = src.m_col2.z;
+    dst.m_col0.w = 0.0f;
+    dst.m_col1.w = 0.0f;
+    dst.m_col2.w = 0.0f;
+    dst.m_col0.y = src.m_col1.x;
+    dst.m_col1.x = src.m_col0.y;
+    dst.m_col0.z = src.m_col2.x;
+    dst.m_col2.x = src.m_col0.z;
+    dst.m_col1.z = src.m_col2.y;
+    dst.m_col2.y = src.m_col1.z;
+}
+
+static __forceinline void hkSetNeg3(HkVec4& dst, const HkVec4& src) {
+    dst.x = -src.x;
+    dst.y = -src.y;
+    dst.z = -src.z;
+}
+
 static __forceinline void hkSetInverseImpl(HkTransform& dst, const HkTransform& t) {
-    dst.m_rotation.m_col0.x = t.m_rotation.m_col0.x;
-    dst.m_rotation.m_col1.y = t.m_rotation.m_col1.y;
-    dst.m_rotation.m_col2.z = t.m_rotation.m_col2.z;
-    dst.m_rotation.m_col0.w = 0.0f;
-    dst.m_rotation.m_col1.w = 0.0f;
-    dst.m_rotation.m_col2.w = 0.0f;
-    dst.m_rotation.m_col0.y = t.m_rotation.m_col1.x;
-    dst.m_rotation.m_col1.x = t.m_rotation.m_col0.y;
-    dst.m_rotation.m_col0.z = t.m_rotation.m_col2.x;
-    dst.m_rotation.m_col2.x = t.m_rotation.m_col0.z;
-    dst.m_rotation.m_col1.z = t.m_rotation.m_col2.y;
-    dst.m_rotation.m_col2.y = t.m_rotation.m_col1.z;
-
+    hkSetTranspose3(dst.m_rotation, t.m_rotation);
     HkVec4 negT;
-    negT.x = -t.m_translation.x;
-    negT.y = -t.m_translation.y;
-    negT.z = -t.m_translation.z;
-
-    const HkMatrix3* pRot = &dst.m_rotation;
-    const HkMatrix3* const* rotView = &pRot;
-    const HkMatrix3& r = **rotView;
-    dst.m_translation.x = r.m_col0.x * negT.x + r.m_col1.x * negT.y + r.m_col2.x * negT.z;
-    dst.m_translation.y = r.m_col0.y * negT.x + r.m_col1.y * negT.y + r.m_col2.y * negT.z;
-    dst.m_translation.z = r.m_col0.z * negT.x + r.m_col1.z * negT.y + r.m_col2.z * negT.z;
-    dst.m_translation.w = r.m_col0.w * negT.x + r.m_col1.w * negT.y + r.m_col2.w * negT.z;
+    hkSetNeg3(negT, t.m_translation);
+    for (int i = 0; i < 4; ++i) {
+        dst.m_translation.m_quad[i] =
+            dst.m_rotation.m_cols[0].m_quad[i] * negT.m_quad[0] +
+            (dst.m_rotation.m_cols[1].m_quad[i] * negT.m_quad[1] +
+             dst.m_rotation.m_cols[2].m_quad[i] * negT.m_quad[2]);
+    }
 }
 
 // FUNCTION: SpinTires.exe 0x005960a0 ?setInverseA@HkTransform@w51_havok59@@QAEXABU12@@Z size=207
@@ -496,6 +518,14 @@ void HkVec4::setQuatMul(const HkVec4& q0, const HkVec4& q1) {
 // Solo 2: 0x00599fb0 (272 B) hkVector4Util::dot4_4vs4.
 // ---------------------------------------------------------------------------
 
+static __forceinline float hkDot4Loop(const HkVec4& a, const HkVec4& b) {
+    float sum = 0.0f;
+    for (int i = 0; i < 4; ++i) {
+        sum += a.m_quad[i] * b.m_quad[i];
+    }
+    return sum;
+}
+
 // FUNCTION: SpinTires.exe 0x00599fb0 ?dot4_4vs4@w51_havok59@@YAXABUHkVec4@1@0000000AAU21@@Z size=272
 void __cdecl dot4_4vs4(
     const HkVec4& a0, const HkVec4& b0,
@@ -503,14 +533,15 @@ void __cdecl dot4_4vs4(
     const HkVec4& a2, const HkVec4& b2,
     const HkVec4& a3, const HkVec4& b3,
     HkVec4& dotsOut) {
-    float d3 = hkDot4(a3, b3);
-    float d2 = hkDot4(a2, b2);
-    float d1 = hkDot4(a1, b1);
-    float d0 = hkDot4(a0, b0);
-    dotsOut.x = d0;
-    dotsOut.y = d1;
-    dotsOut.z = d2;
-    dotsOut.w = d3;
+    float d[4];
+    d[3] = hkDot4Loop(a3, b3);
+    d[2] = hkDot4Loop(a2, b2);
+    d[1] = hkDot4Loop(a1, b1);
+    d[0] = hkDot4Loop(a0, b0);
+    dotsOut.x = d[0];
+    dotsOut.y = d[1];
+    dotsOut.z = d[2];
+    dotsOut.w = d[3];
 }
 
 // ---------------------------------------------------------------------------
@@ -519,6 +550,7 @@ void __cdecl dot4_4vs4(
 
 static __forceinline void hkQuatToRotationImpl(const HkVec4& qIn, HkMatrix3& r) {
     HkVec4 q = qIn;
+    HkVec4 c0, c1, c2;
     HkVec4 v2;
     v2.x = q.x + q.x;
     v2.y = q.y + q.y;
@@ -544,21 +576,18 @@ static __forceinline void hkQuatToRotationImpl(const HkVec4& qIn, HkMatrix3& r) 
 
     float one = g_hkQuadReal1111.x;
 
-    HkVec4 c0;
     float yy_zz = qz.z + qy.y;
     c0.x = one - yy_zz;
     c0.y = qw.z + qx.y;
     c0.z = qx.z - qw.y;
     c0.w = 0.0f;
 
-    HkVec4 c1;
     c1.x = qx.y - qw.z;
     float xx_zz = qx.x + qz.z;
     c1.y = one - xx_zz;
     c1.z = qy.z + qw.x;
     c1.w = 0.0f;
 
-    HkVec4 c2;
     c2.x = qw.y + qx.z;
     c2.y = qy.z - qw.x;
     float xx_yy = qx.x + qy.y;

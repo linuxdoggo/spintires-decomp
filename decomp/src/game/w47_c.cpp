@@ -56,27 +56,28 @@ void __cdecl FUN_100bf650(void* dst, float v) {
 
 // ---- 0x100a5610: descriptor dispatch / cleanup ----
 long g_val_1013e4d0;
-void __cdecl FUN_10087fa0();
-void __cdecl FUN_10087fe0();
-void __cdecl FUN_1013e98c(void*, void*, void*, void*);
+void __fastcall FUN_10087fa0(void*);
+void __fastcall FUN_10087fe0(void*);
+void (__cdecl *g_fnptr_1013e98c)(void*, unsigned long, unsigned long, unsigned long);
 
 // FUNCTION: Game.dll 0x100a5610 _FUN_100a5610 size=67
+// RELOC: 0x1a REL32 @FUN_10087fa0@4
+// RELOC: 0x22 REL32 @FUN_10087fe0@4
 // RELOC: 0x2a DIR32 _g_val_1013e4d0
+// RELOC: 0x3a DIR32 _g_fnptr_1013e98c
 void __cdecl FUN_100a5610(void* p) {
     unsigned long addr = reinterpret_cast<unsigned long>(p);
-    unsigned long base = addr;
-    base &= 0xffff0000u;
+    unsigned long base = addr & 0xffff0000u;
     if (!base) return;
     struct Desc { char pad[8]; unsigned long kind; char pad2[0x18]; unsigned long d24; char pad3[0xc]; unsigned long d34; };
     Desc* d = reinterpret_cast<Desc*>(base);
     unsigned long kind = d->kind;
-    if (kind < 0x7e) { FUN_10087fa0(); return; }
-    if (kind == 0x7e) { FUN_10087fe0(); return; }
+    if (kind < 0x7e) { FUN_10087fa0(d); return; }
+    if (kind == 0x7e) { FUN_10087fe0(d); return; }
     unsigned long mul = g_val_1013e4d0;
     unsigned long d24 = d->d24;
     unsigned long scale = mul * d24;
-    FUN_1013e98c(reinterpret_cast<void*>(base), reinterpret_cast<void*>(scale),
-                 reinterpret_cast<void*>(d->d34), reinterpret_cast<void*>(scale));
+    g_fnptr_1013e98c(d, scale, d->d34, scale);
 }
 
 // ---- 0x100b3a40: indirect thiscall with zero receiver ----
@@ -100,25 +101,29 @@ DECOMP_SIZE_ASSERT(AllocObj_b5250, 8);
 DECOMP_OFFSET_ASSERT(AllocObj_b5250, m_size, 4);
 DECOMP_OFFSET_ASSERT(AllocObj_b5250, m_flags, 6);
 
-typedef void* (__cdecl *Fn_402e90)();
+struct AllocVt_b5250;
+struct AllocCtx_b5250 {
+    AllocVt_b5250* m_vt;
+    AllocObj_b5250* alloc(unsigned int);
+};
+struct AllocVt_b5250 {
+    char m_pad00[4];
+    AllocObj_b5250* (__thiscall AllocCtx_b5250::*m_alloc)(unsigned int);
+};
+DECOMP_OFFSET_ASSERT(AllocVt_b5250, m_alloc, 4);
+
+typedef char*** (__cdecl *Fn_402e90)();
 typedef void (__thiscall *Fn_768b10)(AllocObj_b5250*, int, int, int, unsigned short);
 
 // FUNCTION: Game.dll 0x100b5250 _FUN_100b5250 size=69
 void __cdecl FUN_100b5250(int a, int b, int c) {
-    Fn_402e90 get_router = reinterpret_cast<Fn_402e90>(0x00402e90);
-    void* router = get_router();
-    void** rvt = *reinterpret_cast<void***>(router);
-    void* outer = rvt[1];
-    void** ctx = *reinterpret_cast<void***>(reinterpret_cast<char*>(outer) + 0x2c);
-    void** avt = *reinterpret_cast<void***>(ctx);
-    typedef void* (__thiscall *AllocFn)(void*, unsigned int);
-    AllocFn alloc = reinterpret_cast<AllocFn>(avt[1]);
-    AllocObj_b5250* obj = static_cast<AllocObj_b5250*>(alloc(ctx, 0x38));
+    char* outer = (*reinterpret_cast<Fn_402e90>(0x00402e90)())[1];
+    AllocCtx_b5250* ctx = *reinterpret_cast<AllocCtx_b5250**>(outer + 0x2c);
+    AllocObj_b5250* obj = (ctx->*ctx->m_vt->m_alloc)(0x38);
     obj->m_size = 0x38;
     unsigned short flags = 1;
     obj->m_flags = flags;
-    Fn_768b10 fn = reinterpret_cast<Fn_768b10>(0x00768b10);
-    fn(obj, a, b, c, flags);
+    reinterpret_cast<Fn_768b10>(0x00768b10)(obj, a, b, c, flags);
 }
 
 // ---- 0x100d16b0: thiscall two-branch dispatch ----
@@ -133,6 +138,8 @@ DECOMP_OFFSET_ASSERT(C16b0, m_flag, 6);
 DECOMP_OFFSET_ASSERT(C16b0, m_kind, 7);
 
 // FUNCTION: Game.dll 0x100d16b0 ?dispatch@C16b0@@QAEXPAX@Z size=62
+// RELOC: 0x1c REL32 _FUN_100eab40
+// RELOC: 0x35 REL32 _FUN_100eab40
 void __thiscall C16b0::dispatch(void* a) {
     unsigned long sz;
     if (m_flag) sz = (static_cast<unsigned long>(m_kind) << 4) + 0x18;

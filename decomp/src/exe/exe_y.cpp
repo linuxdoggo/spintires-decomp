@@ -4387,9 +4387,23 @@ struct StorageHF {};
 } // namespace exe_y_hf
 
 // FUNCTION: SpinTires.exe 0x0070dae0 ?collideSpheres@?$HkHeightFieldCollideSpheres@UCompressedHF@exe_y_hf@@USqrtInlinePolicy@hk_hf@@@hk_hf@@QBEXABUHkCollideSpheresInput@2@PAUHkVec4@2@@Z size=1429
+// RELOC: 0x37 DIR32 __real@7f7fffee
+// RELOC: 0x345 DIR32 __real@3ff0000000000000
+// RELOC: 0x395 DIR32 __real@3ff0000000000000
+// RELOC: 0x431 DIR32 __real@0000000000000000
+// RELOC: 0x466 DIR32 _g_HkZero_becf90
+// RELOC: 0x46d REL32 __CIsqrt
+// RELOC: 0x538 DIR32 __real@0000000000000000
 template void hk_hf::HkHeightFieldCollideSpheres<exe_y_hf::CompressedHF, hk_hf::SqrtInlinePolicy>::collideSpheres(const hk_hf::HkCollideSpheresInput&, hk_hf::HkVec4*) const;
 
 // FUNCTION: SpinTires.exe 0x0070e2d0 ?collideSpheresImpl@?$HkHeightFieldCollideSpheres@UCompressedHF@exe_y_hf@@USqrtInlinePolicy@hk_hf@@@hk_hf@@SAXPBUHkSampledHeightFieldBase@2@ABUHkCollideSpheresInput@2@PAUHkVec4@2@@Z size=1428
+// RELOC: 0x39 DIR32 __real@7f7fffee
+// RELOC: 0x346 DIR32 __real@3ff0000000000000
+// RELOC: 0x396 DIR32 __real@3ff0000000000000
+// RELOC: 0x432 DIR32 __real@0000000000000000
+// RELOC: 0x467 DIR32 _g_HkZero_becf90
+// RELOC: 0x46e REL32 __CIsqrt
+// RELOC: 0x539 DIR32 __real@0000000000000000
 template void hk_hf::HkHeightFieldCollideSpheres<exe_y_hf::CompressedHF, hk_hf::SqrtInlinePolicy>::collideSpheresImpl(const hk_hf::HkSampledHeightFieldBase*, const hk_hf::HkCollideSpheresInput&, hk_hf::HkVec4*);
 
 // Wave 40 skip: 0x0070f470 (1428 B, REL32-masked twin of 0x0070e2d0 [94.9%]).

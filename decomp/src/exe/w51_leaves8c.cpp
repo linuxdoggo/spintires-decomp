@@ -36,6 +36,13 @@ static __forceinline void vec4_add4_byte(void* dst, const void* b) {
     d[3] = d[3] + s[3];
 }
 
+static __forceinline void vec4_add4_rev(const Vec4Unaligned& b, Vec4Unaligned& dst) {
+    dst.x += b.x;
+    dst.y += b.y;
+    dst.z += b.z;
+    dst.w += b.w;
+}
+
 // FUNCTION: SpinTires.exe 0x00a021e0 _FUN_00a021e0 size=582
 extern "C" void __cdecl FUN_00a021e0(Mat3* a, const Mat3* b) {
     float* fa = (float*)a;
@@ -51,7 +58,7 @@ extern "C" void __cdecl FUN_00a021e0(Mat3* a, const Mat3* b) {
     vec4_add4(a[2].c2, b[2].c2);
     fa[36] += fb[36]; fa[37] += fb[37]; fa[38] += fb[38]; fa[39] += fb[39];
     fa[40] += fb[40]; fa[41] += fb[41]; fa[42] += fb[42]; fa[43] += fb[43];
-    vec4_add4_byte((u8*)a + 0xb0, (const u8*)b + 0xb0);
+    vec4_add4_rev(b[3].c2, a[3].c2);
 }
 
 // FUNCTION: SpinTires.exe 0x00a02430 _FUN_00a02430 size=582
@@ -77,16 +84,14 @@ void Mat6::Add(const Mat6* rhs) {
     float* fa = m;
     const float* fb = rhs->m;
     fa[0] += fb[0]; fa[1] += fb[1]; fa[2] += fb[2]; fa[3] += fb[3];
-    vec4_add4_byte((u8*)m + 0x10, (const u8*)rhs->m + 0x10);
+    vec4_add4_rev(b[0].c1, a[0].c1);
     fa[8] += fb[8]; fa[9] += fb[9]; fa[10] += fb[10]; fa[11] += fb[11];
-    vec4_add4_byte((u8*)m + 0x30, (const u8*)rhs->m + 0x30);
-    vec4_add4(a[1].c1, b[1].c1);
-    vec4_add4(a[1].c2, b[1].c2);
+    mat3_add(a[1], b[1]);
     fa[24] += fb[24]; fa[25] += fb[25]; fa[26] += fb[26]; fa[27] += fb[27];
     fa[28] += fb[28]; fa[29] += fb[29]; fa[30] += fb[30]; fa[31] += fb[31];
-    vec4_add4(a[2].c2, b[2].c2);
+    vec4_add4_rev(b[2].c2, a[2].c2);
     fa[36] += fb[36]; fa[37] += fb[37]; fa[38] += fb[38]; fa[39] += fb[39];
-    vec4_add4_byte((u8*)m + 0xa0, (const u8*)rhs->m + 0xa0);
+    vec4_add4(a[3].c1, b[3].c1);
     fa[44] += fb[44]; fa[45] += fb[45]; fa[46] += fb[46]; fa[47] += fb[47];
 }
 
@@ -110,34 +115,66 @@ void Mat6::Sub(const Mat6* rhs) {
 // 3x4 matrix * vector (aligned stack temporaries for each scaled column).
 // ---------------------------------------------------------------------------
 
+static __forceinline void mat3_mul_vec_impl(
+    const Vec4* mc, const Vec4& v, Vec4Unaligned& out) {
+    float vx = v.x;
+    float vy = v.y;
+    float vz = v.z;
+    Vec4 t0, t1, t2;
+    t0.x = mc[0].x * vx;
+    t0.y = mc[0].y * vx;
+    t0.z = mc[0].z * vx;
+    t0.w = mc[0].w * vx;
+    t1.x = mc[1].x * vy;
+    t1.y = mc[1].y * vy;
+    t1.z = mc[1].z * vy;
+    t1.w = mc[1].w * vy;
+    t2.x = mc[2].x * vz;
+    t2.y = mc[2].y * vz;
+    t2.z = mc[2].z * vz;
+    t2.w = mc[2].w * vz;
+    float rx = t1.x + t0.x;
+    out.x = rx + t2.x;
+    float ry = t1.y + t0.y;
+    out.y = ry + t2.y;
+    float rz = t0.z + t1.z;
+    out.z = rz + t2.z;
+    float rw = t1.w + t0.w;
+    out.w = rw + t2.w;
+}
+
 // FUNCTION: SpinTires.exe 0x006f25e0 ?MulVec@Mat3@w51_leaves8c@@QBEXPBUVec4Unaligned@2@PAU32@@Z size=253
 void Mat3::MulVec(const Vec4Unaligned* v, Vec4Unaligned* out) const {
-    float vx = v->x;
-    float vy = v->y;
-    float vz = v->z;
-    Vec4 t0, t1, t2;
-    t0.x = c0.x * vx;
-    t0.y = c0.y * vx;
-    t0.z = c0.z * vx;
-    t0.w = c0.w * vx;
-    t1.setMul4(c1, vy);
-    t2.x = c2.x * vz;
-    t2.y = c2.y * vz;
-    t2.z = c2.z * vz;
-    t2.w = c2.w * vz;
-    float rx = t1.x + t0.x;
-    out->x = rx + t2.x;
-    float ry = t1.y + t0.y;
-    out->y = ry + t2.y;
-    float rz = t0.z + t1.z;
-    out->z = rz + t2.z;
-    float rw = t1.w + t0.w;
-    out->w = rw + t2.w;
+    mat3_mul_vec_impl((const Vec4*)this, *(const Vec4*)v, *out);
 }
 
 // ---------------------------------------------------------------------------
 // BoxShape-like ctor: copies extents, sets center=(min+max)*0.5, half=(max-min)*0.5.
 // ---------------------------------------------------------------------------
+
+static __forceinline void aabb_get_center(const Aabb& aabb, Vec4Unaligned& out) {
+    Vec4 sum;
+    sum.x = aabb.minV.x + aabb.maxV.x;
+    sum.y = aabb.minV.y + aabb.maxV.y;
+    sum.z = aabb.minV.z + aabb.maxV.z;
+    sum.w = aabb.minV.w + aabb.maxV.w;
+    out.x = g_W51_HalfVec[0] * sum.x;
+    out.y = g_W51_HalfVec[1] * sum.y;
+    out.z = g_W51_HalfVec[2] * sum.z;
+    out.w = g_W51_HalfVec[3] * sum.w;
+}
+
+static __forceinline void aabb_get_half(const Aabb& aabb, Vec4Unaligned& out) {
+    Vec4 diff;
+    diff.x = aabb.maxV.x - aabb.minV.x;
+    diff.y = aabb.maxV.y - aabb.minV.y;
+    diff.z = aabb.maxV.z - aabb.minV.z;
+    diff.w = aabb.maxV.w - aabb.minV.w;
+    out.x = g_W51_HalfVec[0] * diff.x;
+    out.y = g_W51_HalfVec[1] * diff.y;
+    out.z = g_W51_HalfVec[2] * diff.z;
+    out.w = g_W51_HalfVec[3] * diff.w;
+}
 
 // FUNCTION: SpinTires.exe 0x0070cb80 ?Init@BoxShapeInit@w51_leaves8c@@QAEPAU12@PBUVec4Unaligned@2@PBUAabb@2@@Z size=253
 // RELOC: 0x6d DIR32 _g_W51_HalfVec addend=0
@@ -154,27 +191,8 @@ BoxShapeInit* BoxShapeInit::Init(const Vec4Unaligned* ext, const Aabb* aabb) {
     m_vfptr = (void*)0x00bf9cfc;
     m_refCount = 1;
     m_ext = *ext;
-    Vec4 sum;
-    float* sp = &sum.x;
-    const float* ap = (const float*)aabb;
-    const float* bp = (const float*)((const u8*)aabb + 0x10);
-    sp[0] = ap[0] + bp[0];
-    sp[1] = bp[1] + ap[1];
-    sp[2] = bp[2] + ap[2];
-    sp[3] = bp[3] + ap[3];
-    m_center.x = g_W51_HalfVec[0] * sum.x;
-    m_center.y = g_W51_HalfVec[1] * sum.y;
-    m_center.z = g_W51_HalfVec[2] * sum.z;
-    m_center.w = g_W51_HalfVec[3] * sum.w;
-    Vec4 diff;
-    diff.x = aabb->maxV.x - aabb->minV.x;
-    diff.y = aabb->maxV.y - aabb->minV.y;
-    diff.z = aabb->maxV.z - aabb->minV.z;
-    diff.w = aabb->maxV.w - aabb->minV.w;
-    m_half.x = g_W51_HalfVec[0] * diff.x;
-    m_half.y = g_W51_HalfVec[1] * diff.y;
-    m_half.z = g_W51_HalfVec[2] * diff.z;
-    m_half.w = g_W51_HalfVec[3] * diff.w;
+    aabb_get_center(*aabb, m_center);
+    aabb_get_half(*aabb, m_half);
     return this;
 }
 
@@ -509,92 +527,97 @@ void OrthProj::SubOrth(const Aabb* a, u32 p1, u32 p2, u32 p3, u32 p4, Vec4Unalig
 // 6x6 matrix * 6-vector (664 B).
 // ---------------------------------------------------------------------------
 
+static __forceinline void mat3_mul_vec_direct(Vec4Unaligned& out, const Mat3& m, const Vec4Unaligned& v) {
+    float x = v.x;
+    float y = v.y;
+    float z = v.z;
+    out.x = m.c1.x * y + m.c0.x * x + m.c2.x * z;
+    out.y = m.c1.y * y + m.c0.y * x + m.c2.y * z;
+    out.z = m.c1.z * y + m.c0.z * x + m.c2.z * z;
+    out.w = m.c1.w * y + m.c0.w * x + m.c2.w * z;
+}
+
+static __forceinline void mat3_mul_vec_direct_r(
+    Vec4Unaligned& out,
+    const Vec4Unaligned& c0, const Vec4Unaligned& c1, const Vec4Unaligned& c2,
+    const Vec4Unaligned& v) {
+    float x = v.x;
+    float y = v.y;
+    float z = v.z;
+    out.x = c1.x * y + x * c0.x + c2.x * z;
+    out.y = c1.y * y + c0.y * x + c2.y * z;
+    out.z = c1.z * y + c0.z * x + c2.z * z;
+    out.w = c1.w * y + c0.w * x + c2.w * z;
+}
+
 // FUNCTION: SpinTires.exe 0x00a02a70 _FUN_00a02a70 size=664
 extern "C" void __cdecl FUN_00a02a70(Vec6* out, const Mat6* m, const Vec6* v) {
-    float x0 = v->v0.x;
-    float y0 = v->v0.y;
-    float z0 = v->v0.z;
-    Vec4 t0;
-    t0.x = m->m[4] * y0 + m->m[0] * x0 + m->m[8] * z0;
-    t0.y = m->m[5] * y0 + m->m[1] * x0 + m->m[9] * z0;
-    t0.z = m->m[6] * y0 + m->m[2] * x0 + m->m[10] * z0;
-    t0.w = m->m[7] * y0 + m->m[3] * x0 + m->m[11] * z0;
-
-    float x1 = v->v1.x;
-    float y1 = v->v1.y;
-    float z1 = v->v1.z;
-    out->v0.x = m->m[16] * y1 + m->m[12] * x1 + m->m[20] * z1;
-    out->v0.y = m->m[17] * y1 + m->m[13] * x1 + m->m[21] * z1;
-    out->v0.z = m->m[18] * y1 + m->m[14] * x1 + m->m[22] * z1;
-    out->v0.w = m->m[19] * y1 + m->m[15] * x1 + m->m[23] * z1;
-
-    float x2 = v->v0.x;
-    float y2 = v->v0.y;
-    float z2 = v->v0.z;
-    Vec4 t1;
-    t1.x = m->m[28] * y2 + m->m[24] * x2 + m->m[32] * z2;
-    t1.y = m->m[29] * y2 + m->m[25] * x2 + m->m[33] * z2;
-    t1.z = m->m[30] * y2 + m->m[26] * x2 + m->m[34] * z2;
-    t1.w = m->m[31] * y2 + m->m[27] * x2 + m->m[35] * z2;
-
-    float x3 = v->v1.x;
-    float y3 = v->v1.y;
-    float z3 = v->v1.z;
-    out->v1.x = m->m[40] * y3 + m->m[36] * x3 + m->m[44] * z3;
-    out->v1.y = m->m[41] * y3 + m->m[37] * x3 + m->m[45] * z3;
-    out->v1.z = m->m[42] * y3 + m->m[38] * x3 + m->m[46] * z3;
-    out->v1.w = m->m[43] * y3 + m->m[39] * x3 + m->m[47] * z3;
-
-    out->v0.x = out->v0.x + t0.x;
-    out->v0.y = out->v0.y + t0.y;
-    out->v0.z = out->v0.z + t0.z;
-    out->v0.w = out->v0.w + t0.w;
-    out->v1.x = out->v1.x + t1.x;
-    out->v1.y = out->v1.y + t1.y;
-    out->v1.z = t1.z + out->v1.z;
-    out->v1.w = out->v1.w + t1.w;
+    const Mat3* mb = (const Mat3*)m->m;
+    Vec4 t0, t1;
+    mat3_mul_vec_direct(*(Vec4Unaligned*)&t0, mb[0], v->v0);
+    mat3_mul_vec_direct(out->v0, mb[1], v->v1);
+    mat3_mul_vec_direct(*(Vec4Unaligned*)&t1, mb[2], v->v0);
+    mat3_mul_vec_direct_r(out->v1, mb[3].c0, mb[3].c1, mb[3].c2, v->v1);
+    vec4_add4(out->v0, *(const Vec4Unaligned*)&t0);
+    vec4_add4(out->v1, *(const Vec4Unaligned*)&t1);
 }
 
 // ---------------------------------------------------------------------------
 // 3x3 matrix multiply pair (825 B each).
 // ---------------------------------------------------------------------------
 
+static __forceinline void vec4_mul_mat3_col(
+    Vec4& out, const Vec4* ac, const Vec4Unaligned& col) {
+    float bx = col.x;
+    float by = col.y;
+    float bz = col.z;
+    Vec4 t0, t1, t2;
+    t0.x = ac[0].x * bx;
+    t0.y = ac[0].y * bx;
+    t0.z = ac[0].z * bx;
+    t0.w = ac[0].w * bx;
+    t1.setMul4r(by, *(const Vec4Unaligned*)&ac[1]);
+    t2.setMul4(*(const Vec4Unaligned*)&ac[2], bz);
+    out.x = t0.x + t1.x;
+    out.y = t0.y + t1.y;
+    out.z = t0.z + t1.z;
+    out.w = t0.w + t1.w;
+    vec4_add4(*(Vec4Unaligned*)&out, *(const Vec4Unaligned*)&t2);
+}
+
+static __forceinline void vec4_set_mul4_wrap(Vec4& dst, float r, const Vec4& a) {
+    dst.x = r * a.x;
+    dst.y = r * a.y;
+    dst.z = r * a.z;
+    dst.w = r * a.w;
+}
+
+static __forceinline void vec4_mul_mat3_col_a2(
+    Vec4& out, const Vec4* ac, const Vec4Unaligned& col) {
+    float bx = col.x;
+    float by = col.y;
+    float bz = col.z;
+    Vec4 t0, t1, t2;
+    t0.x = ac[0].x * bx;
+    t0.y = ac[0].y * bx;
+    t0.z = ac[0].z * bx;
+    t0.w = ac[0].w * bx;
+    vec4_set_mul4_wrap(t1, by, ac[1]);
+    t2.setMul4(*(const Vec4Unaligned*)&ac[2], bz);
+    out.x = t0.x + t1.x;
+    out.y = t0.y + t1.y;
+    out.z = t0.z + t1.z;
+    out.w = t0.w + t1.w;
+    vec4_add4(*(Vec4Unaligned*)&out, *(const Vec4Unaligned*)&t2);
+}
+
 // FUNCTION: SpinTires.exe 0x008c1ba0 ?SetMulA@Mat3@w51_leaves8c@@QAEXPBU12@0@Z size=825
 void Mat3::SetMulA(const Mat3* b, const Mat3* a) {
+    const Vec4* ac = (const Vec4*)a;
     Vec4 r0, r1, r2;
-    {
-        float bx = b->c0.x;
-        float by = b->c0.y;
-        float bz = b->c0.z;
-        Vec4 t1, t0, t2;
-        t0.setMul4(a->c0, bx);
-        t1.setMul4r(by, a->c1);
-        t2.setMul4r(bz, a->c2);
-        r0.x = t1.x + t0.x; r0.y = t1.y + t0.y; r0.z = t1.z + t0.z; r0.w = t1.w + t0.w;
-        r0.x = t2.x + r0.x; r0.y = r0.y + t2.y; r0.z = r0.z + t2.z; r0.w = r0.w + t2.w;
-    }
-    {
-        float bx = b->c1.x;
-        float by = b->c1.y;
-        float bz = b->c1.z;
-        Vec4 t1, t0, t2;
-        t0.setMul4(a->c0, bx);
-        t1.setMul4r(by, a->c1);
-        t2.setMul4r(bz, a->c2);
-        r1.x = t1.x + t0.x; r1.y = t1.y + t0.y; r1.z = t1.z + t0.z; r1.w = t1.w + t0.w;
-        r1.x = t2.x + r1.x; r1.y = r1.y + t2.y; r1.z = r1.z + t2.z; r1.w = r1.w + t2.w;
-    }
-    {
-        float bx = b->c2.x;
-        float by = b->c2.y;
-        float bz = b->c2.z;
-        Vec4 t1, t0, t2;
-        t0.setMul4(a->c0, bx);
-        t1.setMul4(a->c1, by);
-        t2.setMul4r(bz, a->c2);
-        r2.x = t1.x + t0.x; r2.y = t1.y + t0.y; r2.z = t1.z + t0.z; r2.w = t1.w + t0.w;
-        r2.x = t2.x + r2.x; r2.y = r2.y + t2.y; r2.z = r2.z + t2.z; r2.w = r2.w + t2.w;
-    }
+    vec4_mul_mat3_col(r0, ac, b->c0);
+    vec4_mul_mat3_col(r1, ac, b->c1);
+    vec4_mul_mat3_col_a2(r2, ac, b->c2);
     c0 = *(const Vec4Unaligned*)&r0;
     c1 = *(const Vec4Unaligned*)&r1;
     c2 = *(const Vec4Unaligned*)&r2;
@@ -645,136 +668,86 @@ void Mat3::SetMulB(const Mat3* b, const Mat3* a) {
 // QTransform compose pair (661 B each).
 // ---------------------------------------------------------------------------
 
+static __forceinline float qt_dot3(const Vec4& a, const Vec4& b) {
+    float sum = 0.0f;
+    sum += a.x * b.x;
+    sum += a.y * b.y;
+    sum += a.z * b.z;
+    return sum;
+}
+
+static __forceinline void qt_set_cross(Vec4& dst, const Vec4& a, const Vec4& b) {
+    dst.x = a.y * b.z - a.z * b.y;
+    dst.y = a.z * b.x - a.x * b.z;
+    dst.z = a.x * b.y - a.y * b.x;
+    dst.w = 0.0f;
+}
+
+static __forceinline void qt_set_mul4(Vec4& dst, float s, const Vec4& v) {
+    dst.x = v.x * s;
+    dst.y = v.y * s;
+    dst.z = v.z * s;
+    dst.w = v.w * s;
+}
+
+static __forceinline void qt_add_mul4(Vec4& dst, const Vec4& v, float s) {
+    dst.x += v.x * s;
+    dst.y += v.y * s;
+    dst.z += v.z * s;
+    dst.w += v.w * s;
+}
+
+static __forceinline void qt_rotate_dir(Vec4& out, const Vec4& q, const Vec4& d) {
+    float qreal = q.w;
+    float q2 = qreal * qreal;
+    float q2m1 = q2 - g_W51_HalfVec[0];
+    Vec4 v0;
+    qt_set_mul4(v0, q2m1, d);
+    float dot = qt_dot3(q, d);
+    qt_add_mul4(v0, q, dot);
+    Vec4 cross;
+    qt_set_cross(cross, q, d);
+    qt_add_mul4(v0, cross, qreal);
+    out.x = v0.x + v0.x;
+    out.y = v0.y + v0.y;
+    out.z = v0.z + v0.z;
+    out.w = v0.w + v0.w;
+}
+
+static __forceinline void qt_quat_mul(Vec4& out, const Vec4& q0, const Vec4& q1) {
+    Vec4 vec;
+    qt_set_cross(vec, q0, q1);
+    float r0 = q0.w;
+    qt_add_mul4(vec, q1, r0);
+    float r1 = q1.w;
+    qt_add_mul4(vec, q0, r1);
+    float w0 = q0.w;
+    float w1 = q1.w;
+    float d = qt_dot3(q0, q1);
+    out = vec;
+    out.w = w0 * w1 - d;
+}
+
+static __forceinline void qtransform_set_mul(Vec4* out, const Vec4* a, const Vec4* b) {
+    Vec4 rotPos;
+    qt_rotate_dir(rotPos, a[0], b[1]);
+    out[1].x = rotPos.x + a[1].x;
+    out[1].y = a[1].y + rotPos.y;
+    out[1].z = a[1].z + rotPos.z;
+    out[1].w = a[1].w + rotPos.w;
+    qt_quat_mul(out[0], a[0], b[0]);
+}
+
 // FUNCTION: SpinTires.exe 0x008c9070 ?SetMulA@QTransform@w51_leaves8c@@QAEXPBU12@0@Z size=661
 // RELOC: 0x28 DIR32 _g_W51_HalfVec
 void QTransform::SetMulA(const QTransform* a, const QTransform* b) {
-    float qreal = a->m_rot.w;
-    float q2 = qreal * qreal;
-    float q2minus1 = q2 - g_W51_HalfVec[0];
-    Vec4 ret;
-    ret.x = b->m_pos.x * q2minus1;
-    ret.y = b->m_pos.y * q2minus1;
-    ret.z = b->m_pos.z * q2minus1;
-    ret.w = q2minus1 * b->m_pos.w;
-
-    float imagDot = a->m_rot.x * b->m_pos.x + 0.0f;
-    imagDot = imagDot + b->m_pos.y * a->m_rot.y;
-    imagDot = imagDot + a->m_rot.z * b->m_pos.z;
-    ret.x = a->m_rot.x * imagDot + ret.x;
-    ret.y = a->m_rot.y * imagDot + ret.y;
-    ret.z = a->m_rot.z * imagDot + ret.z;
-    ret.w = imagDot * a->m_rot.w + ret.w;
-
-    Vec4 cross;
-    cross.x = a->m_rot.y * b->m_pos.z - b->m_pos.y * a->m_rot.z;
-    cross.y = a->m_rot.z * b->m_pos.x - a->m_rot.x * b->m_pos.z;
-    cross.z = b->m_pos.y * a->m_rot.x - a->m_rot.y * b->m_pos.x;
-    cross.w = 0.0f;
-    ret.x = cross.x * qreal + ret.x;
-    ret.y = qreal * cross.y + ret.y;
-    ret.z = qreal * cross.z + ret.z;
-    ret.w = cross.w * qreal + ret.w;
-
-    Vec4 scaled;
-    scaled.x = ret.x + ret.x;
-    scaled.y = ret.y + ret.y;
-    scaled.z = ret.z + ret.z;
-    scaled.w = ret.w + ret.w;
-    m_pos.x = scaled.x + a->m_pos.x;
-    m_pos.y = a->m_pos.y + scaled.y;
-    m_pos.z = a->m_pos.z + scaled.z;
-    m_pos.w = a->m_pos.w + scaled.w;
-
-    Vec4 qv;
-    qv.x = a->m_rot.y * b->m_rot.z - a->m_rot.z * b->m_rot.y;
-    qv.y = a->m_rot.z * b->m_rot.x - a->m_rot.x * b->m_rot.z;
-    qv.z = a->m_rot.x * b->m_rot.y - a->m_rot.y * b->m_rot.x;
-    qv.w = 0.0f;
-    float aw = a->m_rot.w;
-    qv.x = b->m_rot.x * aw + qv.x;
-    qv.y = b->m_rot.y * aw + qv.y;
-    qv.z = aw * b->m_rot.z + qv.z;
-    qv.w = aw * b->m_rot.w + qv.w;
-    float bw = b->m_rot.w;
-    qv.x = a->m_rot.x * bw + qv.x;
-    qv.y = a->m_rot.y * bw + qv.y;
-    qv.z = a->m_rot.z * bw + qv.z;
-    qv.w = bw * a->m_rot.w + qv.w;
-    float aw2 = a->m_rot.w;
-    float bw2 = b->m_rot.w;
-    float dot = a->m_rot.x * b->m_rot.x + 0.0f;
-    dot = dot + a->m_rot.y * b->m_rot.y;
-    dot = dot + a->m_rot.z * b->m_rot.z;
-    m_rot = *(const Vec4Unaligned*)&qv;
-    m_rot.w = bw2 * aw2 - dot;
+    qtransform_set_mul((Vec4*)this, (const Vec4*)a, (const Vec4*)b);
 }
 
 // FUNCTION: SpinTires.exe 0x008cb190 ?SetMulB@QTransform@w51_leaves8c@@QAEXPBU12@0@Z size=661
 // RELOC: 0x28 DIR32 _g_W51_HalfVec
 void QTransform::SetMulB(const QTransform* a, const QTransform* b) {
-    const Vec4Unaligned* qa = &a->m_rot;
-    const Vec4Unaligned* qb = &b->m_rot;
-    const Vec4Unaligned* pa = &a->m_pos;
-    const Vec4Unaligned* pb = &b->m_pos;
-    float qreal = qa->w;
-    float q2 = qreal * qreal;
-    float q2minus1 = q2 - g_W51_HalfVec[0];
-    Vec4 ret;
-    ret.x = pb->x * q2minus1;
-    ret.y = pb->y * q2minus1;
-    ret.z = q2minus1 * pb->z;
-    ret.w = q2minus1 * pb->w;
-
-    float imagDot = pb->x * qa->x + 0.0f;
-    imagDot = imagDot + pb->y * qa->y;
-    imagDot = imagDot + qa->z * pb->z;
-    ret.x = qa->x * imagDot + ret.x;
-    ret.y = imagDot * qa->y + ret.y;
-    ret.z = qa->z * imagDot + ret.z;
-    ret.w = imagDot * qa->w + ret.w;
-
-    Vec4 cross;
-    cross.x = qa->y * pb->z - pb->y * qa->z;
-    cross.y = pb->x * qa->z - qa->x * pb->z;
-    cross.z = pb->y * qa->x - pb->x * qa->y;
-    cross.w = 0.0f;
-    ret.x = cross.x * qreal + ret.x;
-    ret.y = cross.y * qreal + ret.y;
-    ret.z = cross.z * qreal + ret.z;
-    ret.w = cross.w * qreal + ret.w;
-
-    Vec4 scaled;
-    scaled.x = ret.x + ret.x;
-    scaled.y = ret.y + ret.y;
-    scaled.z = ret.z + ret.z;
-    scaled.w = ret.w + ret.w;
-    m_pos.x = scaled.x + pa->x;
-    m_pos.y = pa->y + scaled.y;
-    m_pos.z = pa->z + scaled.z;
-    m_pos.w = pa->w + scaled.w;
-
-    Vec4 qv;
-    qv.x = qa->y * qb->z - qa->z * qb->y;
-    qv.y = qa->z * qb->x - qa->x * qb->z;
-    qv.z = qa->x * qb->y - qa->y * qb->x;
-    qv.w = 0.0f;
-    float aw = qa->w;
-    qv.x = qb->x * aw + qv.x;
-    qv.y = qb->y * aw + qv.y;
-    qv.z = qb->z * aw + qv.z;
-    qv.w = aw * qb->w + qv.w;
-    float bw = qb->w;
-    qv.x = qa->x * bw + qv.x;
-    qv.y = bw * qa->y + qv.y;
-    qv.z = qa->z * bw + qv.z;
-    qv.w = bw * qa->w + qv.w;
-    float aw2 = qa->w;
-    float bw2 = qb->w;
-    float dot = qa->x * qb->x + 0.0f;
-    dot = dot + qa->y * qb->y;
-    dot = dot + qa->z * qb->z;
-    m_rot = *(const Vec4Unaligned*)&qv;
-    m_rot.w = bw2 * aw2 - dot;
+    qtransform_set_mul((Vec4*)this, (const Vec4*)a, (const Vec4*)b);
 }
 
 } // namespace w51_leaves8c

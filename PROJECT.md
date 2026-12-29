@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 51** (+94 exact functions, +12,468 B in `SpinTires.exe`). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the unit-by-unit change log and §10 for the Git checkpoint and next steps.
+> Last updated after **Wave 52** (+27 exact functions, +7,595 B across both modules). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the unit-by-unit change log and §10 for the Git checkpoint and next steps.
 
 This repository focuses on one effort:
 
@@ -168,7 +168,28 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 51)
+## 6. Current Status (After Wave 52)
+
+### Wave 52 audit
+
+`SpinTires.exe` gained **24 exact functions / 7,361 B**; `Game.dll` gained **3 / 234 B**. The build covers 133 units and 28,268 unique VAs. The 41 new annotation ranges were checked for overlaps; 236 changed relocation annotations were checked against retail operand boundaries.
+
+| Unit | Exact delta | Changes |
+| --- | ---: | --- |
+| `exe/exe_ak` | +1 / 703 B | Instantiate `chooseBestChild<1>` at `0x00889bd0` from the matched BVH template. |
+| `exe/exe_g`, `exe/exe_y` | — | Rework heightfield vector conversion and multiplication in `hk_ray_w38.h`, using references to individual integer lanes. Pin the FP constants and square-root calls in three `collideSpheres` bodies (`0x004c4120`, `0x0070dae0`, `0x0070e2d0`); now 97.79%, 97.47%, and 97.47%. |
+| `exe/w51_havok59` | +1 / 272 B | Add lane and column views and adjust quaternion/transform helper scheduling. `dot4_4vs4` (`0x00599fb0`) matches. |
+| `exe/w51_leaves8c` | +4 / 2,079 B | Match both matrix-add bodies (`0x00a021e0`, `0x00a03960`), the box initializer (`0x0070cb80`), and the matrix/vector product (`0x00a02a70`). Refactor matrix/quaternion helpers; retain the independently scheduled `Mat3::SetMulB` at its Wave 51 score (97.06%) after the shared helper lowered it. |
+| `exe/w52_leaves` | +18 / 4,307 B | New x87 unit: 40 bodies / 15,214 B. Exact work includes four TLS span wrappers, three nested-vector destructors, two allocator tail forwarders, two BVH metrics, and six vector/motion routines plus TLS bump allocation. The forwarders at `0x00595d60`/`0x005b7960` match with unsigned size/alignment arguments and a returned allocation pointer. Source/header, manifest, and objdiff registration are tracked. |
+| `game/ctrl_a` | — | Pin both `ScrollView::SetValue` call operands; the EDI receiver remains an ABI mismatch. |
+| `game/dialogs_gameplay` | — | Correct cargo-event relocations, use the recovered cargo vector for the checked lookup, and model the control ID in EDX in `DIALOG_LOAD_AREA::OnClose`. Keep the actual focus, kiosk and dialog arguments explicit: callees at `0x100da200`, `0x10013450`, and `0x100e2db0` read ESI, and `0x100199c0` expects the vector in EAX and index in ECX. A no-argument declaration for the kiosk check gave a misleading exact score. |
+| `game/dxut_helpers` | +1 / 87 B | Match the wide-string copy worker at `0x100da7f0`; correct two Lua call operands and the Lua array tally store order. |
+| `game/w47_a` | — | Correct the reset helper call operand and allocator callback declaration; `0x1004a540` reaches 94.62%. |
+| `game/w47_b` | +2 / 147 B | Match the executable allocator wrapper (`0x10092e90`) and `VirtualAlloc` wrapper (`0x10088820`). Fix the scratch-copy helper signature and retain the explicit ESI receiver in the model for `0x1005bcc0`. At `0x10094e80`, the destructor loop at `0x10095530` receives the end iterator in EDI; replacing an empty-argument stand-in with a real end argument gives a 75.82% near-match. |
+| `game/w47_c` | — | Correct allocator dispatch and call relocations; `0x100a5610` reaches 89.23% and `0x100b5250` reaches 99.26%. |
+| `game/wave9_c` | — | Correct the `GetKeyState` IAT relocation and reconstruct the keyboard selection range; `0x100deda0` reaches 88.79%, with the custom `ShowItem` argument still unresolved. |
+
+Wave 52 also updates `README.md`, the Wave 52 Git handoff below, and `decomp/gate_baseline.json` after verification against Wave 51.
 
 ### Wave 51 audit (`SpinTires.exe`)
 
@@ -254,19 +275,20 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | **W49** | **Controller-only campaign: `dxut_medium` +2 MATCH (+390 B), `ctrl_c` purecall (+6 B); all 64 unowned controller vtables surveyed** | **431 / 551** | **20,643 B** | **34,181 B** |
 | **W50** | **Idiom propagation (`dxut_widgets` +158 B), Game.dll `w50_bodies` (+333 B), exe twins (+1,162 B), exe_av RELOC-offset fix (+942 B)** | **436 / 559** | **21,134 B** | **34,951 B** |
 | **W51** | **Exe math, container and ABI reconstruction** | **436 / 559** | **21,134 B** | **34,951 B** |
+| **W52** | **Wide-string copy worker and two allocator wrappers** | **439 / 559** | **21,368 B** | **34,951 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 132 units):** `26,800 / 28,228` functions MATCH, `690,703 / 826,588 B` (`83.6%`)
-- **Unique (`Game.dll`):** **`436 / 559` functions MATCH, `21,134 / 34,951 B` (`60.5%`)**, 1 expected duplicate VA
+- **Raw (all 133 units):** `26,827 / 28,269` functions MATCH, `698,298 / 842,505 B` (`82.9%`)
+- **Unique (`Game.dll`):** **`439 / 559` functions MATCH, `21,368 / 34,951 B` (`61.1%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
-    - Exact 100.0% match: **`21,134 / 944,552 B` (`2.237%`)**, **`436 / 5,925` functions (`7.36%`)**
+    - Exact 100.0% match: **`21,368 / 944,552 B` (`2.262%`)**, **`439 / 5,925` functions (`7.41%`)**
     - Reconstructed (exact + near-match): **`34,951 / 944,552 B` (`3.700%`)**, **`559 / 5,925` functions (`9.43%`)**
-  - vs PE `.text` `VirtualSize` (984,743 B): `21,134 / 984,743 B` (`2.146%`) exact
-- **Unique (`SpinTires.exe`):** **`26,363 / 27,668` functions MATCH, `669,566 / 791,634 B` (`84.6%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `669,566 / 7,704,027 B` (`8.691%`) exact, `26,363 / 68,355` functions (`38.57%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `669,566 / 8,298,496 B` (`8.069%`) exact
-- **Layout assertions across 125 headers (excl. `decomp_macros.h`):** **8,498 `DECOMP_OFFSET_ASSERT`**, **644 `DECOMP_SIZE_ASSERT`**
+  - vs PE `.text` `VirtualSize` (984,743 B): `21,368 / 984,743 B` (`2.170%`) exact
+- **Unique (`SpinTires.exe`):** **`26,387 / 27,709` functions MATCH, `676,927 / 807,551 B` (`83.8%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `676,927 / 7,704,027 B` (`8.787%`) exact, `26,387 / 68,355` functions (`38.60%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `676,927 / 8,298,496 B` (`8.157%`) exact
+- **Layout assertions across 126 headers (excl. `decomp_macros.h`):** **8,611 `DECOMP_OFFSET_ASSERT`**, **674 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -423,7 +445,14 @@ The metaphor is never allowed to replace evidence:
 
 ## 10. Handoff for the Next Harness
 
-### Resume from Wave 51
+### Resume from Wave 52
+
+- Wave 52 starts at Wave 51's documentation checkpoint `4659cb8`; the new checkpoint is the commit titled `Wave 52: continue matching both retail modules` on `origin/main`. Find it with `git log -1 --grep='^Wave 52:' origin/main`. Use `git diff --stat 4659cb8..origin/main` for the file list and `git diff 4659cb8..origin/main -- decomp/gate_baseline.json` for per-address changes.
+- On a clean tree, fetch and fast-forward from GitHub `origin/main`. Run `python3 tools/decomp_build.py` and `python3 tools/byte_gate.py --no-build` before changing the baseline. The report should contain 133 units and 28,268 unique VAs at the Wave 52 checkpoint. See §7 for the commit-and-push workflow.
+- The Wave 51 matrix-add leads and two low-band TLS forwarders are now exact. In `w52_leaves`, `HkVec4Pair::setMul` at `0x009c6a40` remains 99.90%: the target loads `[esp+0x24]`/`[esp+0x28]` before adding `[ecx+0x14]`/`[ecx+0x18]`, while C2 folds the other operand into the load. Named RHS locals and aggregate result probes did not improve it. `chooseBestChild710` at `0x00662be0` is 99.57%; its first difference is the x87 load order of `[esp+0x70]` versus `[esp+0x60]`.
+- Other follow-ups: three heightfield sphere-test bodies listed in §6, `quatToRotation` at `0x0059bd40`, and the two `w44_fam2` TLS register-coloring residues. Keep the substantive receiver/iterator inputs in the Game.dll near-match models.
+
+### Wave 51 checkpoint (historical)
 
 - Wave 50 baseline: `0f4fc9c`. Wave 51 source, coverage and baseline: `33e3e3a`; checked-in objdiff registration: `5974c4f`. Both Wave 51 commits are on GitHub `main`. The working tree was clean at delivery. `origin` is `git@github.com:linuxdoggo/spintires-decomp.git`; `tangled` is the historical secondary remote.
 - Start with `git status --short --branch`, `git log -5 --oneline`, and `git remote -v`. Fetch `origin`; on a clean tree, fast-forward with `git pull --ff-only origin main` if needed. Read §6 and any commits after `5974c4f` before choosing new work.

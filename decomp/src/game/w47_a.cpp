@@ -13,7 +13,7 @@ void* g_W47_cur_101435b8;
 void* g_W47_base_101435a0;
 void* g_W47_other_101435bc;
 int g_W47_scale_1013e4d0;
-void (__stdcall* g_W47_fnptr_1013e98c)(void*, int, int, int);
+void (__cdecl* g_W47_fnptr_1013e98c)(void*, int, int, int);
 }
 
 extern "C" {
@@ -29,7 +29,7 @@ struct W47_Aligned8 {
 };
 
 // FUNCTION: Game.dll 0x1004a540 ?W47_Reset_1004a540@@YAXXZ size=146
-// RELOC: 0x1f REL32 ?Call@W47_Callee_1004b4c0@@QAIXPAX00000@Z
+// RELOC: 0x20 REL32 ?Call@W47_Callee_1004b4c0@@QAIXPAX00000@Z
 // RELOC: 0x3c REL32 @FUN_10087fa0@4
 // RELOC: 0x53 REL32 @FUN_10087fe0@4
 // RELOC: 0x07 DIR32 _g_W47_cur_101435b8

@@ -44,6 +44,8 @@ void ScrollView::SetElement(void* pElement) {
 }
 
 // FUNCTION: Game.dll 0x100e1920 ?SetValue@ScrollView@@QAEXM@Z size=50
+// RELOC: 0x1b REL32 ?SyncChildren@ScrollView@@QAEXXZ
+// RELOC: 0x29 REL32 ?ApplyValue@ScrollView@@QAEXM@Z
 // BLOCKED (LTCG-ABI, 97.9%): same EDI-receiver helper. Target keeps `this` in
 // EDI (`push edi; mov edi, ecx`) and calls FUN_100db2c0 with no ECX reload;
 // single-TU keeps it in ESI and emits `mov ecx, esi`. First differing

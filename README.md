@@ -25,14 +25,14 @@ Toolchain: MSVC 9.0 SP1 `cl`/`link` under `wibo` (`.tools/msvc9`,
 pins the tools into `.tools/` once. `/GL`+`/LTCG` is a verification mode only,
 never part of the build or gate.
 
-## Gated coverage (Wave 51)
+## Gated coverage (Wave 52)
 
 | Module | Exact functions | Exact bytes | % of PE `.text` | % of `functions.tsv` |
 |---|---:|---:|---:|---:|
-| `SpinTires.exe` | 26,363 / 27,668 annotated | 669,566 / 791,634 | **8.069%** | **8.691%** (38.57% of indexed functions) |
-| `Game.dll` | 436 / 559 annotated | 21,134 / 34,951 | **2.146%** | **2.237%** (7.36% of indexed functions) |
+| `SpinTires.exe` | 26,387 / 27,709 annotated | 676,927 / 807,551 | **8.157%** | **8.787%** (38.60% of indexed functions) |
+| `Game.dll` | 439 / 559 annotated | 21,368 / 34,951 | **2.170%** | **2.262%** (7.41% of indexed functions) |
 
-Zero regressions against `decomp/gate_baseline.json` across 28,227 annotated
+Zero regressions against `decomp/gate_baseline.json` across 28,268 annotated
 functions; zero unexpected duplicate VAs (one known expected `/OPT:ICF` fold at
 `0x100b8a40`). All exacts come from pure clean C++ with real ABIs and
 `DECOMP_OFFSET_ASSERT` layouts — no `__asm`, `naked`, `__emit`, hardcoded code

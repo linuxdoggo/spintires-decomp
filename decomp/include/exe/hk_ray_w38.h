@@ -45,13 +45,14 @@ __declspec(align(16)) struct HkVec4 {
 
     __forceinline void mul4(const HkVec4& a) {
         for (int i = 0; i < 4; ++i) {
-            v[i] *= a.v[i];
+            v[i] = a.v[i] * v[i];
         }
     }
 
     __forceinline void mul4(const HkSimdReal& s) {
+        float sv = s.v;
         for (int i = 0; i < 4; ++i) {
-            v[i] = s.v * v[i];
+            v[i] = sv * v[i];
         }
     }
 
@@ -85,33 +86,30 @@ struct HkIntVec4 {
         unsigned int u;
     };
 
-    static inline unsigned int readBits(const FloatBits* p) {
-        return p->u;
-    }
-
-    static __forceinline void convertElem(int& dst, const FloatBits* fp) {
-        unsigned int bits = readBits(fp);
-        int exp = (int)((bits >> 23) & 0xffu) - 127;
+    __forceinline void convertLane(int& lane, float inVal) {
+        FloatBits u;
+        u.f = inVal;
+        int exp = (int)((u.u >> 23) & 0xffu) - 127;
         if (exp < 0) {
-            dst = 0;
+            lane = 0;
             return;
         }
-        int mantissa = (int)((bits & 0x7fffffu) | 0x800000u);
-        int sign = (bits & 0x80000000u) ? -1 : 1;
+        int mantissa = (int)((u.u & 0x7fffffu) | 0x800000u);
+        int sign = (u.u & 0x80000000u) ? -1 : 1;
         if (exp > 23) {
             mantissa <<= (exp - 23);
         } else {
             mantissa >>= (23 - exp);
         }
         int res = sign * mantissa;
-        dst = (res & 0x7fffffff) | (int)(readBits(fp) & 0x80000000u);
+        lane = (res & 0x7fffffff) | (int)(u.u & 0x80000000u);
     }
 
-    static __forceinline void convertF32toS32(const HkVec4& in, int& rx, int& ry, int& rz, int& rw) {
-        FloatBits u0; u0.f = in.v[0]; convertElem(rx, &u0);
-        FloatBits u1; u1.f = in.v[1]; convertElem(ry, &u1);
-        FloatBits u2; u2.f = in.v[2]; convertElem(rz, &u2);
-        FloatBits u3; u3.f = in.v[3]; convertElem(rw, &u3);
+    __forceinline void setConvertF32toS32(const HkVec4& in) {
+        convertLane(x, in.v[0]);
+        convertLane(y, in.v[1]);
+        convertLane(z, in.v[2]);
+        convertLane(w, in.v[3]);
     }
 };
 DECOMP_SIZE_ASSERT(HkIntVec4, 0x10);
@@ -189,11 +187,11 @@ static __forceinline void collideSpheresBody(
         pFloor.setAdd4(*sphere, shape->m_floatToIntOffsetFloorCorrected);
         pFloor.mul4(shape->m_floatToIntScale);
 
-        int ix, iy, iz, iw;
-        HkIntVec4::convertF32toS32(pFloor, ix, iy, iz, iw);
+        HkIntVec4 intVec;
+        intVec.setConvertF32toS32(pFloor);
 
-        int x_int = (unsigned short)ix;
-        int z_int = (unsigned short)iz;
+        int x_int = (unsigned short)intVec.x;
+        int z_int = (unsigned short)intVec.z;
 
         if (x_int < shape->m_xRes - 1 && z_int < shape->m_zRes - 1) {
             float xSub = p.v[0] - (float)x_int;

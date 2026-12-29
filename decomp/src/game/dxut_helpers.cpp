@@ -136,8 +136,8 @@ int __cdecl lua_numusearray(const LuaTable* t, int* nums) {
                 lc++;
             }
         }
-        nums[lg] += lc;
         ause += lc;
+        nums[lg] += lc;
     }
     return ause;
 }
@@ -194,10 +194,12 @@ void* DxutResourceListSlice::findFirstType1() {
 // FUNCTION: Game.dll 0x100da7f0 ?dxut_str_copy_n_worker_w@@YIJIPA_WPB_WI@Z size=87
 HRESULT __fastcall dxut_str_copy_n_worker_w(size_t cchDest, wchar_t* pszDest, const wchar_t* pszSrc, size_t cchToCopy) {
     HRESULT hr = S_OK;
-    while (cchDest && cchToCopy && *pszSrc != 0) {
-        *pszDest++ = *pszSrc++;
+    const wchar_t* src = pszSrc;
+    size_t n = cchToCopy;
+    while (cchDest && n && (*src != 0)) {
+        *pszDest++ = *src++;
         --cchDest;
-        --cchToCopy;
+        --n;
     }
     if (cchDest == 0) {
         --pszDest;
@@ -288,8 +290,8 @@ static inline int lua_memcmp(const void* a, const void* b, size_t n) {
     return pa[2] != pb[2];
 }
 
-// RELOC: Game.dll 0x100d0800 call 0x100d0750
 // FUNCTION: Game.dll 0x100d0800 ?luaS_newlstr@@YAPAULuaTString@@PAULuaState@@PBDI@Z size=232
+// RELOC: 0xb4 REL32 _lua_newlstr
 LuaTString* __cdecl luaS_newlstr(LuaState* L, const char* str, size_t l) {
     u32 h = (u32)l;
     size_t step = (l >> 5) + 1;
@@ -328,8 +330,8 @@ void __fastcall luaD_correctstack(LuaState* L, LuaTValue* oldstack) {
 // [ebp+8] and ends `ret` (caller-clean), calling custom allocator 0x100eab40 at
 // 0x100d17ce; base __fastcall takes unused in ECX, ends `ret 4`, and calls
 // _luaM_realloc_. First differing instruction: 0x100d17ce `call FUN_100eab40`.
-// RELOC: Game.dll 0x100d17a0 call 0x100eab40
 // FUNCTION: Game.dll 0x100d17a0 ?luaF_findupval@@YIPAULuaUpVal@@HPAULuaState@@PAULuaTValue@@@Z size=135
+// RELOC: 0x2f REL32 _luaM_realloc_
 LuaUpVal* __fastcall luaF_findupval(int unused, LuaState* L, LuaTValue* level) {
     (void)unused;
     LuaGlobalState* g = L->l_G;

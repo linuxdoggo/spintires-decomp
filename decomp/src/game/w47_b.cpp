@@ -2,16 +2,15 @@
 #include "decomp_macros.h"
 #include <xmmintrin.h>
 
-extern "C" void* __stdcall VirtualAlloc(void*, unsigned int, unsigned int, unsigned int);
+extern "C" __declspec(dllimport) void* __stdcall VirtualAlloc(void*, unsigned int, unsigned int, unsigned int);
 
 #pragma optimize("y", off)
 
 struct This13;
 struct This21;
 extern "C" void __stdcall FUN_1007c070(This13*);
-extern "C" void __cdecl FUN_10095530(This21*, This21*);
-extern "C" unsigned char g_fn_b67b70[];
-extern "C" void __cdecl FUN_1005bd70(int);
+extern "C" void __cdecl FUN_10095530(This21* first, This21* end);
+extern "C" void __stdcall FUN_1005bd70(int);
 
 namespace {
 
@@ -71,17 +70,15 @@ extern "C" void __cdecl FUN_100878d0(CmpState* s) {
 namespace {
 
 typedef void* (__cdecl *Fn6)(void*, int, int, int, int, int);
-extern "C" unsigned char g_fn_ad51c0[];
-extern "C" void* __stdcall FUN_10093b50(void*, void*);
+extern "C" void __stdcall FUN_10093b50(void*, void*);
 
 } // namespace
 
 // FUNCTION: Game.dll 0x10092e90 _FUN_10092e90 size=58
-// RELOC: 0x1e DIR32 _g_fn_ad51c0
 // RELOC: 0x30 REL32 _FUN_10093b50@8
 extern "C" void* __cdecl FUN_10092e90(void* a0, int a1, int a2, int a3, int a4, int a5) {
-    void* p = ((Fn6)(void*)g_fn_ad51c0)(a0, a1, a2, a3, a4, a5);
-    if (p) p = FUN_10093b50(a0, p);
+    void* p = ((Fn6)0x00ad51c0)(a0, a1, a2, a3, a4, a5);
+    if (p) FUN_10093b50(p, a0);
     return p;
 }
 
@@ -141,24 +138,22 @@ DECOMP_SIZE_ASSERT(Vec53, 0x14);
 DECOMP_OFFSET_ASSERT(Vec53, m_0c, 0x0c);
 DECOMP_OFFSET_ASSERT(Vec53, m_10, 0x10);
 
-extern "C" void __cdecl FUN_10053fa0(int*, int*, int, int*, int);
+extern "C" void __stdcall FUN_10053fa0(int*, int*, int*, int*, int*);
 extern "C" void __cdecl FUN_1009ff10(Vec53*, int);
 
 } // namespace
 
 // FUNCTION: Game.dll 0x10053cb0 _FUN_10053cb0 size=82
-// RELOC: 0x2e REL32 _FUN_10053fa0
+// RELOC: 0x2e REL32 _FUN_10053fa0@20
 // RELOC: 0x45 REL32 _FUN_1009ff10
 extern "C" void __cdecl FUN_10053cb0(Vec53* v, int flag) {
     __declspec(align(8)) int scratch[2];
     int* cap = v->m_10;
     if (v->m_0c > cap) __debugbreak();
-    int size = (int)v->m_0c;
+    int* size = v->m_0c;
     int* data = v->m_00;
-    Vec53* alias = v;
-    Vec53* const* aliasView = &alias;
-    if (size > (int)(*aliasView)->m_10) __debugbreak();
-    FUN_10053fa0(scratch, data, size, data, (int)cap);
+    if (size > v->m_10) __debugbreak();
+    FUN_10053fa0(scratch, v->m_00, size, data, cap);
     int mode = 4;
     if (flag & 1) mode = 0xc;
     FUN_1009ff10(v, mode);
@@ -178,16 +173,17 @@ This13* __thiscall This13::f13() {
 
 struct This21 {
     void* m_00;
-    void __thiscall f21();
+    void __thiscall f21(This21* end);
 };
 
 #pragma optimize("y", off)
 
-// FUNCTION: Game.dll 0x10094e80 ?f21@This21@@QAEXXZ size=21
+// FUNCTION: Game.dll 0x10094e80 ?f21@This21@@QAEXPAU1@@Z size=21
 // RELOC: 0x0a REL32 _FUN_10095530
-void __thiscall This21::f21() {
-    This21* self = this;
-    FUN_10095530(this, self);
+// The retail caller carries the end iterator in EDI across this wrapper;
+// 0x10095530 reads it before writing EDI. Keep the range explicit in C++.
+void __thiscall This21::f21(This21* end) {
+    FUN_10095530(this, end);
 }
 
 struct This30 {
@@ -195,32 +191,35 @@ struct This30 {
     void __thiscall f30();
 };
 
+#pragma optimize("", off)
 // FUNCTION: Game.dll 0x1005bcc0 ?f30@This30@@QAEXXZ size=30
-// RELOC: 0x09 DIR32 _g_fn_b67b70
-// RELOC: 0x15 REL32 _FUN_1005bd70
+// RELOC: 0x15 REL32 _FUN_1005bd70@4
+// The executable callee takes the receiver in ESI; retain the explicit
+// receiver in the source model until that calling convention is recovered.
 void __thiscall This30::f30() {
-    ((void (__cdecl *)(void*))(void*)g_fn_b67b70)(this);
+    reinterpret_cast<void (__cdecl *)(This30*)>(0x00b67b70)(this);
     FUN_1005bd70(0);
 }
+#pragma optimize("", on)
 
 #pragma optimize("y", on)
 
 extern "C" unsigned int g_1013e4c4;
 extern "C" unsigned int g_1013e4b0;
-extern "C" void* (__stdcall *__imp__VirtualAlloc)(void*, unsigned int, unsigned int, unsigned int);
 
 // FUNCTION: Game.dll 0x10088820 _FUN_10088820 size=89
-// RELOC: 0x30 DIR32 _g_1013e4c4
-// RELOC: 0x3a DIR32 _g_1013e4b0
+// RELOC: 0x10 DIR32 _g_1013e4c4
+// RELOC: 0x1a DIR32 _g_1013e4b0
+// RELOC: 0x39 DIR32 __imp__VirtualAlloc@16
 extern "C" void* __cdecl FUN_10088820(unsigned int size, unsigned int* out) {
     unsigned int extra = 0x10000;
     if (size < extra || g_1013e4c4 >= extra) extra = 0;
-    unsigned int f = g_1013e4b0;
-    f = (-(int)(f != 0) & 0x20000000) | 0x103000u;
-    void* p = __imp__VirtualAlloc(0, size + extra, f, 4);
-    if (p && extra) {
-        unsigned int v = extra - (unsigned short)(unsigned int)p + (unsigned int)p;
-        *out = v >> 3;
+    void* p = VirtualAlloc(0, size + extra, (g_1013e4b0 ? 0x20000000u : 0u) | 0x103000u, 4);
+    if (!p) return 0;
+    if (extra) {
+        extra -= (unsigned short)(unsigned int)p;
+        p = (char*)p + extra;
+        *out = extra >> 3;
     }
     return p;
 }
@@ -393,9 +392,8 @@ extern "C" void* __cdecl FUN_10053d10(void* p) {
 //   compiled passes all 5 arguments on the stack (`addl $0x18, %esp`).
 // 0x10053d10 (87 B, 58.0%): LTCG zero-size aligned frame. First differing at
 //   +0x03: target `andl $-0x8, %esp` without any aligned local access.
-// 0x10094e80 (21 B, 45.0%) and 0x1005bcc0 (30 B, 45.0%): `/Oy-` spill-frame
-//   convention. First differing at +0x00 (`pushl %ebp; movl %esp, %ebp` vs
-//   FPO `pushl %ecx`), driven by a stack-local ECX spill C2 folds away.
+// 0x10094e80 (21 B): the end iterator is live in EDI across the wrapper.
+// 0x1005bcc0 (30 B): the call to 0x00b67b70 takes its receiver in ESI.
 // 0x100915e0 / 0x100975c0 / 0x10088a10 / 0x1009bb20 / 0x100951f0 /
 //   0x1009d180 / 0x1009d3a0 / 0x10087610 / 0x10062360 / 0x1007c380 /
 //   0x100814d0 / 0x100708c0: LTCG custom-register live-ins (EAX/EDX/ESI/EDI).

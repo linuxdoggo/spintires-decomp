@@ -24,18 +24,20 @@ const unsigned long kPlaySoundAddr = 0x00AF7CB0;
 
 } // namespace
 
+extern "C" {
+void __fastcall show_dxut_control_fast(void* unused, int id, void* pDialog);
+}
+
 namespace combine {
 
-void fuel_station_dtor(DIALOG_FUEL_STATION* self);
-void kiosk_dtor(DIALOG_KIOSK* self);
-void load_area_dtor(DIALOG_LOAD_AREA* self);
+void __stdcall fuel_station_dtor(DIALOG_FUEL_STATION* self);
+void __stdcall kiosk_dtor(DIALOG_KIOSK* self);
+void __stdcall load_area_dtor(DIALOG_LOAD_AREA* self);
 void __stdcall close_dxut_dialog(void* pDialog);
-void __stdcall show_dxut_control(void* pDialog, int id);
-void* __stdcall find_cargo_desc(CargoDescProvider* provider, const char* name, int flags);
 void __stdcall update_focus_control(CDXUTControl* control);
-CargoVector* __stdcall get_cargo_list(DIALOG_CARGO_SOURCE_BASE* self);
-u32* __stdcall get_cargo_entry(DIALOG_CARGO_SOURCE_BASE* self, int index);
 u32 __stdcall kiosk_cancel_check(DIALOG_KIOSK* self);
+void* __stdcall find_cargo_desc(CargoDescProvider* provider, const char* name, int flags);
+CargoVector* __stdcall get_cargo_list(DIALOG_CARGO_SOURCE_BASE* self);
 void __stdcall kiosk_cancel_impl(DIALOG_KIOSK* self);
 u32 __stdcall load_area_get_selected(DIALOG_LOAD_AREA* self);
 void __stdcall load_area_cancel_impl(DIALOG_LOAD_AREA* self);
@@ -91,11 +93,12 @@ DIALOG_KIOSK::~DIALOG_KIOSK() {
 }
 
 // FUNCTION: Game.dll 0x10012ff0 ?OnDialogEvent@DIALOG_CARGO_SOURCE_BASE@combine@@UAE_NIHPAVCDXUTControl@@@Z size=151
-// RELOC: 0x2c DIR32 ?g_focusedControl@@3PAXA
-// RELOC: 0x33 REL32 ?update_focus_control@combine@@YGXPAVCDXUTControl@@@Z
-// RELOC: 0x39 REL32 ?get_cargo_list@combine@@YGPAUCargoVector@@PAVDIALOG_CARGO_SOURCE_BASE@1@@Z
-// RELOC: 0x4f REL32 ?get_cargo_entry@combine@@YGPAIPAVDIALOG_CARGO_SOURCE_BASE@1@H@Z
-// RELOC: 0x58 DIR32 ?g_selectedCargoSlot@@3IA
+// RELOC: 0x3c DIR32 ?g_focusedControl@@3PAXA
+// RELOC: 0x43 REL32 ?update_focus_control@combine@@YGXPAVCDXUTControl@@@Z
+// RELOC: 0x49 REL32 ?get_cargo_list@combine@@YGPAUCargoVector@@PAVDIALOG_CARGO_SOURCE_BASE@1@@Z
+// RELOC: 0x68 DIR32 ?g_selectedCargoSlot@@3IA
+// Retail focus takes the control in ESI (0x100da200); the checked index
+// helper at 0x100199c0 takes the vector in EAX and the index in ECX.
 bool DIALOG_CARGO_SOURCE_BASE::OnDialogEvent(u32 nEvent, int nControlID, CDXUTControl* pControl) {
     if (nEvent == 0x101) {
         if (nControlID == 2) {
@@ -110,7 +113,7 @@ bool DIALOG_CARGO_SOURCE_BASE::OnDialogEvent(u32 nEvent, int nControlID, CDXUTCo
             CargoVector* list = get_cargo_list(this);
             u32 count = static_cast<u32>(list->m_last - list->m_first);
             if (static_cast<u32>(m_selectedIndex) < count) {
-                g_selectedCargoSlot = *get_cargo_entry(this, m_selectedIndex);
+                g_selectedCargoSlot = list->m_first[m_selectedIndex];
                 OnSelectionChanged();
                 return true;
             }
@@ -124,6 +127,7 @@ bool DIALOG_CARGO_SOURCE_BASE::OnDialogEvent(u32 nEvent, int nControlID, CDXUTCo
 // FUNCTION: Game.dll 0x1001c4a0 ?OnCancel@DIALOG_KIOSK@combine@@UAEXXZ size=20
 // RELOC: 0x04 REL32 ?kiosk_cancel_check@combine@@YGIPAVDIALOG_KIOSK@1@@Z
 // RELOC: 0x0e REL32 ?kiosk_cancel_impl@combine@@YGXPAVDIALOG_KIOSK@1@@Z
+// 0x10013450 reads the kiosk from ESI after the string comparison.
 void DIALOG_KIOSK::OnCancel() {
     if (kiosk_cancel_check(this) != 0) {
         kiosk_cancel_impl(this);
@@ -205,10 +209,10 @@ void* DIALOG_LOAD_AREA::GetCargoDescRaw(const void* rawItem) {
 }
 
 // FUNCTION: Game.dll 0x1001eba0 ?OnClose@DIALOG_LOAD_AREA@combine@@UAEXXZ size=45
-// RELOC: 0x0d REL32 ?show_dxut_control@combine@@YGXPAXH@Z
+// RELOC: 0x0d REL32 @show_dxut_control_fast@12
 // RELOC: 0x27 REL32 ?close_dxut_dialog@combine@@YGXPAX@Z
 void DIALOG_LOAD_AREA::OnClose() {
-    show_dxut_control(m_pDialog, 15);
+    show_dxut_control_fast(this, 15, m_pDialog);
     m_unk44 = 0;
     m_selectedIndex = -1;
     m_btnA = 0;

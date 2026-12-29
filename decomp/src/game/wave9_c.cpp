@@ -56,7 +56,7 @@ void CDXUTControl::Refresh() {
 //   - `mov edx,[sel]` vs target `mov eax,[sel]` before ShowItem.
 // The only LTCG custom-register site is the ShowItem call
 //   `mov eax,[esi+0x134]; lea ecx,[esi+0x50]; call 0x100dca40` (0x100defb4).
-// RELOC: 0x16c REL32 __imp__GetKeyState@4
+// RELOC: 0x16c DIR32 __imp__GetKeyState@4
 // RELOC: 0x21e REL32 @CDXUTScrollBar_ShowItem@8
 bool CDXUTListBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     if (!m_bEnabled || !m_bVisible) {
@@ -127,14 +127,8 @@ bool CDXUTListBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam) {
                             m_Items[i]->m_dwItemFlags &= ~1;
                         }
                         if (GetKeyState(VK_SHIFT) < 0) {
-                            int nFirst = m_nSelStart;
-                            int nLast = m_nSelected;
-                            if (nFirst > nLast) {
-                                int nTmp = nFirst;
-                                nFirst = nLast;
-                                nLast = nTmp;
-                            }
-                            for (int i = nFirst; i <= nLast; ++i) {
+                            int nEnd = (m_nSelStart > m_nSelected) ? m_nSelStart : m_nSelected;
+                            for (int i = (m_nSelStart < m_nSelected) ? m_nSelStart : m_nSelected; i <= nEnd; ++i) {
                                 m_Items[i]->m_dwItemFlags |= 1;
                             }
                         } else {

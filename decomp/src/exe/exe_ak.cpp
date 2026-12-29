@@ -3220,6 +3220,10 @@ template void hk_bvh_w38::quickSortRecursive<int, hk_bvh_w38::CompareAabbMetric>
 // RELOC: 0x40a DIR32 _g_hkHalf_00bed080
 template void hk_bvh_w38::quickSortRecursive<int, hk_bvh_w38::CompareAabbCenterAxis>(
     int*, int, int, hk_bvh_w38::CompareAabbCenterAxis);
+
+// FUNCTION: SpinTires.exe 0x00889bd0 ??$chooseBestChild@$00@hk_bvh_w38@@YGHPBUHkAabb@0@00@Z size=703
+template int __stdcall hk_bvh_w38::chooseBestChild<1>(
+    const hk_bvh_w38::HkAabb*, const hk_bvh_w38::HkAabb*, const hk_bvh_w38::HkAabb*);
 // === WAVE 38 END ===
 
 // Wave 39 skipped twin candidate (evidence only, not annotated):

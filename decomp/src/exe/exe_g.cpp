@@ -2200,6 +2200,13 @@ struct CombineHF1 {};
 } // namespace exe_g_hf
 
 // FUNCTION: SpinTires.exe 0x004c4120 ?collideSpheres@?$HkHeightFieldCollideSpheres@UCombineHF0@exe_g_hf@@USqrtCallPolicy@hk_hf@@@hk_hf@@QBEXABUHkCollideSpheresInput@2@PAUHkVec4@2@@Z size=1428
+// RELOC: 0x37 DIR32 __real@7f7fffee
+// RELOC: 0x345 DIR32 __real@3ff0000000000000
+// RELOC: 0x395 DIR32 __real@3ff0000000000000
+// RELOC: 0x431 DIR32 __real@0000000000000000
+// RELOC: 0x466 DIR32 _g_HkZero_becf90
+// RELOC: 0x471 REL32 _FUN_00404520
+// RELOC: 0x537 DIR32 __real@0000000000000000
 template void hk_hf::HkHeightFieldCollideSpheres<exe_g_hf::CombineHF0, hk_hf::SqrtCallPolicy>::collideSpheres(const hk_hf::HkCollideSpheresInput&, hk_hf::HkVec4*) const;
 
 // Wave 40 big-twin survey: 0x004c4aa0 (1428 B, standalone, callee 0x00404520)

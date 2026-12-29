@@ -10,10 +10,15 @@
 namespace w51_havok59 {
 
 struct __declspec(align(16)) HkVec4 {
-    float x;   // +0x00
-    float y;   // +0x04
-    float z;   // +0x08
-    float w;   // +0x0C
+    union {
+        struct {
+            float x;   // +0x00
+            float y;   // +0x04
+            float z;   // +0x08
+            float w;   // +0x0C
+        };
+        float m_quad[4];
+    };
 
     void setRotatedDirA(const HkVec4& q, const HkVec4& d);
     void setRotatedDirB(const HkVec4& q, const HkVec4& d);
@@ -31,6 +36,36 @@ struct __declspec(align(16)) HkVec4 {
     void setTransformedInversePosQB(const struct HkQTransform& a, const HkVec4& b);
 
     void setQuatMul(const HkVec4& q0, const HkVec4& q1);
+
+    __forceinline float dot3Quad(const HkVec4& a) const {
+        float sum = 0.0f;
+        for (int i = 0; i < 3; ++i) {
+            sum += m_quad[i] * a.m_quad[i];
+        }
+        return sum;
+    }
+    __forceinline void setMul4Quad(float s, const HkVec4& a) {
+        for (int i = 0; i < 4; ++i) {
+            m_quad[i] = a.m_quad[i] * s;
+        }
+    }
+    __forceinline void addMul4Quad(float s, const HkVec4& a) {
+        for (int i = 0; i < 4; ++i) {
+            m_quad[i] += a.m_quad[i] * s;
+        }
+    }
+    __forceinline void setCrossQuad(const HkVec4& a, const HkVec4& b) {
+        m_quad[0] = a.m_quad[1] * b.m_quad[2] - a.m_quad[2] * b.m_quad[1];
+        m_quad[1] = a.m_quad[2] * b.m_quad[0] - a.m_quad[0] * b.m_quad[2];
+        m_quad[2] = a.m_quad[0] * b.m_quad[1] - a.m_quad[1] * b.m_quad[0];
+        m_quad[3] = 0.0f;
+    }
+    __forceinline void setAdd4Quad(const HkVec4& a, const HkVec4& b) {
+        for (int i = 0; i < 4; ++i) {
+            m_quad[i] = a.m_quad[i] + b.m_quad[i];
+        }
+    }
+    __forceinline void _setRotatedInverseDirQuad(const HkVec4& q, const HkVec4& d);
 };
 DECOMP_SIZE_ASSERT(HkVec4, 0x10);
 DECOMP_OFFSET_ASSERT(HkVec4, x, 0x00);
@@ -39,9 +74,14 @@ DECOMP_OFFSET_ASSERT(HkVec4, z, 0x08);
 DECOMP_OFFSET_ASSERT(HkVec4, w, 0x0C);
 
 struct __declspec(align(16)) HkMatrix3 {
-    HkVec4 m_col0;   // +0x00
-    HkVec4 m_col1;   // +0x10
-    HkVec4 m_col2;   // +0x20
+    union {
+        struct {
+            HkVec4 m_col0;   // +0x00
+            HkVec4 m_col1;   // +0x10
+            HkVec4 m_col2;   // +0x20
+        };
+        HkVec4 m_cols[3];
+    };
 
     void setFromQuat(const HkVec4& q);
 };
