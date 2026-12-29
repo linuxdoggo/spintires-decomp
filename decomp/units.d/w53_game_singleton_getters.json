@@ -1,0 +1,10 @@
+{
+  "units": [
+    {
+      "name": "game/w53_game_singleton_getters",
+      "module": "Game.dll",
+      "source": "src/game/w53_game_singleton_getters.cpp",
+      "complete": false
+    }
+  ]
+}

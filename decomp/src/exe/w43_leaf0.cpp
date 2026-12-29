@@ -540,10 +540,10 @@ extern "C" w43_u32 __cdecl w43_5aa7a0(w43_u32 n) {
     t = (x >> 2) & 4;
     x >>= t;
     e += t;
-    t = x & 2;
+    t = (x >> 1) & 2;
     x >>= t;
     e += t;
-    t = x & 1;
+    t = (x >> 1) & 1;
     x >>= t;
     w43_u32 y = e + x;
     return y + t;

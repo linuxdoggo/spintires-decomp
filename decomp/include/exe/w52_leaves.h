@@ -178,10 +178,10 @@ struct __declspec(align(16)) HkVec4 {
     const float& operator()(int i) const { return (&x)[i]; }
 
     __forceinline void setMul4(float s, const HkVec4& v) {
-        x = v.x * s;
-        y = v.y * s;
-        z = v.z * s;
-        w = v.w * s;
+        float* d = &x;
+        const float* p = &v.x;
+        for (int i = 0; i < 4; ++i)
+            d[i] = p[i] * s;
     }
 
     __forceinline void setMul4r(float s, const HkVec4& v) {

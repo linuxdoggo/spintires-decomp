@@ -244,8 +244,8 @@ Rec16Init* Push16Vec::Push() {
     if (slot) {
         slot->m_00 = 0;
         slot->m_04 = 0;
-        slot->m_08 = 0;
         slot->m_06 = 0;
+        slot->m_08 = 0;
     }
     return (Rec16Init*)(m_data + m_count++ * 16);
 }
@@ -357,9 +357,9 @@ static __forceinline void setZeroVec4(HkVec4& v) {
 // RELOC: 0x107 DIR32 _g_W52_IdentityRot addend=0x28
 // RELOC: 0x113 DIR32 _g_W52_IdentityRot addend=0x2c
 HkpConstraintDataA::HkpConstraintDataA() {
+    m_vtbl = &g_W52_Vtbl_00c02fa4;
     m_referenceCount = 1;
     m_userData = 0;
-    m_vtbl = &g_W52_Vtbl_00c02fa4;
     m_atomsType = 2;
     m_a0 = 7;
     copyIdentityRot(m_tA.m_rot);
@@ -506,8 +506,8 @@ static __forceinline void setAbs4(HkVec4& v) {
 }
 
 static __forceinline void setRotatedDir(HkVec4& out, const HkRot3& r, const HkVec4& v) {
-    float vx = v.x;
     float vy = v.y;
+    float vx = v.x;
     float vz = v.z;
     out.x = r.m_col1.x * vy + r.m_col0.x * vx + r.m_col2.x * vz;
     out.y = r.m_col1.y * vy + r.m_col0.y * vx + r.m_col2.y * vz;
@@ -552,10 +552,7 @@ void __cdecl calcAabb(const HkTransform& t, const HkVec4& halfExtents, const flo
     HkVec4 tx;
     vec4_set_mul4_free(tx, t.m_rot.m_col0, hx);
     HkVec4 ty;
-    ty.x = mul_f(hy, t.m_rot.m_col1.x);
-    ty.y = t.m_rot.m_col1.y * hy;
-    ty.z = t.m_rot.m_col1.z * hy;
-    ty.w = t.m_rot.m_col1.w * hy;
+    ty.setMul4(hy, t.m_rot.m_col1);
     HkVec4 tz;
     tz.setMul4(hz, t.m_rot.m_col2);
 
@@ -813,12 +810,12 @@ static __forceinline void vec4u_add4(Vec4Unaligned& dst, const Vec4Unaligned& b)
 }
 
 static __forceinline void vec4u_add4_rev(const Vec4Unaligned& b, Vec4Unaligned& dst) {
-    dst.x += b.x;
-    float by = b.y;
-    dst.y = by + dst.y;
-    dst.z += b.z;
-    float bw = b.w;
-    dst.w = bw + dst.w;
+    float* d = &dst.x;
+    const float* s = &b.x;
+    for (int i = 0; i < 4; ++i) {
+        float t = s[i];
+        d[i] = t + d[i];
+    }
 }
 
 // FUNCTION: SpinTires.exe 0x009c6a40 ?setMul@HkVec4Pair@w52_leaves@@QAEXABUHkBlockMat2x2@2@ABU12@@Z size=669
@@ -939,9 +936,10 @@ static __forceinline void setQuatRotatedDir(HkVec4& dst, const HkVec4& q, const 
     out.setMul4(q2m1, v);
 
     float dot = 0.0f;
-    dot += q.x * v.x;
-    dot += q.y * v.y;
-    dot += q.z * v.z;
+    const float* qp = &q.x;
+    const float* vp = &v.x;
+    for (int i = 0; i < 3; ++i)
+        dot += qp[i] * vp[i];
     out.x += q.x * dot;
     out.y += q.y * dot;
     out.z += q.z * dot;
@@ -953,15 +951,19 @@ static __forceinline void setQuatRotatedDir(HkVec4& dst, const HkVec4& q, const 
     cross.z = v.y * q.x - q.y * v.x;
     cross.w = 0.0f;
 
-    out.x += cross.x * qreal;
-    out.y += cross.y * qreal;
-    out.z += cross.z * qreal;
-    out.w += cross.w * qreal;
+    {
+        float* d = &out.x;
+        const float* c = &cross.x;
+        for (int i = 0; i < 4; ++i, ++d, ++c)
+            *d = *d + *c * qreal;
+    }
 
-    dst.x = out.x + out.x;
-    dst.y = out.y + out.y;
-    dst.z = out.z + out.z;
-    dst.w = out.w + out.w;
+    {
+        float* d = &dst.x;
+        const float* o = &out.x;
+        for (int i = 0; i < 4; ++i, ++d, ++o)
+            *d = *o + *o;
+    }
 }
 
 // FUNCTION: SpinTires.exe 0x009ccc10 ?setRotated@HkRot3@w52_leaves@@QAEXABUHkVec4@2@ABU12@@Z size=975
@@ -1016,6 +1018,15 @@ static __forceinline void setRotatedInvDir3(HkVec4& out, const HkRot3& r, const 
     out.z = r.m_col2.y * vy + r.m_col2.x * vx + r.m_col2.z * vz;
 }
 
+static __forceinline void setRotatedInvDir3Grouped(HkVec4& out, const HkRot3& r, const HkVec4& v) {
+    float vy = v.y;
+    float vx = v.x;
+    float vz = v.z;
+    out.x = r.m_col0.y * vy + (r.m_col0.x * vx + r.m_col0.z * vz);
+    out.y = r.m_col1.y * vy + (r.m_col1.x * vx + r.m_col1.z * vz);
+    out.z = r.m_col2.y * vy + (r.m_col2.x * vx + r.m_col2.z * vz);
+}
+
 static __forceinline void setRotatedInvDir3R(HkVec4& out, const HkRot3& r, const Vec4Unaligned& v) {
     float vx = v.x;
     float vy = v.y;
@@ -1026,11 +1037,11 @@ static __forceinline void setRotatedInvDir3R(HkVec4& out, const HkRot3& r, const
 }
 
 static __forceinline void applyPointImpulseSphereImpl(HkpMotion& self, const Vec4Unaligned& imp, const Vec4Unaligned& p) {
-    HkRealBoxW52 invM(self.m_invInertia.w);
-    self.m_linVel.x += imp.x * invM.m_v;
-    self.m_linVel.y += imp.y * invM.m_v;
-    self.m_linVel.z += imp.z * invM.m_v;
-    self.m_linVel.w += imp.w * invM.m_v;
+    float invM = self.m_invInertia.w;
+    self.m_linVel.x += imp.x * invM;
+    self.m_linVel.y += imp.y * invM;
+    self.m_linVel.z += imp.z * invM;
+    self.m_linVel.w += imp.w * invM;
 
     HkVec4 r;
     r.x = p.x - self.m_centerOfMass.x;
@@ -1145,10 +1156,11 @@ void HkpMotion::applyPointImpulseBox(const Vec4Unaligned& imp, const Vec4Unalign
     setCrossBA(torque, imp, r);
 
     HkVec4 localTorque;
-    setRotatedInvDir3(localTorque, m_rot, torque);
+    setRotatedInvDir3Grouped(localTorque, m_rot, torque);
 
     HkVec4 scaled;
-    scaled.x = mul_f(localTorque.x, m_invInertia.x);
+    float l = localTorque.x;
+    scaled.x = l * m_invInertia.x;
     scaled.y = m_invInertia.y * localTorque.y;
     scaled.z = m_invInertia.z * localTorque.z;
 
@@ -1216,12 +1228,12 @@ struct HkAabbPod {
 int __stdcall chooseBestChild710(const hk_bvh_w38::HkAabb* query, const hk_bvh_w38::HkAabb* a, const hk_bvh_w38::HkAabb* b) {
     HkAabbPod vols[2] = { *a, *b };
     hk_bvh_w38::HkVec4 aCenter, bCenter, aExtent, bExtent;
-    aCenter.x = vols[0].m_max.x + vols[0].m_min.x;
-    aCenter.y = vols[0].m_max.y + vols[0].m_min.y;
-    aCenter.z = vols[0].m_max.z + vols[0].m_min.z;
-    bCenter.x = vols[1].m_min.x + vols[1].m_max.x;
-    bCenter.y = vols[1].m_min.y + vols[1].m_max.y;
-    bCenter.z = vols[1].m_min.z + vols[1].m_max.z;
+    aCenter.x = vols[0].m_min.x + vols[0].m_max.x;
+    aCenter.y = vols[0].m_min.y + vols[0].m_max.y;
+    aCenter.z = vols[0].m_min.z + vols[0].m_max.z;
+    bCenter.x = vols[1].m_max.x + vols[1].m_min.x;
+    bCenter.y = vols[1].m_max.y + vols[1].m_min.y;
+    bCenter.z = vols[1].m_max.z + vols[1].m_min.z;
     aExtent.x = vols[0].m_max.x - vols[0].m_min.x;
     aExtent.y = vols[0].m_max.y - vols[0].m_min.y;
     aExtent.z = vols[0].m_max.z - vols[0].m_min.z;
@@ -1247,31 +1259,32 @@ int __stdcall chooseBestChild710(const hk_bvh_w38::HkAabb* query, const hk_bvh_w
 //           HkMat3U::setMulInverse (0x008c1ee0 649 B, 0x008c24b0 631 B).
 // ---------------------------------------------------------------------------
 static __forceinline void qt_set_mul4u(HkVec4& dst, float s, const Vec4Unaligned& v) {
-    dst.x = v.x * s;
-    dst.y = v.y * s;
-    dst.z = v.z * s;
-    dst.w = v.w * s;
+    float* d = &dst.x;
+    const float* p = &v.x;
+    for (int i = 0; i < 4; ++i)
+        d[i] = p[i] * s;
 }
 
 static __forceinline void qt_add_mul4u(HkVec4& dst, const Vec4Unaligned& v, float s) {
-    dst.x += v.x * s;
-    dst.y += v.y * s;
-    dst.z += v.z * s;
-    dst.w += v.w * s;
+    float* d = &dst.x;
+    const float* p = &v.x;
+    for (int i = 0; i < 4; ++i, ++d, ++p)
+        *d = s * *p + *d;
 }
 
 static __forceinline void qt_add_mul4u_r(HkVec4& dst, float s, const Vec4Unaligned& v) {
-    dst.x += s * v.x;
-    dst.y += v.y * s;
-    dst.z += v.z * s;
-    dst.w += v.w * s;
+    float* d = &dst.x;
+    const float* p = &v.x;
+    for (int i = 0; i < 4; ++i)
+        d[i] = s * p[i] + d[i];
 }
 
 static __forceinline float qt_dot3_inv(const Vec4Unaligned& b, const Vec4Unaligned& a) {
     float sum = 0.0f;
-    sum += b.x * a.x;
-    sum += a.y * b.y;
-    sum += a.z * b.z;
+    const float* pb = &b.x;
+    const float* pa = &a.x;
+    for (int i = 0; i < 3; ++i)
+        sum += pa[i] * pb[i];
     return sum;
 }
 
@@ -1290,7 +1303,8 @@ void HkQTransform::setInverse(const HkQTransform& t) {
     m_rot.z = -t.m_rot.z;
     m_rot.w = t.m_rot.w;
 
-    float qreal = m_rot.w;
+    float& qw = m_rot.w;
+    float qreal = qw;
     float q2 = qreal * qreal;
     float q2m1 = q2 - g_W52_Half;
     HkVec4 v0;
@@ -1410,12 +1424,9 @@ void __cdecl initMotionStatePos(const Vec4Unaligned& pos, HkMotionState& ms) {
     ms.m_40.z = pos.z + rotLocalCom.z;
     ms.m_40.w = pos.w + rotLocalCom.w;
     ms.m_50 = ms.m_40;
+    ms.m_60 = ms.m_70;
     ms.m_40.w = savedW;
     ms.m_50.w = 0.0f;
-    ms.m_60.x = ms.m_70.x;
-    ms.m_60.y = ms.m_70.y;
-    ms.m_60.z = ms.m_70.z;
-    ms.m_60.w = ms.m_70.w;
 }
 
 } // namespace w52_leaves

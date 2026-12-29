@@ -1069,6 +1069,123 @@
       }
     },
     {
+      "name": "game/w53_game_leaves",
+      "target_path": "build/target/game/w53_game_leaves.obj",
+      "base_path": "build/base/game/w53_game_leaves.obj",
+      "metadata": {
+        "source_path": "src/game/w53_game_leaves.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w53_game_leaves_hi",
+      "target_path": "build/target/game/w53_game_leaves_hi.obj",
+      "base_path": "build/base/game/w53_game_leaves_hi.obj",
+      "metadata": {
+        "source_path": "src/game/w53_game_leaves_hi.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w53_game_singleton_dtors",
+      "target_path": "build/target/game/w53_game_singleton_dtors.obj",
+      "base_path": "build/base/game/w53_game_singleton_dtors.obj",
+      "metadata": {
+        "source_path": "src/game/w53_game_singleton_dtors.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "game/w53_game_singleton_getters",
+      "target_path": "build/target/game/w53_game_singleton_getters.obj",
+      "base_path": "build/base/game/w53_game_singleton_getters.obj",
+      "metadata": {
+        "source_path": "src/game/w53_game_singleton_getters.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_a",
+      "target_path": "build/target/exe/w53_leaves_a.obj",
+      "base_path": "build/base/exe/w53_leaves_a.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_b",
+      "target_path": "build/target/exe/w53_leaves_b.obj",
+      "base_path": "build/base/exe/w53_leaves_b.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_c",
+      "target_path": "build/target/exe/w53_leaves_c.obj",
+      "base_path": "build/base/exe/w53_leaves_c.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_d",
+      "target_path": "build/target/exe/w53_leaves_d.obj",
+      "base_path": "build/base/exe/w53_leaves_d.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_d.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_e",
+      "target_path": "build/target/exe/w53_leaves_e.obj",
+      "base_path": "build/base/exe/w53_leaves_e.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_e.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_f_a",
+      "target_path": "build/target/exe/w53_leaves_f_a.obj",
+      "base_path": "build/base/exe/w53_leaves_f_a.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_f_a.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_f_b",
+      "target_path": "build/target/exe/w53_leaves_f_b.obj",
+      "base_path": "build/base/exe/w53_leaves_f_b.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_f_b.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_f_c",
+      "target_path": "build/target/exe/w53_leaves_f_c.obj",
+      "base_path": "build/base/exe/w53_leaves_f_c.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_f_c.cpp",
+        "complete": false
+      }
+    },
+    {
+      "name": "exe/w53_leaves_f_thunks",
+      "target_path": "build/target/exe/w53_leaves_f_thunks.obj",
+      "base_path": "build/base/exe/w53_leaves_f_thunks.obj",
+      "metadata": {
+        "source_path": "src/exe/w53_leaves_f_thunks.cpp",
+        "complete": false
+      }
+    },
+    {
       "name": "game/wave37_vtables",
       "target_path": "build/target/game/wave37_vtables.obj",
       "base_path": "build/base/game/wave37_vtables.obj",

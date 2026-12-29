@@ -604,10 +604,10 @@ void w43::C975070::Call(const u32* src) {
     u32* self = (u32*)this;
     self[0] = src[0] >> 15;
     self[1] = src[1] >> 15;
-    u32 v3 = src[3];
-    u32 v2 = src[2];
-    self[2] = v2 >> 15;
-    self[3] = v3 >> 15;
+    struct Pair { u32 a, b; };
+    Pair p = *(const Pair*)(src + 2);
+    self[2] = p.a >> 15;
+    self[3] = p.b >> 15;
 }
 
 // 0x0097a3b0 (57 B)
@@ -798,8 +798,7 @@ extern "C" void __cdecl FUN_005c2200(int tag, float* fout, int v) {
 namespace w43 { struct C5d43f0 { int Call(); }; }
 int w43::C5d43f0::Call() {
     u32* p = (u32*)this;
-    s32 a = (s32)p[4];
-    if (a == 0) a = (s32)p[7];
+    s32 a = p[4] ? (s32)p[4] : (s32)p[7];
     if ((s8)p[2] - 1 != 0) return 0;
     return a / 3;
 }
@@ -963,9 +962,9 @@ void w43::C5b9ef0::Call(const double* src) {
 // FUNCTION: SpinTires.exe 0x006f66b0 _FUN_006f66b0 size=96
 extern "C" void __cdecl FUN_006f66b0(float* a, const float* b) {
     float s0 = b[0];
-    for (int i = 0; i < 4; ++i) a[i] *= s0;
-    float s1 = b[4];
-    for (int i = 0; i < 4; ++i) a[4 + i] *= s1;
+    a[0] *= s0; a[1] *= s0; a[2] *= s0; a[3] *= s0;
+    float s1 = b[1];
+    a[4] *= s1; a[5] *= s1; a[6] *= s1; a[7] *= s1;
 }
 
 // 0x005a44b0 (137 B): scale three 4-float blocks by *p.
@@ -973,18 +972,12 @@ extern "C" void __cdecl FUN_006f66b0(float* a, const float* b) {
 namespace w43 { struct C5a44b0 { void Call(const float* p); }; }
 void w43::C5a44b0::Call(const float* p) {
     float* d = (float*)this;
-    {
-        float s = *p;
-        for (int i = 0; i < 4; ++i) d[i] *= s;
-    }
-    {
-        float s = *p;
-        for (int i = 0; i < 4; ++i) d[4 + i] *= s;
-    }
-    {
-        float s = *p;
-        for (int i = 0; i < 4; ++i) d[8 + i] *= s;
-    }
+    float s = *p;
+    d[0] *= s; d[1] *= s; d[2] *= s; d[3] *= s;
+    s = *p;
+    d[4] *= s; d[5] *= s; d[6] *= s; d[7] *= s;
+    s = *p;
+    d[8] *= s; d[9] *= s; d[10] *= s; d[11] *= s;
 }
 
 #define W43_MAD_SCALAR(CLS)                                                    \
@@ -1072,7 +1065,8 @@ extern "C" void __cdecl FUN_006f5f00(float* out, const float* a, const float* b)
     out[3] = z;
     float u2 = a[6] * b[0] - a[4] * b[2];
     float u3 = a[4] * b[1] - a[5] * b[0];
-    out[4] = a[5] * b[2] - b[1] * a[6];
+    const float* pa = a + 4;
+    out[4] = pa[1] * b[2] - pa[2] * b[1];
     out[5] = u2;
     out[6] = u3;
     out[7] = z;

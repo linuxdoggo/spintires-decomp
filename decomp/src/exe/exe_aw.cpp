@@ -407,15 +407,11 @@ extern "C" void __cdecl copy2_b(int* dst, int count, const int* src) {
 // order regardless of source operand order, hoisted locals or loop shape.
 // FUNCTION: SpinTires.exe 0x00a03500 ?Add@Float12@exe_aw@@QAEXPBM@Z size=112
 void Float12::Add(const float* src) {
-    for (int i = 0; i < 4; ++i) {
-        m_v[i] += src[i];
-    }
-    for (int i = 0; i < 4; ++i) {
-        m_v[i + 4] += src[i + 4];
-    }
-    for (int i = 0; i < 4; ++i) {
-        m_v[i + 8] += src[i + 8];
-    }
+    float* self = m_v;
+    const float* p = src + 4;
+    for (int i = 0; i < 4; ++i) self[i] += src[i];
+    for (int i = 0; i < 4; ++i) self[i + 4] += p[i];
+    for (int i = 0; i < 4; ++i) self[i + 8] += p[i + 4];
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,11 @@
+{
+  "units": [
+    {
+      "name": "game/w53_game_leaves",
+      "module": "Game.dll",
+      "source": "src/game/w53_game_leaves.cpp",
+      "flags": { "msvc9": ["/GS-"] },
+      "complete": false
+    }
+  ]
+}

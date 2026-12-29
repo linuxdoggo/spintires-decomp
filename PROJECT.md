@@ -1,6 +1,6 @@
 # Spintires Matching Decompilation — Project Handoff (`PROJECT.md`)
 
-> Last updated after **Wave 52** (+27 exact functions, +7,595 B across both modules). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the unit-by-unit change log and §10 for the Git checkpoint and next steps.
+> Last updated after **Wave 53** (+378 exact functions, +11,512 B across both modules). Targets are `Spintires/SpinTires.exe` and `Spintires/Game.dll`, both verified function-by-function with the `msvc9` 9.0 SP1 pipeline. See §6 for the unit-by-unit change log and §10 for the Git checkpoint and next steps.
 
 This repository focuses on one effort:
 
@@ -168,7 +168,33 @@ These findings are empirically verified against `Spintires/Game.dll`:
 
 ---
 
-## 6. Current Status (After Wave 52)
+## 6. Current Status (After Wave 53)
+
+### Wave 53 audit
+
+`SpinTires.exe` gained **326 exact functions / 9,924 B**; `Game.dll` gained **52 / 1,588 B**. The full build covers **146 units and 28,639 unique VAs**; 371 new annotation ranges were checked against `functions.tsv` addresses/sizes and for overlaps, and no non-allow-listed duplicates were introduced. Seven pre-existing functions also reached 100% (`w43_leaf2` four functions, `w52_leaves` three), and eleven existing near-matches improved with zero regressions.
+
+| Unit | Exact delta | Changes |
+| --- | ---: | --- |
+| `exe/w43_leaf2` | +4 / 324 B | Match `C975070::Call` (`0x00975070`, 41 B), `C5d43f0::Call` (`0x005d43f0`, 39 B), `_FUN_006f66b0` (96 B), and `_FUN_006f5f00` (148 B). `C5d43f0` uses a conditional expression to preserve the EAX/EDX chain; `_FUN_006f66b0` reads the second scale from `b[1]` and unrolls both four-element loops; `_FUN_006f5f00` uses a derived `pa = a + 4` view for the final product. `C5a44b0::Call` improves 92.800% → 95.200% after loop unrolling. |
+| `exe/w52_leaves` | +3 / 1,688 B | Match `HkVec4Pair::setMul` (`0x009c6a40`, 669 B), `chooseBestChild710` (`0x00662be0`, 710 B), and `initMotionStatePos` (`0x0079b760`, 309 B). `HkVec4::setMul4` and the quaternion helpers use pointer loops; `initMotionStatePos` copies `m_60` from `m_70`. Near-match improvements: `setInverse` 91.291% → 97.493%, `setMulInvA` 90.889% → 98.261%, `calcAabbCenter` 90.068% → 96.539%, `applyPointImpulseBox` 98.000% → 99.878%, `setRotated` 95.987% → 97.424%, `calcAabb` 95.872% → 95.986%, `setMulInvB` 87.990% → 92.263%, and `Push16Vec::Push` 92.690% → 93.103%. |
+| `exe/exe_aw` | — | `Float12::Add` (`0x00a03500`): use local self/derived source pointers; 99.474% → 99.737% (one x87 FADD commute pair remains). |
+| `exe/w43_leaf0` | — | `_w43_5aa7a0` (`0x005aa7a0`): correct the two shifted-mask steps; 92.759% → 99.655% (final integer-add association remains). |
+| `exe/w53_leaves_a` | +19 / 1,104 B | New x87 unit: 19 TLS bump-allocation wrappers (`0x0064d150`–`0x00982c30`), parameterized by per-site element scale, reading `g_W53_TlsIndex` and calling `GrowHook` on overflow. |
+| `exe/w53_leaves_b` | +17 / 1,773 B | New x87 unit: 17 TLS-arena-backed vector initializers (`0x005b4160`–`0x00a00f80`) with `ReserveHdr` fields and rounded allocation calls (`Arena105Method::Alloc`). |
+| `exe/w53_leaves_c` | +26 / 1,221 B | New x87 unit: container growth/resize families (`ResizeWith`, `GrowGlobal`, `ReserveSimpleGlobal`, `ReserveSimple` at `0x00408cf0`–`0x008db6c0`) sharing `FUN_005973d0`. |
+| `exe/w53_leaves_d` | +26 / 1,070 B | New x87 unit: TLS allocator free helpers (`TlsFree2<Size>`), 13 vftable-store/free `ctor` bodies, four `Tidy` bodies, and nine scalar-deleting `Destroy` wrappers. |
+| `exe/w53_leaves_e` | +17 / 551 B | New x87 unit: four `Run` pointer-forwarding wrappers, five `Call` wrappers, six intrusive-pointer `Assign` helpers, one three-word `Assign`, and one refcounted `Assign`. |
+| `exe/w53_leaves_f_a` | +52 / 505 B | New x87 unit: tiny standard-ABI getters, setters, field masks, and simple arithmetic leaves across `0x0040..0x0096`. |
+| `exe/w53_leaves_f_b` | +13 / 696 B | New x87 unit: 32-bit byte-rotate, global 8-word block copies, indexed field updates, size alignment, scale/offset arithmetic, and packed bit extraction. |
+| `exe/w53_leaves_f_c` | +11 / 164 B | New x87 unit: x87 float getters/setters and compact initializers (`0x00525640`–`0x009f3a20`). |
+| `exe/w53_leaves_f_thunks` | +138 / 828 B | New x87 unit: 138 `/OPT:ICF` copies of the `std::basic_string` destructor tail-jump thunk at `0x00413390` (6 B each). |
+| `game/w53_game_leaves` | +31 / 1,106 B | New Game.dll unit (`/GS-`): `std::bad_alloc`/`logic_error`/`out_of_range`/`length_error` dtors and copy ctors, six `std::string`/`wstring` member-destructor thunks, singleton/tag wrappers, `MapHolder::addLow/addHigh`, `_wcsicmp` comparator, save-ID reader, and allocation/format helpers. |
+| `game/w53_game_leaves_hi` | +3 / 158 B | New Game.dll unit (`/Oy- /GS-`): a `std::string::resize` wrapper (`0x100a1e20`), syntax-depth guard (`0x100cc100`), and float-threshold predicate (`0x100ac1c0`). |
+| `game/w53_game_singleton_dtors` | +14 / 252 B | New Game.dll unit: explicit instantiations of the `SINGLETON_OBJECT<T>` non-deleting destructor template (`0x100119a0`–`0x100b30d0`). |
+| `game/w53_game_singleton_getters` | +4 / 72 B | New Game.dll unit: singleton getters recovering the enclosing dialog from the `+0x28` singleton base subobject (`0x10006c60`, `0x10013df0`, `0x1001b010`, `0x1001b030`). |
+
+Wave 53 also updates `README.md`, the Wave 53 Git handoff below, and `decomp/gate_baseline.json` after verification against Wave 52. The full build retains the same three pre-existing compiler warnings (`MSVC exception` header `strcpy_s` C4985 and two `exe_n` C4355) and the one allow-listed `0x100b8a40` fold. Lead probes on `exe/w51_havok59` (`quatToRotation` stack-slot coloring and `setTransformedPosQB` x87 load order) and `setInverseA/B` expression grouping did not change their scores; all remain documented near-matches.
 
 ### Wave 52 audit
 
@@ -276,19 +302,20 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | **W50** | **Idiom propagation (`dxut_widgets` +158 B), Game.dll `w50_bodies` (+333 B), exe twins (+1,162 B), exe_av RELOC-offset fix (+942 B)** | **436 / 559** | **21,134 B** | **34,951 B** |
 | **W51** | **Exe math, container and ABI reconstruction** | **436 / 559** | **21,134 B** | **34,951 B** |
 | **W52** | **Wide-string copy worker and two allocator wrappers** | **439 / 559** | **21,368 B** | **34,951 B** |
+| **W53** | **Exact leaf mining and near-match polish across both modules** | **491 / 611** | **22,956 B** | **36,539 B** |
 
 ### Aggregate Coverage
 
-- **Raw (all 133 units):** `26,827 / 28,269` functions MATCH, `698,298 / 842,505 B` (`82.9%`)
-- **Unique (`Game.dll`):** **`439 / 559` functions MATCH, `21,368 / 34,951 B` (`61.1%`)**, 1 expected duplicate VA
+- **Raw (all 146 units):** `27,205 / 28,640` functions MATCH, `709,810 / 852,005 B` (`83.3%`)
+- **Unique (`Game.dll`):** **`491 / 611` functions MATCH, `22,956 / 36,539 B` (`62.8%`)**, 1 expected duplicate VA
   - vs `analysis/Game.dll/functions.tsv` (5,925 funcs / 944,552 B):
-    - Exact 100.0% match: **`21,368 / 944,552 B` (`2.262%`)**, **`439 / 5,925` functions (`7.41%`)**
-    - Reconstructed (exact + near-match): **`34,951 / 944,552 B` (`3.700%`)**, **`559 / 5,925` functions (`9.43%`)**
-  - vs PE `.text` `VirtualSize` (984,743 B): `21,368 / 984,743 B` (`2.170%`) exact
-- **Unique (`SpinTires.exe`):** **`26,387 / 27,709` functions MATCH, `676,927 / 807,551 B` (`83.8%`)**, 0 duplicate VAs
-  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `676,927 / 7,704,027 B` (`8.787%`) exact, `26,387 / 68,355` functions (`38.60%`)
-  - vs PE `.text` `VirtualSize` (8,298,496 B): `676,927 / 8,298,496 B` (`8.157%`) exact
-- **Layout assertions across 126 headers (excl. `decomp_macros.h`):** **8,611 `DECOMP_OFFSET_ASSERT`**, **674 `DECOMP_SIZE_ASSERT`**
+    - Exact 100.0% match: **`22,956 / 944,552 B` (`2.430%`)**, **`491 / 5,925` functions (`8.29%`)**
+    - Reconstructed (exact + near-match): **`36,539 / 944,552 B` (`3.869%`)**, **`611 / 5,925` functions (`10.31%`)**
+  - vs PE `.text` `VirtualSize` (984,743 B): `22,956 / 984,743 B` (`2.331%`) exact
+- **Unique (`SpinTires.exe`):** **`26,713 / 28,028` functions MATCH, `686,851 / 815,463 B` (`84.2%`)**, 0 duplicate VAs
+  - vs `analysis/SpinTires.exe/functions.tsv` (68,355 funcs / 7,704,027 B): `686,851 / 7,704,027 B` (`8.915%`) exact, `26,713 / 68,355` functions (`39.08%`)
+  - vs PE `.text` `VirtualSize` (8,298,496 B): `686,851 / 8,298,496 B` (`8.277%`) exact
+- **Layout assertions across 127 headers (excl. `decomp_macros.h`):** **8,611 `DECOMP_OFFSET_ASSERT`**, **675 `DECOMP_SIZE_ASSERT`**
 
 ### Per-Unit Breakdown
 
@@ -383,6 +410,19 @@ The largest unclaimed bodies (18–45 KB) are provably blocked in single-TU MSVC
 | `exe/exe_bl` | `no_sse2`, `/fp:precise` | 1,275 / 1,275 B | **100.0%** | 59 / 59 | 3 / 2 | `0x00be..0x00bf`: global copies, static-list registration, pointer stores, x87 record clears, 12-word matrix init |
 | `exe/exe_y` | `no_sse2`, `/fp:precise` | 3,801 / 4,087 B | **93.0%** | 173 / 180 | 95 / 0 | `0x0070..0x0071`: array init/clear families, 21 accessors (10 strides), vtable inits, block copies |
 | `exe/exe_z` | `no_sse2`, `/fp:precise` | 2,123 / 2,319 B | **91.5%** | 77 / 82 | 100 / 6 | `0x0072..0x0073`: word/byte setters, span accessors, table getters, matrix update, 20+ vtable ctors |
+| `game/w53_game_leaves` | `/GS-` | 1,106 / 1,106 B | **100.0%** | 31 / 31 | 0 / 0 | std exception dtors/copy ctors, string member-destructor thunks, wrappers, map increments, comparator, save-ID reader |
+| `game/w53_game_leaves_hi` | `/Oy- /GS-` | 158 / 158 B | **100.0%** | 3 / 3 | 0 / 0 | string resize wrapper, syntax-depth guard, float-threshold predicate |
+| `game/w53_game_singleton_dtors` | default | 252 / 252 B | **100.0%** | 14 / 14 | 0 / 1 | `SINGLETON_OBJECT<T>` non-deleting destructor instantiations |
+| `game/w53_game_singleton_getters` | default | 72 / 72 B | **100.0%** | 4 / 4 | 0 / 0 | singleton getters downcasting the `+0x28` base subobject |
+| `exe/w53_leaves_a` | `no_sse2`, `/fp:precise` | 1,104 / 1,104 B | **100.0%** | 19 / 19 | 0 / 0 | 19 TLS bump-allocation wrappers parameterized by element scale |
+| `exe/w53_leaves_b` | `no_sse2`, `/fp:precise` | 1,773 / 1,773 B | **100.0%** | 17 / 17 | 0 / 0 | TLS-arena vector initializer wrappers |
+| `exe/w53_leaves_c` | `no_sse2`, `/fp:precise` | 1,221 / 1,221 B | **100.0%** | 26 / 26 | 0 / 0 | container growth/resize families sharing `FUN_005973d0` |
+| `exe/w53_leaves_d` | `no_sse2`, `/fp:precise` | 1,070 / 1,070 B | **100.0%** | 26 / 26 | 0 / 0 | TLS free helpers, vftable-store `ctor`s, `Tidy` bodies, `Destroy` wrappers |
+| `exe/w53_leaves_e` | `no_sse2`, `/fp:precise` | 551 / 551 B | **100.0%** | 17 / 17 | 0 / 0 | pointer-forwarding `Run`/`Call` wrappers and intrusive `Assign` helpers |
+| `exe/w53_leaves_f_a` | `no_sse2`, `/fp:precise` | 505 / 505 B | **100.0%** | 52 / 52 | 0 / 0 | tiny standard-ABI getters, setters, field masks, and arithmetic leaves |
+| `exe/w53_leaves_f_b` | `no_sse2`, `/fp:precise` | 696 / 696 B | **100.0%** | 13 / 13 | 0 / 0 | byte-rotate, global block copies, indexed field updates, alignment/bit leaves |
+| `exe/w53_leaves_f_c` | `no_sse2`, `/fp:precise` | 164 / 164 B | **100.0%** | 11 / 11 | 0 / 0 | x87 float accessors/setters and compact initializers |
+| `exe/w53_leaves_f_thunks` | `no_sse2`, `/fp:precise` | 828 / 828 B | **100.0%** | 138 / 138 | 0 / 0 | `/OPT:ICF` copies of the `std::basic_string` destructor tail-jump thunk |
 | `game/dxut_medium` | `no_sse2`, `/Oy- /GS-` | 0 / 1,981 B | 0.0% | 0 / 8 | 1 / 1 | Medium DXUT render/input (57.9–98.6% fuzzy; `CheckBox::HandleMouse` 98.6%, `Button::HandleMouse` 97.6%; Wave 7: all 8 verified LTCG custom-cc blocked — see header note in `dxut_medium.cpp`) |
 | `game/ui_medium` | `/GS-` | 101 / 1,282 B | **7.9%** | 1 / 7 | 36 / 7 | Medium dialog `MsgProc`/updates; `ModPickerUpdate::updateButtons` **MATCH** (101B, `ret 4` signature), `VehiclePreviewAnimatedLayout::UpdateRects` 96.2% (register coloring only); rest LTCG custom-cc-blocked |
 | `game/gameplay_medium` | default | 53 / 1,104 B | **4.8%** | 1 / 8 | 39 / 9 | `hkMotorReferencedObject` deleting dtor **MATCH** (53B, `/Oy-` before include, §5.7); 4 `hkp*ConstraintMotor::clone` (70.2–93.5%), `drawPreview` 82.3%, `OnReceive` 67.5%, `CanReceive` 71.5% |
@@ -437,7 +477,7 @@ The metaphor is never allowed to replace evidence:
 - Blockers keep their exact classification (LTCG-ABI, register/schedule, DSE, referent, …) with the first differing instruction.
 - Hypotheses stay labelled as hypotheses, in the fossil voice or out of it.
 
-**Subagent model preference:** use `opencode/hy4-flash-free#high` ("Hy4.1 flash Free", high variant) for decompilation subagents; fall back to `opencode-go/hy4-flash#high` if the free quota is exhausted.
+**Subagent model preference:** use `opencode-go/deepseek-v4.1-flash` ("DeepSeek V4.1 Flash 1214" on OpenCode Go) for decompilation subagents (`opencode/deepseek-v4.1-flash-free` fails when the free model is unavailable).
 
 **File safety:** never let a subagent run `git checkout --`, `git restore`, or any whole-file truncation/rewrite on `decomp/src/` or `decomp/include/`. All edits must be targeted `edit` operations that preserve existing annotations; require a full build + byte gate after any file-recovery incident.
 
@@ -445,12 +485,19 @@ The metaphor is never allowed to replace evidence:
 
 ## 10. Handoff for the Next Harness
 
-### Resume from Wave 52
+### Resume from Wave 53
 
-- Wave 52 starts at Wave 51's documentation checkpoint `4659cb8`; the new checkpoint is the commit titled `Wave 52: continue matching both retail modules` on `origin/main`. Find it with `git log -1 --grep='^Wave 52:' origin/main`. Use `git diff --stat 4659cb8..origin/main` for the file list and `git diff 4659cb8..origin/main -- decomp/gate_baseline.json` for per-address changes.
+- Wave 53 starts at Wave 52's checkpoint `f7ea4be`; the new checkpoint is the commit titled `Wave 53: continue matching both retail modules` on `origin/main`. Find it with `git log -1 --grep='^Wave 53:' origin/main`. Use `git diff --stat f7ea4be..origin/main` for the file list and `git diff f7ea4be..origin/main -- decomp/gate_baseline.json` for per-address changes.
+- On a clean tree, fetch and fast-forward from GitHub `origin/main`. Run `python3 tools/decomp_build.py` and `python3 tools/byte_gate.py --no-build` before changing the baseline. The report should contain **146 units and 28,639 unique VAs** at the Wave 53 checkpoint. See §7 for the commit-and-push workflow.
+- Wave 53 results: **+378 exact functions / +11,512 B** (`SpinTires.exe` +326 / 9,924 B; `Game.dll` +52 / 1,588 B), plus eleven near-match improvements and no regressions. The new units are `game/w53_game_leaves`, `game/w53_game_leaves_hi`, `game/w53_game_singleton_dtors`, `game/w53_game_singleton_getters`, and `exe/w53_leaves_a` through `f_thunks`; `decomp/objdiff.json` and `decomp/gate_baseline.json` are refreshed for 146 units.
+- Remaining near-match leads are concentrated in `exe/w52_leaves` (`setMulInvA/B`, `setInverse`, `calcAabbCenter`, `calcAabb`, `setRotated`, `applyPointImpulseBox`, `solveBilateral1/2`, `Push16Vec::Push`, `HkpConstraintDataA`), `exe/w43_leaf2` (`C5a44b0` x87 operand loads), `exe/exe_au`/`exe/exe_at` commutative x87 load/spill pairs, and `exe/w51_havok59` (`quatToRotation` stack-slot coloring, `setTransformedPosQB` x87 load order, `setInverseA/B` grouping). These are documented residues, not new walls; keep `FUCOMI`/`FCMOV`, LTCG custom-register, aligned-frame, and existing invariant/congruence blockers untouched unless new evidence appears.
+- `w53_leaves_f_thunks` intentionally claims 138 6 B `/OPT:ICF` copies of the `std::basic_string` destructor thunk. New annotations all match `functions.tsv` sizes and addresses; the only duplicate VA remains the allow-listed `Game.dll 0x100b8a40`.
+
+### Wave 52 checkpoint (historical)
+
+- Wave 52 starts at Wave 51's documentation checkpoint `4659cb8`; the checkpoint is the commit titled `Wave 52: continue matching both retail modules` on `origin/main`. Find it with `git log -1 --grep='^Wave 52:' origin/main`. Use `git diff --stat 4659cb8..origin/main` for the file list and `git diff 4659cb8..origin/main -- decomp/gate_baseline.json` for per-address changes.
 - On a clean tree, fetch and fast-forward from GitHub `origin/main`. Run `python3 tools/decomp_build.py` and `python3 tools/byte_gate.py --no-build` before changing the baseline. The report should contain 133 units and 28,268 unique VAs at the Wave 52 checkpoint. See §7 for the commit-and-push workflow.
-- The Wave 51 matrix-add leads and two low-band TLS forwarders are now exact. In `w52_leaves`, `HkVec4Pair::setMul` at `0x009c6a40` remains 99.90%: the target loads `[esp+0x24]`/`[esp+0x28]` before adding `[ecx+0x14]`/`[ecx+0x18]`, while C2 folds the other operand into the load. Named RHS locals and aggregate result probes did not improve it. `chooseBestChild710` at `0x00662be0` is 99.57%; its first difference is the x87 load order of `[esp+0x70]` versus `[esp+0x60]`.
-- Other follow-ups: three heightfield sphere-test bodies listed in §6, `quatToRotation` at `0x0059bd40`, and the two `w44_fam2` TLS register-coloring residues. Keep the substantive receiver/iterator inputs in the Game.dll near-match models.
+- The Wave 51 matrix-add leads and two low-band TLS forwarders became exact in Wave 52. At the Wave 52 checkpoint, `w52_leaves` `HkVec4Pair::setMul` at `0x009c6a40` and `chooseBestChild710` at `0x00662be0` remained near-matches; Wave 53 closed both. Follow-ups listed in Wave 52 for heightfield sphere tests, `quatToRotation`, and `w44_fam2` remain documented residues.
 
 ### Wave 51 checkpoint (historical)
 
