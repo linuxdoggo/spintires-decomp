@@ -386,7 +386,11 @@ class Server:
             if module not in MODULES:
                 raise ValueError("module must be one of: " + ", ".join(MODULES))
             va = _parse_va(args["va"])
-            return _lookup_payload(coordinator.lookup_function(db, module, va), module, va)
+            result = _lookup_payload(coordinator.lookup_function(db, module, va), module, va)
+            findings = coordinator.knowledge.lookup(db, module, va)
+            if findings:
+                result["research"] = findings
+            return result
         if name == "search_knowledge":
             _validate_arguments(args, ("query",), ("tag", "limit"))
             query = _string_argument(args, "query")

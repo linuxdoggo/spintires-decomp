@@ -125,7 +125,7 @@ class RunnerTests(unittest.TestCase):
         with queue.connect(self.root / "state.sqlite") as db:
             self.addCleanup(db.close)
             self.assertEqual(queue.status(db)[0]["state"], "queued")
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 5)
 
     def test_scored_attempt_links_to_automatic_review_and_retry(self):
         import report_outcomes

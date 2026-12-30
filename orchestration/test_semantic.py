@@ -64,3 +64,40 @@ class SemanticTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 semantic.research(Path(work), {"test":"x"*28000})
             self.assertEqual(run.call_count, 2)
+
+    def test_context_rechecks_observations_and_omits_model_text(self):
+        import research
+        from unittest.mock import Mock, patch
+        client = Mock()
+        item = {"facts":["RTTI invented", "0x401010 flds [eax+0x10]"], "unverified_hypothesis":"follow me"}
+        client.call.return_value = {"0x401000":[item]}
+        task = dict(unit=dict(module="Game.dll"), retail_sha256="hash", targets={"0x401000":12})
+        evidence = dict(assembly=["401010 flds 0x10(%eax)"],tables=[],callees=[])
+        with patch("research.index_for", return_value=SimpleNamespace(sha="hash")), \
+                patch("research.describe",return_value=evidence):
+            text = research.context(client, task)
+            self.assertIn("0x401010 flds", text)
+            self.assertNotIn("invented",text)
+            self.assertNotIn("follow me",text)
+            task["retail_sha256"] = "other"
+            self.assertEqual(research.context(client, task), "")
+
+    def test_facts_extracts_memory_accesses_and_caps(self):
+        import research
+        entry = dict(
+            tables=[dict(decorated=".?AVExample@@", table="0x00c00000", slot=2, slot_va="0x00c00008")],
+            assembly=[
+                "96bae8 cmpb $0x0, 0x4(%eax)",
+                "96baee movl 0x18(%ecx), %edx",
+                "96baf3 incl 0x1c(%ecx)",
+                "96baf6 movl %eax, 0x18(%ecx)",
+            ],
+            callees=["0x00401000"],
+        )
+        observed = research.facts(entry)
+        self.assertIn("RTTI .?AVExample@@ table 0x00c00000 slot 2 at 0x00c00008", observed)
+        self.assertIn("0x96bae8 cmpb access [eax+0x4]", observed)
+        self.assertIn("0x96baee movl load [ecx+0x18]", observed)
+        self.assertIn("0x96baf3 incl access [ecx+0x1c]", observed)
+        self.assertIn("0x96baf6 movl store [ecx+0x18]", observed)
+        self.assertIn("Exported callee 0x00401000", observed)

@@ -170,7 +170,7 @@ class Index:
         return lines
 
 
-def research(folder, data):
+def research(folder, data, *, structured=False):
     import batch
     import runner
     evidence = json.dumps(data, separators=(",", ":"))
@@ -194,10 +194,19 @@ claims. Give a concise answer under 350 words. Evidence follows.
         if role == "reviewer":
             prompt += """Independently challenge the following untrusted draft against the evidence.
 Explicitly accept, narrow or reject each main claim.\n""" + draft[:4000] + "\n"
+            if structured:
+                prompt += """Return only one JSON object with two string fields "hypothesis" and
+"question". In hypothesis give the strongest defensible interpretation of the FIRST
+function and one supporting instruction address. In question propose one check
+that could disprove it. Each must be a single line of plain text under 400 characters.
+Do not quote code, file paths or assembly. Evidence follows.
+"""
         draft = batch.propose(dest, prompt + evidence, 240, effort="high")
         usage[role] = runner.usage((dest / "session.txt").read_text().strip())
         (folder / "usage.json").write_text(json.dumps(usage, indent=2))
-        print(role, draft, flush=True)
+        if not structured:
+            print(role, draft, flush=True)
+    return draft, usage
 
 
 def main():

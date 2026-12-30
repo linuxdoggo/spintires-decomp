@@ -6,6 +6,7 @@ using only the Python standard library.
 """
 import argparse
 import outcomes
+import knowledge
 from contextlib import closing
 from datetime import datetime, timezone
 import html
@@ -675,6 +676,7 @@ def build_snapshot(db, tag=None):
         ),
         tokens=tokens_public,
         outcomes=outcomes.snapshot(db),
+        research=knowledge.snapshot(db),
         tasks=grouped_tasks,
         recent_results=recent_results,
         total_results=len(finished_attempts),
@@ -817,6 +819,25 @@ def _render_summary_cards(snap):
       <div class="card-note">{'<br>'.join(tok_notes)}</div>
     </div>
     """
+
+
+def _render_research(snap):
+    parts = []
+    for row in snap["research"]:
+        label = f"{row['module']} {row['seed']} · {row['state']} · {row['owner']}"
+        if "facts" not in row:
+            parts.append(f"<p>{_esc(label)}</p>")
+            continue
+        tokens = _fmt_int(row["tokens"]) + ("+" if row["incomplete"] else "")
+        parts.append(f"<details><summary>{_esc(label)} · {tokens} tokens</summary>")
+        parts.append(f"<p><strong>Unverified hypothesis</strong> {_esc(row['hypothesis'])}</p>")
+        parts.append(f"<p><strong>Open question</strong> {_esc(row['question'])}</p>")
+        for va, observations in row["facts"].items():
+            if observations:
+                parts.append(f"<p><code>{_esc(va)}</code><br>" +
+                             "<br>".join(_esc(obs) for obs in observations) + "</p>")
+        parts.append("</details>")
+    return "".join(parts) or "<p>No research jobs yet.</p>"
 
 
 def _render_outcomes(snap):
@@ -1059,6 +1080,7 @@ def render_html(snap, template_text=None):
         summary_cards=_render_summary_cards(snap),
         tasks_section=_render_tasks_section(snap),
         outcomes_section=_render_outcomes(snap),
+        research_section=_render_research(snap),
         results_badge=results_badge,
         results_section=_render_results_section(snap),
         tag_filter_bar=_render_tag_filter(snap),

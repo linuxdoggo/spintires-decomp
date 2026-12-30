@@ -66,3 +66,24 @@ These two samples changed several inputs at once. They support testing
 evidence labels and targeted questions on more functions. They do not
 measure a general improvement rate. No source was renamed and no discovery
 was promoted automatically.
+
+## Parallel shared pilot
+
+After deploying schema v5 (`knowledge.py`) to the shared coordinator, we
+backfilled job 1 (`SpinTires.exe 0x00973a30`, 52,253 metered tokens) and ran a
+companion research worker concurrently with a shared matching batch
+(`runner.py --research-profile`, task 4 attempt 5).
+
+- **Research job 2 (`SpinTires.exe 0x0096bae0`, previously held for a `ListNode`
+  name collision):** Completed in two High turns totaling **41,298 metered
+  tokens** while matching ran in parallel. The index linked `0x0096bae0` to
+  slot 2 (`0x00c1f570`) of the `hkpMoppDefaultSplitter` virtual table
+  (`0x00c1f568`), and the reviewed hypothesis described it as prepending to one
+  of two counted intrusive chains selected by `byte [arg+0x4]`.
+- **Concurrent matching batch (task 4 attempt 5):** Attempted three functions
+  (`0x0054d140`, `0x0054d160`, `0x00780d10`), recorded misses and review
+  outcomes without interfering with the research claim.
+- **Follow-up improvement:** Job 2's stored facts initially captured only RTTI
+  and callee entries because `research.facts()` only extracted x87 loads/stores;
+  we extended `facts()` to also record `mov`/`inc`/`cmp` base-register memory
+  accesses for subsequent jobs.

@@ -140,6 +140,7 @@ for developers and keep independent work moving.
 | --- | --- |
 | [schedule.py](schedule.py) and [selector.py](selector.py) | Preview unowned targets, skip prior attempts and enqueue local or shared batches. |
 | [semantic.py](semantic.py) | Query callers, callees, source annotations and retail-checked vtable links. Optionally request two scoped research turns. |
+| [knowledge.py](knowledge.py) and [research.py](research.py) | Store shared semantic research claims and compact findings separately from matching claims, run bounded companion research workers alongside matching, and locally recheck observations before adding them to matcher prompts. |
 | [feedback.py](feedback.py) | Optionally give specific objections to a fresh worker, preserve exact matches, isolate unrelated functions and require a blind review of every change. See [repair limits](AUTOMATION.md#repairing-rejected-matches). |
 | [review.py](review.py) and [quality.py](quality.py) | Screen source, rebuild exact subsets, prepare patches and apply only with human approval after a combined gate. |
 | [runner.py](runner.py) and [isolated_score.py](isolated_score.py) | Dispatch bounded fresh batches and compile replies offline with Bubblewrap. |

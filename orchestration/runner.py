@@ -1,6 +1,6 @@
 """Run a bounded number of queued fresh batches, or recover one without inference."""
 import argparse
-from contextlib import closing, nullcontext
+from contextlib import closing, nullcontext, contextmanager
 import fcntl
 from io import StringIO
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 import signal
 import sqlite3
 import sys
+import subprocess
 import tempfile
 import time
 
@@ -83,6 +84,17 @@ def run_one(db, owner, effort, timeout, *, skip_rejected=False):
 
     try:
         folder, prompt = prepare(job["manifest"])
+        if isinstance(db, Remote):
+            import research
+            try:
+                extra = research.context(db, job["manifest"])
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                print(f"Skipping optional research context ({type(exc).__name__})", flush=True)
+            else:
+                if extra:
+                    prompt += extra
+                    (folder / "prompt.txt").write_text(prompt)
+                    print("Added locally checked research observations", flush=True)
         with (folder / "runner.lock").open("a") as lock, tempfile.TemporaryDirectory() as cwd:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             worker.run(Path(cwd), effort, prompt, timeout, reply=reply,
@@ -131,6 +143,24 @@ def recover(db, owner, attempt):
         return score(db, attempt, owner, sid, clean)
 
 
+@contextmanager
+def companion(profile, limit):
+    if not profile:
+        yield
+        return
+    child = subprocess.Popen([sys.executable, "-u", str(Path(__file__).with_name("research.py")),
+                              "--remote", str(profile), "--limit", str(limit)])
+    try:
+        yield
+        code = child.wait()
+        if code:
+            print(f"Research stopped ({code}). Check the research claim before retrying.", file=sys.stderr)
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            child.wait()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     backend = parser.add_mutually_exclusive_group()
@@ -145,6 +175,10 @@ def main():
     parser.add_argument("--review", action="store_true", help="prepare a patch from this run")
     parser.add_argument("--gate", action="store_true", help="also run a disposable full byte gate")
     parser.add_argument("--timeout", type=int, default=150)
+    research_mode = parser.add_mutually_exclusive_group()
+    research_mode.add_argument("--research-profile", type=Path, help="run a parallel research worker")
+    research_mode.add_argument("--no-research", action="store_true", help="skip configured research worker")
+    parser.add_argument("--research-limit", type=int, default=1, help="1–10 research jobs per run")
     parser.add_argument("--effort", choices=["low", "high"], default="low")
     import review
     publish_mode = parser.add_mutually_exclusive_group()
@@ -171,11 +205,25 @@ def main():
         if client.role != "worker":
             parser.error("Expected a worker profile")
         args.worker = client.name
+    if not 1 <= args.research_limit <= 10:
+        parser.error("--research-limit must be 1–10")
+    if args.remote and args.auto_commit and not args.no_research and not args.research_profile and args.recover is None:
+        configured = subprocess.run(["git", "config", "--local", "--get", "spintires.researchProfile"],
+                                    cwd=Path(__file__).parent, text=True, stdout=subprocess.PIPE)
+        if configured.returncode == 0:
+            args.research_profile = Path(configured.stdout.strip())
+    if args.research_profile:
+        if not args.remote or args.recover is not None:
+            parser.error("Parallel research requires a normal shared run")
+        researcher = Remote(args.research_profile)
+        if researcher.role != "research" or researcher.base != client.base:
+            parser.error("Expected a research profile for the same server")
     if args.timeout <= 0 or args.limit <= 0 or not (args.worker or "").strip():
         parser.error("Provide a worker name and positive timeout and limit")
     signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
-    with (nullcontext(client) if args.remote else closing(queue.connect(args.db))) as db:
+    with companion(args.research_profile, args.research_limit), (
+            nullcontext(client) if args.remote else closing(queue.connect(args.db))) as db:
         if args.recover is not None:
             outputs = [recover(db, args.worker, args.recover)]
         else:

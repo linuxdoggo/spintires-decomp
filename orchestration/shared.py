@@ -58,6 +58,25 @@ def dispatch(path, name, role, action, data):
         if data["name"] not in {t["name"] for t in project_mcp.tool_definitions(author)}:
             raise PermissionError
         return project_mcp.Server(path, author).call_tool(data["name"], data["args"])
+    if action.startswith("semantic_"):
+        import knowledge
+        with closing(queue.connect(path)) as db:
+            if action == "semantic_context":
+                addresses = data["addresses"]
+                if not isinstance(addresses, list) or not 1 <= len(addresses) <= 5:
+                    raise ValueError("Invalid addresses")
+                return {a:knowledge.lookup(db, data["module"], int(a,16), data["sha"]) for a in addresses}
+            if role != "research":
+                raise PermissionError
+            if action == "semantic_targets":
+                return knowledge.targets(db, data["module"], data["sha"])
+            if action == "semantic_claim":
+                return knowledge.claim(db, name, data["module"], data["sha"], data["va"])
+            if action == "semantic_finish":
+                return knowledge.finish(db, name, data["job"], data["receipt"], data["report"])
+            if action == "semantic_abandon":
+                return knowledge.abandon(db, name, data["job"], data["receipt"])
+            raise ValueError("Unknown research action")
     if role != "worker":
         raise PermissionError
     with closing(queue.connect(path)) as db:

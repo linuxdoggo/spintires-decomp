@@ -190,3 +190,34 @@ class SharedTests(unittest.TestCase):
             self.request("publication", **link)
         self.request("publication", expected=409, local="a"*40, github="d"*40)
         self.assertIn(b"spintires-decomp/commit/" + b"c"*40, self.request("/", "alice-reader"))
+
+    def test_research_is_separate_and_retry_safe(self):
+        self.task["retail_sha256"] = "a"*64
+        self.request("enqueue", manifest=self.task)
+        match = self.request("claim")
+        key = dict(module="SpinTires.exe", sha="a"*64)
+        self.request("semantic_claim", "alice", 403, va=16, **key)
+        self.request("semantic_claim", "alice-reader", 403, va=16, **key)
+        self.assertIsNone(self.request("semantic_claim", "alice-research", va=33, **key))
+        claim = self.request("semantic_claim", "alice-research", va=16, **key)
+        self.assertIsNone(self.request("semantic_claim", "riley-research", va=16, **key))
+        report = dict(revision="b"*40, tokens=17, incomplete=False, hypothesis="<script>untrusted</script>",
+                      question="What writes it?", facts={"0x00000010":["A"],"0x00000020":["B"]})
+        self.request("semantic_finish", "riley-research", 409, report=report, **claim)
+        self.request("semantic_finish", "alice-research", 409, report=dict(report,raw="secret"), **claim)
+        for _ in range(2):
+            self.request("semantic_finish", "alice-research", report=report, **claim)
+        self.request("semantic_finish", "alice-research", 409, report=dict(report,tokens=19), **claim)
+        self.assertEqual(self.request("active"), match)
+        self.assertEqual(self.request("semantic_targets", "alice-research", **key), [])
+        result = self.request("semantic_context", "riley", addresses=["0x20"], **key)
+        self.assertEqual(result["0x20"][0]["facts"], ["B"])
+        other = self.request("semantic_context", "riley", addresses=["0x20"], module=key["module"],sha="c"*64)
+        self.assertEqual(other["0x20"], [])
+        html = self.request("/", "alice-reader")
+        self.assertNotIn(b"<script>", html)
+        self.assertIn(b"&lt;script&gt;", html)
+        self.assertNotIn(claim["receipt"], str(self.request("/api/status", "alice-reader")))
+        reply = shared.dispatch(self.db, "riley-reader","reader","tool",
+            dict(name="lookup_function",args=dict(module=key["module"],va="0x20")))
+        self.assertIn("unverified_hypothesis", str(reply))

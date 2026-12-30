@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 
 import notes
+import knowledge
 import outcomes
 
 DEFAULT_DB = Path(__file__).resolve().parent / "data/state.sqlite"
@@ -70,7 +71,9 @@ def connect(path=DEFAULT_DB):
                 if not any(r["name"] == "github_sha" for r in db.execute("PRAGMA table_info(outcomes)")):
                     db.execute("ALTER TABLE outcomes ADD COLUMN github_sha TEXT")
                 db.execute("PRAGMA user_version=4")
-        elif version != 4:
+        if version < 5:
+            db.executescript("BEGIN IMMEDIATE;\n" + knowledge.SCHEMA + "\nPRAGMA user_version=5; COMMIT;")
+        elif version != 5:
             raise ValueError(f"Unsupported database version {version}")
     except BaseException:
         db.close()

@@ -95,6 +95,35 @@ continue without MCP access.
 python3 "$PWD/orchestration/project_mcp.py" --remote "$HOME/.config/spin/alice-reader.json"
 ```
 
+### Parallel semantic research
+
+The coordinator tracks semantic research jobs separately from matching claims,
+so a research worker can investigate functions while matchers run. Held and
+rejected functions are prioritized first.
+
+```sh
+python3 orchestration/research.py --remote "$HOME/.config/spin/alice-research.json" --limit 1
+```
+
+To run semantic research automatically alongside a shared matching run, pass
+`--research-profile` (and optional `--research-limit 1–10`) to `runner.py`, or
+configure a local default for `--auto-commit` runs:
+
+```sh
+git config --local spintires.researchProfile "$HOME/.config/spin/sloptires/alice-research.json"
+```
+
+Pass `--no-research` to skip the configured companion worker for a single run.
+Before including shared observations in a matching prompt, the worker locally
+rechecks every observation against its own pinned retail binary and omits
+unverified model hypotheses. Dashboard and MCP `lookup_function` expose both
+the observations and the labeled unverified hypothesis.
+
+If a research submission is interrupted after completing locally, retry without
+new inference via `--sync JOB_ID`, or release an abandoned active claim after
+confirming Albedo is idle via `--abandon JOB_ID`. Startup migrates schema
+version 4 to 5 while preserving existing attempts and outcomes.
+
 ### Function reviews
 
 After upgrading the server, run a worker with independent review enabled.
