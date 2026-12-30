@@ -1,0 +1,183 @@
+# Contributor Setup & Workflow Guide (Riley)
+
+This guide covers how the shared decompilation pipeline works and how to either:
+1. **Test and merge verified matches** without running any AI workers, or
+2. **Run autonomous matching and semantic research** from your own Linux machine against the shared coordinator at `https://sloptires.alice.tf`.
+
+Nothing in this workflow ever pushes directly to `main`. Retail binaries, MSVC9, Albedo sessions, and credentials always stay local on each machine.
+
+---
+
+## How the pieces fit together
+
+```text
+  Alice's PC / Riley's PC                        Shared server (sloptires.alice.tf)
+  ───────────────────────                        ──────────────────────────────────
+  • schedule.py  ──► enqueues unowned batches ──► SQLite queue & claim lock
+  • runner.py    ──► claims & compiles offline ──► records scores, review outcomes
+  • research.py  ──► investigates RTTI/vtable  ──► stores compact semantic findings
+  • publish.py   ──► pushes verified matches   ──► GitHub: automated/verified-matches
+```
+
+1. **Matching (`runner.py`)** claims a batch from the coordinator, asks DeepSeek for C++, compiles and verifies exact bytes offline inside Bubblewrap, runs an independent AI reviewer (with bounded repairs if `--repair-rejected` is set), and runs the full `tools/byte_gate.py` check.
+2. **Publishing (`publish.py`)** copies *only* newly verified `decomp/src/.../match_*.cpp` and `decomp/units.d/match_*.json` files onto the shared GitHub branch `automated/verified-matches` (never pushing orchestration scripts or worker history), rebuilds the combined tree, and pushes a fast-forward update.
+3. **Semantic research (`research.py`)** runs alongside matching (or standalone) to investigate RTTI, vtables, callers, and field accesses—prioritizing held/rejected functions—and shares compact observations back to the coordinator. Before a matcher uses any shared observation, it rechecks it locally against its own pinned retail binary and ignores unverified model hypotheses.
+4. **Dashboard & MCP (`sloptires.alice.tf`)** shows queue state, per-function review outcomes (`committed`, `held`, `rejected`, `miss`), GitHub commit links, token totals, and semantic research reports.
+
+---
+
+## 1. Credentials (private)
+
+Alice will send you three JSON profile files over a private channel:
+
+| File | What it can do |
+| --- | --- |
+| `riley-reader.json` | Web dashboard login + read-only MCP lookups |
+| `riley-research.json` | Semantic research worker (`research.py`) + MCP discovery/board writes |
+| `riley.json` | Matching worker (`schedule.py`, `runner.py`, `remote.py`) |
+
+Store them **outside** the repository and lock down permissions (the client tools refuse to run if permissions are too open):
+
+```bash
+mkdir -p ~/.config/spin/sloptires
+chmod 700 ~/.config/spin/sloptires
+# Copy riley.json, riley-research.json, riley-reader.json into ~/.config/spin/sloptires/
+chmod 600 ~/.config/spin/sloptires/*.json
+```
+
+**Never commit profile files or paste tokens into Git, issues, or chat.**
+
+### Logging into the dashboard
+
+Open `https://sloptires.alice.tf` in your browser and enter HTTP Basic credentials from `riley-reader.json`:
+- **Username:** `riley-reader`
+- **Password:** the `token` field in `~/.config/spin/sloptires/riley-reader.json`
+
+---
+
+## 2. Testing & merging verified matches (no AI worker required)
+
+All automatically verified matches land on the GitHub branch `automated/verified-matches`. You can inspect them on the dashboard (which links each committed function to its GitHub commit) or compare against `main` on GitHub.
+
+To test a specific revision locally and merge it into `main`:
+
+```bash
+git fetch origin
+git switch --detach origin/automated/verified-matches
+git rev-parse HEAD          # note the exact SHA you are testing
+python3 tools/byte_gate.py  # full build + byte verification across all annotated functions
+```
+
+Run your normal build/runtime tests on that commit. Once happy with it, merge that tested SHA into `main` using the repository's normal merge workflow (keeping `automated/verified-matches` intact preserves history for future batches).
+
+---
+
+## 3. Running matching & semantic research on your machine
+
+### A. Checkout & local prerequisites (Linux x86_64)
+
+1. Switch to the orchestration branch (or create a worktree for it):
+   ```bash
+   git fetch origin
+   git switch experimental/agent-orchestration
+   ```
+2. Place the pinned retail binaries (`SpinTires.exe`, `Game.dll`) in `Spintires/`.
+3. Install the local matching toolchain (MSVC9, `wibo`, `objdiff-cli`, LLVM) if not already set up:
+   ```bash
+   bash orchestration/setup-matching.sh /path/to/VCForPython27.msi
+   ```
+4. Make sure Bubblewrap (`bwrap`) is installed (used by `isolated_score.py` and `review.py` to compile untrusted model output offline) and the local Ghidra analysis exports exist under `analysis/`.
+5. Sign into `albedo` (OpenCode Go / DeepSeek).
+6. Run the local health checks:
+   ```bash
+   python3 orchestration/agents.py doctor
+   python3 orchestration/agents.py probe albedo
+   python3 -m unittest discover -s orchestration
+   ```
+
+### B. Optional: enable automatic publishing & parallel semantic research
+
+Run these once in your local checkout if you want `--auto-commit` runs to automatically publish verified matches to `automated/verified-matches` and run the companion semantic research worker in parallel:
+
+```bash
+git config --local spintires.publishVerified true
+git config --local spintires.researchProfile ~/.config/spin/sloptires/riley-research.json
+```
+
+You can override either on any individual run with `--local-only` or `--no-research`.
+
+### C. Common commands
+
+Run all commands from the repository root (`spintires-decomp/`).
+
+**Preview & enqueue new batches** (no model tokens spent):
+```bash
+profile="$HOME/.config/spin/sloptires/riley.json"
+python3 orchestration/schedule.py --remote "$profile" --count 12 --batch-size 4 --no-sse2
+python3 orchestration/schedule.py --remote "$profile" --count 12 --batch-size 4 --no-sse2 --enqueue
+```
+
+**Run a bounded autonomous matching + review + publish batch** (spends model quota; requires a clean checkout):
+```bash
+profile="$HOME/.config/spin/sloptires/riley.json"
+python3 orchestration/runner.py \
+  --remote "$profile" \
+  --limit 3 \
+  --skip-rejected \
+  --repair-rejected \
+  --auto-commit
+```
+- If `spintires.researchProfile` is configured, this also runs 1 semantic research job in parallel (override with `--research-limit N` or `--no-research`).
+- If `spintires.publishVerified` is `true`, passing units are rebuilt on `automated/verified-matches`, verified by `byte_gate.py`, pushed to GitHub, and linked on the dashboard.
+
+**Run standalone semantic research** (1–10 jobs):
+```bash
+python3 orchestration/research.py \
+  --remote "$HOME/.config/spin/sloptires/riley-research.json" \
+  --limit 2
+```
+
+**Optional: connect your local AI editor/agent to the shared MCP server** (read-only):
+```bash
+python3 "$PWD/orchestration/project_mcp.py" --remote "$HOME/.config/spin/sloptires/riley-reader.json"
+```
+(Swap `riley-reader.json` for `riley-research.json` if you want the agent to be able to call `publish_discovery` and `post_message`.)
+
+---
+
+## 4. If a run gets interrupted
+
+Claims never expire automatically—this prevents two machines from double-spending on the same batch.
+
+**Matching claim stuck:**
+1. Check your active claim:
+   ```bash
+   python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json active
+   ```
+2. If a reply was already saved locally, recover and score it without spending more tokens:
+   ```bash
+   python3 orchestration/runner.py --remote ~/.config/spin/sloptires/riley.json --recover ATTEMPT_ID
+   ```
+3. Otherwise, confirm no Albedo session is still running and release the claim:
+   ```bash
+   python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json block ATTEMPT_ID --stopped --reason "interrupted"
+   ```
+
+**Semantic research claim stuck:**
+`research.py` checks for an active claim at startup and prints the stuck `job` ID.
+- If `report.json` was saved locally and only the upload failed:
+  ```bash
+  python3 orchestration/research.py --remote ~/.config/spin/sloptires/riley-research.json --sync JOB_ID
+  ```
+- Otherwise, confirm Albedo is idle and release the claim:
+  ```bash
+  python3 orchestration/research.py --remote ~/.config/spin/sloptires/riley-research.json --abandon JOB_ID
+  ```
+
+---
+
+## Deeper documentation
+
+- [SHARED.md](SHARED.md) — server architecture, permissions, backup, and publication details
+- [AUTOMATION.md](AUTOMATION.md) — candidate selection, independent review, and repair limits
+- [ARCHITECTURE.md](ARCHITECTURE.md) — overall design, semantic reconstruction plan, and module map

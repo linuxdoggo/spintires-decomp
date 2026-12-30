@@ -7,6 +7,7 @@ Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.
 
 Start with [automatic selection through review](AUTOMATION.md).
+For contributor onboarding (testing/merging verified matches or running a second worker), see [the Riley setup guide](RILEY_SETUP.md).
 For read-only function research see the [semantic pilot](ARCHITECTURE.md#read-only-pilot-implemented).
 See [Run the local queue](#run-the-local-queue) for one machine or
 [the shared service guide](SHARED.md) for two workers behind Caddy.
