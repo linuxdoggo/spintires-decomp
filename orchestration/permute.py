@@ -71,7 +71,7 @@ def alternatives(definition):
                 yield body[:pair.end()] + body[pair.end():].replace(steps[0], steps[3] + steps[1], 1)
     # MSVC9 may round the x87 result at a named float assignment.
     if signature.strip().startswith("float ") and "resultValue" not in definition:
-        end = re.search(r"(?m)^( +)return ([^;{}]+);\s*}$", body)
+        end = re.search(r"(?m)^( +)return ([^;{}]+);\s*}\s*\Z", body)
         if end and body[:end.start()].rstrip().endswith(("{", ";", "}")):
             indent, expression = end.groups()
             yield (body[:end.start()] + indent + "float resultValue = " + expression +

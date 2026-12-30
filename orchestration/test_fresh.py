@@ -49,3 +49,16 @@ class FreshTests(unittest.TestCase):
             self.assertEqual(list(permute.swaps(source.replace("v >> 1", bad))), [])
         self.assertEqual(list(permute.swaps(source.replace("(v & 7)", "a"))), [])
         self.assertEqual(list(permute.swaps(source.replace("u32 a", "if (v)\n    u32 a"))), [])
+
+    def test_float_permutation_preserves_nested_return(self):
+        source = ("float F() const {\n"
+                  "    if (value == 0.0f) {\n"
+                  "        return 0.0f;\n"
+                  "    }\n"
+                  "    return 1.0f / value;\n"
+                  "}\n")
+        expected = ("{\n    if (value == 0.0f) {\n        return 0.0f;\n    }\n"
+                    "    float resultValue = 1.0f / value;\n    return resultValue;\n}")
+        self.assertEqual(list(permute.alternatives(source)), [expected])
+        nested_only = source.replace("    return 1.0f / value;", "    throw 1;")
+        self.assertEqual(list(permute.alternatives(nested_only)), [])
