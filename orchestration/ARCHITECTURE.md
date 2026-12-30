@@ -11,7 +11,7 @@ claims, attempts, discoveries and board messages in SQLite. You can provide
 targets or let the [scheduler](AUTOMATION.md) choose batches within a
 function limit. A local runner claims work, asks Albedo once
 per batch, checks shutdown, compiles in isolation and records the result.
-You review the candidates. A read-only dashboard and a stdio MCP adapter
+DeepSeek High can review screened candidates in independent sessions. A read-only dashboard and a stdio MCP adapter
 use the same database. The [shared service](SHARED.md) has been tested
 locally with two clients. See the [operator guide](README.md) for commands
 that work today. [AGENTS.md](../AGENTS.md), [PROJECT.md](../PROJECT.md)
@@ -95,7 +95,7 @@ group sharing source and evidence. These roles can run sequentially.
   remaining difference.
 - **Reviewer** checks structure, types, ownership, calling convention and
   referents against independent evidence. A byte match alone cannot
-  establish any of these. Human review remains the integration boundary.
+  establish any of these. Humans decide whether to merge the local integration branch.
 
 The coordinator owns assignment, budgets, cancellation, build selection
 and result storage. Model clients provide reasoning and proposals. A
@@ -135,6 +135,7 @@ for developers and keep independent work moving.
 | [dashboard.py](dashboard.py) | Show local task progress, usage, trial scores and notes on loopback. |
 | [project_mcp.py](project_mcp.py) | Give local researchers three reads and two optional writes over stdio. |
 | [coordinator.py](coordinator.py) and [notes.py](notes.py) | Persist local task claims, results, usage, discoveries and board messages. |
+| [critic.py](critic.py) and [integration.py](integration.py) | Review surviving units in fresh High sessions, hold collisions and optionally publish gated local commits. |
 | [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
 | [escalate.py](escalate.py), [handoff.py](handoff.py) and [triage.py](triage.py) | Start or resume a reconstruction, build one unit and extract compact evidence for misses. |

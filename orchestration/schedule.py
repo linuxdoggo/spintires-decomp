@@ -119,14 +119,22 @@ def main():
     mode.add_argument("--run", action="store_true", help="spend quota in a new local queue, then review")
     parser.add_argument("--gate", action="store_true", help="also run a disposable full build with --run")
     parser.add_argument("--timeout", type=int, default=180, help="seconds per prompt")
+    import review
+    parser.add_argument("--python-only", action="store_true", help="skip the independent High review during --run")
+    review.review_options(parser)
     args = parser.parse_args()
+    if args.run and not args.python_only:
+        args.ai_review = True
+    if args.python_only and (not args.run or args.auto_commit or args.ai_review or args.second_model):
+        parser.error("--python-only requires --run without AI options")
+    review.validate_options(parser, args)
     if not (1 <= args.batch_size <= 5 and 1 <= args.count <= 500
             and 1 <= args.min_size <= args.max_size <= 512):
         parser.error("Choose 1–500 functions, 1–5 per batch and sizes within 1–512")
     if args.pack and args.candidates:
         parser.error("--candidates already fills batches in input order")
-    if args.gate and not args.run:
-        parser.error("--gate requires --run")
+    if (args.gate or args.ai_review or args.auto_commit) and not args.run:
+        parser.error("Review options require --run")
     if args.run:
         if args.remote or args.db == coordinator.DEFAULT_DB or args.timeout < 1:
             parser.error("--run requires an explicit new local --db and positive timeout")
@@ -148,10 +156,10 @@ def main():
                  enqueue=args.enqueue or args.run, avoid=args.avoid, candidates=args.candidates, pack=args.pack)
         if args.run and plan:
             import runner
-            import review
             outputs = runner.run_many(db, "local", "low", args.timeout, len(plan), skip_rejected=True)
             if outputs:
-                review.review(outputs, full_gate=args.gate)
+                review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
+                              second=args.second_model, auto_commit=args.auto_commit)
 
 
 if __name__ == "__main__":

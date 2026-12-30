@@ -190,6 +190,8 @@ def write_index(out, summaries):
              "Check inferred types, ownership, calling conventions and side effects before approval.",
              "A byte match does not establish semantic accuracy. Read candidate.patch alongside the source.",
              "The full-build result and patch digest are recorded in summary.json when a patch is produced.", ""]
+    if any("assessment" in row for row in summaries):
+        lines += ["[Independent reviews and holds](AI-REVIEW.md)", ""]
     for i, item in enumerate(summaries, 1):
         lines += [f"## Batch {i}", "", f"Local evidence in `{item['input']}`", ""]
         if "blocked" in item:
@@ -206,7 +208,7 @@ def write_index(out, summaries):
         for row in report["scores"]["functions"]:
             va = f"0x{int(row['address'], 16):08x}"
             if va in item.get("targets", {}):
-                decision = "For review"
+                decision = item.get("assessment", {}).get("decision", "For review")
             elif exact(row):
                 decision = "Held for inspection"
             else:
@@ -221,10 +223,20 @@ def write_index(out, summaries):
     (out / "REPORT.md").write_text("\n".join(lines))
 
 
-def review(folders, *, revalidate=False, full_gate=False, rescore=False):
+def review(folders, *, revalidate=False, full_gate=False, rescore=False,
+           ai_review=False, second=None, auto_commit=False):
+    if second and not (ai_review or auto_commit):
+        raise ValueError("A second model requires AI review")
+    if ai_review or auto_commit:
+        import critic
+    if auto_commit:
+        import integration
+        integration.preflight()
+        full_gate = True
     out = Path(tempfile.mkdtemp(prefix="review-", dir=ROOT / "decomp/build"))
     print(f"Review directory {out}", flush=True)
     files, seen, summaries = {}, [], []
+    assessed = []
     for i, folder in enumerate(folders, 1):
         folder = folder.resolve()
         item = {"input": str(folder)}
@@ -250,14 +262,30 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False):
             item.update(targets=task["targets"], revision=task["revision"])
         except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
             item["blocked"] = str(exc)
+        if "targets" in item and (ai_review or auto_commit):
+            source = additions["decomp/" + task["unit"]["source"]]
+            result = critic.evaluate(out / str(i), task, source, second=second)
+            item["assessment"] = result
+            assessed.append((task, additions, result))
         summaries.append(item)
-        print(json.dumps(item), flush=True)
+        print(f"Batch {i}: {item.get('blocked') or item.get('assessment', {}).get('decision', 'verified')}",
+              flush=True)
+    if assessed:
+        critic.check_conflicts(assessed)
+    accepted = [unit for unit in assessed if unit[2]["decision"] == "accept"]
+    if assessed:
+        files = {path: text for _, additions, _ in accepted for path, text in additions.items()}
+    sizes = [size for item in summaries
+             if item.get("assessment", {}).get("decision", "accept") == "accept"
+             for size in item.get("targets", {}).values()]
     (out / "review.json").write_text(json.dumps(summaries, indent=2))
     write_index(out, summaries)
-    summary = dict(patch_sha256=None, full_gate_passed=None, functions=len(seen),
-                   exact_bytes=sum(b-a for _, a, b in seen), units=len(files)//2,
+    summary = dict(patch_sha256=None, full_gate_passed=None, functions=len(sizes),
+                   exact_bytes=sum(sizes), units=len(files)//2,
                    blocked_batches=sum("blocked" in s for s in summaries))
     status = out / "summary.json"
+    if ai_review or auto_commit:
+        summary["ai_review"] = critic.summarize(out, summaries)
     if files:
         data = patch(files)
         if full_gate:
@@ -271,10 +299,12 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False):
         digest = hashlib.sha256(data.encode()).hexdigest()
         summary["patch_sha256"] = digest
         (out / "candidate.patch").write_text(data)
-        print(f"Awaiting human approval: {out}/candidate.patch (sha256 {digest})")
+        print(f"Candidate patch {out}/candidate.patch (sha256 {digest})")
     else:
         print("No candidates passed review checks.")
     status.write_text(json.dumps(summary, indent=2))
+    if auto_commit and accepted:
+        integration.publish(out, accepted)
     return out
 
 
@@ -284,7 +314,8 @@ def integrate(folder, approved):
     if hashlib.sha256(original).hexdigest() != approved:
         raise ValueError("Approval digest does not match candidate.patch")
     records = json.loads((folder / "review.json").read_text())
-    inputs = [Path(row["input"]) for row in records if row.get("targets")]
+    inputs = [Path(row["input"]) for row in records if row.get("targets")
+              and row.get("assessment", {}).get("decision", "accept") == "accept"]
     if not inputs:
         raise ValueError("No candidates to integrate")
     rebuilt = review(inputs, revalidate=True, full_gate=True)
@@ -296,6 +327,26 @@ def integrate(folder, approved):
     print("Applied approved new files to the working tree. Nothing staged or committed.")
 
 
+def review_options(parser):
+    parser.add_argument("--ai-review", action="store_true", help="spend quota on independent High reviews")
+    parser.add_argument("--second-model", help="optional Albedo model for ambiguous verdicts")
+    parser.add_argument("--auto-commit", action="store_true",
+                        help="review, gate and commit accepted units to a new local branch")
+
+
+def validate_options(parser, args):
+    if args.auto_commit:
+        import integration
+        integration.preflight()
+    if args.second_model:
+        import worker
+        if not (args.ai_review or args.auto_commit):
+            parser.error("--second-model requires --ai-review or --auto-commit")
+        models = subprocess.check_output(["albedo", "models"], text=True).splitlines()
+        if args.second_model == worker.MODEL or args.second_model not in models:
+            parser.error("Choose a different configured Albedo model for second opinions")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folders", type=Path, nargs="*")
@@ -305,9 +356,12 @@ def main():
     parser.add_argument("--gate", action="store_true", help="run one full byte gate in a disposable copy")
     parser.add_argument("--approve", metavar="SHA256",
                         help="recheck and apply one human-reviewed directory by patch digest")
+    review_options(parser)
     args = parser.parse_args()
+    validate_options(parser, args)
     if args.approve is not None:
-        if len(args.folders) != 1 or args.db or args.revalidate or args.gate or args.rescore:
+        if (len(args.folders) != 1 or args.db or args.revalidate or args.gate or args.rescore
+                or args.ai_review or args.auto_commit or args.second_model):
             parser.error("--approve takes exactly one review directory and always reruns the gate")
         isolated_score.preflight()
         return integrate(args.folders[0], args.approve)
@@ -320,8 +374,12 @@ def main():
                                 if (r := json.loads(row[0])).get("folder"))
     if not args.folders:
         parser.error("Provide score directories or a local queue with completed results")
+    import signal
+    import worker
+    signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
-    review(args.folders, revalidate=args.revalidate, full_gate=args.gate, rescore=args.rescore)
+    review(args.folders, revalidate=args.revalidate, full_gate=args.gate, rescore=args.rescore,
+           ai_review=args.ai_review, second=args.second_model, auto_commit=args.auto_commit)
 
 
 if __name__ == "__main__":

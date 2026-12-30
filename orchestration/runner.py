@@ -145,7 +145,10 @@ def main():
     parser.add_argument("--gate", action="store_true", help="also run a disposable full byte gate")
     parser.add_argument("--timeout", type=int, default=150)
     parser.add_argument("--effort", choices=["low", "high"], default="low")
+    import review
+    review.review_options(parser)
     args = parser.parse_args()
+    review.validate_options(parser, args)
     if args.remote:
         if args.worker:
             parser.error("Remote ownership comes from the profile")
@@ -163,9 +166,9 @@ def main():
         else:
             outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
                                skip_rejected=args.skip_rejected)
-    if outputs and (args.review or args.gate):
-        import review
-        review.review(outputs, full_gate=args.gate)
+    if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
+        review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
+                      second=args.second_model, auto_commit=args.auto_commit)
 
 
 def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):
