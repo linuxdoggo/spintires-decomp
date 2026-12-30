@@ -3,7 +3,7 @@
 Both computers ask one server for work. The server keeps SQLite on a
 Docker volume. Caddy terminates HTTPS. Your computer runs Albedo, REA
 and the compiler. Each runner asks for one batch at a time and stops
-at its limit or on an error. Reviewing and integrating source stays manual.
+at its limit or on an error. Workers can review and commit to local branches automatically. Developers decide what to merge.
 
 Only manifests, worker labels, claim receipts, results, usage summaries,
 board messages and discoveries need to travel to the coordinator. Keep
@@ -94,6 +94,52 @@ continue without MCP access.
 ```sh
 python3 "$PWD/orchestration/project_mcp.py" --remote "$HOME/.config/spin/alice-reader.json"
 ```
+
+### Function reviews
+
+After upgrading the server, run a worker with independent review enabled.
+This example spends model quota and requires a clean checkout.
+
+```sh
+python3 orchestration/runner.py --remote "$profile" --limit 3 --skip-rejected --repair-rejected --auto-commit
+```
+
+The runner submits scores first. Once review finishes, it reports one
+decision per original address, including any successful rework. The dashboard
+shows the latest attempt for each function and tracks review and repair
+tokens separately. Look up an address with MCP `lookup_function` for its
+attempt history. A scored batch retains the queue state `review` even after
+the worker reports its decisions.
+
+| Decision | Meaning |
+| --- | --- |
+| miss | The score failed at least one exactness check. |
+| held | Screening, a conflict or unresolved uncertainty needs investigation. |
+| rejected | The reviewer objected to the implementation. |
+| accepted | Review passed. Check the separate full gate result before integration. |
+| committed | The worker reports a successful full gate and a commit on its local branch. |
+
+The server checks worker ownership, attempt freshness, score identity,
+address coverage and consistent fields. It trusts workers to run the build
+and review. Only short reason categories, symbols, gate status, patch digest,
+branch, commit and aggregate usage accompany the scores. Full reviewer text
+and patches stay local. Riley needs the Git branch separately to use the code.
+A local commit does not imply a push or merge.
+
+If reporting is interrupted, retry from the printed review directory.
+The worker saves `outcomes.json` before sending. Replaying the same records
+is safe and uses no model quota. Each attempt accepts one immutable report.
+For a new review, requeue the task and claim a new attempt.
+
+```sh
+python3 orchestration/report_outcomes.py decomp/build/review-EXAMPLE --remote "$profile"
+```
+
+For older directories without attempt.json, append `--attempts 1 3`
+using the actual attempt IDs in original input order. For local queues use
+`--db PATH --worker NAME` instead of `--remote`. Standalone review commands
+do not contact a server automatically. Back up the SQLite volume before
+upgrading. Startup migrates version 2 to 3 while preserving existing attempts.
 
 ### Interrupted work
 

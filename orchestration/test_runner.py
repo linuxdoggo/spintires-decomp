@@ -42,7 +42,7 @@ class RunnerTests(unittest.TestCase):
     def compile(self, folder):
         self.assertEqual((folder / "reply.txt").read_text(), "complete source")
         (folder / "scores.json").write_text(json.dumps({"functions": [
-            {"address": "0x10", "size": 8}]}))
+            {"address": "0x10", "size": 8, "symbol": "example", "percent": 50, "raw_exact": False, "relocations": 0}]}))
         (folder / "triage.json").write_text("{}")
         return folder
 
@@ -125,4 +125,18 @@ class RunnerTests(unittest.TestCase):
         with queue.connect(self.root / "state.sqlite") as db:
             self.addCleanup(db.close)
             self.assertEqual(queue.status(db)[0]["state"], "queued")
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+
+    def test_scored_attempt_links_to_automatic_review_and_retry(self):
+        import report_outcomes
+        import review
+        import outcomes
+        (self.root / "decomp/build").mkdir(parents=True)
+        output = runner.run_one(self.db, "alice", "low", 60)
+        self.assertEqual(json.loads((output / "attempt.json").read_text()), 1)
+        with patch("review.ROOT", self.root):
+            folder = review.review([output], ai_review=True, queue_target=(self.db, "alice"))
+        report_outcomes.publish(folder, self.db, "alice")
+        self.assertEqual(outcomes.snapshot(self.db)["counts"], {"miss":1})
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM reviews").fetchone()[0], 1)
+        self.run_worker.assert_called_once()

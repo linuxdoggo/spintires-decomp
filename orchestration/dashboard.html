@@ -414,10 +414,10 @@
     <header>
       <div>
         <h1>Spintires Decomp Coordinator</h1>
-        <div class="subtitle">Local snapshot: <span class="mono">${generated_at}</span> · No writes, no local paths, no session IDs</div>
+        <div class="subtitle">Snapshot <span class="mono">${generated_at}</span> · No writes, no local paths, no session IDs</div>
       </div>
       <div class="header-actions">
-        <span class="badge badge-readonly">Read-only · 127.0.0.1</span>
+        <span class="badge badge-readonly">Read-only</span>
         <a class="btn" href="${refresh_url}">Refresh</a>
         <a class="btn" href="/api/status">JSON</a>
       </div>
@@ -427,9 +427,15 @@
       ${summary_cards}
     </div>
 
+    <section id="outcomes">
+      <h2>Function reviews</h2>
+      <p class="section-note">Latest attempts by address. Local commits are on worker branches and may still need merging.</p>
+      ${outcomes_section}
+    </section>
+
     <section id="tasks">
       <h2>Tasks <span class="badge badge-queued">${total_tasks}</span></h2>
-      <p class="section-note">Shows active claims, candidates waiting for review, blockers, and queued work. Local folders and session IDs are intentionally hidden.</p>
+      <p class="section-note">Shows active claims, scored batches, blockers, and queued work. Local folders and session IDs are intentionally hidden.</p>
       ${tasks_section}
     </section>
 

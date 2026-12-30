@@ -5,6 +5,7 @@ totals, tagged board messages, and unverified discoveries over loopback HTTP
 using only the Python standard library.
 """
 import argparse
+import outcomes
 from contextlib import closing
 from datetime import datetime, timezone
 import html
@@ -29,7 +30,7 @@ REQUIRED_TABLES = ("tasks", "targets", "attempts", "messages", "discoveries")
 STATES = ("claimed", "review", "blocked", "queued")
 STATE_LABELS = {
     "claimed": "Active",
-    "review": "Review",
+    "review": "Scored",
     "blocked": "Blocked",
     "queued": "Queued",
 }
@@ -673,6 +674,7 @@ def build_snapshot(db, tag=None):
             state_bytes=state_bytes,
         ),
         tokens=tokens_public,
+        outcomes=outcomes.snapshot(db),
         tasks=grouped_tasks,
         recent_results=recent_results,
         total_results=len(finished_attempts),
@@ -797,7 +799,7 @@ def _render_summary_cards(snap):
       <div class="card-label">Tasks by State</div>
       <div class="state-grid">
         <div class="state-stat"><span class="badge badge-claimed">Active</span><strong>{counts['claimed']}</strong></div>
-        <div class="state-stat"><span class="badge badge-review">Review</span><strong>{counts['review']}</strong></div>
+        <div class="state-stat"><span class="badge badge-review">Scored</span><strong>{counts['review']}</strong></div>
         <div class="state-stat"><span class="badge badge-blocked">Blocked</span><strong>{counts['blocked']}</strong></div>
         <div class="state-stat"><span class="badge badge-queued">Queued</span><strong>{counts['queued']}</strong></div>
       </div>
@@ -810,11 +812,45 @@ def _render_summary_cards(snap):
       <div class="card-note">{pct:.1f}% · {' · '.join(byte_notes)}</div>
     </div>
     <div class="card">
-      <div class="card-label">Recorded Tokens</div>
+      <div class="card-label">Reconstruction Tokens</div>
       <div class="card-value num">{_fmt_int(t['total_tokens'])}{tok_suffix}</div>
       <div class="card-note">{'<br>'.join(tok_notes)}</div>
     </div>
     """
+
+
+def _render_outcomes(snap):
+    progress = snap["outcomes"]
+    counts = progress["counts"]
+    partial = "+" if progress["incomplete"] else ""
+    tokens = progress["tokens"]
+    total = tokens + snap["tokens"]["total_tokens"]
+    lower = partial or ("+" if not snap["tokens"]["is_complete"] else "")
+    summary = (
+        f'<strong>{counts.get("committed", 0)} committed locally · {progress["committed_bytes"]} B</strong>'
+        f' · {counts.get("accepted", 0)} accepted without a commit'
+        f' · {counts.get("held", 0)} held · {counts.get("rejected", 0)} rejected'
+        f' · {counts.get("miss", 0)} misses'
+        f'<br>{_fmt_int(tokens)}{partial} review and repair tokens · {_fmt_int(total)}{lower} combined tokens'
+    )
+    lines = [f'<p class="section-note">{summary}</p>']
+    if not progress["functions"]:
+        return lines[0] + "<p class='empty'>No reviewed exact matches yet.</p>"
+    lines.append('<div class="table-wrap"><table><thead><tr><th>Function</th><th>Bytes</th>'
+                 '<th>Worker</th><th>Decision</th><th>Full gate</th><th>Evidence</th></tr></thead><tbody>')
+    colors = dict(committed="review", accepted="claimed", held="unverified", rejected="blocked")
+    for row in progress["functions"]:
+        state = row["decision"]
+        evidence = _esc(outcomes.REASONS[row["reason"]])
+        if row["commit_sha"]:
+            evidence = f'<code>{_esc(row["branch"])}<br>{_esc(row["commit_sha"][:12])}</code>'
+        name = (row["symbol"] or "").split("@", 1)[0].lstrip("?")
+        lines.append(
+            f'<tr><td>{_esc(name)}<br>{_esc(row["module"])} <code>{_esc(row["va"])}</code></td>'
+            f'<td>{row["size"]}</td><td>{_esc(row["worker"])}</td>'
+            f'<td><span class="badge badge-{colors[state]}">{state}</span></td>'
+            f'<td>{_esc(row["gate"].replace("_", " "))}</td><td>{evidence}</td></tr>')
+    return "".join(lines) + "</tbody></table></div>"
 
 
 def _render_tasks_section(snap):
@@ -1013,6 +1049,7 @@ def render_html(snap, template_text=None):
         total_tasks=snap["counts"]["total"],
         summary_cards=_render_summary_cards(snap),
         tasks_section=_render_tasks_section(snap),
+        outcomes_section=_render_outcomes(snap),
         results_badge=results_badge,
         results_section=_render_results_section(snap),
         tag_filter_bar=_render_tag_filter(snap),

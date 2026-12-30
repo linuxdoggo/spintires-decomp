@@ -124,3 +124,57 @@ class SharedTests(unittest.TestCase):
         path.write_text(json.dumps(dict(url="http://example.invalid")))
         with self.assertRaises(ValueError):
             Remote(path)
+
+    def scored_review(self):
+        self.request("enqueue", manifest=self.task)
+        job = self.request("claim")
+        scores = dict(functions=[dict(address="0x10", size=8, percent=100,
+                                      raw_exact=True, relocations=0, symbol="?read@Record@@QAEXXZ")])
+        self.request("finish", attempt=job["attempt"], receipt=job["receipt"], stopped=True,
+                     reason="scored", report=dict(manifest=self.task, scores=scores, triage={}))
+        item = dict(decision="committed", reason="approved", gate="passed",
+                    branch="automated/matching/review-test", commit_sha="a"*40, patch_sha256="b"*64)
+        return dict(attempt=job["attempt"], report=dict(
+            fingerprint=coordinator.outcomes.fingerprint(self.task, scores),
+            functions={"0x00000010": item}, tokens=321, incomplete=False))
+
+    def test_outcome_permissions_and_retry(self):
+        data = self.scored_review()
+        self.request("outcomes", "riley", 409, **data)
+        self.request("outcomes", "alice-reader", 403, **data)
+        self.request("outcomes", "alice-research", 403, **data)
+        for _ in range(2):
+            self.assertEqual(self.request("outcomes", **data), data["attempt"])
+        data["report"]["tokens"] = 400
+        self.request("outcomes", expected=409, **data)
+        snap = self.request("/api/status", "riley-reader")["outcomes"]
+        self.assertEqual((snap["tokens"], snap["committed_bytes"]), (321, 8))
+        self.assertEqual(snap["counts"], {"committed":1})
+        self.assertIn(b"review-test", self.request("/", "alice-reader"))
+        tool = shared.dispatch(self.db, "riley-reader", "reader", "tool",
+            dict(name="lookup_function", args=dict(module="SpinTires.exe", va="0x10")))
+        self.assertIn("review-test", str(tool))
+        self.assertNotIn("receipt", str(tool))
+        self.request("requeue", task=1)
+        self.request("claim", "riley")
+        self.request("outcomes", **dict(data, report=dict(data["report"], tokens=321)))
+        self.assertEqual(self.request("/api/status", "alice-reader")["outcomes"]["counts"], {})
+
+    def test_invalid_outcomes_roll_back(self):
+        data = self.scored_review()
+        report = data["report"]
+        original = report["functions"]["0x00000010"]
+        for change in (dict(gate="failed"), dict(branch="/home/private"),
+                       dict(extra="reply"), dict(decision="miss", reason="miss", gate="not_run",
+                       branch=None, commit_sha=None, patch_sha256=None), dict(commit_sha=None)):
+            self.request("outcomes", expected=409, attempt=data["attempt"],
+                         report=dict(report, functions={"0x00000010":dict(original, **change)}))
+        for change in (dict(tokens=-1), dict(functions={}), dict(fingerprint="wrong")):
+            self.request("outcomes", expected=409, attempt=data["attempt"], report=dict(report, **change))
+        self.assertEqual(self.request("/api/status", "alice-reader")["outcomes"]["tokens"], 0)
+        self.request("outcomes", **data)
+
+    def test_superseded_review(self):
+        data = self.scored_review()
+        self.request("requeue", task=1)
+        self.request("outcomes", expected=409, **data)

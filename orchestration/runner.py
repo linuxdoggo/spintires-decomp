@@ -48,6 +48,7 @@ def finish(db, attempt, owner, reason, session, folder=None):
 
 def score(db, attempt, owner, session, folder):
     output = isolated_score.score(folder)
+    (output / "attempt.json").write_text(json.dumps(attempt))
     state = finish(db, attempt, owner, "scored", session, output)
     print(f"attempt={attempt} state={state} output={output}", flush=True)
     return output
@@ -166,9 +167,10 @@ def main():
         else:
             outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
                                skip_rejected=args.skip_rejected)
-    if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
-        review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
-                      second=args.second_model, auto_commit=args.auto_commit, repair_rejected=args.repair_rejected)
+        if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
+            review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
+                          second=args.second_model, auto_commit=args.auto_commit,
+                          repair_rejected=args.repair_rejected, queue_target=(db, args.worker))
 
 
 def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):

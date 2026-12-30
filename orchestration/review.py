@@ -224,7 +224,7 @@ def write_index(out, summaries):
 
 
 def review(folders, *, revalidate=False, full_gate=False, rescore=False,
-           ai_review=False, second=None, auto_commit=False, repair_rejected=False):
+           ai_review=False, second=None, auto_commit=False, repair_rejected=False, queue_target=None):
     if second and not (ai_review or auto_commit):
         raise ValueError("A second model requires AI review")
     if ai_review or auto_commit:
@@ -312,6 +312,12 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False,
     status = out / "summary.json"
     if ai_review or auto_commit:
         summary["ai_review"] = critic.summarize(out, summaries)
+
+    def sync():
+        if queue_target and (ai_review or auto_commit):
+            import report_outcomes
+            report_outcomes.publish(out, *queue_target)
+
     if files:
         data = patch(files)
         if full_gate:
@@ -320,6 +326,7 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False,
             except (OSError, ValueError, subprocess.SubprocessError):
                 summary["full_gate_passed"] = False
                 status.write_text(json.dumps(summary, indent=2))
+                sync()
                 raise
             summary["full_gate_passed"] = True
         digest = hashlib.sha256(data.encode()).hexdigest()
@@ -331,6 +338,7 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False,
     status.write_text(json.dumps(summary, indent=2))
     if auto_commit and accepted:
         integration.publish(out, accepted)
+    sync()
     return out
 
 

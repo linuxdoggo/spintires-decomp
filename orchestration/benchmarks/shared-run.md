@@ -25,6 +25,7 @@ model reconstruction. The recovered match was separately reviewed and
 excluded. No repair prompts were eligible.
 
 Albedo metered 73,468 reconstruction tokens and 49,914 review tokens,
-123,382 in total. The shared dashboard tracks scoring, so it shows three
-batches in review, flags the offline attempt as missing usage and excludes
-local reviews. The local integration report records the final disposition.
+123,382 in total. The original dashboard tracked scoring only. After the schema upgrade
+we backfilled the three outcomes and nine misses using attempts 1, 3 and 4.
+The dashboard includes review tokens and still flags the offline replay as
+missing usage. That replay ran no inference.

@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 
 import notes
+import outcomes
 
 DEFAULT_DB = Path(__file__).resolve().parent / "data/state.sqlite"
 SCHEMA = """
@@ -62,7 +63,9 @@ def connect(path=DEFAULT_DB):
                 if db.execute("PRAGMA user_version").fetchone()[0] < 2:
                     db.execute("ALTER TABLE attempts ADD COLUMN folder TEXT")
                     db.execute("PRAGMA user_version=2")
-        elif version != 2:
+        if version < 3:
+            db.executescript("BEGIN IMMEDIATE;\n" + outcomes.SCHEMA + "\nPRAGMA user_version=3; COMMIT;")
+        elif version != 3:
             raise ValueError(f"Unsupported database version {version}")
     except BaseException:
         db.close()
@@ -224,11 +227,18 @@ def lookup_function(db, module, va):
                         WHERE module=? AND va=?""", (module, va)).fetchone()
     if not row:
         return None
+    decisions = {}
+    if outcomes.available(db):
+        decisions = {r["attempt"]: dict(r) for r in db.execute(
+            "SELECT o.* FROM outcomes o JOIN attempts a ON o.attempt=a.id WHERE a.task=? AND o.va=?",
+            (row["task"], va))}
     history = []
     for attempt in db.execute("SELECT * FROM attempts WHERE task=? ORDER BY id DESC", (row["task"],)):
         item = dict(attempt)
         if item["result"]:
             item["result"] = json.loads(item["result"])
+        if attempt["id"] in decisions:
+            item["outcome"] = decisions[attempt["id"]]
         history.append(item)
     return dict(task=row["task"], state=row["state"], manifest=json.loads(row["manifest"]),
                 attempts=history)
