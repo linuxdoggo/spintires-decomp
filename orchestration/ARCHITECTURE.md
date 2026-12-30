@@ -139,6 +139,7 @@ for developers and keep independent work moving.
 | Component | Current responsibility |
 | --- | --- |
 | [schedule.py](schedule.py) and [selector.py](selector.py) | Preview unowned targets, skip prior attempts and enqueue local or shared batches. |
+| [semantic.py](semantic.py) | Query callers, callees, source annotations and retail-checked vtable links. Optionally request two scoped research turns. |
 | [feedback.py](feedback.py) | Optionally give specific objections to a fresh worker, preserve exact matches, isolate unrelated functions and require a blind review of every change. See [repair limits](AUTOMATION.md#repairing-rejected-matches). |
 | [review.py](review.py) and [quality.py](quality.py) | Screen source, rebuild exact subsets, prepare patches and apply only with human approval after a combined gate. |
 | [runner.py](runner.py) and [isolated_score.py](isolated_score.py) | Dispatch bounded fresh batches and compile replies offline with Bubblewrap. |
@@ -303,7 +304,42 @@ field's purpose through a configuration key, a call site or a diagnostic
 string. Even complete byte coverage would leave ambiguities about original
 names, types and intent.
 
-### First implementation (proposed)
+### Read-only pilot (implemented)
+
+[semantic.py](semantic.py) builds an in-memory relationship index from
+the pinned retail PE, local Ghidra export, RTTI inventory and C++ annotations.
+It also reads pending match files from the locally cached
+`origin/automated/verified-matches` ref when available. It never fetches.
+Each query recomputes the index. The default command is offline.
+
+```sh
+python3 orchestration/semantic.py SpinTires.exe 0x00973a30 --related
+```
+
+Supply one VA with `--related` to include up to five other functions,
+preferring virtual methods in the same table, possible table installers,
+then exported callers and callees. Or supply up to six explicit VAs.
+All output addresses are virtual addresses. Queries show at most eight
+tables per function and twelve literal candidates per table. Literal sites
+point to operand bytes and can be coincidental. Disassemble the enclosing
+instruction before treating a hit as evidence.
+
+The index checks the binary hash, converts exported call targets from RVAs
+and verifies the MSVC locator, decorated type name and slot pointers against
+the PE. A small trailing data word mistaken for an RVA ends the table.
+A conflicting pointer fails the query. These checks do not prove which
+object is passed at an indirect call or whether a method is inherited.
+
+Add `--research` to send the selected assembly and metadata to two
+separate Albedo High turns. The reviewer sees the draft and is asked to
+challenge it. Each turn has a 240-second timeout and no tool access.
+Evidence is limited to 28,000 JSON characters and each function to 4,096
+bytes. Prompts, replies, usage and evidence remain under the printed
+`decomp/build/semantic-*` directory. This path does not write to the
+shared database, modify source, publish branches or automatically approve
+claims. See the [five-function trial](benchmarks/semantic-pilot.md).
+
+### From a query to reviewed source (proposed)
 
 Start with one read-only Python command and the existing discovery store.
 Reuse the researcher and reviewer roles sequentially. No new service or
@@ -356,14 +392,25 @@ with the local retail image.
 python3 tools/decomp_inspect.py --module SpinTires.exe --func 0x00973a30 --size 39
 ```
 
-The function follows a pointer at `this + 0x10` and copies four floats from
-offsets `0x10`, `0x70`, `0xd0` and `0x130` into consecutive output slots.
-The 96-byte spacing suggests a repeated record. It does not establish an
-array bound, an owning class or a connection to wheels. The current export
-lists no direct caller for RVA `0x00573a30`. Check indirect references,
-trace who initializes the pointer and find writers to those four locations.
-A consumer that uses the values in a named calculation could justify a
-better name. Until then, retain the neutral names and the measured offsets.
+The function follows a pointer at `this + 0x10` and copies four floats
+from offsets `0x10`, `0x70`, `0xd0` and `0x130` into consecutive output
+slots. The export lists no direct caller. The retail virtual table gives
+us a different way to find the surrounding code.
+
+| Evidence | What it establishes |
+| --- | --- |
+| Table `0x00c1f684`, zero-based slot 2 | The target appears in the table for `hkKdTreeCollidableRayBundleCaster`. |
+| [Initializer at 0x00973a10](../decomp/src/exe/exe_ar.cpp#L1541) | It installs the same table and clears the pointer at offset `0x10`. The current source calls this object `VtZero4`. |
+| Slot 1 at `0x00973d70` | It walks four destinations, 96 bytes apart, and compares each candidate against 1.0 and the stored float at record offset `0x10`. |
+| [Copy helper at 0x00525e90](../decomp/src/exe/exe_j.cpp#L536) | On the accepted path it copies the candidate float into that same field. |
+
+This connects a matched accessor to an unmatched method and existing
+placeholder types. The values plausibly represent closest hit fractions
+for four rays. Keep that interpretation provisional until a consumer or
+initialization path establishes their units and meaning. The access pattern
+alone cannot justify a complete class layout. The first consolidation
+candidate is a shared partial declaration for the initializer and accessor,
+after checking the calling conventions and users of both provisional types.
 
 ### Progress and modding
 
