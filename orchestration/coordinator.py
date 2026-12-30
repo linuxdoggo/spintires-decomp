@@ -131,13 +131,18 @@ def enqueue(db, manifest, files=()):
         return task
 
 
-def claim(db, worker, *, receipt=None):
+def claim(db, worker, *, receipt=None, max_active=1):
     if not worker.strip():
         raise ValueError("Worker name required")
+    if type(max_active) is not int or not 1 <= max_active <= 4:
+        raise ValueError("max_active must be an integer between 1 and 4")
     with write(db):
-        if receipt and db.execute("SELECT id FROM attempts WHERE worker=? AND finished IS NULL",
-                                  (worker,)).fetchone():
-            raise ValueError("This worker already has a claim. Check active before continuing")
+        active = db.execute("SELECT COUNT(*) FROM attempts WHERE worker=? AND finished IS NULL",
+                            (worker,)).fetchone()[0]
+        if active >= max_active:
+            if receipt:
+                raise ValueError("This worker already has the maximum number of active claims. Check active before continuing")
+            return None
         task = db.execute("""
             SELECT id, manifest FROM tasks AS t
             WHERE state='queued' AND NOT EXISTS (

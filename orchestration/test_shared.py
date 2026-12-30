@@ -239,3 +239,35 @@ class SharedTests(unittest.TestCase):
         self.assertIsNone(self.request("semantic_active", "riley-research"))
         self.request("semantic_abandon", "alice-research", **claim)
         self.assertIsNone(self.request("semantic_active", "alice-research"))
+
+    def test_multi_claim_and_active_queries(self):
+        tasks = []
+        for va in (0x401000, 0x402000, 0x403000):
+            m = manifest(va, f"exe/match_{va:08x}")
+            m["unit"]["no_sse2"] = True
+            tasks.append(self.request("enqueue", manifest=m))
+        for bad in (0, 5, True, "2"):
+            self.request("claim", "alice", 409, max_active=bad)
+        j1 = self.request("claim", "alice", max_active=2)
+        j2 = self.request("claim", "alice", max_active=2)
+        self.assertNotEqual(j1["task"], j2["task"])
+        self.request("claim", "alice", 409, max_active=2)
+        # Another worker can claim a third SpinTires.exe batch concurrently.
+        j3 = self.request("claim", "riley")
+        self.assertEqual({j1["task"], j2["task"], j3["task"]}, set(tasks))
+        # Default active returns latest; all=True returns all; attempt= selects one.
+        self.assertEqual(self.request("active", "alice"), j2)
+        self.assertEqual(self.request("active", "alice", all=True), [j2, j1])
+        self.assertEqual(self.request("active", "alice", attempt=j1["attempt"]), j1)
+        self.assertEqual(self.request("active", "alice", attempt=j2["attempt"]), j2)
+        self.assertIsNone(self.request("active", "riley", attempt=j1["attempt"]))
+        self.request("active", "alice", 409, attempt=j1["attempt"], all=True)
+        # Remote client can resume a specific active attempt among multiple.
+        client = Remote(self.keys / "alice.json")
+        client.call = lambda action, **data: self.request(action, "alice", **data)
+        client.job = j1
+        client.bind(self.root, "sess-1")
+        client.job = j2
+        client.bind(self.root, "sess-2")
+        self.assertEqual(client.resume(j1["attempt"])["session"], "sess-1")
+        self.assertEqual(client.resume(j2["attempt"])["session"], "sess-2")

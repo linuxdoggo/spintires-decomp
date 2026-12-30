@@ -1,5 +1,6 @@
 """Run a bounded number of queued fresh batches, or recover one without inference."""
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import closing, nullcontext, contextmanager
 import fcntl
 from io import StringIO
@@ -35,8 +36,14 @@ def prepare(manifest):
         raise ValueError("Invalid module or flags")
     folder, _, _, prompt = fresh.prepare(unit["module"], [int(a, 16) for a in manifest["targets"]],
                                          unit["no_sse2"])
-    if json.loads((folder / "task.json").read_text()) != manifest:
-        raise ValueError("Stale task or mismatched build identity")
+    expected = json.loads((folder / "task.json").read_text())
+    if expected != manifest:
+        prefix = "exe" if unit["module"] == "SpinTires.exe" else "game"
+        legacy = dict(expected, unit=dict(expected["unit"], name=f"{prefix}/trial",
+                                          source=f"src/{prefix}/trial.cpp"))
+        if legacy != manifest:
+            raise ValueError("Stale task or mismatched build identity")
+        (folder / "task.json").write_text(json.dumps(manifest, indent=2))
     return folder, prompt
 
 
@@ -55,8 +62,8 @@ def score(db, attempt, owner, session, folder):
     return output
 
 
-def run_one(db, owner, effort, timeout, *, skip_rejected=False):
-    job = db.claim() if isinstance(db, Remote) else queue.claim(db, owner)
+def run_one(db, owner, effort, timeout, *, skip_rejected=False, max_active=1):
+    job = db.claim(max_active=max_active) if isinstance(db, Remote) else queue.claim(db, owner, max_active=max_active)
     if not job:
         return False
     attempt = job["attempt"]
@@ -172,6 +179,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=1)
     mode.add_argument("--recover", type=int)
+    parser.add_argument("--workers", type=int, default=1, help="1–4 concurrent matching workers")
     parser.add_argument("--skip-rejected", action="store_true",
                         help="block unscorable replies, stop after two consecutive rejections")
     parser.add_argument("--review", action="store_true", help="prepare a patch from this run")
@@ -222,6 +230,10 @@ def main():
             parser.error("Expected a research profile for the same server")
     if args.timeout <= 0 or args.limit <= 0 or not (args.worker or "").strip():
         parser.error("Provide a worker name and positive timeout and limit")
+    if not 1 <= args.workers <= 4:
+        parser.error("--workers must be 1–4")
+    if args.workers > 1 and args.recover is not None:
+        parser.error("--workers > 1 cannot be used with --recover")
     signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
     with companion(args.research_profile, args.research_limit), (
@@ -230,7 +242,7 @@ def main():
             outputs = [recover(db, args.worker, args.recover)]
         else:
             outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
-                               skip_rejected=args.skip_rejected)
+                               skip_rejected=args.skip_rejected, workers=args.workers)
         if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
             out = review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
                           second=args.second_model, auto_commit=args.auto_commit,
@@ -242,21 +254,81 @@ def main():
                     report_outcomes.sync_github(out, client)
 
 
-def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):
+def _backend_factory(db):
+    if isinstance(db, Remote):
+        path = db.path
+        return lambda: nullcontext(Remote(path))
+    if isinstance(db, sqlite3.Connection):
+        row = db.execute("PRAGMA database_list").fetchone()
+        path = row["file"] if row else ""
+        if path:
+            return lambda: closing(queue.connect(path))
+    raise ValueError("Concurrent workers require a file-backed database or remote profile")
+
+
+def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=1, backend_factory=None):
+    if type(workers) is not int or not 1 <= workers <= 4:
+        raise ValueError("--workers must be 1–4")
+    if workers == 1:
+        outputs = []
+        rejected = 0
+        for _ in range(limit):
+            result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
+            if result is False:
+                print("No claimable tasks")
+                break
+            if result is None:
+                rejected += 1
+                if rejected >= 2:
+                    raise SystemExit("Stopped after two consecutive rejections. Check compile.log.")
+            else:
+                rejected = 0
+                outputs.append(result)
+        return outputs
+
+    factory = backend_factory or _backend_factory(db)
+
+    def task():
+        with factory() as worker_db:
+            return run_one(worker_db, owner, effort, timeout,
+                           skip_rejected=skip_rejected, max_active=workers)
+
     outputs = []
     rejected = 0
-    for _ in range(limit):
-        result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
-        if result is False:
-            print("No claimable tasks")
-            break
-        if result is None:
-            rejected += 1
-            if rejected >= 2:
-                raise SystemExit("Stopped after two consecutive rejections. Check compile.log.")
-        else:
-            rejected = 0
-            outputs.append(result)
+    dispatched = 0
+    exhausted = False
+    error = None
+    in_flight = set()
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        while dispatched < min(workers, limit):
+            in_flight.add(pool.submit(task))
+            dispatched += 1
+        while in_flight:
+            done, in_flight = wait(in_flight, return_when=FIRST_COMPLETED)
+            for future in done:
+                try:
+                    result = future.result()
+                except BaseException as exc:
+                    if error is None:
+                        error = exc
+                    continue
+                if result is False:
+                    if not exhausted:
+                        print("No claimable tasks")
+                        exhausted = True
+                elif result is None:
+                    rejected += 1
+                    if rejected >= 2 and error is None:
+                        error = SystemExit("Stopped after two consecutive rejections. Check compile.log.")
+                else:
+                    rejected = 0
+                    outputs.append(result)
+            while not exhausted and error is None and dispatched < limit and len(in_flight) < workers:
+                in_flight.add(pool.submit(task))
+                dispatched += 1
+    if error is not None:
+        raise error
     return outputs
 
 

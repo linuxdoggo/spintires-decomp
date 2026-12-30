@@ -140,3 +140,78 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(outcomes.snapshot(self.db)["counts"], {"miss":1})
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM reviews").fetchone()[0], 1)
         self.run_worker.assert_called_once()
+
+    def test_prepare_legacy_trial_compat(self):
+        legacy = manifest(0x401000, "exe/trial")
+        legacy["unit"]["no_sse2"] = True
+        legacy["unit"]["complete"] = False
+        new = manifest(0x401000, "exe/match_00401000")
+        new["unit"]["no_sse2"] = True
+        new["unit"]["complete"] = False
+
+        def fake_prepare(module, addresses, no_sse2):
+            folder = Path(tempfile.mkdtemp(dir=self.root))
+            (folder / "task.json").write_text(json.dumps(new))
+            return folder, new["unit"], {0x401000: 8}, "prompt"
+
+        with patch("fresh.prepare", side_effect=fake_prepare):
+            folder, prompt = runner.prepare(legacy)
+            self.assertEqual(prompt, "prompt")
+            self.assertEqual(json.loads((folder / "task.json").read_text()), legacy)
+            stale = dict(legacy, revision="other")
+            with self.assertRaisesRegex(ValueError, "Stale"):
+                runner.prepare(stale)
+
+    def test_run_many_concurrent_workers(self):
+        import threading
+        task2 = manifest(0x20, "exe/b")
+        task2["unit"]["no_sse2"] = True
+        queue.enqueue(self.db, task2)
+        manifests = {0x10: self.task, 0x20: task2}
+
+        def prepare_by_va(module, addresses, no_sse2):
+            folder = Path(tempfile.mkdtemp(dir=self.root))
+            (folder / "task.json").write_text(json.dumps(manifests[addresses[0]]))
+            return folder, None, None, f"prompt-{addresses[0]:x}"
+
+        barrier = threading.Barrier(2)
+        counter = [0]
+        lock = threading.Lock()
+
+        def concurrent_turn(*args, **hooks):
+            with lock:
+                counter[0] += 1
+                sid = f"sid-{counter[0]}"
+            hooks["on_ready"](sid)
+            barrier.wait(timeout=5)
+            hooks["reply"].write("complete source")
+            hooks["on_complete"]()
+            hooks["on_idle"](sid)
+
+        def compile_any(folder):
+            task = json.loads((folder / "task.json").read_text())
+            va, size = next(iter(task["targets"].items()))
+            (folder / "scores.json").write_text(json.dumps({"functions": [
+                {"address": va, "size": size, "symbol": "example", "percent": 50,
+                 "raw_exact": False, "relocations": 0}]}))
+            (folder / "triage.json").write_text("{}")
+            return folder
+
+        with patch("fresh.prepare", side_effect=prepare_by_va), \
+                patch("worker.run", side_effect=concurrent_turn), \
+                patch("isolated_score.score", side_effect=compile_any), \
+                patch("runner.usage", side_effect=lambda sid: {"session": sid}):
+            outputs = runner.run_many(self.db, "alice", "low", 1, 2, workers=2)
+        self.assertEqual(len(outputs), 2)
+        states = {row["state"] for row in queue.status(self.db)}
+        self.assertEqual(states, {"review"})
+        for bad in (0, 5, True):
+            with self.assertRaises(ValueError):
+                runner.run_many(self.db, "alice", "low", 1, 2, workers=bad)
+
+    def test_run_many_concurrent_stops_after_two_rejections(self):
+        with patch("runner.run_one", return_value=None) as one:
+            with self.assertRaises(SystemExit):
+                runner.run_many(self.db, "alice", "low", 1, 6, skip_rejected=True, workers=2)
+            self.assertGreaterEqual(one.call_count, 2)
+            self.assertLessEqual(one.call_count, 3)

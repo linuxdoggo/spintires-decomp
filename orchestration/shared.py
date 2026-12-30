@@ -94,14 +94,33 @@ def dispatch(path, name, role, action, data):
                 raise ValueError("Invalid flags")
             return queue.enqueue(db, manifest, data.get("files", []))
         if action == "claim":
+            max_active = data.get("max_active", 1)
+            if type(max_active) is not int or not 1 <= max_active <= 4:
+                raise ValueError("Invalid max_active")
             receipt = secrets.token_hex(16)
-            job = queue.claim(db, name, receipt=receipt)
+            job = queue.claim(db, name, receipt=receipt, max_active=max_active)
             return dict(job, receipt=receipt) if job else None
         if action == "active":
-            row = db.execute("""SELECT attempts.id AS attempt, task, session AS receipt, manifest
-                FROM attempts JOIN tasks ON tasks.id=task WHERE worker=? AND finished IS NULL""",
-                             (name,)).fetchone()
-            return dict(row, manifest=json.loads(row["manifest"])) if row else None
+            attempt_id = data.get("attempt")
+            all_claims = data.get("all", False)
+            if type(all_claims) is not bool:
+                raise ValueError("Invalid all flag")
+            if attempt_id is not None:
+                if type(attempt_id) is not int or all_claims:
+                    raise ValueError("Invalid active query")
+                row = db.execute("""SELECT attempts.id AS attempt, task, session AS receipt, manifest
+                    FROM attempts JOIN tasks ON tasks.id=task
+                    WHERE worker=? AND attempts.id=? AND finished IS NULL""",
+                                 (name, attempt_id)).fetchone()
+                return dict(row, manifest=json.loads(row["manifest"])) if row else None
+            rows = db.execute("""SELECT attempts.id AS attempt, task, session AS receipt, manifest
+                FROM attempts JOIN tasks ON tasks.id=task
+                WHERE worker=? AND finished IS NULL ORDER BY attempts.id DESC""",
+                              (name,)).fetchall()
+            items = [dict(row, manifest=json.loads(row["manifest"])) for row in rows]
+            if all_claims:
+                return items
+            return items[0] if items else None
         if action == "finish":
             receipt = data["receipt"]
             if not isinstance(receipt, str) or not receipt or data["stopped"] is not True:

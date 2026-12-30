@@ -1,13 +1,15 @@
 """Prepare a small reconstruction task or score reviewed source without inference."""
 import argparse
-from contextlib import closing, redirect_stdout
+from contextlib import closing, contextmanager
 from io import StringIO
 import json
 from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
+import threading
 
 from agents import ROOT, byte_gate, decomp_build
 import decomp_inspect
@@ -18,6 +20,49 @@ import permute
 import repair
 from handoff import build_unit
 from worker import interrupted
+
+_CAPTURE_LOCK = threading.Lock()
+_CAPTURE_LOCAL = threading.local()
+_CAPTURE_DEPTH = 0
+_ORIG_STDOUT = None
+
+
+class _ThreadLocalStdout:
+    def __init__(self, fallback):
+        self._fallback = fallback
+
+    def _target(self):
+        return getattr(_CAPTURE_LOCAL, "stream", None) or self._fallback
+
+    def write(self, data):
+        return self._target().write(data)
+
+    def flush(self):
+        return self._target().flush()
+
+    def __getattr__(self, name):
+        return getattr(self._target(), name)
+
+
+@contextmanager
+def _capture_stdout(stream):
+    global _CAPTURE_DEPTH, _ORIG_STDOUT
+    with _CAPTURE_LOCK:
+        if _CAPTURE_DEPTH == 0:
+            _ORIG_STDOUT = sys.stdout
+            sys.stdout = _ThreadLocalStdout(_ORIG_STDOUT)
+        _CAPTURE_DEPTH += 1
+    prev = getattr(_CAPTURE_LOCAL, "stream", None)
+    _CAPTURE_LOCAL.stream = stream
+    try:
+        yield stream
+    finally:
+        _CAPTURE_LOCAL.stream = prev
+        with _CAPTURE_LOCK:
+            _CAPTURE_DEPTH -= 1
+            if _CAPTURE_DEPTH == 0:
+                sys.stdout = _ORIG_STDOUT
+                _ORIG_STDOUT = None
 
 
 def targets(index, addresses):
@@ -66,7 +111,7 @@ def prepare(module, addresses, no_sse2):
     check_owners(module, sizes, index)
     pe = decomp_inspect.PEInfo(ROOT / "Spintires" / module)
     listing = StringIO()
-    with redirect_stdout(listing):
+    with _capture_stdout(listing):
         for va, size in sizes.items():
             decomp_inspect.disasm_func(pe, index, va, size)
     prompt = f"""Return one complete MSVC9 x86 C++03 source file only. No tools or Markdown.
@@ -84,7 +129,8 @@ no_sse2={no_sse2}. A local compiler will score this. Retail AT&T disassembly fol
     if len(prompt) > 24000:
         raise ValueError("Choose a smaller task (24000 prompt characters maximum)")
     prefix = "exe" if module == "SpinTires.exe" else "game"
-    unit = dict(name=f"{prefix}/trial", source=f"src/{prefix}/trial.cpp",
+    stem = f"match_{min(sizes):08x}"
+    unit = dict(name=f"{prefix}/{stem}", source=f"src/{prefix}/{stem}.cpp",
                 module=module, no_sse2=no_sse2, complete=False)
     build = ROOT / "decomp/build"
     build.mkdir(exist_ok=True)

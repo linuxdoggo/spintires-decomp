@@ -79,11 +79,15 @@ python3 orchestration/remote.py "$profile" active
 
 The following command can spend quota. Run it on either machine using
 that machine's worker profile. An empty or conflicting queue exits promptly.
-One worker identity can hold one claim. Two fresh batches for the same
-module currently reserve the same trial unit and run sequentially.
+Each fresh batch reserves a unique unit name derived from its lowest target VA
+(`exe/match_XXXXXXXX` or `game/match_XXXXXXXX`), so Alice and Riley can match
+different batches from the same module simultaneously. One worker identity can
+hold up to 4 concurrent claims by passing `--workers N` (`1`–`4`, default `1`);
+all scored outputs still go through a single combined review, byte gate, and
+publication pass at the end.
 
 ```sh
-python3 orchestration/runner.py --remote "$profile" --limit 1
+python3 orchestration/runner.py --remote "$profile" --limit 2 --workers 2
 ```
 
 For research, configure the local stdio MCP server with absolute paths.
@@ -130,7 +134,7 @@ After upgrading the server, run a worker with independent review enabled.
 This example spends model quota and requires a clean checkout.
 
 ```sh
-python3 orchestration/runner.py --remote "$profile" --limit 3 --skip-rejected --repair-rejected --auto-commit
+python3 orchestration/runner.py --remote "$profile" --limit 4 --workers 2 --skip-rejected --repair-rejected --auto-commit
 ```
 
 The runner submits scores first. Once review finishes, it reports one

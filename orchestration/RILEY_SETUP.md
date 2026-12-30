@@ -138,11 +138,14 @@ python3 orchestration/schedule.py --remote "$profile" --count 12 --batch-size 4 
 profile="$HOME/.config/spin/sloptires/riley.json"
 python3 orchestration/runner.py \
   --remote "$profile" \
-  --limit 3 \
+  --limit 4 \
+  --workers 2 \
   --skip-rejected \
   --repair-rejected \
   --auto-commit
 ```
+- `--workers N` (default `1`, up to `4`) runs up to `N` batches concurrently during the matching/compile phase, then feeds all scored outputs into a single combined review, `byte_gate.py`, and GitHub publish pass at the end.
+- Each fresh batch reserves its own unique unit name (`exe/match_XXXXXXXX` / `game/match_XXXXXXXX`), so Alice and Riley (and concurrent `--workers`) can match different batches from the same module simultaneously without locking each other out.
 - If `spintires.researchProfile` is configured, this also runs 1 semantic research job in parallel (override with `--research-limit N` or `--no-research`).
 - If `spintires.publishVerified` is `true`, passing units are rebuilt on `automated/verified-matches`, verified by `byte_gate.py`, pushed to GitHub, and linked on the dashboard.
 
@@ -166,15 +169,15 @@ python3 "$PWD/orchestration/project_mcp.py" --remote "$HOME/.config/spin/sloptir
 Claims never expire automatically—this prevents two machines from double-spending on the same batch.
 
 **Matching claim stuck:**
-1. Check your active claim:
+1. Check your active claim(s) (lists all active claims for your worker):
    ```bash
    python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json active
    ```
-2. If a reply was already saved locally, recover and score it without spending more tokens:
+2. If a reply was already saved locally, recover and score that attempt without spending more tokens (`--recover` runs single-worker):
    ```bash
    python3 orchestration/runner.py --remote ~/.config/spin/sloptires/riley.json --recover ATTEMPT_ID
    ```
-3. Otherwise, confirm no Albedo session is still running and release the claim:
+3. Otherwise, confirm no Albedo session is still running and release that specific claim:
    ```bash
    python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json block ATTEMPT_ID --stopped --reason "interrupted"
    ```

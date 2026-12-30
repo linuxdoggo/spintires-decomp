@@ -89,3 +89,36 @@ class CoordinatorTests(unittest.TestCase):
         c.notes.post_message(self.db, "one", "physics", "tag")
         with closing(c.connect(self.path)) as db:
             self.assertEqual(len(c.notes.read_board(db, "tag")), 1)
+
+    def test_concurrent_same_module_claims_unique_units(self):
+        t1 = c.enqueue(self.db, manifest(0x401000, "exe/match_00401000"))
+        t2 = c.enqueue(self.db, manifest(0x402000, "exe/match_00402000"))
+        barrier = threading.Barrier(2)
+
+        def run(worker):
+            with closing(c.connect(self.path)) as db:
+                barrier.wait(timeout=5)
+                return c.claim(db, worker)
+
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(run, ["alice", "riley"]))
+        self.assertTrue(all(results))
+        self.assertEqual({r["task"] for r in results}, {t1, t2})
+
+    def test_max_active_bounds_and_enforcement(self):
+        for bad in (0, 5, -1, True, "2"):
+            with self.assertRaises(ValueError):
+                c.claim(self.db, "alice", max_active=bad)
+        for va, name in [(0x10, "exe/match_00000010"), (0x20, "exe/match_00000020"),
+                         (0x30, "exe/match_00000030")]:
+            c.enqueue(self.db, manifest(va, name))
+        first = c.claim(self.db, "alice", receipt="r1", max_active=2)
+        second = c.claim(self.db, "alice", receipt="r2", max_active=2)
+        self.assertNotEqual(first["task"], second["task"])
+        with self.assertRaises(ValueError):
+            c.claim(self.db, "alice", receipt="r3", max_active=2)
+        self.assertIsNone(c.claim(self.db, "alice", max_active=2))
+        c.finish(self.db, first["attempt"], "alice", stopped=True, reason="done")
+        third = c.claim(self.db, "alice", receipt="r3", max_active=2)
+        self.assertIsNotNone(third)
+        self.assertNotIn(third["task"], {first["task"], second["task"]})

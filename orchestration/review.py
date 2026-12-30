@@ -113,10 +113,18 @@ def candidate(folder, out, *, revalidate=False):
     current = json.loads((prepared / "task.json").read_text())
     if not revalidate and current["revision"] != task["revision"]:
         raise ValueError("Revision changed. Use --revalidate to rebuild against current HEAD")
-    if sizes != keep or task["unit"] != unit or task["retail_sha256"] != current["retail_sha256"]:
+    prefix = "exe" if module == "SpinTires.exe" else "game"
+    allowed_units = {
+        (f"{prefix}/match_{min(full):08x}", f"src/{prefix}/match_{min(full):08x}.cpp"),
+        (f"{prefix}/trial", f"src/{prefix}/trial.cpp"),
+    }
+    expected_unit = dict(unit, name=task["unit"].get("name"), source=task["unit"].get("source"))
+    if (sizes != keep or task["unit"] != expected_unit
+            or (task["unit"]["name"], task["unit"]["source"]) not in allowed_units
+            or task["retail_sha256"] != current["retail_sha256"]):
         raise ValueError("Stale flags, source, boundaries or binary")
     scored = folder / "best" if (folder / "best").exists() else folder
-    source = scored / "decomp" / unit["source"]
+    source = scored / "decomp" / task["unit"]["source"]
     fresh.validate(source, module, full)
     text, keep, issues = screen(source.read_text(), rows)
     current["targets"] = {k: v for k, v in current["targets"].items() if int(k, 16) in keep}

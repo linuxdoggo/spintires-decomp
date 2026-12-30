@@ -62,3 +62,43 @@ class FreshTests(unittest.TestCase):
         self.assertEqual(list(permute.alternatives(source)), [expected])
         nested_only = source.replace("    return 1.0f / value;", "    throw 1;")
         self.assertEqual(list(permute.alternatives(nested_only)), [])
+
+    def test_prepare_unique_unit_names(self):
+        row = dict(status="ok", heuristic="0", bytes="16")
+        index = {0x00401000: row, 0x00402000: row, 0x10003000: row}
+        with tempfile.TemporaryDirectory() as d, patch.object(fresh, "ROOT", Path(d)), \
+                patch.object(fresh.byte_gate, "check_hash_contract"), \
+                patch.object(fresh.decomp_inspect, "load_tsv", return_value=index), \
+                patch.object(fresh.decomp_inspect, "PEInfo"), \
+                patch.object(fresh.decomp_inspect, "disasm_func", side_effect=lambda *a: print("ret")), \
+                patch.object(fresh, "check_owners"), \
+                patch.object(fresh.subprocess, "check_output", return_value="abc123\n"):
+            (Path(d) / "decomp").mkdir()
+            _, unit1, _, _ = fresh.prepare("SpinTires.exe", [0x00402000, 0x00401000], True)
+            _, unit2, _, _ = fresh.prepare("SpinTires.exe", [0x00402000], True)
+            _, unit3, _, _ = fresh.prepare("Game.dll", [0x10003000], False)
+            self.assertEqual(unit1["name"], "exe/match_00401000")
+            self.assertEqual(unit1["source"], "src/exe/match_00401000.cpp")
+            self.assertEqual(unit2["name"], "exe/match_00402000")
+            self.assertEqual(unit2["source"], "src/exe/match_00402000.cpp")
+            self.assertEqual(unit3["name"], "game/match_10003000")
+            self.assertEqual(unit3["source"], "src/game/match_10003000.cpp")
+
+    def test_capture_stdout_thread_safe(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from io import StringIO
+        import threading
+        barrier = threading.Barrier(2)
+
+        def capture(label):
+            buf = StringIO()
+            with fresh._capture_stdout(buf):
+                barrier.wait(timeout=5)
+                print(label)
+                barrier.wait(timeout=5)
+            return buf.getvalue()
+
+        with ThreadPoolExecutor(2) as pool:
+            a, b = list(pool.map(capture, ["first", "second"]))
+        self.assertEqual(a, "first\n")
+        self.assertEqual(b, "second\n")

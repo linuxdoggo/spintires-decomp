@@ -18,6 +18,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Remote:
     def __init__(self, path):
         path = Path(path).resolve()
+        self.path = path
         if path.stat().st_mode & 0o077:
             raise ValueError("Protect the profile with chmod 600")
         cfg = json.loads(path.read_text())
@@ -42,8 +43,9 @@ class Remote:
         with self.http.open(req, timeout=15) as response:
             return json.load(response)
 
-    def claim(self):
-        self.job = self.call("claim")
+    def claim(self, max_active=1):
+        data = {"max_active": max_active} if max_active != 1 else {}
+        self.job = self.call("claim", **data)
         return self.job
 
     def record(self):
@@ -58,7 +60,7 @@ class Remote:
             json.dump(dict(folder=str(folder.resolve()), session=session), f)
 
     def resume(self, attempt):
-        self.job = self.call("active")
+        self.job = self.call("active", attempt=attempt)
         if not self.job or self.job["attempt"] != attempt:
             raise ValueError("No matching active claim")
         local = json.loads(self.record().read_text())
@@ -97,14 +99,19 @@ def main():
     if args.action == "enqueue":
         result = client.call("enqueue", manifest=json.loads(args.manifest.read_text()), files=args.file)
     elif args.action == "block":
-        client.job = client.call("active")
+        client.job = client.call("active", attempt=args.attempt)
         if not client.job:
             raise ValueError("No active claim")
         result = client.finish(args.attempt, args.reason)
     elif args.action == "requeue":
         result = client.call("requeue", task=args.task)
     else:
-        result = client.call("active")
+        try:
+            result = client.call("active", all=True)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 409:
+                raise
+            result = client.call("active")
     print(json.dumps(result, indent=2))
 
 
