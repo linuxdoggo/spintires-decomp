@@ -223,3 +223,46 @@ It groups tool events between request starts using the Albedo session log
 (up to 1,000 entries). Result sizes are UTF-8 bytes. Cache hits are part of
 input and reasoning is part of output. Missing token counts appear as null.
 See the [batch experiment](benchmarks/deepseek-flash-batch.md).
+
+## Fresh reconstruction and local permutations
+
+Run from the checkout containing these scripts. Choose one to five unclaimed
+hex addresses in one module (up to 512 bytes total). This example reuses
+the medium trial addresses. It will refuse them once owned. Check the
+function boundaries and ownership independently. Preparing a task does
+not reserve it.
+
+```bash
+targets=(SpinTires.exe 005b8520 005bc970 006be5e0 0076f560 0079aec0 --no-sse2)
+python3 orchestration/fresh.py "${targets[@]}"
+```
+
+The default command uses no model. It checks the retail hashes, looks up
+non-heuristic entries in the analysis export, scans annotations for overlapping
+owners and writes task.json and prompt.txt under decomp/build/fresh-*.
+The prompt includes retail disassembly. Keep task folders local.
+
+To explicitly request one proposal through the configured Albedo provider,
+run the following command. This sends the prompt and spends inference quota.
+
+```bash
+python3 orchestration/fresh.py "${targets[@]}" --effort low --timeout 150
+```
+
+Inspect reply.txt in the printed folder. Save reviewed C++ as trial.cpp.
+Verify fields, ABI, symbol names and annotations. Only compile trusted source.
+Use the same addresses and flags to recheck ownership and score it offline.
+
+```bash
+python3 orchestration/fresh.py "${targets[@]}" --source trial.cpp --permute
+```
+
+Scoring creates a new private unit and manifest in a separate task folder.
+It requires MSVC9 and one unique annotated symbol with explicit size per
+address. Relocation overrides are unsupported. scores.json records the
+original objdiff scores. With optional `--permute`, Python tries up to three
+adjacent unsigned declaration swaps per eligible miss. Inspect swaps.json,
+results.json and any candidate.cpp for improvements. A partial gain can
+produce a candidate. The rule uses text patterns and cannot prove semantic
+equivalence. Review the diff, verify bytes and run the full gate before
+integration. No project source or unit registration is installed.

@@ -28,12 +28,16 @@ reasoning effort on that model.
 | [Interactive Low → High](benchmarks/deepseek-flash-handoff.md) | Two 150-second High retries added zero exact bytes for at least 963,542 tokens. | Avoid automatic retries of every miss with a fresh interactive session. |
 | [Batched proposals](benchmarks/deepseek-flash-batch.md) | Across two retries, Low used 61,112 tokens and High 70,277. Each recovered the same 72 bytes on one starting source and gained nothing on the other. | Give the model compact evidence once and let the host compile alternatives. Test Low first for this kind of retry. |
 
-The last three experiments reuse the same five targets. Only the first
+The medium, handoff and batch experiments reuse the same five targets. Only the first
 two measure reconstruction from scratch. Batch Low cut recorded retry
 tokens by about 94% and estimated cost by about 43% versus interactive
 High. Most interactive input was cached. Cancelled requests had incomplete
 usage records and subscription quota consumption remains unknown. These
 figures cannot predict whole-project throughput.
+
+An [offline replay](benchmarks/local-swaps.md) reproduced the 72-byte win
+with a local declaration swap. This validates the mechanism on a known case.
+Its usefulness on unseen work remains open.
 
 ## Target workflow
 
@@ -112,11 +116,12 @@ for developers and keep independent work moving.
 | [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
 | [escalate.py](escalate.py), [handoff.py](handoff.py) and [triage.py](triage.py) | Start or resume a reconstruction, build one unit and extract compact evidence for misses. |
+| [fresh.py](fresh.py) and [permute.py](permute.py) | Prepare unclaimed targets, optionally request one source proposal, score reviewed source privately and try bounded local swaps. |
 | [batch.py](batch.py) | Request up to three bodies per miss for up to four misses, compile in a temporary copy and save an improved candidate for review. |
 | [albedo_usage.py](albedo_usage.py) and [profile_turn.py](profile_turn.py) | Inspect session accounting and associate request growth with preceding tool events. |
 
 The default follow-up is still interactive High. Use `--resume --batch low`
-for the cheaper retry experiment. Batch mode currently needs existing
+for the cheaper retry experiment. The escalation batch mode needs existing
 annotated definitions. It leaves the worker source unchanged. An interactive
 worker can edit its worktree. Neither a worktree nor a tool-call guard
 provides a security sandbox.
@@ -178,8 +183,8 @@ For a blocked function, record the first differing instruction, attempted
 changes, observed results and what new evidence could unblock it. Route
 unresolved referents or layouts to research. Consider a bounded local
 permuter for register or scheduling differences only after structure is
-understood. The current batch scorer tests model suggestions. Generating
-safe variations locally is future work. Stop at documented compiler walls.
+understood. The first local rule swaps adjacent unsigned declarations in
+reviewed fresh candidates. More general permutation remains future work. Stop at documented compiler walls.
 
 ## Rollout and measurement
 
