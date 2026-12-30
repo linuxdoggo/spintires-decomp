@@ -86,8 +86,12 @@ Run your normal build/runtime tests on that commit. Once happy with it, merge th
    ```bash
    bash orchestration/setup-matching.sh /path/to/VCForPython27.msi
    ```
-4. Make sure Bubblewrap (`bwrap`) is installed (used by `isolated_score.py` and `review.py` to compile untrusted model output offline) and the local Ghidra analysis exports exist under `analysis/`.
-5. Sign into `albedo` (OpenCode Go / DeepSeek).
+4. Install Bubblewrap (`bwrap`, used by `isolated_score.py` and `review.py` to compile untrusted model output offline), e.g.:
+   ```bash
+   sudo dnf install bubblewrap   # Fedora (or apt/pacman equivalent)
+   ```
+   Make sure the local Ghidra analysis exports exist under `analysis/`.
+5. Install and sign into `albedo` (OpenCode Go / DeepSeek — see [ALBEDO.md](ALBEDO.md) for setup details), then verify `albedo daemon status` and `albedo models` show `opencode-go/deepseek-v4.1-flash`.
 6. Run the local health checks:
    ```bash
    python3 orchestration/agents.py doctor
@@ -106,7 +110,19 @@ git config --local spintires.researchProfile ~/.config/spin/sloptires/riley-rese
 
 You can override either on any individual run with `--local-only` or `--no-research`.
 
-### C. Common commands
+### C. Typical day-to-day workflow
+
+1. **Check the dashboard** (`https://sloptires.alice.tf`) to see if there are already queued batches.
+2. **If the queue is empty**, preview and enqueue a new batch of unowned functions with `schedule.py` (step D below).
+3. **Run `runner.py`** with a small `--limit` (e.g. `3`). It will claim batches, match & compile offline, run independent AI review (with bounded repair), publish any passing matches to `automated/verified-matches`, and run a semantic research job in parallel.
+4. **Check outcomes on the dashboard:**
+   - `committed` functions are already pushed to `automated/verified-matches` (linked directly to GitHub).
+   - `held` / `rejected` functions are automatically prioritized by `research.py` next and are good targets if you want to inspect or finish them manually.
+5. **Test & merge when ready** (section 2 above): fetch `origin/automated/verified-matches`, run `python3 tools/byte_gate.py` + your runtime tests, and merge the tested commit into `main`.
+
+> **Working on manual decomp alongside the bots:** Feel free to keep working on `main` as usual. Before manually claiming a leaf function, check `sloptires.alice.tf` (or MCP `lookup_function`) so you don't duplicate a queued batch. When `publish.py` pushes new matches, it automatically syncs `main` into `automated/verified-matches` before running `byte_gate.py` and stops if there's any conflict.
+
+### D. Common commands
 
 Run all commands from the repository root (`spintires-decomp/`).
 
