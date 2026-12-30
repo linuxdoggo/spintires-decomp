@@ -1,6 +1,7 @@
 # Experimental worker setup
 
 See the [architecture and benchmark decisions](ARCHITECTURE.md) for the design, current limits and planned experiments.
+See the [Albedo capability audit](ALBEDO.md) for what each machine needs and which features were tested.
 
 Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.

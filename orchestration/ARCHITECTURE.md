@@ -96,7 +96,7 @@ group sharing source and evidence. These roles can run sequentially.
 The coordinator owns assignment, budgets, cancellation, build selection
 and result storage. Model clients provide reasoning and proposals. A
 client change should leave task identity, evidence and verification intact.
-Albedo is the tested path. Treat other clients and models as candidates
+Albedo is the [tested path](ALBEDO.md). Treat other clients and models as candidates
 until their supported automation interfaces, usage reporting, cancellation
 and results have been checked.
 
