@@ -92,30 +92,28 @@ Run your normal build/runtime tests on that commit. Once happy with it, merge th
    ```
    Make sure the local Ghidra analysis exports exist under `analysis/`.
 5. Install and sign into `albedo` (OpenCode Go / DeepSeek — see [ALBEDO.md](ALBEDO.md) for setup details), then verify `albedo daemon status` and `albedo models` show `opencode-go/deepseek-v4.1-flash`.
-6. Run the local health checks:
+6. Configure your local profile paths and run the health checks via `spin.py`:
    ```bash
-   python3 orchestration/agents.py doctor
-   python3 orchestration/agents.py probe albedo
+   python3 orchestration/spin.py config \
+     --worker-profile ~/.config/spin/sloptires/riley.json \
+     --research-profile ~/.config/spin/sloptires/riley-research.json \
+     --reader-profile ~/.config/spin/sloptires/riley-reader.json \
+     --publish true
+   python3 orchestration/spin.py doctor
    python3 -m unittest discover -s orchestration
    ```
+   (This saves `spintires.workerProfile`, `spintires.researchProfile`, `spintires.readerProfile`, and `spintires.publishVerified` in local `git config`, runs `agents.py doctor` and `agents.py probe albedo`, and checks coordinator reachability without printing tokens.)
 
-### B. Optional: enable automatic publishing & parallel semantic research
+### B. Optional: toggling automatic publishing & parallel semantic research
 
-Run these once in your local checkout if you want `--auto-commit` runs to automatically publish verified matches to `automated/verified-matches` and run the companion semantic research worker in parallel:
-
-```bash
-git config --local spintires.publishVerified true
-git config --local spintires.researchProfile ~/.config/spin/sloptires/riley-research.json
-```
-
-You can override either on any individual run with `--local-only` or `--no-research`.
+With `spin.py config --publish true` and `--research-profile` set above, `spin.py run` automatically publishes verified matches to `automated/verified-matches` and runs the companion semantic research worker in parallel. You can inspect or change these anytime with `python3 orchestration/spin.py config`, or override on any individual run with `--local-only` or `--no-research`.
 
 ### C. Typical day-to-day workflow
 
-1. **Check the dashboard** (`https://sloptires.alice.tf`) to see if there are already queued batches.
-2. **If the queue is empty**, preview and enqueue a new batch of unowned functions with `schedule.py` (step D below).
-3. **Run `runner.py`** with a small `--limit` (e.g. `3`). It will claim batches, match & compile offline, run independent AI review (with bounded repair), publish any passing matches to `automated/verified-matches`, and run a semantic research job in parallel.
-4. **Check outcomes on the dashboard:**
+1. **Check status** in the terminal (`python3 orchestration/spin.py status`) or on the dashboard (`https://sloptires.alice.tf`) to see queued batches, outcomes, and active claims.
+2. **If the queue is empty**, preview and enqueue a new batch of unowned functions with `spin.py enqueue` (step D below).
+3. **Run `spin.py run`** with a small `--limit` (e.g. `3`–`4`). It delegates to `runner.py` to claim batches, match & compile offline, run independent AI review (with bounded repair), publish any passing matches to `automated/verified-matches`, and run a semantic research job in parallel.
+4. **Check outcomes on the dashboard** (or `spin.py status`):
    - `committed` functions are already pushed to `automated/verified-matches` (linked directly to GitHub).
    - `held` / `rejected` functions are automatically prioritized by `research.py` next and are good targets if you want to inspect or finish them manually.
 5. **Test & merge when ready** (section 2 above): fetch `origin/automated/verified-matches`, run `python3 tools/byte_gate.py` + your runtime tests, and merge the tested commit into `main`.
@@ -124,36 +122,32 @@ You can override either on any individual run with `--local-only` or `--no-resea
 
 ### D. Common commands
 
-Run all commands from the repository root (`spintires-decomp/`).
+Run all commands from the repository root (`spintires-decomp/`). `spin.py` reads your configured profiles from local `git config` (or accepts `--worker-profile`, `--research-profile`, `--reader-profile` overrides).
 
-**Preview & enqueue new batches** (no model tokens spent):
+**Check queue status & active claims** (no model tokens spent):
 ```bash
-profile="$HOME/.config/spin/sloptires/riley.json"
-python3 orchestration/schedule.py --remote "$profile" --count 12 --batch-size 4 --no-sse2
-python3 orchestration/schedule.py --remote "$profile" --count 12 --batch-size 4 --no-sse2 --enqueue
+python3 orchestration/spin.py status
 ```
 
-**Run a bounded autonomous matching + review + publish batch** (spends model quota; requires a clean checkout):
+**Preview & enqueue new batches** (delegates to `schedule.py`; no model tokens spent):
 ```bash
-profile="$HOME/.config/spin/sloptires/riley.json"
-python3 orchestration/runner.py \
-  --remote "$profile" \
-  --limit 4 \
-  --workers 2 \
-  --skip-rejected \
-  --repair-rejected \
-  --auto-commit
+python3 orchestration/spin.py enqueue --count 12 --batch-size 4 --no-sse2
+python3 orchestration/spin.py enqueue --count 12 --batch-size 4 --no-sse2 --enqueue
 ```
+
+**Run a bounded autonomous matching + review + publish batch** (delegates to `runner.py`; spends model quota; requires a clean checkout):
+```bash
+python3 orchestration/spin.py run --workers 2 --limit 4
+```
+- `spin.py run` enables `--skip-rejected`, `--repair-rejected`, and `--auto-commit` by default (pass `--no-auto-commit`, `--local-only`, or `--no-research` to disable).
 - `--workers N` (default `1`, up to `4`) runs up to `N` batches concurrently during the matching/compile phase, then feeds all scored outputs into a single combined review, `byte_gate.py`, and GitHub publish pass at the end.
 - Each fresh batch reserves its own unique unit name (`exe/match_XXXXXXXX` / `game/match_XXXXXXXX`), so Alice and Riley (and concurrent `--workers`) can match different batches from the same module simultaneously without locking each other out.
 - If `spintires.researchProfile` is configured, this also runs 1 semantic research job in parallel (override with `--research-limit N` or `--no-research`).
 - If `spintires.publishVerified` is `true`, passing units are rebuilt on `automated/verified-matches`, verified by `byte_gate.py`, pushed to GitHub, and linked on the dashboard.
 
-**Run standalone semantic research** (1–10 jobs):
+**Run standalone semantic research** (delegates to `research.py`; 1–10 jobs):
 ```bash
-python3 orchestration/research.py \
-  --remote "$HOME/.config/spin/sloptires/riley-research.json" \
-  --limit 2
+python3 orchestration/spin.py research --limit 2
 ```
 
 **Optional: connect your local AI editor/agent to the shared MCP server** (read-only):
@@ -162,36 +156,36 @@ python3 "$PWD/orchestration/project_mcp.py" --remote "$HOME/.config/spin/sloptir
 ```
 (Swap `riley-reader.json` for `riley-research.json` if you want the agent to be able to call `publish_discovery` and `post_message`.)
 
+*(Under the hood, `spin.py` delegates directly to `agents.py`, `schedule.py`, `runner.py`, `research.py`, and `remote.py`, which can still be invoked directly for advanced flags.)*
+
 ---
 
 ## 4. If a run gets interrupted
 
 Claims never expire automatically—this prevents two machines from double-spending on the same batch.
 
-**Matching claim stuck:**
-1. Check your active claim(s) (lists all active claims for your worker):
+1. **Inspect any stuck matching or research claims** (prints exact recovery commands):
    ```bash
-   python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json active
+   python3 orchestration/spin.py recover
    ```
-2. If a reply was already saved locally, recover and score that attempt without spending more tokens (`--recover` runs single-worker):
-   ```bash
-   python3 orchestration/runner.py --remote ~/.config/spin/sloptires/riley.json --recover ATTEMPT_ID
-   ```
-3. Otherwise, confirm no Albedo session is still running and release that specific claim:
-   ```bash
-   python3 orchestration/remote.py ~/.config/spin/sloptires/riley.json block ATTEMPT_ID --stopped --reason "interrupted"
-   ```
-
-**Semantic research claim stuck:**
-`research.py` checks for an active claim at startup and prints the stuck `job` ID.
-- If `report.json` was saved locally and only the upload failed:
-  ```bash
-  python3 orchestration/research.py --remote ~/.config/spin/sloptires/riley-research.json --sync JOB_ID
-  ```
-- Otherwise, confirm Albedo is idle and release the claim:
-  ```bash
-  python3 orchestration/research.py --remote ~/.config/spin/sloptires/riley-research.json --abandon JOB_ID
-  ```
+2. **Matching claim stuck:**
+   - If a reply was already saved locally, recover and score that attempt without spending more tokens (delegates to `runner.py --recover`, single-worker):
+     ```bash
+     python3 orchestration/spin.py recover --attempt ATTEMPT_ID
+     ```
+   - Otherwise, confirm no Albedo session is still running and release that specific claim (delegates to `remote.py block`):
+     ```bash
+     python3 orchestration/spin.py recover --block ATTEMPT_ID --reason "interrupted"
+     ```
+3. **Semantic research claim stuck:**
+   - If `report.json` was saved locally and only the upload failed (delegates to `research.py --sync`):
+     ```bash
+     python3 orchestration/spin.py recover --sync JOB_ID
+     ```
+   - Otherwise, confirm Albedo is idle and release the claim (delegates to `research.py --abandon`):
+     ```bash
+     python3 orchestration/spin.py recover --abandon JOB_ID
+     ```
 
 ---
 
