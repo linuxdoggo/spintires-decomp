@@ -426,9 +426,7 @@ class Server:
     def call_tool(self, name, args):
         try:
             if self.author is None:
-                uri = Path(self.db_path).resolve().as_uri() + "?mode=ro"
-                connection = sqlite3.connect(uri, uri=True)
-                connection.row_factory = sqlite3.Row
+                connection = coordinator.readonly(self.db_path)
             else:
                 connection = coordinator.connect(self.db_path)
             with closing(connection) as db:

@@ -52,6 +52,19 @@ class RunnerTests(unittest.TestCase):
     def dispatch(self):
         return runner.run_one(self.db, "alice", "low", 1)
 
+    def test_rejection_policy(self):
+        self.score.side_effect = runner.isolated_score.Rejected("bad proposal")
+        self.assertIsNone(runner.run_one(self.db, "alice", "low", 1, skip_rejected=True))
+        self.assertEqual(self.status()["state"], "blocked")
+        self.assertFalse(self.dispatch())
+        self.run_worker.assert_called_once()
+
+    def test_repeated_rejections_stop_worker(self):
+        with patch("runner.run_one", return_value=None) as one:
+            with self.assertRaises(SystemExit):
+                runner.run_many(self.db, "alice", "low", 1, 10, skip_rejected=True)
+            self.assertEqual(one.call_count, 2)
+
     def test_once(self):
         self.assertTrue(self.dispatch())
         self.assertEqual(self.status()["state"], "review")

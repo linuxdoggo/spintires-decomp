@@ -33,6 +33,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS one_active_attempt ON attempts(task) WHERE fin
 """
 
 
+def readonly(path):
+    db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def ranges(db, module):
+    if db is None:
+        return []
+    return [(r[0], r[1]) for r in db.execute(
+        "SELECT va, va+size FROM targets WHERE module=? ORDER BY va", (module,))]
+
+
 def connect(path=DEFAULT_DB):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

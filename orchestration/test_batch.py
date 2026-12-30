@@ -91,3 +91,15 @@ class BatchTests(unittest.TestCase):
                     escalate.pipeline(root, "unit", None, 150, batch_effort="low")
                 interactive.assert_not_called()
             self.assertEqual(path.read_text(), "external edit")
+
+
+class GuardTests(unittest.TestCase):
+    def test_signed_local_early_return(self):
+        import permute
+        source = "int f() { int value = candidate; if (value < 0) return 1; field = value; return 0; }"
+        variants = list(permute.alternatives(source))
+        self.assertEqual(len(variants), 1)
+        self.assertIn("if (value >= 0) {\n        field = value;\n        return 0;", variants[0])
+        self.assertTrue(variants[0].endswith("return 1;\n}"))
+        for unsafe in ("float value", "unsigned int value", "volatile int value"):
+            self.assertEqual(list(permute.alternatives(source.replace("int value", unsafe))), [])

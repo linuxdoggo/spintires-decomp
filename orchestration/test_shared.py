@@ -54,6 +54,12 @@ class SharedTests(unittest.TestCase):
                 shared.dispatch(self.db, role, self.users[role]["role"], "tool",
                                 dict(name="post_message", args=args))
 
+    def test_selection_ranges(self):
+        self.request("enqueue", manifest=self.task)
+        self.request("ranges", "alice-reader", 403, module="SpinTires.exe")
+        self.assertEqual(self.request("ranges", "riley", module="SpinTires.exe"), [[16, 24]])
+        self.assertEqual(self.request("ranges", "riley", module="Game.dll"), [])
+
     def test_notes(self):
         def tool(user, name, args):
             return shared.dispatch(self.db, user, self.users[user]["role"], "tool",

@@ -61,6 +61,8 @@ def dispatch(path, name, role, action, data):
     if role != "worker":
         raise PermissionError
     with closing(queue.connect(path)) as db:
+        if action == "ranges":
+            return queue.ranges(db, data["module"])
         if action == "enqueue":
             manifest = data["manifest"]
             if type(manifest["unit"]["no_sse2"]) is not bool:

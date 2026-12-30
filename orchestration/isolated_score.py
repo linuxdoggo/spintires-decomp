@@ -37,12 +37,19 @@ def preflight():
         subprocess.run(command(Path(tmp)) + ["--check"], check=True, timeout=15)
 
 
+class Rejected(ValueError):
+    """The proposal failed validation or compilation in the sandbox."""
+
+
 def score(folder):
     output = Path(tempfile.mkdtemp(prefix="score-", dir=folder))
     for name in ("task.json", "reply.txt"):
         shutil.copyfile(folder / name, output / name)
     with (folder / "compile.log").open("w") as log:
-        subprocess.run(command(output), check=True, timeout=120, stdout=log, stderr=subprocess.STDOUT)
+        result = subprocess.run(command(output), timeout=120, stdout=log, stderr=subprocess.STDOUT)
+        if result.returncode == 42:
+            raise Rejected(f"Rejected proposal, see {folder / 'compile.log'}")
+        result.check_returncode()
     return output
 
 
@@ -67,5 +74,15 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         if fresh.decomp_build.detect_compiler()[0] != "msvc9":
             sys.exit("MSVC9 required")
+    elif sys.argv[1:] == ["--verify"]:
+        task = json.loads(Path("task.json").read_text())
+        sizes = {int(va, 16): size for va, size in task["targets"].items()}
+        fresh.score(Path.cwd(), task["unit"], sizes, Path("candidate.cpp"))
+    elif sys.argv[1:] == ["--gate"]:
+        subprocess.run([sys.executable, "tools/byte_gate.py"], check=True)
     else:
-        compile_reply(Path.cwd())
+        try:
+            compile_reply(Path.cwd())
+        except (ValueError, subprocess.CalledProcessError) as error:
+            print(error, file=sys.stderr)
+            sys.exit(42)

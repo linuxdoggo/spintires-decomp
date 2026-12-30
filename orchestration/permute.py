@@ -39,6 +39,17 @@ def alternatives(definition):
     body = "{" + tail
     if any(t in body for t in ("#", "/*", "//", "\\", '"', "'", "__")):
         return
+    # Invert one signed-local guard. Preserve evaluation count and each
+    # path's store/return order. No floats, overloaded tests or expressions.
+    guard = re.fullmatch(
+        r"\{\s*int (\w+) = ((?:this->)?\w+);\s*"
+        r"if *\(\1 (<|>=|>|<=|==|!=) 0\)\s*return ([01]);\s*"
+        r"((?:this->)?\w+) = \1;\s*return ([01]);\s*\}", body)
+    if guard:
+        name, source, op, early, dest, normal = guard.groups()
+        inverse = {"<": ">=", ">=": "<", ">": "<=", "<=": ">", "==": "!=", "!=": "=="}
+        yield (f"{{\n    int {name} = {source};\n    if ({name} {inverse[op]} 0) {{\n"
+               f"        {dest} = {name};\n        return {normal};\n    }}\n    return {early};\n}}")
     # Two local initializers read distinct members with no intervening writes.
     # Restrict to a leading integer/pointer pair to avoid crossing control flow.
     member = r"    (?:int|unsigned int|s32|u32|\w+\*) +(\w+) = this->(\w+);\n"

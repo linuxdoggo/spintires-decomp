@@ -6,6 +6,7 @@ See the [Albedo capability audit](ALBEDO.md) for what each machine needs and whi
 Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.
 
+Start with [automatic selection through review](AUTOMATION.md).
 See [Run the local queue](#run-the-local-queue) for one machine or
 [the shared service guide](SHARED.md) for two workers behind Caddy.
 

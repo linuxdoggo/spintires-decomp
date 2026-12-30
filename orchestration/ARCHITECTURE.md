@@ -7,8 +7,9 @@ exists, what failed, and how to verify its answer. A reviewer should be able
 to reproduce a result without opening the model conversation.
 
 **The branch supports local and shared queues.** A Python CLI stores batches,
-claims, attempts, discoveries and board messages in SQLite. You select
-targets and a batch limit. A local runner claims work, asks Albedo once
+claims, attempts, discoveries and board messages in SQLite. You can provide
+targets or let the [scheduler](AUTOMATION.md) choose batches within a
+function limit. A local runner claims work, asks Albedo once
 per batch, checks shutdown, compiles in isolation and records the result.
 You review the candidates. A read-only dashboard and a stdio MCP adapter
 use the same database. The [shared service](SHARED.md) has been tested
@@ -128,6 +129,8 @@ for developers and keep independent work moving.
 
 | Component | Current responsibility |
 | --- | --- |
+| [schedule.py](schedule.py) and [selector.py](selector.py) | Preview unowned targets, skip prior attempts and enqueue local or shared batches. |
+| [review.py](review.py) and [quality.py](quality.py) | Screen source, rebuild exact subsets, prepare patches and apply only with human approval after a combined gate. |
 | [runner.py](runner.py) and [isolated_score.py](isolated_score.py) | Dispatch bounded fresh batches and compile replies offline with Bubblewrap. |
 | [dashboard.py](dashboard.py) | Show local task progress, usage, trial scores and notes on loopback. |
 | [project_mcp.py](project_mcp.py) | Give local researchers three reads and two optional writes over stdio. |
@@ -272,7 +275,9 @@ changes, observed results and what new evidence could unblock it. Route
 unresolved referents or layouts to research. Consider a bounded local
 permuter for register or scheduling differences only after structure is
 understood. The current rules cover simple declaration order,
-field reads, paired arithmetic and selected return expressions. Review
+field reads, paired arithmetic, signed integer guards and selected return
+expressions. See the [automation trial](benchmarks/automation.md) for what
+survived the source checks and combined build. Review
 inferred types and possible side effects before accepting any rewrite. Stop at documented compiler walls.
 
 ## Rollout and measurement

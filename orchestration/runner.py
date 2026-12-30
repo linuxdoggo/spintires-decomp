@@ -50,9 +50,10 @@ def score(db, attempt, owner, session, folder):
     output = isolated_score.score(folder)
     state = finish(db, attempt, owner, "scored", session, output)
     print(f"attempt={attempt} state={state} output={output}", flush=True)
+    return output
 
 
-def run_one(db, owner, effort, timeout):
+def run_one(db, owner, effort, timeout, *, skip_rejected=False):
     job = db.claim() if isinstance(db, Remote) else queue.claim(db, owner)
     if not job:
         return False
@@ -87,7 +88,14 @@ def run_one(db, owner, effort, timeout):
                        on_ready=ready, on_complete=complete, on_idle=idle)
             if not stopped:
                 raise RuntimeError("Session stop unconfirmed")
-            score(db, attempt, owner, session, folder)
+            try:
+                return score(db, attempt, owner, session, folder)
+            except isolated_score.Rejected as exc:
+                if not skip_rejected:
+                    raise
+                finish(db, attempt, owner, "Proposal failed local validation or compilation", session)
+                print(exc, file=sys.stderr, flush=True)
+                return None
     except BaseException as exc:
         if session is None or (stopped and not (folder / "reply.txt").exists()):
             phase = "proposal" if session else "preparation"
@@ -96,7 +104,6 @@ def run_one(db, owner, effort, timeout):
             print(f"Claim retained. Check session {session} and {folder} before "
                   f"--recover {attempt} or manual finish.", file=sys.stderr)
         raise
-    return True
 
 
 def recover(db, owner, attempt):
@@ -120,7 +127,7 @@ def recover(db, owner, attempt):
             raise RuntimeError("Session not stable")
         clean, _ = prepare(json.loads(row["manifest"]))
         (clean / "reply.txt").write_bytes(reply)
-        score(db, attempt, owner, sid, clean)
+        return score(db, attempt, owner, sid, clean)
 
 
 def main():
@@ -132,6 +139,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=1)
     mode.add_argument("--recover", type=int)
+    parser.add_argument("--skip-rejected", action="store_true",
+                        help="block unscorable replies, stop after two consecutive rejections")
+    parser.add_argument("--review", action="store_true", help="prepare a patch from this run")
+    parser.add_argument("--gate", action="store_true", help="also run a disposable full byte gate")
     parser.add_argument("--timeout", type=int, default=150)
     parser.add_argument("--effort", choices=["low", "high"], default="low")
     args = parser.parse_args()
@@ -148,11 +159,31 @@ def main():
     isolated_score.preflight()
     with (nullcontext(client) if args.remote else closing(queue.connect(args.db))) as db:
         if args.recover is not None:
-            return recover(db, args.worker, args.recover)
-        for _ in range(args.limit):
-            if not run_one(db, args.worker, args.effort, args.timeout):
-                print("No claimable tasks")
-                break
+            outputs = [recover(db, args.worker, args.recover)]
+        else:
+            outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
+                               skip_rejected=args.skip_rejected)
+    if outputs and (args.review or args.gate):
+        import review
+        review.review(outputs, full_gate=args.gate)
+
+
+def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):
+    outputs = []
+    rejected = 0
+    for _ in range(limit):
+        result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
+        if result is False:
+            print("No claimable tasks")
+            break
+        if result is None:
+            rejected += 1
+            if rejected >= 2:
+                raise SystemExit("Stopped after two consecutive rejections. Check compile.log.")
+        else:
+            rejected = 0
+            outputs.append(result)
+    return outputs
 
 
 if __name__ == "__main__":
