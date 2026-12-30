@@ -77,3 +77,15 @@ class ScheduleTests(unittest.TestCase):
             schedule.schedule(self.db, self.module, avoid=[other], **opts)
             self.assertEqual(choose.call_args.args[1], [(16,24),(32,40)])
             self.assertEqual(len(coordinator.status(self.db)), 3)
+
+    def test_infer_no_sse2_from_disassembly(self):
+        import fresh
+        x87 = "  00973a33: d9 40 10   flds 0x10(%eax)\n  00973a36: c3   retl\n"
+        sse = "  10012340: f3 0f 10 40 10   movss 0x10(%eax), %xmm0\n  10012345: c3   retl\n"
+        integer = "  00401000: 8b 41 04   movl 0x4(%ecx), %eax\n  00401003: c3   retl\n"
+        self.assertTrue(fresh.infer_no_sse2(x87, "SpinTires.exe"))
+        self.assertTrue(fresh.infer_no_sse2(x87, "Game.dll"))
+        self.assertFalse(fresh.infer_no_sse2(sse, "SpinTires.exe"))
+        self.assertFalse(fresh.infer_no_sse2(sse, "Game.dll"))
+        self.assertTrue(fresh.infer_no_sse2(integer, "SpinTires.exe"))
+        self.assertFalse(fresh.infer_no_sse2(integer, "Game.dll"))

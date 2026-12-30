@@ -45,8 +45,8 @@ Run from the repository root (`spintires-decomp/`). Profile paths are stored in 
 python3 orchestration/spin.py config                              # inspect local profile config
 python3 orchestration/spin.py doctor                              # preflight + coordinator reachability
 python3 orchestration/spin.py status                              # queue counts, outcomes, active claims (-v lists tasks)
-python3 orchestration/spin.py enqueue --no-sse2                   # preview batches (no tokens spent)
-python3 orchestration/spin.py enqueue --no-sse2 --enqueue         # reserve batches on coordinator
+python3 orchestration/spin.py enqueue                             # preview batches (auto-detects x87 vs SSE2; no tokens spent)
+python3 orchestration/spin.py enqueue --enqueue                   # reserve batches on coordinator (add --no-sse2 / --sse2 to override)
 python3 orchestration/spin.py run --workers 2 --limit 4           # bounded match + review + publish
 python3 orchestration/spin.py research --limit 2                  # bounded semantic research
 python3 orchestration/spin.py recover                             # inspect stuck claims & recovery cmds

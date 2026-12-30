@@ -124,7 +124,27 @@ def check_owners(module, sizes, index):
                 raise ValueError(f"Already owned or overlapping {start:#x} in {path}")
 
 
-def prepare(module, addresses, no_sse2):
+def infer_no_sse2(listing, module):
+    """Infer whether a batch needs /arch:SSE2 omitted based on retail disassembly."""
+    has_x87 = has_sse = False
+    for line in listing.splitlines():
+        match = re.match(r"^\s*[0-9a-fA-F]+:\s+(?:[0-9a-fA-F]{2}\s+)+(\S+)(?:\s+(.*))?$", line)
+        if not match:
+            continue
+        mnem = match.group(1).lower()
+        ops = (match.group(2) or "").lower()
+        if mnem.startswith("f") and not mnem.startswith("fx"):
+            has_x87 = True
+        if "%xmm" in ops:
+            has_sse = True
+    if has_x87 and not has_sse:
+        return True
+    if has_sse and not has_x87:
+        return False
+    return module == "SpinTires.exe" and not has_sse
+
+
+def prepare(module, addresses, no_sse2=None):
     errors = []
     byte_gate.check_hash_contract(errors)
     if errors:
@@ -137,6 +157,8 @@ def prepare(module, addresses, no_sse2):
     with _capture_stdout(listing):
         for va, size in sizes.items():
             decomp_inspect.disasm_func(pe, index, va, size)
+    if no_sse2 is None:
+        no_sse2 = infer_no_sse2(listing.getvalue(), module)
     prompt = f"""Return one complete MSVC9 x86 C++03 source file only. No tools or Markdown.
 Reconstruct each listed {module} function once with natural names, standard ABI,
 clean control flow and partial structs. Include only #include "decomp_macros.h".

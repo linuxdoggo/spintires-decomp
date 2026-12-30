@@ -131,7 +131,11 @@ def build_enqueue_cmd(worker_profile, args):
     cmd = [sys.executable, str(ORCH / "schedule.py"), "--remote", str(worker_profile),
            "--module", args.module, "--count", str(args.count), "--batch-size", str(args.batch_size),
            "--min-size", str(args.min_size), "--max-size", str(args.max_size)]
-    for flag in ("no_sse2", "pack", "enqueue"):
+    if args.no_sse2 is True:
+        cmd.append("--no-sse2")
+    elif args.no_sse2 is False:
+        cmd.append("--sse2")
+    for flag in ("pack", "enqueue"):
         if getattr(args, flag):
             cmd.append("--" + flag.replace("_", "-"))
     return cmd
@@ -286,7 +290,11 @@ def build_parser():
     p_enq.add_argument("--batch-size", type=int, default=4)
     p_enq.add_argument("--min-size", type=int, default=16)
     p_enq.add_argument("--max-size", type=int, default=100)
-    p_enq.add_argument("--no-sse2", action="store_true")
+    fp_mode = p_enq.add_mutually_exclusive_group()
+    fp_mode.add_argument("--no-sse2", dest="no_sse2", action="store_true", default=None,
+                         help="force x87 (default auto-detects per batch)")
+    fp_mode.add_argument("--sse2", dest="no_sse2", action="store_false",
+                         help="force /arch:SSE2 (default auto-detects per batch)")
     p_enq.add_argument("--pack", action="store_true")
     p_enq.add_argument("--enqueue", action="store_true", help="reserve batches (default is preview-only)")
 

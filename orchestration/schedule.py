@@ -94,7 +94,8 @@ def schedule(db, module, *, count, batch_size, min_size, max_size, no_sse2, enqu
         if enqueue:
             task = (db.call("enqueue", manifest=manifest) if isinstance(db, Remote)
                     else coordinator.enqueue(db, manifest))
-        print(f"{task}  {size:3d} bytes  {' '.join(manifest['targets'])}", flush=True)
+        fp = "x87" if manifest["unit"].get("no_sse2") else "sse2"
+        print(f"{task}  {size:3d} bytes  [{fp}]  {' '.join(manifest['targets'])}", flush=True)
     print(f"{len(plan)} batches, {sum(len(m['targets']) for m, _ in plan)} functions")
     return plan
 
@@ -113,7 +114,11 @@ def main():
     parser.add_argument("--batch-size", type=int, default=3)
     parser.add_argument("--min-size", type=int, default=16)
     parser.add_argument("--max-size", type=int, default=100)
-    parser.add_argument("--no-sse2", action="store_true")
+    fp_mode = parser.add_mutually_exclusive_group()
+    fp_mode.add_argument("--no-sse2", dest="no_sse2", action="store_true", default=None,
+                         help="force x87 (omit /arch:SSE2) for all batches; default auto-detects per batch")
+    fp_mode.add_argument("--sse2", dest="no_sse2", action="store_false",
+                         help="force /arch:SSE2 for all batches; default auto-detects per batch")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--enqueue", action="store_true")
     mode.add_argument("--run", action="store_true", help="spend quota in a new local queue, then review")
