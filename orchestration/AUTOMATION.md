@@ -98,6 +98,9 @@ python3 orchestration/review.py --db "$db" --gate
 
 ## Independent review and local commits
 
+See the [seven-unit trial](benchmarks/independent-review.md) for reviewer
+costs, vetoes and a tested automatic branch run.
+
 Standalone `review.py` and `runner.py --review` retain their offline review
 path. Add `--ai-review` for the same paid assessment used by the scheduler.
 For example, to review earlier results against the current checkout, run
