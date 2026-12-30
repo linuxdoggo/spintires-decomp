@@ -21,6 +21,14 @@ def available(db):
     return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='research'").fetchone()
 
 
+def active(db, owner):
+    if not available(db):
+        return None
+    row = db.execute("""SELECT id AS job, module, sha, va, receipt, started
+        FROM research WHERE owner=? AND finished IS NULL""", (owner,)).fetchone()
+    return dict(row) if row else None
+
+
 def targets(db, module, sha):
     return [r[0] for r in db.execute("""SELECT t.va FROM targets t JOIN tasks q ON t.task=q.id
         WHERE module=? AND json_extract(q.manifest,'$.retail_sha256')=?

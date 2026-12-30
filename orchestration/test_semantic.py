@@ -101,3 +101,32 @@ class SemanticTests(unittest.TestCase):
         self.assertIn("0x96baf3 incl access [ecx+0x1c]", observed)
         self.assertIn("0x96baf6 movl store [ecx+0x18]", observed)
         self.assertIn("Exported callee 0x00401000", observed)
+
+    def test_summarize_normalizes_fenced_multiline_and_long_text(self):
+        import json
+        import knowledge
+        import research
+        data = dict(
+            revision="a" * 40,
+            functions=[dict(va="0x00401000", tables=[], assembly=[], callees=[])],
+        )
+        long_hyp = "First line.\nSecond\tline. " + ("word " * 130)
+        long_q = "Check\r\nthis:\n" + ("q" * 520)
+        payload = json.dumps(dict(hypothesis=long_hyp, question=long_q))
+        for reply in (
+            f"```JSON\n{payload}\n```",
+            f"Here is the summary:\n```json\n{payload}\n```\nDone.",
+            f"Summary follows: {payload} (end)",
+        ):
+            report = research.summarize(data, reply, {"draft": {"groups": [{"total_tokens": 12}]}})
+            knowledge.validate(report, 0x00401000)
+            self.assertEqual(len(report["hypothesis"]), 500)
+            self.assertTrue(report["hypothesis"].endswith("..."))
+            self.assertNotIn("\n", report["hypothesis"])
+            self.assertNotIn("\t", report["hypothesis"])
+            self.assertEqual(len(report["question"]), 500)
+            self.assertTrue(report["question"].endswith("..."))
+            self.assertNotIn("\n", report["question"])
+            self.assertNotIn("\r", report["question"])
+            self.assertEqual(report["tokens"], 12)
+            self.assertFalse(report["incomplete"])

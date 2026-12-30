@@ -221,3 +221,21 @@ class SharedTests(unittest.TestCase):
         reply = shared.dispatch(self.db, "riley-reader","reader","tool",
             dict(name="lookup_function",args=dict(module=key["module"],va="0x20")))
         self.assertIn("unverified_hypothesis", str(reply))
+
+    def test_semantic_active_and_permissions(self):
+        self.task["retail_sha256"] = "a" * 64
+        self.request("enqueue", manifest=self.task)
+        key = dict(module="SpinTires.exe", sha="a" * 64)
+        self.request("semantic_active", "alice", 403)
+        self.request("semantic_active", "alice-reader", 403)
+        self.assertIsNone(self.request("semantic_active", "alice-research"))
+        claim = self.request("semantic_claim", "alice-research", va=16, **key)
+        active = self.request("semantic_active", "alice-research")
+        self.assertIsNotNone(active)
+        self.assertEqual(active["job"], claim["job"])
+        self.assertEqual(active["receipt"], claim["receipt"])
+        self.assertEqual(active["module"], "SpinTires.exe")
+        self.assertEqual(active["va"], 16)
+        self.assertIsNone(self.request("semantic_active", "riley-research"))
+        self.request("semantic_abandon", "alice-research", **claim)
+        self.assertIsNone(self.request("semantic_active", "alice-research"))

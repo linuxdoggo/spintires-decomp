@@ -98,8 +98,30 @@ def evidence(index, seed):
     return data if len(data["functions"]) >= 2 else None
 
 
+def _extract_json(reply):
+    text = reply.strip()
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        text = fenced.group(1)
+    else:
+        start, end = text.find("{"), text.rfind("}")
+        if 0 <= start < end:
+            text = text[start:end + 1]
+    note = json.loads(text)
+    if not isinstance(note, dict):
+        raise ValueError("Expected JSON object")
+    return note
+
+
+def _normalize_text(value):
+    if not isinstance(value, str):
+        raise ValueError("Expected short plain text")
+    text = " ".join(value.split())
+    return text[:497] + "..." if len(text) > 500 else text
+
+
 def summarize(data, reply, usage):
-    note = json.loads(reply.strip().removeprefix("```json").removesuffix("```"))
+    note = _extract_json(reply)
     tokens = 0
     incomplete = False
     for metrics in usage.values():
@@ -108,7 +130,9 @@ def summarize(data, reply, usage):
         if metrics:
             tokens += sum(g.get("total_tokens") or 0 for g in metrics.get("metered_only", metrics["groups"]))
     report = dict(revision=data["revision"], facts={f["va"]:facts(f) for f in data["functions"]},
-                  hypothesis=note["hypothesis"], question=note["question"], tokens=tokens, incomplete=incomplete)
+                  hypothesis=_normalize_text(note["hypothesis"]),
+                  question=_normalize_text(note["question"]),
+                  tokens=tokens, incomplete=incomplete)
     knowledge.validate(report, int(data["functions"][0]["va"],16))
     return report
 
@@ -116,6 +140,13 @@ def summarize(data, reply, usage):
 def run(client, limit):
     if client.role != "research" or not 1 <= limit <= 10:
         raise ValueError("Expected a research profile and a limit of 1–10")
+    stuck = client.call("semantic_active")
+    if stuck:
+        job = stuck["job"]
+        raise SystemExit(
+            f"Research account already has active job {job} ({stuck['module']} {address(stuck['va'])}). "
+            f"Verify Albedo is idle, then run with --sync {job} or --abandon {job}."
+        )
     count = 0
     for module, sha in semantic.byte_gate.PINNED.items():
         targets = client.call("semantic_targets", module=module, sha=sha)

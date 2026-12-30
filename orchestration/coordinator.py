@@ -54,6 +54,8 @@ def connect(path=DEFAULT_DB):
     db = sqlite3.connect(path, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
+    db.execute("PRAGMA busy_timeout=5000")
+    db.execute("PRAGMA journal_mode=WAL")
     try:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == 0:

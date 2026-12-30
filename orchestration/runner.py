@@ -159,6 +159,8 @@ def companion(profile, limit):
         if child.poll() is None:
             child.terminate()
             child.wait()
+            print("Companion research worker interrupted. Check/recover its active claim before retrying.",
+                  file=sys.stderr)
 
 
 def main():
@@ -211,7 +213,7 @@ def main():
         configured = subprocess.run(["git", "config", "--local", "--get", "spintires.researchProfile"],
                                     cwd=Path(__file__).parent, text=True, stdout=subprocess.PIPE)
         if configured.returncode == 0:
-            args.research_profile = Path(configured.stdout.strip())
+            args.research_profile = Path(configured.stdout.strip()).expanduser()
     if args.research_profile:
         if not args.remote or args.recover is not None:
             parser.error("Parallel research requires a normal shared run")

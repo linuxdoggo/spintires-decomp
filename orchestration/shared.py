@@ -68,6 +68,8 @@ def dispatch(path, name, role, action, data):
                 return {a:knowledge.lookup(db, data["module"], int(a,16), data["sha"]) for a in addresses}
             if role != "research":
                 raise PermissionError
+            if action == "semantic_active":
+                return knowledge.active(db, name)
             if action == "semantic_targets":
                 return knowledge.targets(db, data["module"], data["sha"])
             if action == "semantic_claim":
