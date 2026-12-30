@@ -6,6 +6,12 @@ the same facts. A fresh worker should know who owns a function, what evidence
 exists, what failed, and how to verify its answer. A reviewer should be able
 to reproduce a result without opening the model conversation.
 
+**The long-term goal is readable, moddable source.** Someone changing a
+gameplay rule should be able to find the responsible subsystem, follow its
+data and understand the consequences of an edit. Address-named files are
+temporary homes for verified functions. [Semantic reconstruction](#semantic-reconstruction-during-matching)
+can start as soon as evidence supports a useful claim.
+
 **The branch supports local and shared queues.** A Python CLI stores batches,
 claims, attempts, discoveries and board messages in SQLite. You can provide
 targets or let the [scheduler](AUTOMATION.md) choose batches within a
@@ -93,9 +99,12 @@ group sharing source and evidence. These roles can run sequentially.
 - **Matcher** receives a bounded task and proposes readable C++ consistent
   with the evidence. It identifies unresolved assumptions and the first
   remaining difference.
+- **Consolidator** (proposed) turns reviewed findings into small source
+  changes, updates annotations and unit registrations, and records which
+  functions depend on each change.
 - **Reviewer** checks structure, types, ownership, calling convention and
   referents against independent evidence. A byte match alone cannot
-  establish any of these. Humans decide whether to merge the local integration branch.
+  establish any of these. Developers test and decide which published revision to merge.
 
 The coordinator owns assignment, budgets, cancellation, build selection
 and result storage. Model clients provide reasoning and proposals. A
@@ -283,6 +292,94 @@ field reads, paired arithmetic, signed integer guards and selected return
 expressions. See the [automation trial](benchmarks/automation.md) for what
 survived the source checks and combined build. Review
 inferred types and possible side effects before accepting any rewrite. Stop at documented compiler walls.
+
+## Semantic reconstruction during matching
+
+Matching asks whether the compiler reproduces a function. Semantic
+reconstruction asks what the function means, which object it belongs to
+and how other code uses it. Track these questions independently. An exact
+function can have a provisional name. An unmatched function can reveal a
+field's purpose through a configuration key, a call site or a diagnostic
+string. Even complete byte coverage would leave ambiguities about original
+names, types and intent.
+
+### First implementation (proposed)
+
+Start with one read-only Python command and the existing discovery store.
+Reuse the researcher and reviewer roles sequentially. No new service or
+continuously running model is needed.
+
+1. **Index the evidence.** Identify a function by retail binary hash, module
+   and virtual address. Keep source revision, unit, symbol and path as
+   changeable attributes. Parse the source annotations and the local
+   `functions.tsv` export, converting RVAs to VAs with the module image base.
+   Invert the callee lists to find potential callers. Add available RTTI,
+   vtable slots, string references and verified field accesses. Preserve
+   where each observation came from. Missing edges are unknown.
+2. **Choose one question.** Prioritize a disputed layout that blocks
+   several matches or a cluster with independent evidence of a shared
+   object. Gather a small set of callers, callees, readers and writers,
+   including unmatched code. Nearby addresses and identical offsets can
+   suggest leads. Require evidence that the base pointers refer to the
+   same object before sharing a type.
+3. **Record and challenge a claim.** Use `publish_discovery` with a stable
+   module/address tag. Put the proposed meaning, affected addresses,
+   evidence locations, competing explanations and the next check in the
+   discovery. A reviewer checks the referenced instructions and looks for
+   counterexamples such as a different field width or an adjusted
+   `this` pointer. Keep uncertain names provisional. Promote supported
+   findings into reviewed Git documentation or declarations. Feed those
+   findings into related matching tasks immediately.
+4. **Consolidate incrementally.** Start with a descriptive method or field
+   name. Extract a shared declaration once multiple uses support its layout.
+   Move related methods into a class or subsystem unit when ownership is
+   clear. Preserve address annotations, update mangled symbols, layout
+   assertions, includes and unit manifests, and remove superseded definitions
+   in the same change. Keep existing unit boundaries where compiler flags or
+   inlining make a move unsafe.
+5. **Verify the change.** Reserve affected files and addresses. Compare
+   before and after builds of all dependent units, including users of
+   changed headers. Require every previous exact match to stay exact,
+   check relocations and their referents, and run the full byte gate.
+   Review the semantic evidence separately. If a move changes code
+   generation, keep the evidence and defer the move. Use a separate
+   developer-reviewed branch for edits and deletions. The automated
+   publisher only accepts new match files.
+
+### Pilot case · what are the four samples?
+
+The [published getSamples unit](https://github.com/linuxdoggo/spintires-decomp/blob/7128dd2ee3ac723f3238f284ae60eb26ba74fc4e/decomp/src/exe/match_00973a30.cpp)
+matches 39 bytes at `SpinTires.exe 0x00973a30`. Reproduce the observation
+with the local retail image.
+
+```sh
+python3 tools/decomp_inspect.py --module SpinTires.exe --func 0x00973a30 --size 39
+```
+
+The function follows a pointer at `this + 0x10` and copies four floats from
+offsets `0x10`, `0x70`, `0xd0` and `0x130` into consecutive output slots.
+The 96-byte spacing suggests a repeated record. It does not establish an
+array bound, an owning class or a connection to wheels. The current export
+lists no direct caller for RVA `0x00573a30`. Check indirect references,
+trace who initializes the pointer and find writers to those four locations.
+A consumer that uses the values in a named calculation could justify a
+better name. Until then, retain the neutral names and the measured offsets.
+
+### Progress and modding
+
+Report semantic progress alongside exact bytes. Count functions with
+reviewed roles, shared layouts backed by multiple uses, functions moved to
+named units and previously blocked matches unlocked by a finding. Track
+unresolved conflicts and stale claims. A rename alone earns no credit.
+For the pilot, success means another developer can reproduce the evidence
+and explain which questions remain open.
+
+Keep the matching source reproducible with the original compiler. A
+separate native or modding branch can adopt the reviewed names and layouts,
+add extension points and change behavior under runtime tests. Preserve the
+module/address mapping so fixes can travel between the two codebases. This
+is a proposed division of work. It does not require waiting for a complete
+game build to start researching individual systems.
 
 ## Rollout and measurement
 
