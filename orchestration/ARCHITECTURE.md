@@ -1,0 +1,169 @@
+# Architecture for coordinated Spintires matching
+
+The goal is to let collaborators run bounded, independent matching tasks
+for hours, pause them, and resume on another day without paying to rediscover
+the same facts. A fresh worker should know who owns a function, what evidence
+exists, what failed, and how to verify its answer. A reviewer should be able
+to reproduce a result without opening the model conversation.
+
+**Today the branch runs individual experiments.** A human selects targets,
+prepares isolated worktrees, starts workers, reviews candidates and decides
+what to integrate. The queue, shared research store and automatic routing
+below are design goals. See the [operator guide](README.md) for commands
+that work today. [AGENTS.md](../AGENTS.md), [PROJECT.md](../PROJECT.md)
+and [the wall taxonomy](../docs/walls.md) govern matching and source quality.
+
+## Why benchmark one worker first?
+
+A coordinator multiplies the cost of each retry and each tool mistake.
+Before adding concurrency, we need to know which work a model should do,
+which work Python can do locally, and when to stop. The experiments used
+Albedo ACP and OpenCode Go DeepSeek V4.1 Flash. Low and High refer to
+reasoning effort on that model.
+
+| Experiment | Observation | Implication for the design |
+| --- | --- | --- |
+| [Five short leaves](benchmarks/deepseek-flash-leaves.md) | Both efforts matched all 84 bytes on both runs. | Start simple work on Low. A higher effort setting needs a reason. |
+| [Five medium functions](benchmarks/deepseek-flash-medium.md) | Low matched 149/311 bytes and High 221/311. One packed index update accounted for the difference. A timed-out session kept issuing requests. | Classify each miss separately. Verify worker shutdown before releasing work. |
+| [Interactive Low → High](benchmarks/deepseek-flash-handoff.md) | Two 150-second High retries added zero exact bytes for at least 963,542 tokens. | Avoid automatic retries of every miss with a fresh interactive session. |
+| [Batched proposals](benchmarks/deepseek-flash-batch.md) | Across two retries, Low used 61,112 tokens and High 70,277. Each recovered the same 72 bytes on one starting source and gained nothing on the other. | Give the model compact evidence once and let the host compile alternatives. Test Low first for this kind of retry. |
+
+The last three experiments reuse the same five targets. Only the first
+two measure reconstruction from scratch. Batch Low cut recorded retry
+tokens by about 94% and estimated cost by about 43% versus interactive
+High. Most interactive input was cached. Cancelled requests had incomplete
+usage records and subscription quota consumption remains unknown. These
+figures cannot predict whole-project throughput.
+
+## Target workflow
+
+```text
+                  Coordinator and durable task queue
+                     | claim work and set limits
+                     v
+    Relevant evidence + task brief --> fresh worker session
+             ^                                |
+             |                         proposed source
+             |                                v
+    Research and attempts <---- local MSVC9 build + objdiff
+             |                       |                |
+             +---- blocked or retry -+                v
+                                          review and full byte gate
+                                                      |
+                                            human integration
+```
+
+**Roles persist. Sessions are disposable.** A role defines responsibilities,
+allowed tools and expected output. One session handles one task or a small
+group sharing source and evidence. These roles can run sequentially.
+
+- **Researcher** uses REA, Ghidra exports, existing source and retail
+  disassembly to resolve questions such as a field offset or call target.
+  It records the evidence, uncertainty and affected functions.
+- **Matcher** receives a bounded task and proposes readable C++ consistent
+  with the evidence. It identifies unresolved assumptions and the first
+  remaining difference.
+- **Reviewer** checks structure, types, ownership, calling convention and
+  referents against independent evidence. A byte match alone cannot
+  establish any of these. Human review remains the integration boundary.
+
+The coordinator owns assignment, budgets, cancellation, build selection
+and result storage. Model clients provide reasoning and proposals. A
+client change should leave task identity, evidence and verification intact.
+Albedo is the tested path. Treat other clients and models as candidates
+until their supported automation interfaces, usage reporting, cancellation
+and results have been checked.
+
+## What exists in the checkout
+
+| Component | Current responsibility |
+| --- | --- |
+| [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
+| [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
+| [escalate.py](escalate.py), [handoff.py](handoff.py) and [triage.py](triage.py) | Start or resume a reconstruction, build one unit and extract compact evidence for misses. |
+| [batch.py](batch.py) | Request up to three bodies per miss for up to four misses, compile in a temporary copy and save an improved candidate for review. |
+| [albedo_usage.py](albedo_usage.py) and [profile_turn.py](profile_turn.py) | Inspect session accounting and associate request growth with preceding tool events. |
+
+The default follow-up is still interactive High. Use `--resume --batch low`
+for the cheaper retry experiment. Batch mode currently needs existing
+annotated definitions. It leaves the worker source unchanged. An interactive
+worker can edit its worktree. Neither a worktree nor a tool-call guard
+provides a security sandbox.
+
+## Coordination and recovery design
+
+1. **Identify and claim.** Key work by retail module and virtual address.
+   Record the retail hash, base revision, unit and files the worker may edit.
+   Check source annotations independently before assignment. An empty
+   context lookup cannot establish ownership. Reserve overlapping units or
+   shared headers for one writer even when function addresses differ.
+2. **Prepare.** Create an isolated worktree, provision ignored prerequisites
+   locally and run the doctor there. Capture starting scores for existing
+   code. Give each attempt a session ID, time limit and retry allowance.
+3. **Run and check.** Use unit-only builds and diffs in the inner loop.
+   Compare all functions in the unit. Reject regressions and unexpected
+   changes to existing annotations. Preserve the starting source, candidate,
+   scores, usage and reason for stopping.
+4. **Recover.** On timeout, request cancellation and verify idle status.
+   If verification fails or the host crashes, hold the claim for inspection.
+   Reconcile the session and worktree before reassigning it. Never assume
+   an expired timer stopped provider spending.
+5. **Review and integrate.** Recheck ownership and the current base before
+   combining candidates. Review readable source and verify retail bytes.
+   Run [the full gate](../tools/byte_gate.py) on the combined tree before
+   integration. Record the accepted revision or the reason for rejection.
+
+Start with one coordinator managing local worktrees. Before two machines
+pull from the same queue, choose a shared authority that can grant a claim
+atomically. Separate local databases cannot prevent duplicate assignments
+across machines. The storage and synchronization mechanism remains open.
+
+## Shared knowledge without a growing prompt
+
+Keep project rules short and retrieve evidence by module, address, symbol,
+type and mismatch class. Store an observation once with its provenance,
+scope and confidence. Link attempts to it. Keep hypotheses separate from
+verified facts and recheck stale evidence when the source or toolchain
+changes. A new task should receive only the relevant records, current source,
+retail evidence and a compact diff.
+
+For example, the [batch trial](benchmarks/deepseek-flash-batch.md) gives
+a future matcher a useful record for `SpinTires.exe 0x006be5e0`. Extracting
+the upper bits before computing the lower component matched all 72 bytes
+on one reconstruction. Preserve the source revision and successful diff
+alongside that observation. The second starting source did not improve,
+so this is a lead for related register allocation problems, never a global
+rewrite rule.
+
+For a blocked function, record the first differing instruction, attempted
+changes, observed results and what new evidence could unblock it. Route
+unresolved referents or layouts to research. Consider a bounded local
+permuter for register or scheduling differences only after structure is
+understood. The current batch scorer tests model suggestions. Generating
+safe variations locally is future work. Stop at documented compiler walls.
+
+## Rollout and measurement
+
+1. **Test initial reconstruction.** Compare batched and interactive Low
+   on fresh targets with identical evidence, flags and budgets. Include
+   the cost of failures, validation and retries. Keep effort and provider
+   fixed when measuring tool overhead.
+2. **Persist a single-worker queue.** Demonstrate interruption, restart,
+   deduplication and retrieval of a previous failed attempt. Then run two
+   workers on disjoint units and test a deliberate ownership conflict.
+3. **Evaluate routing.** Compare a targeted High retry or another supported
+   model against stopping. Require a new hypothesis or new evidence and
+   measure incremental verified bytes per additional cost and elapsed time.
+4. **Reproduce on a second machine.** Target Fedora with system Nix. Verify
+   the same tool versions, retail hashes and sample result. Keep credentials,
+   retail files, compiler files and local session logs out of Git. A pinned
+   Nix environment remains a deployment goal.
+
+Track unique reviewed exact bytes and functions, regressions, elapsed time,
+tool failures, cached and uncached input, output, estimated cost and any
+directly observed quota change. Count reasoning within output and cached
+input within input. Mark incomplete usage as a lower bound. Keep trial
+matches separate from integrated progress.
+
+Add each new comparison under [benchmarks/](benchmarks/) and update the
+decision it informs here. Keep setup and command details in the README.

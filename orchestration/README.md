@@ -1,5 +1,7 @@
 # Experimental worker setup
 
+See the [architecture and benchmark decisions](ARCHITECTURE.md) for the design, current limits and planned experiments.
+
 Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.
 
