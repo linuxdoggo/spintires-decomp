@@ -6,12 +6,13 @@ the same facts. A fresh worker should know who owns a function, what evidence
 exists, what failed, and how to verify its answer. A reviewer should be able
 to reproduce a result without opening the model conversation.
 
-**Today the branch runs local experiments.** A Python CLI stores batches,
+**The branch supports local and shared queues.** A Python CLI stores batches,
 claims, attempts, discoveries and board messages in SQLite. You select
 targets and a batch limit. A local runner claims work, asks Albedo once
 per batch, checks shutdown, compiles in isolation and records the result.
 You review the candidates. A read-only dashboard and a stdio MCP adapter
-use the same database. Cross-machine coordination remains planned. See the [operator guide](README.md) for commands
+use the same database. The [shared service](SHARED.md) has been tested
+locally with two clients. See the [operator guide](README.md) for commands
 that work today. [AGENTS.md](../AGENTS.md), [PROJECT.md](../PROJECT.md)
 and [the wall taxonomy](../docs/walls.md) govern matching and source quality.
 
@@ -193,9 +194,12 @@ if the history matters. It cannot be reconstructed from Git alone.
 
 The design goal is that either developer can explain the complete path
 from a claimed task to a reviewed candidate. Keep one set of ordinary
-Python functions. Initially the CLI calls them directly. When both machines
-need live coordination, host the same functions in one process on the
-project server, with SQLite on its local disk.
+Python functions. The CLI calls them directly for one machine.
+For a shared queue [shared.py](shared.py) calls them on the server
+and [remote.py](remote.py) connects over HTTPS. SQLite stays on the server.
+Each account holds one active claim. The server stores a random receipt
+in place of the Albedo session ID. The runner stores the actual ID and
+build folder beside its private profile before sending a prompt.
 
 ```text
 Local runners via API    Developers via dashboard    Research agents via MCP
@@ -217,8 +221,10 @@ file through Git or run two independent queues over the same targets.
 ### MCP boundary
 
 The local stdio adapter exposes three reads by default. A fixed local
-author enables both writes. A network-facing adapter would need
-authentication and project permissions before deployment.
+author enables both writes in local mode. Shared mode forwards individual
+tool calls over HTTPS. The server grants writes only to research tokens,
+derives authorship from the account and denies researchers queue control.
+MCP negotiation stays on the workstation.
 
 | Local tool | Who uses it | Purpose |
 | --- | --- | --- |

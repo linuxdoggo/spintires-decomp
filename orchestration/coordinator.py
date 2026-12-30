@@ -105,10 +105,13 @@ def enqueue(db, manifest, files=()):
         return task
 
 
-def claim(db, worker):
+def claim(db, worker, *, receipt=None):
     if not worker.strip():
         raise ValueError("Worker name required")
     with write(db):
+        if receipt and db.execute("SELECT id FROM attempts WHERE worker=? AND finished IS NULL",
+                                  (worker,)).fetchone():
+            raise ValueError("This worker already has a claim. Check active before continuing")
         task = db.execute("""
             SELECT id, manifest FROM tasks AS t
             WHERE state='queued' AND NOT EXISTS (
@@ -120,8 +123,8 @@ def claim(db, worker):
         if not task:
             return None
         db.execute("UPDATE tasks SET state='claimed' WHERE id=?", (task["id"],))
-        attempt = db.execute("INSERT INTO attempts(task,worker) VALUES (?,?)",
-                             (task["id"], worker)).lastrowid
+        attempt = db.execute("INSERT INTO attempts(task,worker,session) VALUES (?,?,?)",
+                             (task["id"], worker, receipt)).lastrowid
         return dict(task=task["id"], attempt=attempt, manifest=json.loads(task["manifest"]))
 
 
@@ -136,6 +139,21 @@ def bind(db, attempt, worker, folder, session):
 
 def finish(db, attempt, worker, *, stopped, reason, folder=None, usage=None):
     """Only close a claim once its owner has confirmed the session stopped."""
+    return submit(db, attempt, worker, stopped=stopped, reason=reason, usage=usage,
+                  local_folder=folder)
+
+
+def read_report(folder):
+    folder = Path(folder)
+    scored = folder / "best" if (folder / "best").exists() else folder
+    return dict(manifest=json.loads((folder / "task.json").read_text()),
+                scores=json.loads((scored / "scores.json").read_text()),
+                triage=json.loads((scored / "triage.json").read_text()))
+
+
+def submit(db, attempt, worker, *, stopped, reason, usage=None, report=None,
+           local_folder=None, receipt=None):
+    """Validate an in-memory report. Only local finish supplies a filesystem path."""
     if not stopped or not reason.strip():
         raise ValueError("Confirm the stop and give a reason before releasing work")
     row = db.execute("""SELECT manifest FROM tasks JOIN attempts ON tasks.id=attempts.task
@@ -145,24 +163,29 @@ def finish(db, attempt, worker, *, stopped, reason, folder=None, usage=None):
     manifest = json.loads(row["manifest"])
     result = dict(reason=reason, usage=usage)
     state = "blocked"
-    if folder is not None:
-        folder = Path(folder)
-        if json.loads((folder / "task.json").read_text()) != manifest:
+    if local_folder is not None:
+        if json.loads((Path(local_folder) / "task.json").read_text()) != manifest:
             raise ValueError("Result manifest does not match claim")
-        scored = folder / "best" if (folder / "best").exists() else folder
-        scores = json.loads((scored / "scores.json").read_text())
+        report = read_report(local_folder)
+    if report is not None:
+        if report["manifest"] != manifest:
+            raise ValueError("Result manifest does not match claim")
+        scores = report["scores"]
         rows = scores["functions"]
         if (len(rows) != len(manifest["targets"]) or
                 {int(r["address"], 16): r["size"] for r in rows} !=
                 {int(k, 16): v for k, v in manifest["targets"].items()}):
             raise ValueError("Result targets do not match claim")
-        result.update(folder=str(folder.resolve()), scores=scores,
-                      triage=json.loads((scored / "triage.json").read_text()))
+        result.update(scores=scores, triage=report["triage"])
+        if local_folder is not None:
+            result["folder"] = str(Path(local_folder).resolve())
         state = "review"
     encoded = json.dumps(result, sort_keys=True, allow_nan=False)
     session = usage["session"] if usage is not None else None
     with write(db):
         previous = db.execute("SELECT task,result,session FROM attempts WHERE id=?", (attempt,)).fetchone()
+        if receipt is not None and receipt != previous["session"]:
+            raise ValueError("Stale claim")
         if previous["session"] and session and previous["session"] != session:
             raise ValueError("Wrong session for this attempt")
         if previous["result"] is not None:

@@ -1,0 +1,120 @@
+import base64
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from io import BytesIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import accounts
+import coordinator
+from remote import Remote
+import shared
+from test_coordinator import manifest
+
+
+class SharedTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.keys = self.root / "private"
+        accounts.generate(self.keys, "https://example.invalid", ["alice", "riley"])
+        self.users = shared.credentials(self.keys / "server-keys.json")
+        self.db = self.root / "state.sqlite"
+        self.app = shared.application(self.db, self.users)
+        self.task = manifest()
+        self.task["unit"]["no_sse2"] = True
+
+    def request(self, route, name="alice", expected=200, **data):
+        status = []
+        raw = json.dumps(data).encode()
+        key = self.users.get(name, {}).get("token", "bad")
+        get = route.startswith("/")
+        auth = "Basic " + base64.b64encode(f"{name}:{key}".encode()).decode() if get else "Bearer " + key
+        env = dict(PATH_INFO=route if get else "/v1/" + route, HTTP_AUTHORIZATION=auth,
+                   CONTENT_TYPE="application/json", CONTENT_LENGTH=str(len(raw)),
+                   REQUEST_METHOD="GET" if get else "POST", QUERY_STRING="")
+        env["wsgi.input"] = BytesIO(raw)
+        result = b"".join(self.app(env, lambda code, headers: status.append(code)))
+        self.assertEqual(int(status[0].split()[0]), expected)
+        return result if route == "/" else json.loads(result)
+
+    def test_permissions(self):
+        self.request("/", "unknown", 401)
+        self.request("/", "alice", 401)
+        self.request("/", "alice-reader")
+        self.request("claim", "unknown", 401)
+        self.request("claim", "alice-research", 403)
+        self.request("enqueue", "alice-reader", 403, manifest=self.task)
+        args = dict(text="review", tag="test")
+        for role in ["alice", "alice-reader"]:
+            with self.assertRaises(PermissionError):
+                shared.dispatch(self.db, role, self.users[role]["role"], "tool",
+                                dict(name="post_message", args=args))
+
+    def test_notes(self):
+        def tool(user, name, args):
+            return shared.dispatch(self.db, user, self.users[user]["role"], "tool",
+                                   dict(name=name, args=args))
+        tool("alice-research", "post_message", dict(text="hello", tag="test"))
+        reply = tool("riley-reader", "read_board", {})
+        self.assertIn("alice-research", str(reply))
+        self.assertIn("hello", str(reply))
+        self.assertTrue(tool("alice-research", "post_message",
+                             dict(text="x", tag="test", author="riley"))["isError"])
+
+    def test_race_restart_and_lost_response(self):
+        task = self.request("enqueue", manifest=self.task)
+        self.assertEqual(task, self.request("enqueue", manifest=self.task))
+        with ThreadPoolExecutor(2) as pool:
+            jobs = list(pool.map(lambda name: self.request("claim", name), ["alice", "riley"]))
+        self.assertEqual(sum(bool(job) for job in jobs), 1)
+        owner, other = ("alice", "riley") if jobs[0] else ("riley", "alice")
+        job = jobs[0] or jobs[1]
+        self.app = shared.application(self.db, self.users)
+        self.assertEqual(job, self.request("active", owner))
+        self.request("claim", owner, 409)
+        data = dict(attempt=job["attempt"], receipt=job["receipt"], reason="scored", stopped=True,
+                    report=dict(manifest=self.task, scores={"functions": [{"address":"0x10","size":8}]},
+                                triage={}))
+        self.request("finish", other, 409, **data)
+        self.request("finish", owner, 409, **dict(data, receipt="stale"))
+        self.request("finish", owner, 409, **dict(data, stopped=False))
+        self.request("finish", owner, 409, **dict(data, report=dict(data["report"], manifest={})))
+        self.assertEqual(self.request("finish", owner, **data), "review")
+        self.request("requeue", owner, task=task)
+        new = self.request("claim", other)
+        self.assertEqual(self.request("finish", owner, **data), "review")
+        self.assertEqual(self.request("active", other), new)
+        self.assertNotIn(job["receipt"], str(self.request("/api/status", "alice-reader")))
+
+    def test_local_recovery_record_and_submission(self):
+        client = Remote(self.keys / "alice.json")
+        def call(action, **data):
+            return self.request(action, **data)
+        client.call = call
+        call("enqueue", manifest=self.task)
+        attempt = client.claim()["attempt"]
+        client.bind(self.root, "private-session")
+        self.assertEqual(client.resume(attempt)["session"], "private-session")
+        for name, value in [("task", self.task), ("triage", {"x":{"hint":"check","base":["private"]}}),
+                            ("scores", {"functions":[{"address":"0x10","size":8}]})]:
+            (self.root / (name+".json")).write_text(json.dumps(value))
+        client.finish(attempt, "scored", {"session":"private-session","groups":[]}, self.root)
+        with closing(coordinator.connect(self.db)) as db:
+            row = db.execute("SELECT * FROM attempts").fetchone()
+            self.assertIsNone(row["folder"])
+            self.assertNotIn("private", str(dict(row)))
+            self.assertNotIn(str(self.root), str(dict(row)))
+
+    def test_profiles(self):
+        path = self.keys / "alice.json"
+        path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            Remote(path)
+        path.chmod(0o600)
+        path.write_text(json.dumps(dict(url="http://example.invalid")))
+        with self.assertRaises(ValueError):
+            Remote(path)

@@ -1,6 +1,6 @@
 """Run a bounded number of queued fresh batches, or recover one without inference."""
 import argparse
-from contextlib import closing
+from contextlib import closing, nullcontext
 import fcntl
 from io import StringIO
 import json
@@ -16,6 +16,7 @@ import coordinator as queue
 import fresh
 import isolated_score
 import worker
+from remote import Remote
 
 
 def usage(session):
@@ -29,6 +30,8 @@ def usage(session):
 
 def prepare(manifest):
     unit = manifest["unit"]
+    if unit["module"] not in ("SpinTires.exe", "Game.dll") or type(unit["no_sse2"]) is not bool:
+        raise ValueError("Invalid module or flags")
     folder, _, _, prompt = fresh.prepare(unit["module"], [int(a, 16) for a in manifest["targets"]],
                                          unit["no_sse2"])
     if json.loads((folder / "task.json").read_text()) != manifest:
@@ -36,15 +39,21 @@ def prepare(manifest):
     return folder, prompt
 
 
+def finish(db, attempt, owner, reason, session, folder=None):
+    if isinstance(db, Remote):
+        return db.finish(attempt, reason, usage(session), folder)
+    return queue.finish(db, attempt, owner, stopped=True, reason=reason, folder=folder,
+                        usage=usage(session))
+
+
 def score(db, attempt, owner, session, folder):
     output = isolated_score.score(folder)
-    state = queue.finish(db, attempt, owner, stopped=True, reason="scored", folder=output,
-                         usage=usage(session))
+    state = finish(db, attempt, owner, "scored", session, output)
     print(f"attempt={attempt} state={state} output={output}", flush=True)
 
 
 def run_one(db, owner, effort, timeout):
-    job = queue.claim(db, owner)
+    job = db.claim() if isinstance(db, Remote) else queue.claim(db, owner)
     if not job:
         return False
     attempt = job["attempt"]
@@ -55,7 +64,10 @@ def run_one(db, owner, effort, timeout):
 
     def ready(sid):
         nonlocal session
-        queue.bind(db, attempt, owner, folder, sid)
+        if isinstance(db, Remote):
+            db.bind(folder, sid)
+        else:
+            queue.bind(db, attempt, owner, folder, sid)
         session = sid
 
     def complete():
@@ -78,9 +90,8 @@ def run_one(db, owner, effort, timeout):
             score(db, attempt, owner, session, folder)
     except BaseException as exc:
         if session is None or (stopped and not (folder / "reply.txt").exists()):
-            queue.finish(db, attempt, owner, stopped=True, reason=f"{type(exc).__name__} during " +
-                         ("proposal" if session else "preparation"),
-                         usage=usage(session))
+            phase = "proposal" if session else "preparation"
+            finish(db, attempt, owner, f"{type(exc).__name__} during {phase}", session)
         else:
             print(f"Claim retained. Check session {session} and {folder} before "
                   f"--recover {attempt} or manual finish.", file=sys.stderr)
@@ -89,9 +100,12 @@ def run_one(db, owner, effort, timeout):
 
 
 def recover(db, owner, attempt):
-    row = db.execute("""SELECT folder, session, manifest FROM attempts JOIN tasks ON tasks.id=task
-                        WHERE attempts.id=? AND worker=? AND finished IS NULL""",
-                     (attempt, owner)).fetchone()
+    if isinstance(db, Remote):
+        row = db.resume(attempt)
+    else:
+        row = db.execute("""SELECT folder, session, manifest FROM attempts JOIN tasks ON tasks.id=task
+                            WHERE attempts.id=? AND worker=? AND finished IS NULL""",
+                         (attempt, owner)).fetchone()
     if not row or not row["folder"]:
         raise ValueError("No bound active attempt for this worker")
     folder, sid = Path(row["folder"]), row["session"]
@@ -111,19 +125,28 @@ def recover(db, owner, attempt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=queue.DEFAULT_DB)
-    parser.add_argument("--worker", required=True)
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--remote", type=Path, help="private HTTPS worker profile")
+    backend.add_argument("--db", type=Path, default=queue.DEFAULT_DB)
+    parser.add_argument("--worker")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--limit", type=int, default=1)
     mode.add_argument("--recover", type=int)
     parser.add_argument("--timeout", type=int, default=150)
     parser.add_argument("--effort", choices=["low", "high"], default="low")
     args = parser.parse_args()
-    if args.timeout <= 0 or args.limit <= 0 or not args.worker.strip():
+    if args.remote:
+        if args.worker:
+            parser.error("Remote ownership comes from the profile")
+        client = Remote(args.remote)
+        if client.role != "worker":
+            parser.error("Expected a worker profile")
+        args.worker = client.name
+    if args.timeout <= 0 or args.limit <= 0 or not (args.worker or "").strip():
         parser.error("Provide a worker name and positive timeout and limit")
     signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
-    with closing(queue.connect(args.db)) as db:
+    with (nullcontext(client) if args.remote else closing(queue.connect(args.db))) as db:
         if args.recover is not None:
             return recover(db, args.worker, args.recover)
         for _ in range(args.limit):

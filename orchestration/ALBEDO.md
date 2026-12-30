@@ -17,7 +17,7 @@ short research notes. Albedo Web already provides the conversation viewer.
 | --- | --- |
 | Provider login, model choice, sessions, transcripts | Each person's Albedo |
 | Task context, local builds, verification, stop checks | Python runner on that computer |
-| Cross-machine claims, review status, targeted notes | Planned project coordinator |
+| Cross-machine claims, review status, targeted notes | [Shared project coordinator](SHARED.md) |
 | Reviewed discoveries and accepted source | Project Git history |
 
 Start with a local queue. A second computer only needs access to a shared

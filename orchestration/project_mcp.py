@@ -538,9 +538,24 @@ def serve(server, stdin, stdout):
             stdout.flush()
 
 
+class Bridge(Server):
+    """Keep MCP on stdio and send only validated tool calls over HTTPS."""
+    def __init__(self, remote):
+        self.remote = remote
+        self.author = remote.name if remote.role == "research" else None
+
+    def call_tool(self, name, args):
+        try:
+            return self.remote.call("tool", name=name, args=args)
+        except (OSError, ValueError):
+            return _tool_result("Shared service unavailable or access denied", is_error=True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=coordinator.DEFAULT_DB,
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--remote", type=Path, help="private reader or research profile")
+    source.add_argument("--db", type=Path, default=coordinator.DEFAULT_DB,
                         help="coordinator SQLite database path")
     parser.add_argument("--author", metavar="NAME",
                         help="enable publish_discovery and post_message with this fixed author")
@@ -550,7 +565,14 @@ def main(argv=None):
         author = args.author.strip()
         if not author or len(author) > notes.MAX_AUTHOR:
             parser.error(f"--author must be 1 to {notes.MAX_AUTHOR} non-blank characters")
-    server = Server(args.db, author)
+    if args.remote:
+        from remote import Remote
+        client = Remote(args.remote)
+        if args.author or client.role not in ("reader", "research"):
+            parser.error("Use a reader or research profile without --author")
+        server = Bridge(client)
+    else:
+        server = Server(args.db, author)
     try:
         serve(server, sys.stdin.buffer, sys.stdout.buffer)
     except BrokenPipeError:

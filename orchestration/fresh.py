@@ -146,6 +146,7 @@ def main():
     parser.add_argument("addresses", nargs="+", type=lambda s: int(s, 16))
     parser.add_argument("--no-sse2", action="store_true")
     action = parser.add_mutually_exclusive_group()
+    action.add_argument("--remote", type=Path, metavar="PROFILE", help="enqueue for shared workers")
     action.add_argument("--enqueue", type=Path, metavar="DB", help="queue this manifest without inference")
     action.add_argument("--source", type=Path, help="compile a reviewed local file")
     action.add_argument("--effort", choices=("low", "high"), help="ask Albedo once and save reply for review")
@@ -164,7 +165,11 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     folder, unit, sizes, prompt = prepare(args.module, args.addresses, args.no_sse2)
     print(f"Task saved in {folder}", flush=True)
-    if args.enqueue:
+    if args.remote:
+        from remote import Remote
+        task = Remote(args.remote).call("enqueue", manifest=json.loads((folder / "task.json").read_text()))
+        print(f"Queued shared task {task}")
+    elif args.enqueue:
         with closing(coordinator.connect(args.enqueue)) as db:
             task = coordinator.enqueue(db, json.loads((folder / "task.json").read_text()))
             print(f"Queued task {task}")

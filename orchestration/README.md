@@ -6,7 +6,8 @@ See the [Albedo capability audit](ALBEDO.md) for what each machine needs and whi
 Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.
 
-See [Run the local queue](#run-the-local-queue) for the automated path.
+See [Run the local queue](#run-the-local-queue) for one machine or
+[the shared service guide](SHARED.md) for two workers behind Caddy.
 
 ## Check the checkout
 
@@ -360,7 +361,7 @@ and knowledge functions can also be exercised locally.
 
 Discoveries start unverified. Board messages are separate from discoveries.
 Search checks discovery text and evidence. See [the MCP design](ARCHITECTURE.md#mcp-boundary)
-for the planned remote interface.
+for the local and remote interfaces.
 
 ## Run the local queue
 
@@ -430,4 +431,4 @@ By default the database opens read-only for lookup_function,
 search_knowledge and read_board. Adding `--author alice` also enables
 publish_discovery and post_message. This label is local configuration
 and provides no authentication. Keep private details out of free text.
-The matcher needs no MCP configuration. There is no hosted endpoint yet.
+The matcher needs no MCP configuration. For a shared database see [the HTTPS bridge](SHARED.md).
