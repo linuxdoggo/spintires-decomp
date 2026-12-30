@@ -25,6 +25,10 @@ ordinary documented uncertainty from concrete problems. Do not invent context.
 Reject unsafe or contrived implementations. Request human review if material
 uncertainty remains. Give specific issues with addresses. Accept only if the
 entire unit is suitable for integration. Suggestions are optional improvements.
+Start each issue string with "0x12345678 category: " using the supplied lowercase
+address or "unit category: " for shared issues. Use one category from cleanup,
+naming, safety, abi, layout, other. Use abi or layout for disputed signatures,
+ownership or types needing research. Give one specific problem per string.
 Return exactly one JSON object with these fields and no other text:
 {"verdict":"accept" or "reject" or "uncertain", "confidence":number from 0 to 1,
 "issues":[strings], "suggestions":[strings], "requires_human_review":boolean,
@@ -183,14 +187,23 @@ def summarize(out, items):
         counts[result["decision"]] += 1
         lines += [f"## Batch {i} · {result['decision']}", "",
                   f"[Source]({i}/candidate.cpp) · {', '.join(item['targets'])}", ""]
+        if "rework_of" in item:
+            lines += [f"Fresh review of changes to batch {item['rework_of']}.", ""]
+        for attempt in item.get("rework", []):
+            outcome = attempt.get("decision") or attempt.get("error", "incomplete")
+            lines += [f"{attempt['action']} · {html.escape(outcome)}", ""]
+            if attempt.get("held"):
+                lines += ["Held for research " + ", ".join(attempt["held"]), ""]
         for name, paths in result.get("conflicts", {}).items():
             lines.append(f"Potential collision in {', '.join(paths)} for {name}")
-        for record in result["reviews"]:
+        repairs = [a for a in item.get("rework", []) if a["action"] == "repair"]
+        for record in result["reviews"] + repairs:
             usage = record.get("usage")
             if not usage or usage.get("unmetered_requests"):
                 unknown += 1
             if usage:
                 tokens += sum(g.get("total_tokens") or 0 for g in usage.get("metered_only", usage["groups"]))
+        for record in result["reviews"]:
             lines += [record["model"], ""]
             if "error" in record:
                 lines += ["    " + record["error"], ""]

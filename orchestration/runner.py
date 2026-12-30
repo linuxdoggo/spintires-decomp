@@ -168,7 +168,7 @@ def main():
                                skip_rejected=args.skip_rejected)
     if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
         review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
-                      second=args.second_model, auto_commit=args.auto_commit)
+                      second=args.second_model, auto_commit=args.auto_commit, repair_rejected=args.repair_rejected)
 
 
 def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):

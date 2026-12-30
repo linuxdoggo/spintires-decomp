@@ -130,6 +130,7 @@ for developers and keep independent work moving.
 | Component | Current responsibility |
 | --- | --- |
 | [schedule.py](schedule.py) and [selector.py](selector.py) | Preview unowned targets, skip prior attempts and enqueue local or shared batches. |
+| [feedback.py](feedback.py) | Optionally give specific objections to a fresh worker, preserve exact matches, isolate unrelated functions and require a blind review of every change. See [repair limits](AUTOMATION.md#repairing-rejected-matches). |
 | [review.py](review.py) and [quality.py](quality.py) | Screen source, rebuild exact subsets, prepare patches and apply only with human approval after a combined gate. |
 | [runner.py](runner.py) and [isolated_score.py](isolated_score.py) | Dispatch bounded fresh batches and compile replies offline with Bubblewrap. |
 | [dashboard.py](dashboard.py) | Show local task progress, usage, trial scores and notes on loopback. |

@@ -159,7 +159,7 @@ def main():
             outputs = runner.run_many(db, "local", "low", args.timeout, len(plan), skip_rejected=True)
             if outputs:
                 review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
-                              second=args.second_model, auto_commit=args.auto_commit)
+                              second=args.second_model, auto_commit=args.auto_commit, repair_rejected=args.repair_rejected)
 
 
 if __name__ == "__main__":

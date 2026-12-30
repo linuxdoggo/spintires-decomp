@@ -98,7 +98,8 @@ python3 orchestration/review.py --db "$db" --gate
 
 ## Independent review and local commits
 
-See the [seven-unit trial](benchmarks/independent-review.md) for reviewer
+See the [feedback trial](benchmarks/reviewer-feedback.md) and
+[seven-unit trial](benchmarks/independent-review.md) for reviewer
 costs, vetoes and a tested automatic branch run.
 
 Standalone `review.py` and `runner.py --review` retain their offline review
@@ -132,6 +133,37 @@ Re-running AI review spends quota again. Supply `--second-model MODEL`
 with a different configured Albedo model supporting High for an independent
 opinion on ambiguous valid responses. The second model never sees the
 first verdict and cannot override a hold. No automatic provider fallback.
+
+### Repairing rejected matches
+
+Add `--repair-rejected` to an AI review, including a scheduled run, to spend
+quota on bounded repairs. For example,
+
+```bash
+python3 orchestration/review.py --db "$db" --revalidate --ai-review --repair-rejected --gate
+```
+
+A fresh High session sees the exact source, assembly and specific issues.
+Python permits two proposals per rejected unit. A failed build can get one
+retry with the failed diff and reason. A repeated address and issue category
+on review, or an unchanged proposal, ends repair. Every proposed unit must
+keep its annotated symbols and pass quality, compilation, size, relocation
+and byte checks for every target. A new High reviewer sees only the rebuilt
+evidence. The original rejection stays in the report.
+
+ABI, layout and unclassified objections stay with developers. When all
+objections name individual addresses, Python can also try one independent
+subset that excludes them. For a name collision after acceptance, it can
+try a subset that no longer defines the disputed names. A split always
+requires another build and independent review. An explicit human flag or
+unparseable objection prevents automatic repair and splitting.
+
+The budget per rejected batch is two proposals, up to two fresh reviews
+of revisions and one review of a split, plus any configured second opinions.
+The limit resets on a new invocation. See `review.json` for attempt paths,
+held addresses and usage, and `AI-REVIEW.md` for the decision history.
+The review total includes repair turns. The original queue record stays
+unchanged. No feedback is posted to the shared board automatically.
 
 To authorize automatic commits, use a clean checkout and add `--auto-commit`
 to a run, runner or review command. For example,

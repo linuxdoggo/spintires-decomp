@@ -224,7 +224,7 @@ def write_index(out, summaries):
 
 
 def review(folders, *, revalidate=False, full_gate=False, rescore=False,
-           ai_review=False, second=None, auto_commit=False):
+           ai_review=False, second=None, auto_commit=False, repair_rejected=False):
     if second and not (ai_review or auto_commit):
         raise ValueError("A second model requires AI review")
     if ai_review or auto_commit:
@@ -272,6 +272,32 @@ def review(folders, *, revalidate=False, full_gate=False, rescore=False,
               flush=True)
     if assessed:
         critic.check_conflicts(assessed)
+    if repair_rejected and assessed:
+        import feedback
+        reviewed = [(i, s) for i, s in enumerate(summaries, 1) if "assessment" in s]
+        for (index, item), (original, _, result) in zip(reviewed, list(assessed), strict=True):
+            if result["decision"] == "accept":
+                continue
+
+            def assess(folder, expected):
+                destination = out / str(len(summaries) + 1)
+                try:
+                    new, _, changes = candidate(folder, destination)
+                    if set(new["targets"]) != expected or new["revision"] != original["revision"]:
+                        raise ValueError("Changed targets or revision during rework")
+                except (ValueError, subprocess.TimeoutExpired) as exc:
+                    summaries.append(dict(input=str(folder), blocked=str(exc), rework_of=index))
+                    raise
+                verdict = critic.evaluate(destination, new, (destination / "candidate.cpp").read_text(),
+                                          second=second)
+                summaries.append(dict(input=str(folder), targets=new["targets"], revision=new["revision"],
+                                      assessment=verdict, rework_of=index))
+                assessed.append((new, changes, verdict))
+                return verdict
+
+            feedback.recover(out / str(index), original, result,
+                             item.setdefault("rework", []), assess)
+        critic.check_conflicts([u for u in assessed if u[2]["decision"] == "accept"])
     accepted = [unit for unit in assessed if unit[2]["decision"] == "accept"]
     if assessed:
         files = {path: text for _, additions, _ in accepted for path, text in additions.items()}
@@ -328,6 +354,8 @@ def integrate(folder, approved):
 
 
 def review_options(parser):
+    parser.add_argument("--repair-rejected", action="store_true",
+                        help="try up to two feedback repairs and independently review exact changes")
     parser.add_argument("--ai-review", action="store_true", help="spend quota on independent High reviews")
     parser.add_argument("--second-model", help="optional Albedo model for ambiguous verdicts")
     parser.add_argument("--auto-commit", action="store_true",
@@ -335,6 +363,8 @@ def review_options(parser):
 
 
 def validate_options(parser, args):
+    if args.repair_rejected and not (args.ai_review or args.auto_commit):
+        parser.error("--repair-rejected requires AI review")
     if args.auto_commit:
         import integration
         integration.preflight()
@@ -379,7 +409,8 @@ def main():
     signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
     review(args.folders, revalidate=args.revalidate, full_gate=args.gate, rescore=args.rescore,
-           ai_review=args.ai_review, second=args.second_model, auto_commit=args.auto_commit)
+           ai_review=args.ai_review, second=args.second_model, auto_commit=args.auto_commit,
+           repair_rejected=args.repair_rejected)
 
 
 if __name__ == "__main__":
