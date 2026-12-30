@@ -1,0 +1,258 @@
+"""Local queue for reviewed fresh.py batches. All operations are offline."""
+import argparse
+from contextlib import closing, contextmanager
+import json
+from pathlib import Path
+import sqlite3
+
+import notes
+
+DEFAULT_DB = Path(__file__).resolve().parent / "data/state.sqlite"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY,
+    manifest TEXT UNIQUE NOT NULL,
+    state TEXT NOT NULL DEFAULT 'queued' CHECK(state IN ('queued','claimed','blocked','review'))
+);
+CREATE TABLE IF NOT EXISTS targets (
+    module TEXT NOT NULL, va INTEGER NOT NULL, size INTEGER NOT NULL,
+    task INTEGER NOT NULL REFERENCES tasks,
+    PRIMARY KEY(module,va)
+);
+CREATE TABLE IF NOT EXISTS resources (
+    task INTEGER NOT NULL REFERENCES tasks, name TEXT NOT NULL,
+    PRIMARY KEY(task,name)
+);
+CREATE INDEX IF NOT EXISTS resource_name ON resources(name);
+CREATE TABLE IF NOT EXISTS attempts (
+    id INTEGER PRIMARY KEY, task INTEGER NOT NULL REFERENCES tasks,
+    worker TEXT NOT NULL, started TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished TEXT, session TEXT UNIQUE, result TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_attempt ON attempts(task) WHERE finished IS NULL;
+"""
+
+
+def connect(path=DEFAULT_DB):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version == 0:
+        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + notes.SCHEMA +
+                         "\nPRAGMA user_version=1; COMMIT;")
+    elif version != 1:
+        db.close()
+        raise ValueError(f"Unsupported database version {version}")
+    return db
+
+
+@contextmanager
+def write(db):
+    # Choose and reserve work under one SQLite writer lock.
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+
+
+def enqueue(db, manifest, files=()):
+    module = manifest["unit"]["module"]
+    unit = manifest["unit"]["name"]
+    if module not in ("SpinTires.exe", "Game.dll") or not unit or not manifest["revision"] or not manifest["retail_sha256"]:
+        raise ValueError("Missing or invalid build identity")
+    targets = manifest["targets"]
+    if not 1 <= len(targets) <= 5:
+        raise ValueError("Expected one fresh batch of one to five targets")
+    resources = {"unit:" + unit}
+    for name in [manifest["unit"]["source"], *files]:
+        path = Path(name)
+        if path.is_absolute() or ".." in path.parts or not path.parts:
+            raise ValueError("Use paths relative to decomp/")
+        resources.add("file:" + path.as_posix())
+    key = json.dumps(manifest, sort_keys=True)
+    with write(db):
+        existing = db.execute("SELECT id FROM tasks WHERE manifest=?", (key,)).fetchone()
+        if existing:
+            saved = {r[0] for r in db.execute("SELECT name FROM resources WHERE task=?", (existing[0],))}
+            if resources != saved:
+                raise ValueError("Existing task has different file reservations")
+            return existing[0]
+        task = db.execute("INSERT INTO tasks(manifest) VALUES (?)", (key,)).lastrowid
+        for address, size in targets.items():
+            va = int(address, 16)
+            if type(size) is not int or size <= 0 or va < 0 or va + size > 2**32:
+                raise ValueError("Invalid address range")
+            overlap = db.execute("""SELECT task FROM targets
+                WHERE module=? AND va < ? AND va+size > ?""", (module, va+size, va)).fetchone()
+            if overlap:
+                raise ValueError(f"{address} overlaps task {overlap[0]}")
+            db.execute("INSERT INTO targets VALUES (?,?,?,?)", (module, va, size, task))
+        db.executemany("INSERT INTO resources VALUES (?,?)", [(task, r) for r in resources])
+        return task
+
+
+def claim(db, worker):
+    if not worker.strip():
+        raise ValueError("Worker name required")
+    with write(db):
+        task = db.execute("""
+            SELECT id, manifest FROM tasks AS t
+            WHERE state='queued' AND NOT EXISTS (
+                SELECT 1 FROM resources AS wanted
+                JOIN resources AS held ON held.name=wanted.name
+                JOIN tasks AS owner ON owner.id=held.task
+                WHERE wanted.task=t.id AND owner.state='claimed'
+            ) ORDER BY id LIMIT 1""").fetchone()
+        if not task:
+            return None
+        db.execute("UPDATE tasks SET state='claimed' WHERE id=?", (task["id"],))
+        attempt = db.execute("INSERT INTO attempts(task,worker) VALUES (?,?)",
+                             (task["id"], worker)).lastrowid
+        return dict(task=task["id"], attempt=attempt, manifest=json.loads(task["manifest"]))
+
+
+def finish(db, attempt, worker, *, stopped, reason, folder=None, usage=None):
+    """Only close a claim once its owner has confirmed the session stopped."""
+    if not stopped or not reason.strip():
+        raise ValueError("Confirm the stop and give a reason before releasing work")
+    row = db.execute("""SELECT manifest FROM tasks JOIN attempts ON tasks.id=attempts.task
+                        WHERE attempts.id=? AND worker=?""", (attempt, worker)).fetchone()
+    if not row:
+        raise ValueError("Unknown attempt or wrong worker")
+    manifest = json.loads(row["manifest"])
+    result = dict(reason=reason, usage=usage)
+    state = "blocked"
+    if folder is not None:
+        folder = Path(folder)
+        if json.loads((folder / "task.json").read_text()) != manifest:
+            raise ValueError("Result manifest does not match claim")
+        scored = folder / "best" if (folder / "best").exists() else folder
+        scores = json.loads((scored / "scores.json").read_text())
+        rows = scores["functions"]
+        if (len(rows) != len(manifest["targets"]) or
+                {int(r["address"], 16): r["size"] for r in rows} !=
+                {int(k, 16): v for k, v in manifest["targets"].items()}):
+            raise ValueError("Result targets do not match claim")
+        result.update(folder=str(folder.resolve()), scores=scores,
+                      triage=json.loads((scored / "triage.json").read_text()))
+        state = "review"
+    encoded = json.dumps(result, sort_keys=True, allow_nan=False)
+    session = usage["session"] if usage is not None else None
+    with write(db):
+        previous = db.execute("SELECT task,result FROM attempts WHERE id=?", (attempt,)).fetchone()
+        if previous["result"] is not None:
+            if previous["result"] == encoded:
+                return state
+            raise ValueError("Attempt already closed with a different result")
+        db.execute("""UPDATE attempts SET finished=CURRENT_TIMESTAMP, session=?, result=?
+                      WHERE id=?""", (session, encoded, attempt))
+        db.execute("UPDATE tasks SET state=? WHERE id=?", (state, previous["task"]))
+    return state
+
+
+def requeue(db, task):
+    changed = db.execute("UPDATE tasks SET state='queued' WHERE id=? AND state IN ('review','blocked')",
+                         (task,))
+    if not changed.rowcount:
+        raise ValueError("Only blocked or reviewed candidates can be retried")
+    return task
+
+
+def lookup_function(db, module, va):
+    row = db.execute("""SELECT task,state,manifest FROM targets JOIN tasks ON targets.task=tasks.id
+                        WHERE module=? AND va=?""", (module, va)).fetchone()
+    if not row:
+        return None
+    history = []
+    for attempt in db.execute("SELECT * FROM attempts WHERE task=? ORDER BY id DESC", (row["task"],)):
+        item = dict(attempt)
+        if item["result"]:
+            item["result"] = json.loads(item["result"])
+        history.append(item)
+    return dict(task=row["task"], state=row["state"], manifest=json.loads(row["manifest"]),
+                attempts=history)
+
+
+def status(db):
+    rows = db.execute("""
+        SELECT tasks.id AS task, state, manifest, attempts.id AS attempt, worker, started
+        FROM tasks LEFT JOIN attempts ON attempts.task=tasks.id AND finished IS NULL
+        ORDER BY tasks.id""")
+    result = []
+    for row in rows:
+        item = dict(row)
+        manifest = json.loads(item.pop("manifest"))
+        item.update(module=manifest["unit"]["module"], targets=list(manifest["targets"]))
+        result.append(item)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, default=DEFAULT_DB)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("status")
+    add = commands.add_parser("enqueue")
+    add.add_argument("manifest", type=Path)
+    add.add_argument("--file", action="append", default=[], help="additional shared file under decomp/")
+    commands.add_parser("claim").add_argument("worker")
+    done = commands.add_parser("finish")
+    done.add_argument("attempt", type=int)
+    done.add_argument("worker")
+    done.add_argument("--stopped", action="store_true", required=True)
+    done.add_argument("--reason", required=True)
+    done.add_argument("--folder", type=Path, help="fresh scoring folder, omit to record a blocker")
+    done.add_argument("--usage", type=Path, help="JSON from albedo_usage.py")
+    commands.add_parser("requeue").add_argument("task", type=int)
+    lookup = commands.add_parser("lookup")
+    lookup.add_argument("module")
+    lookup.add_argument("va", type=lambda s: int(s, 16))
+    for action in ("post", "discover"):
+        cmd = commands.add_parser(action)
+        cmd.add_argument("author")
+        cmd.add_argument("tag")
+        cmd.add_argument("text")
+        if action == "discover":
+            cmd.add_argument("--evidence", required=True)
+    commands.add_parser("board").add_argument("--tag")
+    search = commands.add_parser("search")
+    search.add_argument("query")
+    search.add_argument("--tag")
+    a = parser.parse_args()
+    with closing(connect(a.db)) as db:
+        match a.command:
+            case "status":
+                return status(db)
+            case "enqueue":
+                return enqueue(db, json.loads(a.manifest.read_text()), a.file)
+            case "claim":
+                return claim(db, a.worker)
+            case "finish":
+                usage = json.loads(a.usage.read_text()) if a.usage else None
+                return finish(db, a.attempt, a.worker, stopped=a.stopped, reason=a.reason,
+                              folder=a.folder, usage=usage)
+            case "requeue":
+                return requeue(db, a.task)
+            case "lookup":
+                return lookup_function(db, a.module, a.va)
+            case "post":
+                return notes.post_message(db, a.author, a.text, a.tag)
+            case "board":
+                return notes.read_board(db, a.tag)
+            case "discover":
+                return notes.publish_discovery(db, a.author, a.text, a.evidence, a.tag)
+            case "search":
+                return notes.search_knowledge(db, a.query, a.tag)
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main(), indent=2))
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as error:
+        raise SystemExit(f"Coordinator: {error}")

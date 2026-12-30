@@ -6,10 +6,11 @@ the same facts. A fresh worker should know who owns a function, what evidence
 exists, what failed, and how to verify its answer. A reviewer should be able
 to reproduce a result without opening the model conversation.
 
-**Today the branch runs individual experiments.** A human selects targets,
-prepares isolated worktrees, starts workers, reviews candidates and decides
-what to integrate. The queue, shared research store and automatic routing
-below are design goals. See the [operator guide](README.md) for commands
+**Today the branch runs local experiments.** A Python CLI stores batches,
+claims, attempts, discoveries and board messages in SQLite. An operator
+selects targets, runs the workers, confirms shutdown and reviews results.
+The hosted API, dashboard, MCP transport and automatic dispatch remain
+planned. See the [operator guide](README.md) for commands
 that work today. [AGENTS.md](../AGENTS.md), [PROJECT.md](../PROJECT.md)
 and [the wall taxonomy](../docs/walls.md) govern matching and source quality.
 
@@ -125,6 +126,7 @@ for developers and keep independent work moving.
 
 | Component | Current responsibility |
 | --- | --- |
+| [coordinator.py](coordinator.py) and [notes.py](notes.py) | Persist local task claims, results, usage, discoveries and board messages. |
 | [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
 | [escalate.py](escalate.py), [handoff.py](handoff.py) and [triage.py](triage.py) | Start or resume a reconstruction, build one unit and extract compact evidence for misses. |
@@ -162,10 +164,68 @@ provides a security sandbox.
    Run [the full gate](../tools/byte_gate.py) on the combined tree before
    integration. Record the accepted revision or the reason for rejection.
 
-Start with one coordinator managing local worktrees. Before two machines
-pull from the same queue, choose a shared authority that can grant a claim
-atomically. Separate local databases cannot prevent duplicate assignments
-across machines. The storage and synchronization mechanism remains open.
+### What the local coordinator does today
+
+[coordinator.py](coordinator.py) queues a fresh manifest as a single task
+so a five-function model turn counts once. Lookup by any target returns
+the same attempt history. SQLite serializes claims across local processes.
+A claim holds its unit, source and any explicitly listed shared files.
+The trial unit name is reused by fresh batches, so they run one at a time.
+An interrupted claim stays held until the operator verifies shutdown.
+A submitted batch waits for review even if every byte matches.
+
+[notes.py](notes.py) keeps unverified findings with evidence and stores
+short messages by tag. The local database is ignored by Git. Promote
+reviewed discoveries to the appropriate project documentation in Git.
+Keep large artifacts in local build folders. Back up the database separately
+if the history matters. It cannot be reconstructed from Git alone.
+
+## One project service and three ways to use it
+
+The design goal is that either developer can explain the complete path
+from a claimed task to a reviewed candidate. Keep one set of ordinary
+Python functions. Initially the CLI calls them directly. When both machines
+need live coordination, host the same functions in one process on the
+project server, with SQLite on its local disk.
+
+```text
+Local runners via API    Developers via dashboard    Research agents via MCP
+          |                         |                        |
+          +-------------------------+------------------------+
+                                    |
+                    Python coordinator and notes
+                                    |
+                                 SQLite
+```
+
+The server owns claims and shared notes. Each machine keeps its own
+Albedo account, REA, worktrees, compiler, retail files and transcripts.
+Albedo Web handles local conversations. The project dashboard can show
+task state and a copyable session ID. Keep the two machines independent
+until there is one shared claim authority. Never sync an active SQLite
+file through Git or run two independent queues over the same targets.
+
+### MCP boundary
+
+Start with the following five operations. Their Python implementations
+exist today. The network-facing MCP adapter still needs authentication,
+project permissions and bounded responses.
+
+| Planned tool | Who uses it | Purpose |
+| --- | --- | --- |
+| `lookup_function` | Readers | Get status, prior results and blockers for a module and address |
+| `search_knowledge` | Readers | Find tagged observations and evidence |
+| `read_board` | Readers | Read recent messages by tag |
+| `publish_discovery` | Authorized researchers | Submit a hypothesis with evidence for review |
+| `post_message` | Authorized researchers | Ask a question or notify relevant peers |
+
+Begin with read access. Enable the two writes explicitly for researchers,
+derive authorship from the authenticated identity, and treat retrieved
+notes as untrusted evidence. Strip local paths and session details from
+remote results. Keep assignment, budget controls, shell access, verification
+and integration outside MCP. Reviewers and the optional advisor can start
+read-only. A researcher can combine the project tools with local REA.
+The batch matcher receives a compact brief from Python with no MCP calls.
 
 ## Shared knowledge without a growing prompt
 
@@ -206,9 +266,9 @@ inferred types and possible side effects before accepting any rewrite. Stop at d
    on fresh targets with identical evidence, flags and budgets. Include
    the cost of failures, validation and retries. Keep effort and provider
    fixed when measuring tool overhead.
-2. **Persist a single-worker queue.** Demonstrate interruption, restart,
-   deduplication and retrieval of a previous failed attempt. Then run two
-   workers on disjoint units and test a deliberate ownership conflict.
+2. **Connect the runner to the local queue.** Tests cover restart, overlap
+   and stale submissions. Next, bind live session IDs when work begins,
+   check cancellation automatically and test two disjoint workers.
 3. **Evaluate routing.** Compare a targeted High retry or another supported
    model against stopping. Require a new hypothesis or new evidence and
    measure incremental verified bytes per additional cost and elapsed time.

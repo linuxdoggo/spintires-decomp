@@ -6,3 +6,5 @@
 __pycache__/
 /decomp/scratch/
 *.obj
+
+/orchestration/data/

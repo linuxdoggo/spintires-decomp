@@ -296,3 +296,66 @@ calls, returns, branches, floating-point operations and register usage.
 These are hypotheses about mismatches. It does not check semantics or
 resolve relocation targets. Review the diff, verify bytes and run the
 full gate before integration. No project source or unit is installed.
+
+## Local coordinator
+
+Run from the repository root. The CLI creates a versioned SQLite database
+at `orchestration/data/state.sqlite` on first use. The entire directory is
+gitignored. Use `--db /path/to/experiment.sqlite` before the subcommand
+for a separate local queue. These commands do not call a model or start
+a server.
+
+```bash
+coord=(python3 orchestration/coordinator.py)
+"${coord[@]}" status
+"${coord[@]}" enqueue "$task_folder/task.json"
+"${coord[@]}" claim alice
+"${coord[@]}" lookup SpinTires.exe 005aa1a0
+```
+
+Set `task_folder` to the directory printed by `fresh.py`. A task is one
+batch. Use `--file include/exe/shared.h` on enqueue to reserve an additional
+file relative to decomp/. Repeat the flag as needed. Identical submissions
+return the same task ID. Overlapping ranges in another manifest fail.
+A claim returns the task ID, a new attempt ID and the manifest, or null
+if nothing is available. All current exe/trial batches share a unit and
+therefore serialize. Worker names are local labels, not authentication.
+
+Check the revision and source ownership before starting a worker. For
+now run the [matching steps](#fresh-reconstruction-and-local-permutations)
+manually. After confirming the worker is idle, submit the scoring directory
+containing task.json, scores.json and triage.json. Its manifest must match
+the queued one. The coordinator uses best/ when present. Optional usage
+comes from the existing tracker.
+
+```bash
+python3 orchestration/albedo_usage.py --session "$session" > "$score_folder/usage.json"
+"${coord[@]}" finish "$attempt" alice --stopped --reason "Ready for review" \
+    --folder "$score_folder" --usage "$score_folder/usage.json"
+```
+
+Use the **attempt ID** from claim for finish. A crash leaves the claim
+in status. Inspect the worktree and verify that the session stopped before
+using `--stopped`. This is a manual confirmation. To record a blocker
+instead of submitting a candidate, omit the folder. Requeue takes the
+**task ID** and retains previous attempts.
+
+```bash
+"${coord[@]}" finish "$attempt" alice --stopped --reason "Need field offset evidence"
+"${coord[@]}" requeue "$task"
+```
+
+The queue never merges changes. It stores result summaries and local
+artifact paths. Retain the original folders for source review. The board
+and knowledge functions can also be exercised locally.
+
+```bash
+"${coord[@]}" post alice compiler "Please check the relocation before accepting this match"
+"${coord[@]}" board --tag compiler
+"${coord[@]}" discover alice compiler "A global relocation needs review" --evidence "SpinTires.exe 0x005a31c0"
+"${coord[@]}" search relocation
+```
+
+Discoveries start unverified. Board messages are separate from discoveries.
+Search checks discovery text and evidence. See [the MCP design](ARCHITECTURE.md#mcp-boundary)
+for the planned remote interface.
