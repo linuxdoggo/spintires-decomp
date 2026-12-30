@@ -12,7 +12,9 @@ import tempfile
 from agents import ROOT, byte_gate, decomp_build
 import decomp_inspect
 import batch
+import diagnose
 import permute
+import repair
 from handoff import build_unit
 from worker import interrupted
 
@@ -71,7 +73,10 @@ Reconstruct each listed {module} function once with natural names, standard ABI,
 clean control flow and partial structs. Include only #include "decomp_macros.h".
 Use DECOMP_OFFSET_ASSERT for observed fields. Document uncertain types in comments.
 Before each definition add // FUNCTION: {module} 0xXXXXXXXX <mangled-symbol> size=N
-using the supplied address and decimal byte count. No inline asm, byte arrays,
+using the supplied address and decimal byte count. Declare each method in its
+struct and define it outside. Use simple unique method names, no overloads.
+Put each definition immediately after its annotation. If the symbol is unknown,
+use FUN_XXXXXXXX with the function address. No inline asm, byte arrays,
 volatile tricks, barriers, stubs, pragmas or flag changes. Default flags with
 no_sse2={no_sse2}. A local compiler will score this. Retail AT&T disassembly follows.
 {listing.getvalue()}"""
@@ -100,25 +105,37 @@ def validate(path, module, sizes):
         raise ValueError("Expected one unique symbol per requested VA and size, no relocation overrides")
 
 
-def score(folder, unit, sizes, source):
+def score(folder, unit, sizes, source, *, fix=False):
     if decomp_build.detect_compiler()[0] != "msvc9":
         raise ValueError("Scoring requires MSVC9")
     path = folder / "decomp" / unit["source"]
     path.parent.mkdir(parents=True)
     shutil.copyfile(source, path)
     validate(path, unit["module"], sizes)
+    if fix:
+        changes = repair.repair(path, unit["no_sse2"])
+        validate(path, unit["module"], sizes)
+        (folder / "symbols.json").write_text(json.dumps(changes, indent=2))
     for name in (".tools", "analysis", "Spintires", "decomp/include"):
         (folder / name).symlink_to(ROOT / name)
     shutil.copytree(ROOT / "tools", folder / "tools", ignore=shutil.ignore_patterns("__pycache__"))
     (folder / "decomp/units.json").write_text(json.dumps({"units": [unit]}))
     baseline = build_unit(folder, unit["name"])
     _, _, annotations, scores = baseline
-    rows = [dict(symbol=s, address=a["address"], size=a["size"], percent=scores[s])
+    checks = diagnose.raw_checks(folder, unit, annotations)
+    rows = [dict(symbol=s, address=a["address"], size=a["size"], percent=scores[s], **checks[s])
             for s, a in annotations.items()]
     report = dict(functions=rows, objdiff_exact_bytes=sum(r["size"] for r in rows if r["percent"] == 100),
+                  raw_exact_bytes=sum(r["size"] for r in rows if r["raw_exact"] and not r["relocations"]),
                   total_bytes=sum(sizes.values()))
     (folder / "scores.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
+    hints = diagnose.report(folder, unit["name"], baseline)
+    for symbol, check in checks.items():
+        if check["relocations"] or (scores[symbol] == 100) != check["raw_exact"]:
+            hints[symbol] = dict(address=annotations[symbol]["address"], hint="review referents and bytes")
+            print(f"{symbol}: review referents and bytes")
+    (folder / "triage.json").write_text(json.dumps(hints, indent=2))
     return baseline
 
 
@@ -131,8 +148,11 @@ def main():
     action.add_argument("--source", type=Path, help="compile a reviewed local file")
     action.add_argument("--effort", choices=("low", "high"), help="ask Albedo once and save reply for review")
     parser.add_argument("--timeout", type=int, help="seconds per model prompt")
-    parser.add_argument("--permute", action="store_true", help="try bounded local swaps on misses")
+    parser.add_argument("--permute", action="store_true", help="try bounded local permutations on misses")
+    parser.add_argument("--repair", action="store_true", help="derive declarations and compiler symbols")
     args = parser.parse_args()
+    if args.repair and not args.source:
+        parser.error("--repair requires --source")
     if args.permute and not args.source:
         parser.error("--permute requires --source")
     if args.effort and (args.timeout or 0) <= 0:
@@ -143,9 +163,13 @@ def main():
     folder, unit, sizes, prompt = prepare(args.module, args.addresses, args.no_sse2)
     print(f"Task saved in {folder}", flush=True)
     if args.source:
-        baseline = score(folder, unit, sizes, args.source)
+        baseline = score(folder, unit, sizes, args.source, fix=args.repair)
         if args.permute:
             permute.attempt(folder, unit["name"], baseline)
+            candidate = folder / "candidate.cpp"
+            if candidate.exists():
+                print("Independent rebuild of local candidate")
+                score(folder / "best", unit, sizes, candidate)
     elif args.effort:
         batch.propose(folder, prompt, args.timeout, args.effort)
         print("Review reply.txt before scoring with --source")

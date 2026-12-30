@@ -45,6 +45,12 @@ A Low retry added no exact bytes. Validate the source contract before
 scheduling unattended runs. A controlled comparison with interactive Low
 on the same fresh targets remains open.
 
+The [20-function trial](benchmarks/deepseek-flash-sweep.md) replayed four
+live Low replies with automatic repair. Local permutations increased raw
+matches from 9 to 11. Both winning rules were developed on the sample.
+Keep a separate raw comparison and flag relocations for referent review.
+One perfect objdiff score masked an unresolved global.
+
 ## Target workflow
 
 Use a flat pool of DeepSeek peers. Python owns the queue and execution
@@ -123,6 +129,7 @@ for developers and keep independent work moving.
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
 | [escalate.py](escalate.py), [handoff.py](handoff.py) and [triage.py](triage.py) | Start or resume a reconstruction, build one unit and extract compact evidence for misses. |
 | [fresh.py](fresh.py) and [permute.py](permute.py) | Prepare unclaimed targets, optionally request one source proposal, score reviewed source privately and try bounded local swaps. |
+| [repair.py](repair.py) and [diagnose.py](diagnose.py) | Repair simple declarations and compiler symbols, check individual raw sections and classify visible differences before a retry. |
 | [batch.py](batch.py) | Request up to three bodies per miss for up to four misses, compile in a temporary copy and save an improved candidate for review. |
 | [albedo_usage.py](albedo_usage.py) and [profile_turn.py](profile_turn.py) | Inspect session accounting and associate request growth with preceding tool events. |
 
@@ -189,8 +196,9 @@ For a blocked function, record the first differing instruction, attempted
 changes, observed results and what new evidence could unblock it. Route
 unresolved referents or layouts to research. Consider a bounded local
 permuter for register or scheduling differences only after structure is
-understood. The first local rule swaps adjacent unsigned declarations in
-reviewed fresh candidates. More general permutation remains future work. Stop at documented compiler walls.
+understood. The current rules cover simple declaration order,
+field reads, paired arithmetic and selected return expressions. Review
+inferred types and possible side effects before accepting any rewrite. Stop at documented compiler walls.
 
 ## Rollout and measurement
 

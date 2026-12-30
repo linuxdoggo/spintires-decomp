@@ -254,15 +254,44 @@ Verify fields, ABI, symbol names and annotations. Only compile trusted source.
 Use the same addresses and flags to recheck ownership and score it offline.
 
 ```bash
-python3 orchestration/fresh.py "${targets[@]}" --source trial.cpp --permute
+python3 orchestration/fresh.py "${targets[@]}" --source trial.cpp --repair --permute
 ```
 
 Scoring creates a new private unit and manifest in a separate task folder.
 It requires MSVC9 and one unique annotated symbol with explicit size per
-address. Relocation overrides are unsupported. scores.json records the
-original objdiff scores. With optional `--permute`, Python tries up to three
-adjacent unsigned declaration swaps per eligible miss. Inspect swaps.json,
-results.json and any candidate.cpp for improvements. A partial gain can
-produce a candidate. The rule uses text patterns and cannot prove semantic
-equivalence. Review the diff, verify bytes and run the full gate before
-integration. No project source or unit registration is installed.
+address. Relocation overrides are unsupported. The input file stays intact.
+
+- Optional `--repair` adds the project macro include if missing, moves a
+  recognized trailing block of structs and offset assertions before the
+  definitions, inserts missing method declarations in simple structs,
+  compiles a probe object, and uses llvm-nm to map unique names to emitted
+  symbols. See symbols.json and the repaired copy under decomp/src in the task
+  folder. Use a unique placeholder per address. Overloads, complex signatures
+  and ambiguous mappings require manual review. Omit the option for source
+  with established declarations and symbols.
+- scores.json records the original objdiff scores and a separate retail
+  comparison of individual MSVC9 function sections. The raw byte subtotal
+  excludes relocations. Resolve referents independently before accepting a
+  relocated match. triage.json records mismatch hints and referent warnings.
+- Optional `--permute` tries up to three alternatives per eligible miss.
+  The rules swap unsigned declarations, leading member reads, paired field
+  loads or their local subtractions. They also try reversing operands in
+  commutative unsigned returns and naming a float return temporary.
+  Inspect swaps.json, results.json and any candidate.cpp. Review floating
+  point rounding and inferred types. A better partial score can also
+  produce a candidate. See best/scores.json and best/triage.json for the
+  independent candidate rebuild. Check for volatile members or side effects
+  before accepting a change in read order.
+
+Before spending quota on a retry of an existing unit, rebuild it and
+inspect offline hints with
+
+```bash
+python3 orchestration/escalate.py --cwd "$worktree" --resume --triage-only exe/trial
+```
+
+This compares the compiled instruction listings for visible changes in
+calls, returns, branches, floating-point operations and register usage.
+These are hypotheses about mismatches. It does not check semantics or
+resolve relocation targets. Review the diff, verify bytes and run the
+full gate before integration. No project source or unit is installed.
