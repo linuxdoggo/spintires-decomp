@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -102,3 +103,41 @@ class FreshTests(unittest.TestCase):
             a, b = list(pool.map(capture, ["first", "second"]))
         self.assertEqual(a, "first\n")
         self.assertEqual(b, "second\n")
+
+    def test_decomp_revision_ignores_orchestration_only_commits(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+            git("init", "-q", "-b", "main")
+            git("config", "user.email", "test@example.invalid")
+            git("config", "user.name", "Test")
+            git("commit", "--allow-empty", "-qm", "empty")
+            c0 = git("rev-parse", "HEAD")
+            self.assertEqual(fresh.decomp_revision(root=repo), c0)
+
+            (repo / "decomp/src").mkdir(parents=True)
+            (repo / "decomp/src/a.cpp").write_text("int a() { return 1; }\n")
+            git("add", "decomp/src/a.cpp")
+            git("commit", "-qm", "decomp change")
+            c1 = git("rev-parse", "HEAD")
+            self.assertEqual(fresh.decomp_revision(root=repo), c1)
+
+            (repo / "orchestration").mkdir()
+            (repo / "orchestration/doc.md").write_text("note\n")
+            git("add", "orchestration/doc.md")
+            git("commit", "-qm", "orchestration only")
+            c2 = git("rev-parse", "HEAD")
+            self.assertEqual(fresh.decomp_revision(root=repo), c1)
+            self.assertEqual(fresh.decomp_revision(c2, root=repo), c1)
+            self.assertTrue(fresh.same_decomp_revision(c1, root=repo))
+            self.assertTrue(fresh.same_decomp_revision(c2, root=repo))
+            self.assertFalse(fresh.same_decomp_revision(c0, root=repo))
+
+            (repo / "tools").mkdir()
+            (repo / "tools/check.py").write_text("pass\n")
+            git("add", "tools/check.py")
+            git("commit", "-qm", "tools change")
+            c3 = git("rev-parse", "HEAD")
+            self.assertEqual(fresh.decomp_revision(root=repo), c3)
+            self.assertFalse(fresh.same_decomp_revision(c2, root=repo))

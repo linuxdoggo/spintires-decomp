@@ -1,3 +1,5 @@
+import hashlib
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -5,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import publish
+import review
 
 
 class PublishingTests(unittest.TestCase):
@@ -79,3 +82,58 @@ class PublishingTests(unittest.TestCase):
             publish.check_origin()
         with self.assertRaisesRegex(ValueError, "Unexpected change"):
             publish.check_tree(self.base, self.local)
+
+    def test_verified_units_accepts_decomp_revision(self):
+        (self.root / "decomp/src").mkdir(parents=True)
+        (self.root / "decomp/src/existing.cpp").write_text("int existing() { return 0; }\n")
+        self.git("add", "decomp/src/existing.cpp")
+        self.git("commit", "-qm", "decomp commit")
+        decomp_rev = self.git("rev-parse", "HEAD")
+
+        (self.root / "orchestration").mkdir()
+        (self.root / "orchestration/note.md").write_text("docs only\n")
+        self.git("add", "orchestration/note.md")
+        self.git("commit", "-qm", "orchestration commit")
+        orch_head = self.git("rev-parse", "HEAD")
+
+        unit = dict(name="exe/match_00000010", source="src/exe/match_00000010.cpp",
+                    module="SpinTires.exe", no_sse2=True, complete=False)
+        source_path = "decomp/src/exe/match_00000010.cpp"
+        manifest_path = "decomp/units.d/match_00000010.json"
+        source_text = "int f() { return 1; }\n"
+        manifest_text = json.dumps({"units": [unit]}, indent=2) + "\n"
+        files = {source_path: source_text, manifest_path: manifest_text}
+
+        commit, _ = publish.append(orch_head, orch_head, files, dict(unit=unit, targets={"0x00000010": 8}))
+        rev_dir = self.root / "review-out"
+        (rev_dir / "1").mkdir(parents=True)
+        (rev_dir / "integration" / source_path).parent.mkdir(parents=True)
+        (rev_dir / "integration" / manifest_path).parent.mkdir(parents=True)
+        (rev_dir / "integration" / source_path).write_text(source_text)
+        (rev_dir / "integration" / manifest_path).write_text(manifest_text)
+        (rev_dir / "1/candidate.cpp").write_text(source_text)
+
+        with patch("review.ROOT", self.root):
+            patch_text = review.patch(files)
+            digest = hashlib.sha256(patch_text.encode()).hexdigest()
+            (rev_dir / "candidate.patch").write_text(patch_text)
+            (rev_dir / "integration.json").write_text(json.dumps(dict(
+                branch="automated/matching/test", base=orch_head, commits=[commit])))
+            (rev_dir / "summary.json").write_text(json.dumps(dict(
+                full_gate_passed=True, patch_sha256=digest)))
+            (rev_dir / "review.json").write_text(json.dumps([dict(
+                targets={"0x00000010": 8},
+                assessment=dict(decision="accept", reviews=[dict(verdict=dict(
+                    verdict="accept", confidence=0.95, addresses=["0x00000010"],
+                    issues=[], requires_human_review=False))]))]))
+
+            for rev in (decomp_rev, orch_head):
+                (rev_dir / "1/task.json").write_text(json.dumps(dict(
+                    revision=rev, unit=unit, targets={"0x00000010": 8})))
+                units = publish.verified_units(rev_dir)
+                self.assertEqual(len(units), 1)
+
+            (rev_dir / "1/task.json").write_text(json.dumps(dict(
+                revision=self.base, unit=unit, targets={"0x00000010": 8})))
+            with self.assertRaisesRegex(ValueError, "Unverified unit"):
+                publish.verified_units(rev_dir)

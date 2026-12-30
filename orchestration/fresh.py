@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 from io import StringIO
 import json
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -63,6 +64,28 @@ def _capture_stdout(stream):
             if _CAPTURE_DEPTH == 0:
                 sys.stdout = _ORIG_STDOUT
                 _ORIG_STDOUT = None
+
+
+def decomp_revision(ref="HEAD", *, root=None):
+    cwd = ROOT if root is None else root
+    rev = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", ref, "--", "decomp", "tools"],
+        cwd=cwd, text=True,
+    ).strip()
+    if rev:
+        return rev
+    return subprocess.check_output(["git", "rev-parse", ref], cwd=cwd, text=True).strip()
+
+
+def same_decomp_revision(rev, ref="HEAD", *, root=None):
+    if not isinstance(rev, str) or not re.fullmatch(r"[0-9a-f]{40}", rev):
+        return False
+    cwd = ROOT if root is None else root
+    result = subprocess.run(
+        ["git", "diff", "--quiet", rev, ref, "--", "decomp", "tools"],
+        cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    return result.returncode == 0
 
 
 def targets(index, addresses):
@@ -135,7 +158,7 @@ no_sse2={no_sse2}. A local compiler will score this. Retail AT&T disassembly fol
     build = ROOT / "decomp/build"
     build.mkdir(exist_ok=True)
     folder = Path(tempfile.mkdtemp(dir=build, prefix="fresh-"))
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    revision = decomp_revision()
     task = dict(revision=revision, unit=unit, retail_sha256=byte_gate.PINNED[module],
                 targets={f"0x{k:08x}": v for k, v in sizes.items()})
     (folder / "task.json").write_text(json.dumps(task, indent=2))

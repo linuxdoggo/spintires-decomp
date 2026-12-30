@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 import critic
+import fresh
 import integration
 import review
 from agents import ROOT
@@ -33,6 +34,7 @@ def verified_units(folder):
     approved = [(i, row) for i, row in enumerate(read(folder / "review.json"), 1)
                 if row.get("assessment", {}).get("decision") == "accept"]
     parent = publication["base"]
+    valid_revisions = {publication["base"], fresh.decomp_revision(publication["base"], root=ROOT)}
     units = []
     combined = {}
     for (index, row), commit in zip(approved, publication["commits"], strict=True):
@@ -46,7 +48,7 @@ def verified_units(folder):
         manifest = f"decomp/units.d/{stem}.json"
         record, = row["assessment"]["reviews"]
         if (unit["source"] != source[7:] or unit["name"] != f"{prefix}/{stem}"
-                or task["revision"] != publication["base"] or row["targets"] != task["targets"]
+                or task["revision"] not in valid_revisions or row["targets"] != task["targets"]
                 or critic.decision(record["verdict"]) != "accept"
                 or sorted(record["verdict"]["addresses"]) != sorted(task["targets"])
                 or row["assessment"].get("conflicts")):

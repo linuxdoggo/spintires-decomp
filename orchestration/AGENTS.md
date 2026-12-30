@@ -27,7 +27,7 @@ High-signal reference for AI agents operating or modifying `orchestration/` on `
 | `spin.py` | Front-door CLI (`config`, `doctor`, `status`, `enqueue`, `run`, `research`, `recover`) delegating to the scripts below |
 | `agents.py` | Local preflight (`doctor`), ACP client probe (`probe albedo`), and address context lookup |
 | `selector.py` / `schedule.py` | Offline candidate ranking, overlap exclusion, and batch planning/enqueueing |
-| `fresh.py` / `worker.py` / `albedo_usage.py` | Prompt preparation, bounded Albedo ACP execution + confirmed shutdown, token accounting |
+| `fresh.py` / `batch.py` / `worker.py` / `albedo_usage.py` | Prompt preparation, single-turn proposal & body-span parsing, bounded Albedo ACP execution + confirmed shutdown, token accounting |
 | `isolated_score.py` / `repair.py` / `permute.py` / `diagnose.py` | Bubblewrap-sandboxed MSVC9 compilation, symbol repair, local permutations, and triage |
 | `runner.py` | Bounded worker loop (`--workers 1..4`, `--limit N`), crash recovery (`--recover`), companion research |
 | `review.py` / `quality.py` / `critic.py` / `feedback.py` | Exact-subset extraction, static quality screening, independent AI review, bounded feedback repair |
@@ -44,13 +44,17 @@ Run from the repository root (`spintires-decomp/`). Profile paths are stored in 
 ```bash
 python3 orchestration/spin.py config                              # inspect local profile config
 python3 orchestration/spin.py doctor                              # preflight + coordinator reachability
-python3 orchestration/spin.py status                              # queue counts, outcomes, active claims
+python3 orchestration/spin.py status                              # queue counts, outcomes, active claims (-v lists tasks)
 python3 orchestration/spin.py enqueue --no-sse2                   # preview batches (no tokens spent)
 python3 orchestration/spin.py enqueue --no-sse2 --enqueue         # reserve batches on coordinator
 python3 orchestration/spin.py run --workers 2 --limit 4           # bounded match + review + publish
 python3 orchestration/spin.py research --limit 2                  # bounded semantic research
 python3 orchestration/spin.py recover                             # inspect stuck claims & recovery cmds
 ```
+
+- **Publishing:** Setting `spintires.publishVerified=true` (via `spin.py config --publish true`) enables automatic GitHub publishing to `automated/verified-matches` during `spin.py run` when `--auto-commit` is active.
+- **Common `spin.py run` flags:** `--local-only` (suppress configured GitHub publication), `--no-research` (skip companion research worker), `--no-auto-commit` (skip local branch commit/publish), `--effort low|high` (Albedo reasoning effort), `--timeout SECONDS` (per-prompt timeout).
+- **Enqueue batching:** `enqueue --count N --batch-size B` groups candidates by proximity, so it can produce more than `N/B` batches when candidates are spread across distant addresses.
 
 **Budget discipline:** Always use small, explicit bounds (`--limit`, `--workers 1..4`, `--research-limit 1..10`). **Never** run unbounded loops, cron/daemon retries, or unattended infinite polling against inference endpoints.
 

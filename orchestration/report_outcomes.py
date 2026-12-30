@@ -8,6 +8,7 @@ import re
 import subprocess
 
 import coordinator
+import fresh
 import outcomes
 from remote import Remote
 
@@ -77,7 +78,13 @@ def packets(folder, attempts=None):
         commit = None
         if published and assessment["decision"] == "accept":
             commit = next(commits, None)
-            if not commit or published["base"] != item["revision"]:
+            valid_revisions = {published["base"]}
+            if item["revision"] != published["base"]:
+                try:
+                    valid_revisions.add(fresh.decomp_revision(published["base"], root=Path(__file__).parent))
+                except subprocess.CalledProcessError:
+                    pass
+            if not commit or item["revision"] not in valid_revisions:
                 raise ValueError("Publication does not match review")
             task = read(folder / str(index) / "task.json")
             source = "decomp/" + task["unit"]["source"]

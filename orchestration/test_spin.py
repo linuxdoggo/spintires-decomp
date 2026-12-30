@@ -145,16 +145,20 @@ class SpinCommandBuilderTests(unittest.TestCase):
                 [sys.executable, str(spin.ORCH / "remote.py"), "/profiles/worker.json", "block", "42",
                  "--stopped", "--reason", "interrupted"],
             )
-            spin.main(["recover", "--sync", "7"])
-            self.assertEqual(
-                mock_exec.call_args[0][0],
-                [sys.executable, str(spin.ORCH / "research.py"), "--remote", "/profiles/research.json", "--sync", "7"],
-            )
-            spin.main(["recover", "--abandon", "7"])
-            self.assertEqual(
-                mock_exec.call_args[0][0],
-                [sys.executable, str(spin.ORCH / "research.py"), "--remote", "/profiles/research.json", "--abandon", "7"],
-            )
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                spin.main(["recover", "--sync", "7"])
+                self.assertEqual(
+                    mock_exec.call_args[0][0],
+                    [sys.executable, str(spin.ORCH / "research.py"), "--remote", "/profiles/research.json", "--sync", "7"],
+                )
+                self.assertIn("Synced research job 7.", out.getvalue())
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                spin.main(["recover", "--abandon", "7"])
+                self.assertEqual(
+                    mock_exec.call_args[0][0],
+                    [sys.executable, str(spin.ORCH / "research.py"), "--remote", "/profiles/research.json", "--abandon", "7"],
+                )
+                self.assertIn("Abandoned research job 7.", out.getvalue())
 
         matching = [{"attempt": 11, "task": 5, "manifest": {"unit": {"name": "exe/match_005a"}, "targets": {"0x005a": 32}}}]
         research = {"job": 9, "module": "SpinTires.exe", "va": 0x005a1000}
@@ -199,6 +203,37 @@ class SpinStatusFormattingTests(unittest.TestCase):
         self.assertIn("Tasks: queued=0 claimed=0 review=0 blocked=0 done=0 (total=0)", text)
         self.assertIn("Outcomes: committed=0 (0 bytes) held=0 rejected=0 miss=0", text)
         self.assertIn("  (none)", text)
+
+    def test_format_status_verbose_lists_tasks(self):
+        snapshot = {
+            "counts": {"queued": 1, "claimed": 1, "review": 1, "blocked": 1, "done": 0, "total": 4},
+            "outcomes": {},
+            "research": [],
+            "tasks": {
+                "queued": [{"id": 10, "state": "queued", "module": "SpinTires.exe",
+                            "targets": [{"address": "0x00401000", "size": 32}, {"address": "0x00401020", "size": 16}]}],
+                "claimed": [{"id": 11, "state": "claimed", "module": "Game.dll",
+                             "targets": [{"address": "0x10002000", "size": 48}]}],
+                "blocked": [{"id": 12, "state": "blocked", "module": "SpinTires.exe",
+                             "targets": [{"address": "0x00403000", "size": 24}]}],
+                "review": [{"id": 13, "state": "review", "module": "SpinTires.exe",
+                            "targets": [{"address": "0x00404000", "size": 20}]}],
+            },
+        }
+        text = spin.format_status(snapshot, verbose=True)
+        self.assertIn("Tasks detail:", text)
+        self.assertIn("#10 [queued] SpinTires.exe 0x00401000, 0x00401020", text)
+        self.assertIn("#11 [claimed] Game.dll 0x10002000", text)
+        self.assertIn("#12 [blocked] SpinTires.exe 0x00403000", text)
+        self.assertNotIn("#13", text)
+
+        cfg = {"worker": None, "research": None, "reader": Path("/profiles/reader.json"), "publish": None}
+        with patch.object(spin, "load_config", return_value=cfg), \
+             patch.object(spin, "fetch_status", return_value=snapshot), \
+             patch("sys.stdout", new_callable=io.StringIO) as out:
+            rc = spin.main(["status", "-v"])
+        self.assertEqual(rc, 0)
+        self.assertIn("#10 [queued] SpinTires.exe 0x00401000, 0x00401020", out.getvalue())
 
 
 class SpinDoctorTests(unittest.TestCase):

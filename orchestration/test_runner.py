@@ -215,3 +215,79 @@ class RunnerTests(unittest.TestCase):
                 runner.run_many(self.db, "alice", "low", 1, 6, skip_rejected=True, workers=2)
             self.assertGreaterEqual(one.call_count, 2)
             self.assertLessEqual(one.call_count, 3)
+
+    def test_prepare_accepts_orchestration_only_revision_diff(self):
+        old_rev = "a" * 40
+        new_rev = "b" * 40
+        queued = manifest(0x401000, "exe/match_00401000")
+        queued["unit"]["no_sse2"] = True
+        queued["unit"]["complete"] = False
+        queued["revision"] = old_rev
+        fresh_task = dict(queued, revision=new_rev)
+
+        def fake_prepare(module, addresses, no_sse2):
+            folder = Path(tempfile.mkdtemp(dir=self.root))
+            (folder / "task.json").write_text(json.dumps(fresh_task))
+            return folder, fresh_task["unit"], {0x401000: 8}, "prompt"
+
+        with patch("fresh.prepare", side_effect=fake_prepare):
+            with patch("fresh.same_decomp_revision", return_value=True):
+                folder, prompt = runner.prepare(queued)
+                self.assertEqual(prompt, "prompt")
+                self.assertEqual(json.loads((folder / "task.json").read_text()), queued)
+            with patch("fresh.same_decomp_revision", return_value=False):
+                with self.assertRaisesRegex(ValueError, "Stale"):
+                    runner.prepare(queued)
+
+    def test_run_many_concurrent_isolates_preparation_error(self):
+        task2 = manifest(0x20, "exe/b")
+        task2["unit"]["no_sse2"] = True
+        queue.enqueue(self.db, task2)
+        stale_expected = dict(self.task, revision="different")
+        manifests = {0x10: stale_expected, 0x20: task2}
+
+        def prepare_by_va(module, addresses, no_sse2):
+            folder = Path(tempfile.mkdtemp(dir=self.root))
+            (folder / "task.json").write_text(json.dumps(manifests[addresses[0]]))
+            return folder, None, None, f"prompt-{addresses[0]:x}"
+
+        def single_turn(*args, **hooks):
+            hooks["on_ready"]("sid-ok")
+            hooks["reply"].write("complete source")
+            hooks["on_complete"]()
+            hooks["on_idle"]("sid-ok")
+
+        def compile_any(folder):
+            task = json.loads((folder / "task.json").read_text())
+            va, size = next(iter(task["targets"].items()))
+            (folder / "scores.json").write_text(json.dumps({"functions": [
+                {"address": va, "size": size, "symbol": "example", "percent": 50,
+                 "raw_exact": False, "relocations": 0}]}))
+            (folder / "triage.json").write_text("{}")
+            return folder
+
+        with patch("fresh.prepare", side_effect=prepare_by_va), \
+                patch("worker.run", side_effect=single_turn), \
+                patch("isolated_score.score", side_effect=compile_any), \
+                patch("runner.usage", side_effect=lambda sid: {"session": sid} if sid else None):
+            outputs = runner.run_many(self.db, "alice", "low", 1, 2, workers=2)
+        self.assertEqual(len(outputs), 1)
+        states = {row["state"] for row in queue.status(self.db)}
+        self.assertEqual(states, {"blocked", "review"})
+
+    def test_run_many_concurrent_preserves_outputs_on_sibling_error(self):
+        import threading
+        started = threading.Event()
+        good_out = self.root / "good-out"
+
+        def fake_run_one(*args, **kwargs):
+            if not started.is_set():
+                started.set()
+                raise TimeoutError("worker timed out")
+            return good_out
+
+        collected = []
+        with patch("runner.run_one", side_effect=fake_run_one):
+            with self.assertRaises(TimeoutError):
+                runner.run_many(self.db, "alice", "low", 1, 2, workers=2, outputs=collected)
+        self.assertEqual(collected, [good_out])

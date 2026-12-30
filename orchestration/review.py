@@ -111,7 +111,8 @@ def candidate(folder, out, *, revalidate=False):
         raise ValueError("Scores disagree with manifest")
     prepared, unit, sizes, _ = fresh.prepare(module, list(keep), task["unit"]["no_sse2"])
     current = json.loads((prepared / "task.json").read_text())
-    if not revalidate and current["revision"] != task["revision"]:
+    if (not revalidate and current["revision"] != task["revision"]
+            and not fresh.same_decomp_revision(task["revision"])):
         raise ValueError("Revision changed. Use --revalidate to rebuild against current HEAD")
     prefix = "exe" if module == "SpinTires.exe" else "game"
     allowed_units = {

@@ -86,7 +86,7 @@ def _fmt_va(va):
     return f"0x{va:08x}" if isinstance(va, int) else str(va)
 
 
-def format_status(snapshot, matching_claims=None, research_claim=None):
+def format_status(snapshot, matching_claims=None, research_claim=None, *, verbose=False):
     counts = snapshot.get("counts") or {}
     states = ("queued", "claimed", "review", "blocked", "done")
     total = counts.get("total", sum(counts.get(s, 0) for s in states))
@@ -113,6 +113,17 @@ def format_status(snapshot, matching_claims=None, research_claim=None):
     if research_claim:
         claims_out.append(f"  research: job={research_claim.get('job')} {research_claim.get('module')} {_fmt_va(research_claim.get('va'))}")
     lines.extend(claims_out or ["  (none)"])
+    if verbose:
+        lines.append("Tasks detail:")
+        tasks_map = snapshot.get("tasks") or {}
+        detail_lines = []
+        for state in ("queued", "claimed", "blocked"):
+            for item in tasks_map.get(state) or []:
+                vas = ", ".join(t.get("address", "?") for t in (item.get("targets") or []))
+                detail_lines.append(
+                    f"  #{item.get('id')} [{item.get('state', state)}] {item.get('module', '?')} {vas}"
+                )
+        lines.extend(detail_lines or ["  (none)"])
     return "\n".join(lines)
 
 
@@ -210,7 +221,8 @@ def cmd_status(args, cfg):
     snapshot = fetch_status(require_profile(args, "reader", cfg))
     worker, research = resolve_profile(args, "worker", cfg), resolve_profile(args, "research", cfg)
     print(format_status(snapshot, fetch_active_matching(worker) if worker else None,
-                        fetch_active_research(research) if research else None))
+                        fetch_active_research(research) if research else None,
+                        verbose=getattr(args, "verbose", False)))
     return 0
 
 
@@ -218,7 +230,13 @@ def cmd_recover(args, cfg):
     if args.attempt is not None or args.block is not None:
         return _exec(build_recover_cmd(args, worker_profile=require_profile(args, "worker", cfg)))
     if args.sync is not None or args.abandon is not None:
-        return _exec(build_recover_cmd(args, research_profile=require_profile(args, "research", cfg)))
+        rc = _exec(build_recover_cmd(args, research_profile=require_profile(args, "research", cfg)))
+        if rc == 0:
+            if args.abandon is not None:
+                print(f"Abandoned research job {args.abandon}.")
+            else:
+                print(f"Synced research job {args.sync}.")
+        return rc
     worker, research = resolve_profile(args, "worker", cfg), resolve_profile(args, "research", cfg)
     if not worker and not research:
         raise SystemExit("Configure a worker or research profile first.")
@@ -258,7 +276,9 @@ def build_parser():
 
     p_doc = sub.add_parser("doctor", parents=[common], help="run local checks and coordinator reachability")
     p_doc.add_argument("--no-probe", action="store_true", help="skip agents.py probe albedo")
-    sub.add_parser("status", parents=[common], help="print coordinator queue, outcome, and claim summary")
+    p_st = sub.add_parser("status", parents=[common], help="print coordinator queue, outcome, and claim summary")
+    p_st.add_argument("-v", "--verbose", action="store_true",
+                      help="list individual queued, claimed, and blocked tasks")
 
     p_enq = sub.add_parser("enqueue", parents=[common], help="preview or enqueue fresh batches via schedule.py")
     p_enq.add_argument("--module", choices=["SpinTires.exe", "Game.dll"], default="SpinTires.exe")

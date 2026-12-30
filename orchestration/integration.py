@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 
 import critic
+import fresh
 import review
 from agents import ROOT
 
@@ -29,9 +30,10 @@ def publish(out, accepted):
     if not accepted:
         raise ValueError("No accepted units")
     base = preflight()
+    valid_revisions = {base, fresh.decomp_revision(base, root=ROOT)}
     files = {}
     for task, additions, result in accepted:
-        if task["revision"] != base or files.keys() & additions.keys():
+        if task["revision"] not in valid_revisions or files.keys() & additions.keys():
             raise ValueError("Stale base or duplicate file")
         record = result["reviews"][0]
         if (result["decision"] != "accept" or len(result["reviews"]) != 1

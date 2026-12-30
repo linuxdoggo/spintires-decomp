@@ -38,10 +38,13 @@ def prepare(manifest):
                                          unit["no_sse2"])
     expected = json.loads((folder / "task.json").read_text())
     if expected != manifest:
+        same_rev = (expected["revision"] == manifest.get("revision")
+                    or fresh.same_decomp_revision(manifest.get("revision")))
+        candidate = dict(expected, revision=manifest["revision"]) if same_rev else expected
         prefix = "exe" if unit["module"] == "SpinTires.exe" else "game"
-        legacy = dict(expected, unit=dict(expected["unit"], name=f"{prefix}/trial",
-                                          source=f"src/{prefix}/trial.cpp"))
-        if legacy != manifest:
+        legacy = dict(candidate, unit=dict(candidate["unit"], name=f"{prefix}/trial",
+                                           source=f"src/{prefix}/trial.cpp"))
+        if manifest not in (candidate, legacy):
             raise ValueError("Stale task or mismatched build identity")
         (folder / "task.json").write_text(json.dumps(manifest, indent=2))
     return folder, prompt
@@ -236,13 +239,20 @@ def main():
         parser.error("--workers > 1 cannot be used with --recover")
     signal.signal(signal.SIGTERM, worker.interrupted)
     isolated_score.preflight()
+    outputs = []
+    run_error = None
     with companion(args.research_profile, args.research_limit), (
             nullcontext(client) if args.remote else closing(queue.connect(args.db))) as db:
-        if args.recover is not None:
-            outputs = [recover(db, args.worker, args.recover)]
-        else:
-            outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
-                               skip_rejected=args.skip_rejected, workers=args.workers)
+        try:
+            if args.recover is not None:
+                outputs.append(recover(db, args.worker, args.recover))
+            else:
+                run_many(db, args.worker, args.effort, args.timeout, args.limit,
+                         skip_rejected=args.skip_rejected, workers=args.workers,
+                         outputs=outputs)
+        except (Exception, SystemExit) as exc:
+            run_error = exc
+            print(f"Worker run stopped early: {exc}", file=sys.stderr, flush=True)
         if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
             out = review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
                           second=args.second_model, auto_commit=args.auto_commit,
@@ -252,6 +262,8 @@ def main():
                 if args.remote:
                     import report_outcomes
                     report_outcomes.sync_github(out, client)
+    if run_error is not None:
+        raise run_error
 
 
 def _backend_factory(db):
@@ -266,14 +278,21 @@ def _backend_factory(db):
     raise ValueError("Concurrent workers require a file-backed database or remote profile")
 
 
-def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=1, backend_factory=None):
+def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=1, backend_factory=None, outputs=None):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("--workers must be 1–4")
-    if workers == 1:
+    if outputs is None:
         outputs = []
+    if workers == 1:
         rejected = 0
         for _ in range(limit):
-            result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
+            try:
+                result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
+            except ValueError as exc:
+                if isinstance(exc, isolated_score.Rejected):
+                    raise
+                print(f"Skipping task after preparation error: {exc}", file=sys.stderr, flush=True)
+                continue
             if result is False:
                 print("No claimable tasks")
                 break
@@ -293,7 +312,6 @@ def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=
             return run_one(worker_db, owner, effort, timeout,
                            skip_rejected=skip_rejected, max_active=workers)
 
-    outputs = []
     rejected = 0
     dispatched = 0
     exhausted = False
@@ -309,6 +327,13 @@ def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=
             for future in done:
                 try:
                     result = future.result()
+                except ValueError as exc:
+                    if isinstance(exc, isolated_score.Rejected):
+                        if error is None:
+                            error = exc
+                    else:
+                        print(f"Skipping task after preparation error: {exc}", file=sys.stderr, flush=True)
+                    continue
                 except BaseException as exc:
                     if error is None:
                         error = exc
