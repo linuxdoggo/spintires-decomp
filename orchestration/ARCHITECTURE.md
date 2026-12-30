@@ -39,6 +39,12 @@ An [offline replay](benchmarks/local-swaps.md) reproduced the 72-byte win
 with a local declaration swap. This validates the mechanism on a known case.
 Its usefulness on unseen work remains open.
 
+The [first live reconstruction](benchmarks/deepseek-flash-fresh.md) needed
+manual declaration and annotation repairs before it matched 116/278 bytes.
+A Low retry added no exact bytes. Validate the source contract before
+scheduling unattended runs. A controlled comparison with interactive Low
+on the same fresh targets remains open.
+
 ## Target workflow
 
 Use a flat pool of DeepSeek peers. Python owns the queue and execution
