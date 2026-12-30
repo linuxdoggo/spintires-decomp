@@ -294,8 +294,8 @@ def _lookup_payload(row, module, va):
         else:
             item["closed"] = False
         if attempt.get("outcome"):
-            item["outcome"] = {k: attempt["outcome"][k] for k in
-                ("decision", "reason", "gate", "branch", "commit_sha", "patch_sha256", "symbol")}
+            item["outcome"] = {k: attempt["outcome"].get(k) for k in
+                ("decision", "reason", "gate", "branch", "commit_sha", "patch_sha256", "symbol", "github_sha")}
         attempts.append(item)
     payload["attempts"] = attempts
     payload["attempt_count"] = len(history)

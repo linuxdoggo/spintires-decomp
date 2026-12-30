@@ -93,7 +93,8 @@ def record(db, worker, attempt, report):
             symbol = expected[address].get("symbol", "")
             if not isinstance(symbol, str) or not re.fullmatch(r"[a-zA-Z0-9_?$@]{1,250}", symbol):
                 symbol = None
-            db.execute("""INSERT INTO outcomes VALUES (:attempt,:va,:decision,:reason,:gate,
+            db.execute("""INSERT INTO outcomes(attempt,va,decision,reason,gate,branch,commit_sha,patch_sha256,symbol)
+                       VALUES (:attempt,:va,:decision,:reason,:gate,
                         :branch,:commit_sha,:patch_sha256,:symbol)""",
                        dict(item, attempt=attempt, va=int(address,16), symbol=symbol))
     return attempt
@@ -122,3 +123,19 @@ def snapshot(db):
         if decision != "miss":
             result["functions"].append(dict(row, va=f"0x{row['va']:08x}"))
     return result
+
+
+def publication(db, worker, local, github):
+    """Attach the verified GitHub commit without rewriting the original review."""
+    from coordinator import write
+    if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (local, github)):
+        raise ValueError("Invalid commit ID")
+    with write(db):
+        rows = db.execute("""SELECT o.github_sha FROM outcomes o JOIN attempts a ON a.id=o.attempt
+            WHERE o.commit_sha=? AND a.worker=? AND o.decision='committed' AND o.gate='passed'""",
+                          (local, worker)).fetchall()
+        if not rows or any(row[0] not in (None, github) for row in rows):
+            raise ValueError("Unknown or conflicting publication")
+        db.execute("""UPDATE outcomes SET github_sha=? WHERE commit_sha=? AND attempt IN
+                   (SELECT id FROM attempts WHERE worker=?)""", (github, local, worker))
+    return github

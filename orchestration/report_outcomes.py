@@ -115,6 +115,13 @@ def publish(folder, db, worker=None, attempts=None):
         else:
             outcomes.record(db, worker, **packet)
     print("Review outcomes recorded.", flush=True)
+    if isinstance(db, Remote) and (folder / "github.json").exists():
+        sync_github(folder, db)
+
+
+def sync_github(folder, client):
+    for local, github in read(folder / "github.json")["commits"].items():
+        client.call("publication", local=local, github=github)
 
 
 if __name__ == "__main__":

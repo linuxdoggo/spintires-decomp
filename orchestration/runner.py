@@ -147,9 +147,23 @@ def main():
     parser.add_argument("--timeout", type=int, default=150)
     parser.add_argument("--effort", choices=["low", "high"], default="low")
     import review
+    publish_mode = parser.add_mutually_exclusive_group()
+    publish_mode.add_argument("--publish", action="store_true",
+                              help="gate and push accepted matches to automated/verified-matches")
+    publish_mode.add_argument("--local-only", action="store_true",
+                              help="suppress configured GitHub publication")
     review.review_options(parser)
     args = parser.parse_args()
+    if args.publish:
+        args.auto_commit = True
     review.validate_options(parser, args)
+    if args.remote and args.auto_commit and not args.local_only:
+        import publish
+        args.publish = args.publish or publish.enabled()
+    if args.publish:
+        import publish
+        publish.check_origin()
+        print("GitHub publication enabled for " + publish.BRANCH, flush=True)
     if args.remote:
         if args.worker:
             parser.error("Remote ownership comes from the profile")
@@ -168,9 +182,14 @@ def main():
             outputs = run_many(db, args.worker, args.effort, args.timeout, args.limit,
                                skip_rejected=args.skip_rejected)
         if outputs and (args.review or args.gate or args.ai_review or args.auto_commit):
-            review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
+            out = review.review(outputs, full_gate=args.gate, ai_review=args.ai_review,
                           second=args.second_model, auto_commit=args.auto_commit,
                           repair_rejected=args.repair_rejected, queue_target=(db, args.worker))
+            if args.publish and (out / "integration.json").exists():
+                publish.publish([out], push=True)
+                if args.remote:
+                    import report_outcomes
+                    report_outcomes.sync_github(out, client)
 
 
 def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False):

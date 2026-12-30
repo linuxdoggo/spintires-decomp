@@ -178,3 +178,15 @@ class SharedTests(unittest.TestCase):
         data = self.scored_review()
         self.request("requeue", task=1)
         self.request("outcomes", expected=409, **data)
+
+    def test_publish_requires_own_gated_commit(self):
+        data = self.scored_review()
+        link = dict(local="a"*40, github="c"*40)
+        self.request("publication", expected=409, **link)
+        self.request("outcomes", **data)
+        self.request("publication", "riley", 409, **link)
+        self.request("publication", "alice-reader", 403, **link)
+        for _ in range(2):
+            self.request("publication", **link)
+        self.request("publication", expected=409, local="a"*40, github="d"*40)
+        self.assertIn(b"spintires-decomp/commit/" + b"c"*40, self.request("/", "alice-reader"))

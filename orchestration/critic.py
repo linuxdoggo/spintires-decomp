@@ -150,7 +150,7 @@ def identifiers(text):
     return names
 
 
-def check_conflicts(units):
+def check_conflicts(units, *, root=None):
     """Hold both sides of any collision, even when the LLM approved them."""
     owners = defaultdict(set)
     candidates = []
@@ -161,11 +161,11 @@ def check_conflicts(units):
         for name in names:
             owners[name].add(path)
     for tree in ("decomp/include", "decomp/src"):
-        for path in (ROOT / tree).rglob("*"):
+        for path in ((root or ROOT) / tree).rglob("*"):
             if path.suffix.lower() not in (".h", ".hpp", ".cpp", ".inl", ".c", ".cc", ".cxx"):
                 continue
             for name in identifiers(path.read_text(errors="replace")) & owners.keys():
-                owners[name].add(str(path.relative_to(ROOT)))
+                owners[name].add(str(path.relative_to(root or ROOT)))
     for path, names, result in candidates:
         conflicts = {name: sorted(owners[name] - {path}) for name in sorted(names)
                      if len(owners[name]) > 1}

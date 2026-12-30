@@ -3,7 +3,7 @@
 Both computers ask one server for work. The server keeps SQLite on a
 Docker volume. Caddy terminates HTTPS. Your computer runs Albedo, REA
 and the compiler. Each runner asks for one batch at a time and stops
-at its limit or on an error. Workers can review and commit to local branches automatically. Developers decide what to merge.
+at its limit or on an error. Workers can review, commit and publish verified additions automatically. Developers decide what to merge.
 
 Only manifests, worker labels, claim receipts, results, usage summaries,
 board messages and discoveries need to travel to the coordinator. Keep
@@ -139,7 +139,58 @@ For older directories without attempt.json, append `--attempts 1 3`
 using the actual attempt IDs in original input order. For local queues use
 `--db PATH --worker NAME` instead of `--remote`. Standalone review commands
 do not contact a server automatically. Back up the SQLite volume before
-upgrading. Startup migrates version 2 to 3 while preserving existing attempts.
+upgrading. Startup migrates versions 2 and 3 to 4 while preserving existing attempts.
+
+### GitHub publication
+
+The shared branch is [automated/verified-matches](https://github.com/linuxdoggo/spintires-decomp/tree/automated/verified-matches).
+Workers use their own GitHub permissions for the push. The coordinator
+does not need repository credentials. Set this once per worker checkout
+to publish automatically with `runner.py --remote … --auto-commit`.
+
+```sh
+git config --local spintires.publishVerified true
+```
+
+Use `--local-only` to skip publication for a run or set the config to
+`false` to disable the default. For a single publishing run use
+`runner.py --publish`, which also enables independent review, the full
+gate and local commits. Offline review and scheduler commands stay local.
+
+The publisher checks the local review evidence, then copies only new
+matching translation units and their unit JSON files onto the latest
+shared branch. It incorporates upstream main changes and rebuilds the
+combined tree in an offline sandbox. It rechecks exactness for every
+pending unit. Conflicts, regressions or concurrent changes stop publication.
+The push targets only the shared branch and never force-pushes. Local
+branches retain the original commits. The dashboard links to the new
+GitHub commits after the worker confirms publication.
+
+To retry an interrupted push without new inference, use the saved review
+directory. Omit `--push` for a dry run. The second command syncs commit
+links for shared attempts and is safe to repeat.
+
+```sh
+python3 orchestration/publish.py --push "$review_directory"
+python3 orchestration/report_outcomes.py "$review_directory" --remote "$profile"
+```
+
+#### Testing and merging
+
+Record the exact revision before testing. The branch may advance while a
+build is running. In a clean checkout with local build prerequisites, run the following.
+
+```sh
+git fetch origin
+git switch --detach origin/automated/verified-matches
+git rev-parse HEAD
+python3 tools/byte_gate.py
+```
+
+Run the usual build and runtime tests. Merge the tested commit into main
+using the repository's normal process. If main or the proposed merge
+changes, test the resulting tree before merging. Keeping the shared branch
+and using a regular merge preserves the history for future batches.
 
 ### Interrupted work
 

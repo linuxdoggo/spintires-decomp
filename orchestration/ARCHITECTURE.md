@@ -137,6 +137,7 @@ for developers and keep independent work moving.
 | [project_mcp.py](project_mcp.py) | Give local researchers three reads and two optional writes over stdio. |
 | [coordinator.py](coordinator.py) and [notes.py](notes.py) | Persist local task claims, results, usage, discoveries and board messages. |
 | [outcomes.py](outcomes.py) and [report_outcomes.py](report_outcomes.py) | Store worker-reported function decisions, gate results, local Git references and review usage by scored attempt. Expose them through the dashboard and MCP. [Recovery and trust model](SHARED.md#function-reviews). |
+| [publish.py](publish.py) | Copy verified additions onto the shared GitHub branch, rebuild the combined tree and push a fast-forward update. Developers test and merge the exact revision. |
 | [critic.py](critic.py) and [integration.py](integration.py) | Review surviving units in fresh High sessions, hold collisions and optionally publish gated local commits. |
 | [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |

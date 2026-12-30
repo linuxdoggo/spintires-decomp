@@ -65,7 +65,12 @@ def connect(path=DEFAULT_DB):
                     db.execute("PRAGMA user_version=2")
         if version < 3:
             db.executescript("BEGIN IMMEDIATE;\n" + outcomes.SCHEMA + "\nPRAGMA user_version=3; COMMIT;")
-        elif version != 3:
+        if version < 4:
+            with write(db):
+                if not any(r["name"] == "github_sha" for r in db.execute("PRAGMA table_info(outcomes)")):
+                    db.execute("ALTER TABLE outcomes ADD COLUMN github_sha TEXT")
+                db.execute("PRAGMA user_version=4")
+        elif version != 4:
             raise ValueError(f"Unsupported database version {version}")
     except BaseException:
         db.close()

@@ -61,6 +61,8 @@ def dispatch(path, name, role, action, data):
     if role != "worker":
         raise PermissionError
     with closing(queue.connect(path)) as db:
+        if action == "publication":
+            return queue.outcomes.publication(db, name, data["local"], data["github"])
         if action == "outcomes":
             return queue.outcomes.record(db, name, data["attempt"], data["report"])
         if action == "ranges":

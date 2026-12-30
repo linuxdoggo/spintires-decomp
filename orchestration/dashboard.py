@@ -834,6 +834,11 @@ def _render_outcomes(snap):
         f'<br>{_fmt_int(tokens)}{partial} review and repair tokens · {_fmt_int(total)}{lower} combined tokens'
     )
     lines = [f'<p class="section-note">{summary}</p>']
+    published = sum(bool(row.get("github_sha")) for row in progress["functions"])
+    if published:
+        lines.append(f'<p class="section-note">{published} published · '
+                     '<a href="https://github.com/linuxdoggo/spintires-decomp/tree/automated/verified-matches" '
+                     'rel="noreferrer">Shared branch</a></p>')
     if not progress["functions"]:
         return lines[0] + "<p class='empty'>No reviewed exact matches yet.</p>"
     lines.append('<div class="table-wrap"><table><thead><tr><th>Function</th><th>Bytes</th>'
@@ -842,7 +847,11 @@ def _render_outcomes(snap):
     for row in progress["functions"]:
         state = row["decision"]
         evidence = _esc(outcomes.REASONS[row["reason"]])
-        if row["commit_sha"]:
+        if row.get("github_sha"):
+            sha = _esc(row["github_sha"])
+            evidence = (f'<a href="https://github.com/linuxdoggo/spintires-decomp/commit/{sha}" '
+                        f'rel="noreferrer">GitHub · {sha[:12]}</a>')
+        elif row["commit_sha"]:
             evidence = f'<code>{_esc(row["branch"])}<br>{_esc(row["commit_sha"][:12])}</code>'
         name = (row["symbol"] or "").split("@", 1)[0].lstrip("?")
         lines.append(

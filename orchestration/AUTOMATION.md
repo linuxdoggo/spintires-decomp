@@ -177,8 +177,9 @@ This enables paid AI review and runs the full gate on the accepted subset.
 Only after all checks pass does Git publish a new local branch named
 `automated/matching/review-…` from the current HEAD. Each unit gets its
 own commit. A temporary index keeps your checkout and staging area intact.
-The local integration.json records the branch, base and commits. Nothing
-is pushed or merged. Review that branch before merging. Each run starts
+The local integration.json records the branch, base and commits. The
+standalone command above leaves the result local. For shared workers see
+[GitHub publication](SHARED.md#github-publication). Each run starts
 from its own checkout revision and does not include pending work from
 other branches. Keep using the same queue or exclude outstanding targets.
 
