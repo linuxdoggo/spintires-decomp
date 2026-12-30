@@ -37,21 +37,31 @@ figures cannot predict whole-project throughput.
 
 ## Target workflow
 
+Use a flat pool of DeepSeek peers. Python owns the queue and execution
+limits. An optional Astra advisor can help the team decide where to spend
+effort. Routine work continues when its quota runs out.
+
 ```text
-                  Coordinator and durable task queue
-                     | claim work and set limits
-                     v
-    Relevant evidence + task brief --> fresh worker session
-             ^                                |
-             |                         proposed source
-             |                                v
-    Research and attempts <---- local MSVC9 build + objdiff
-             |                       |                |
-             +---- blocked or retry -+                v
-                                          review and full byte gate
-                                                      |
-                                            human integration
+Developers <--> optional Astra advisor
+    ^               | priorities, warnings, research requests
+    |               v
+    |         Python coordinator <--> durable queue and budgets
+    |               | claims, task briefs, targeted updates
+    |               v
+    |         DeepSeek peers <-----> shared evidence and message board
+    |               | proposals
+    |               v
+    |         unit build + objdiff --> record result, retry or park
+    |               | candidate
+    +--------- review and full byte gate
 ```
+
+[Letta's swarm study](https://www.letta.com/blog/studying-swarm-architectures/)
+compared three harnesses on inference optimization and memory synthesis.
+Workers sharing a board could warn peers about failed hypotheses mid-run.
+Programmed workflows offered tighter cost control. The tasks and harnesses
+differ from ours. Test whether targeted updates save enough duplicate
+investigation to cover their cost before enabling continuous messaging.
 
 **Roles persist. Sessions are disposable.** A role defines responsibilities,
 allowed tools and expected output. One session handles one task or a small
@@ -73,6 +83,27 @@ client change should leave task identity, evidence and verification intact.
 Albedo is the tested path. Treat other clients and models as candidates
 until their supported automation interfaces, usage reporting, cancellation
 and results have been checked.
+
+### Optional advisor and developer oversight
+
+Start with manual reviews. Python compiles a short briefing since the last
+review showing verified progress, consumption, stalled attempts, disputed
+evidence and blockers shared by several targets. Include links to evidence
+so the advisor can inspect specific claims. Keep routine success messages
+out of the briefing.
+
+Astra can suggest priorities, request research, flag questionable source
+to developers or propose a deterministic tool for a recurring failure.
+Record each recommendation with affected targets, evidence and a stop
+condition. Python checks ownership and budgets before dispatching any
+resulting task. Developers resolve project-wide policy changes and approve
+integration. An advisor report cannot bypass the gate.
+
+Later, test scheduled reviews and triggers such as conflicting type
+evidence, several functions blocked on one layout or repeated unexplained
+failures. Combine related alerts, deduplicate unchanged blockers and cap
+consultations per day. With the advisor disabled, queue unresolved questions
+for developers and keep independent work moving.
 
 ## What exists in the checkout
 
@@ -120,6 +151,14 @@ across machines. The storage and synchronization mechanism remains open.
 
 ## Shared knowledge without a growing prompt
 
+Use two channels. Durable records preserve evidence across sessions.
+A lightweight board delivers questions, corrections and unblock notices
+to peers working on the affected symbol, type or subsystem. Python routes
+updates at task boundaries or before the next retry. A worker can publish
+a finding without waiting for a lead to summarize it. A message carries
+a reference to evidence and its confidence. Promote verified discoveries
+into durable records and invalidate superseded claims.
+
 Keep project rules short and retrieve evidence by module, address, symbol,
 type and mismatch class. Store an observation once with its provenance,
 scope and confidence. Link attempts to it. Keep hypotheses separate from
@@ -154,7 +193,11 @@ safe variations locally is future work. Stop at documented compiler walls.
 3. **Evaluate routing.** Compare a targeted High retry or another supported
    model against stopping. Require a new hypothesis or new evidence and
    measure incremental verified bytes per additional cost and elapsed time.
-4. **Reproduce on a second machine.** Target Fedora with system Nix. Verify
+4. **Measure collaboration.** Compare isolated workers, selective retrieval
+   and retrieval with targeted peer updates on related functions. Hold
+   model, targets and budget fixed. Track duplicate work and unblocked
+   functions. Test manual advisor reviews separately before automating them.
+5. **Reproduce on a second machine.** Target Fedora with system Nix. Verify
    the same tool versions, retail hashes and sample result. Keep credentials,
    retail files, compiler files and local session logs out of Git. A pinned
    Nix environment remains a deployment goal.
