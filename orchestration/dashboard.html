@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Spintires Decomp Coordinator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f0f2f5;
+      --border: #d8dee6;
+      --text: #1b222c;
+      --muted: #5b6676;
+      --accent: #2563eb;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --slate: #334155;
+      --slate-bg: #e2e8f0;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141a;
+        --surface: #171e26;
+        --surface-muted: #1e2731;
+        --border: #2b3644;
+        --text: #e6ecf2;
+        --muted: #98a6b8;
+        --accent: #60a5fa;
+        --green: #86efac;
+        --green-bg: #143624;
+        --blue: #93c5fd;
+        --blue-bg: #172e54;
+        --red: #fca5a5;
+        --red-bg: #441c1c;
+        --amber: #fcd34d;
+        --amber-bg: #423011;
+        --slate: #cbd5e1;
+        --slate-bg: #273241;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      margin: 16px 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .card-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .state-stat {
+      background: var(--surface-muted);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .state-stat strong {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin: -4px 0 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-claimed { background: var(--blue-bg); color: var(--blue); }
+    .badge-review { background: var(--green-bg); color: var(--green); }
+    .badge-blocked { background: var(--red-bg); color: var(--red); }
+    .badge-queued { background: var(--slate-bg); color: var(--slate); }
+    .badge-unverified { background: var(--amber-bg); color: var(--amber); }
+    .badge-readonly { background: var(--slate-bg); color: var(--slate); }
+    .badge-tag {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      text-decoration: none;
+    }
+    a.badge-tag:hover, a.badge-tag.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-muted);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .text-block {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 4px 0 0;
+    }
+
+    .muted { color: var(--muted); }
+    .warn { color: var(--amber); font-weight: 600; }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 0 2px;
+      margin: 0;
+    }
+
+    .hint-list {
+      margin: 4px 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-bar input[type="text"] {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      min-width: 180px;
+    }
+
+    .filter-bar button {
+      padding: 5px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-bar button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tag-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .note-author {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .evidence {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-left: 3px solid var(--amber);
+      background: var(--surface);
+      font-size: 12px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .target-pill {
+      display: inline-block;
+      margin: 1px 4px 1px 0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Spintires Decomp Coordinator</h1>
+        <div class="subtitle">Local snapshot: <span class="mono">${generated_at}</span> · No writes, no local paths, no session IDs</div>
+      </div>
+      <div class="header-actions">
+        <span class="badge badge-readonly">Read-only · 127.0.0.1</span>
+        <a class="btn" href="${refresh_url}">Refresh</a>
+        <a class="btn" href="/api/status">JSON</a>
+      </div>
+    </header>
+
+    <div class="cards">
+      ${summary_cards}
+    </div>
+
+    <section id="tasks">
+      <h2>Tasks <span class="badge badge-queued">${total_tasks}</span></h2>
+      <p class="section-note">Shows active claims, candidates waiting for review, blockers, and queued work. Local folders and session IDs are intentionally hidden.</p>
+      ${tasks_section}
+    </section>
+
+    <section id="results">
+      <h2>Recent Results <span class="badge badge-queued">${results_badge}</span></h2>
+      <p class="section-note">Latest finished attempts (newest first). Raw exact requires zero relocations; objdiff 100% is shown separately for comparison.</p>
+      ${results_section}
+    </section>
+
+    <section id="notes">
+      <h2>Shared Notes</h2>
+      ${tag_filter_bar}
+
+      <h3 id="board">Tagged Board <span class="badge badge-queued">${board_badge}</span></h3>
+      <p class="section-note">Untrusted messages — escaped and rendered as plain text.</p>
+      ${board_section}
+
+      <h3 id="discoveries">Unverified Discoveries <span class="badge badge-unverified">${discoveries_badge}</span></h3>
+      <p class="section-note">Hypotheses awaiting independent review and verification — escaped and rendered as plain text.</p>
+      ${discoveries_section}
+    </section>
+
+    <footer>
+      Local read-only SQLite view · Uses Python stdlib only · External resources disabled by Content-Security-Policy
+    </footer>
+  </div>
+</body>
+</html>

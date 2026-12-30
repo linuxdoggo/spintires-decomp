@@ -79,7 +79,9 @@ researcher later.
 **Research tools.** A temporary stdio server and a loopback HTTP server
 both completed MCP initialization and tool discovery through ACP. The
 session resumed with both configurations. No model used a tool. This
-supports a later experiment exposing scoped knowledge lookup to researchers.
+was repeated with the project's read-only stdio adapter. A real ACP
+session sent `server/discover`, `initialize`, `notifications/initialized`
+and `tools/list`. Actual lookup calls were tested with a local protocol client.
 The matching path continues to pass an empty server list and aborts on
 unexpected tool calls. No MCP service is needed to put notes in a prompt.
 

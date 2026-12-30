@@ -39,13 +39,21 @@ def connect(path=DEFAULT_DB):
     db = sqlite3.connect(path, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
-    version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version == 0:
-        db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + notes.SCHEMA +
-                         "\nPRAGMA user_version=1; COMMIT;")
-    elif version != 1:
+    try:
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0:
+            db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + notes.SCHEMA + "\nCOMMIT;")
+        if version < 2:
+            with write(db):
+                # Another process may have upgraded the database while we waited.
+                if db.execute("PRAGMA user_version").fetchone()[0] < 2:
+                    db.execute("ALTER TABLE attempts ADD COLUMN folder TEXT")
+                    db.execute("PRAGMA user_version=2")
+        elif version != 2:
+            raise ValueError(f"Unsupported database version {version}")
+    except BaseException:
         db.close()
-        raise ValueError(f"Unsupported database version {version}")
+        raise
     return db
 
 
@@ -117,6 +125,15 @@ def claim(db, worker):
         return dict(task=task["id"], attempt=attempt, manifest=json.loads(task["manifest"]))
 
 
+def bind(db, attempt, worker, folder, session):
+    """Persist session identity before the first billable prompt."""
+    cursor = db.execute("""UPDATE attempts SET folder=?,session=?
+        WHERE id=? AND worker=? AND finished IS NULL AND session IS NULL""",
+        (str(folder.resolve()), session, attempt, worker))
+    if cursor.rowcount != 1:
+        raise ValueError("Claim missing, already bound or no longer active")
+
+
 def finish(db, attempt, worker, *, stopped, reason, folder=None, usage=None):
     """Only close a claim once its owner has confirmed the session stopped."""
     if not stopped or not reason.strip():
@@ -145,12 +162,14 @@ def finish(db, attempt, worker, *, stopped, reason, folder=None, usage=None):
     encoded = json.dumps(result, sort_keys=True, allow_nan=False)
     session = usage["session"] if usage is not None else None
     with write(db):
-        previous = db.execute("SELECT task,result FROM attempts WHERE id=?", (attempt,)).fetchone()
+        previous = db.execute("SELECT task,result,session FROM attempts WHERE id=?", (attempt,)).fetchone()
+        if previous["session"] and session and previous["session"] != session:
+            raise ValueError("Wrong session for this attempt")
         if previous["result"] is not None:
             if previous["result"] == encoded:
                 return state
             raise ValueError("Attempt already closed with a different result")
-        db.execute("""UPDATE attempts SET finished=CURRENT_TIMESTAMP, session=?, result=?
+        db.execute("""UPDATE attempts SET finished=CURRENT_TIMESTAMP, session=coalesce(?,session), result=?
                       WHERE id=?""", (session, encoded, attempt))
         db.execute("UPDATE tasks SET state=? WHERE id=?", (state, previous["task"]))
     return state
@@ -181,7 +200,7 @@ def lookup_function(db, module, va):
 
 def status(db):
     rows = db.execute("""
-        SELECT tasks.id AS task, state, manifest, attempts.id AS attempt, worker, started
+        SELECT tasks.id AS task, state, manifest, attempts.id AS attempt, worker, started, session, folder
         FROM tasks LEFT JOIN attempts ON attempts.task=tasks.id AND finished IS NULL
         ORDER BY tasks.id""")
     result = []

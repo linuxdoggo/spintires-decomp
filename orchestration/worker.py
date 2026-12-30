@@ -78,7 +78,7 @@ def send(proc, data):
     proc.stdin.flush()
 
 
-def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None):
+def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None, on_ready=None, on_complete=None, on_idle=None):
     with subprocess.Popen(["albedo", "acp"], cwd=cwd, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
         def event(msg):
@@ -107,6 +107,8 @@ def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None):
             account(session)
             if not idle(session):
                 raise RuntimeError("Cannot verify idle state for new session")
+            if on_ready:
+                on_ready(session)
             start = time.monotonic()
             complete = False
             try:
@@ -115,10 +117,14 @@ def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None):
                 complete = result.get("stopReason") == "end_turn"
                 if not complete:
                     raise RuntimeError(f"Unexpected stop reason {result.get('stopReason')}")
+                if on_complete:
+                    on_complete()
             finally:
                 elapsed = time.monotonic() - start
                 print(f"elapsed={elapsed:.2f} complete={complete}", file=sys.stderr, flush=True)
                 count = settle(session, proc, not complete)
+                if on_idle:
+                    on_idle(session)
                 print(f"verified idle session={session} requests={count}", file=sys.stderr)
             return session
         finally:

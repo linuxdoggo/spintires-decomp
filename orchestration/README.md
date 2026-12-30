@@ -6,6 +6,8 @@ See the [Albedo capability audit](ALBEDO.md) for what each machine needs and whi
 Run from the repository root with Python 3.10+ on Linux. No additional Python
 packages are needed. The commands work independently.
 
+See [Run the local queue](#run-the-local-queue) for the automated path.
+
 ## Check the checkout
 
 ```sh
@@ -321,9 +323,9 @@ A claim returns the task ID, a new attempt ID and the manifest, or null
 if nothing is available. All current exe/trial batches share a unit and
 therefore serialize. Worker names are local labels, not authentication.
 
-Check the revision and source ownership before starting a worker. For
-now run the [matching steps](#fresh-reconstruction-and-local-permutations)
-manually. After confirming the worker is idle, submit the scoring directory
+Use manual claim only when running the [matching steps](#fresh-reconstruction-and-local-permutations)
+yourself. Check revision and ownership first. The automated runner claims
+its own work. After confirming the worker is idle, submit the scoring directory
 containing task.json, scores.json and triage.json. Its manifest must match
 the queued one. The coordinator uses best/ when present. Optional usage
 comes from the existing tracker.
@@ -359,3 +361,73 @@ and knowledge functions can also be exercised locally.
 Discoveries start unverified. Board messages are separate from discoveries.
 Search checks discovery text and evidence. See [the MCP design](ARCHITECTURE.md#mcp-boundary)
 for the planned remote interface.
+
+## Run the local queue
+
+Use one checkout on Linux with the matching tools, Albedo signed into
+OpenCode Go, Bubblewrap (`bwrap`) and system Python under /usr/bin.
+Run from the repo root. These example addresses come from the
+[two-batch trial](benchmarks/local-queue.md). Use a new database to repeat it.
+Each enqueue prepares one batch without calling Albedo.
+
+```bash
+db=orchestration/data/trial.sqlite
+python3 orchestration/fresh.py SpinTires.exe 5b7270 5bbee0 5bc7a0 --no-sse2 --enqueue "$db"
+python3 orchestration/fresh.py SpinTires.exe 5c0800 5c0820 5c0cd0 --no-sse2 --enqueue "$db"
+python3 orchestration/coordinator.py --db "$db" status
+```
+
+The next command spends inference quota. It sends disassembly to the
+configured provider. It defaults to one batch, DeepSeek Flash Low and
+150 seconds per prompt. The limit counts batches. Albedo may also send
+a title request. Keep the checkout and toolchain unchanged during a run.
+
+```bash
+python3 orchestration/runner.py --db "$db" --worker alice --limit 2
+```
+
+The runner checks the sandbox before claiming work. It regenerates and
+checks the task, starts Albedo in an empty directory with no project MCP
+tools, saves the reply and verifies shutdown. Only the compiler and local
+scoring steps run in Bubblewrap with network isolation, read-only inputs
+and a private output directory. Generated code is never executed. Inspect
+the source, repairs and any best/ candidate before accepting results.
+Scoring alone gives no approval to integrate.
+
+The runner stops on an error. Check status and the local attempt folder.
+A confirmed failure without a complete reply blocks that task. A retained
+claim keeps overlapping work paused. If reply.txt exists and the original
+runner has stopped, recover by **attempt ID** on the same machine.
+
+```bash
+python3 orchestration/runner.py --db "$db" --worker alice --recover 1
+```
+
+Recovery checks Albedo and rebuilds locally without a prompt. If scoring
+failed, inspect compile.log. If there is no complete reply, verify shutdown
+before manual finish as described above. Requeue explicitly to spend
+quota again. Use the same database and worker label throughout.
+
+### See the queue and share notes
+
+```bash
+python3 orchestration/dashboard.py --db "$db" --port 8080
+```
+
+Open http://127.0.0.1:8080/ and refresh for new results. The dashboard
+also serves /api/status. It reads an existing local database and has no
+write controls. Stop it with Ctrl+C. Keep the service on loopback.
+
+For a research agent, configure a stdio MCP server with the following
+command and absolute paths. Initialize the database with coordinator
+status first. The server reads newline-delimited JSON-RPC on stdin.
+
+```bash
+python3 "$PWD/orchestration/project_mcp.py" --db "$PWD/$db"
+```
+
+By default the database opens read-only for lookup_function,
+search_knowledge and read_board. Adding `--author alice` also enables
+publish_discovery and post_message. This label is local configuration
+and provides no authentication. Keep private details out of free text.
+The matcher needs no MCP configuration. There is no hosted endpoint yet.

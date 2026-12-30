@@ -7,10 +7,11 @@ exists, what failed, and how to verify its answer. A reviewer should be able
 to reproduce a result without opening the model conversation.
 
 **Today the branch runs local experiments.** A Python CLI stores batches,
-claims, attempts, discoveries and board messages in SQLite. An operator
-selects targets, runs the workers, confirms shutdown and reviews results.
-The hosted API, dashboard, MCP transport and automatic dispatch remain
-planned. See the [operator guide](README.md) for commands
+claims, attempts, discoveries and board messages in SQLite. You select
+targets and a batch limit. A local runner claims work, asks Albedo once
+per batch, checks shutdown, compiles in isolation and records the result.
+You review the candidates. A read-only dashboard and a stdio MCP adapter
+use the same database. Cross-machine coordination remains planned. See the [operator guide](README.md) for commands
 that work today. [AGENTS.md](../AGENTS.md), [PROJECT.md](../PROJECT.md)
 and [the wall taxonomy](../docs/walls.md) govern matching and source quality.
 
@@ -126,6 +127,9 @@ for developers and keep independent work moving.
 
 | Component | Current responsibility |
 | --- | --- |
+| [runner.py](runner.py) and [isolated_score.py](isolated_score.py) | Dispatch bounded fresh batches and compile replies offline with Bubblewrap. |
+| [dashboard.py](dashboard.py) | Show local task progress, usage, trial scores and notes on loopback. |
+| [project_mcp.py](project_mcp.py) | Give local researchers three reads and two optional writes over stdio. |
 | [coordinator.py](coordinator.py) and [notes.py](notes.py) | Persist local task claims, results, usage, discoveries and board messages. |
 | [agents.py](agents.py) and [setup-matching.sh](setup-matching.sh) | Check local prerequisites, probe clients, look up addresses and bootstrap matching tools. A probe only establishes session creation. |
 | [worker.py](worker.py) | Run a bounded Albedo prompt, handle interruption and check for idle status and quiet request counters. |
@@ -171,7 +175,12 @@ so a five-function model turn counts once. Lookup by any target returns
 the same attempt history. SQLite serializes claims across local processes.
 A claim holds its unit, source and any explicitly listed shared files.
 The trial unit name is reused by fresh batches, so they run one at a time.
-An interrupted claim stays held until the operator verifies shutdown.
+Before prompting, the runner records the Albedo session and local working
+folder on the attempt. It saves a complete reply before checking for idle.
+A confirmed timeout blocks the task. An uncertain stop or an interruption
+during scoring retains the claim. Recovery checks idle and stable request
+counts, regenerates the manifest and scores a saved reply without inference.
+A missing reply requires manual resolution. There is no automatic paid retry.
 A submitted batch waits for review even if every byte matches.
 
 [notes.py](notes.py) keeps unverified findings with evidence and stores
@@ -201,17 +210,17 @@ Local runners via API    Developers via dashboard    Research agents via MCP
 The server owns claims and shared notes. Each machine keeps its own
 Albedo account, REA, worktrees, compiler, retail files and transcripts.
 Albedo Web handles local conversations. The project dashboard can show
-task state and a copyable session ID. Keep the two machines independent
+task state and usage. Session IDs stay in the local CLI. Keep the two machines independent
 until there is one shared claim authority. Never sync an active SQLite
 file through Git or run two independent queues over the same targets.
 
 ### MCP boundary
 
-Start with the following five operations. Their Python implementations
-exist today. The network-facing MCP adapter still needs authentication,
-project permissions and bounded responses.
+The local stdio adapter exposes three reads by default. A fixed local
+author enables both writes. A network-facing adapter would need
+authentication and project permissions before deployment.
 
-| Planned tool | Who uses it | Purpose |
+| Local tool | Who uses it | Purpose |
 | --- | --- | --- |
 | `lookup_function` | Readers | Get status, prior results and blockers for a module and address |
 | `search_knowledge` | Readers | Find tagged observations and evidence |
@@ -266,9 +275,9 @@ inferred types and possible side effects before accepting any rewrite. Stop at d
    on fresh targets with identical evidence, flags and budgets. Include
    the cost of failures, validation and retries. Keep effort and provider
    fixed when measuring tool overhead.
-2. **Connect the runner to the local queue.** Tests cover restart, overlap
-   and stale submissions. Next, bind live session IDs when work begins,
-   check cancellation automatically and test two disjoint workers.
+2. **Exercise the local queue.** The [two-batch trial](benchmarks/local-queue.md)
+   covers sequential dispatch and recovery. Next, exercise concurrent live
+   workers on disjoint units and measure contention.
 3. **Evaluate routing.** Compare a targeted High retry or another supported
    model against stopping. Require a new hypothesis or new evidence and
    measure incremental verified bytes per additional cost and elapsed time.

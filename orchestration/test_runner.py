@@ -1,0 +1,115 @@
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import coordinator as queue
+import runner
+from test_coordinator import manifest
+
+
+class RunnerTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.db = queue.connect(self.root / "state.sqlite")
+        self.addCleanup(self.db.close)
+        self.task = manifest()
+        self.task["unit"]["no_sse2"] = True
+        queue.enqueue(self.db, self.task)
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(patch("fresh.prepare", side_effect=self.prepare))
+        self.run_worker = stack.enter_context(patch("worker.run", side_effect=self.turn))
+        self.score = stack.enter_context(patch("isolated_score.score", side_effect=self.compile))
+        stack.enter_context(patch("runner.usage", return_value={"session": "sid"}))
+
+    def prepare(self, *args):
+        folder = Path(tempfile.mkdtemp(dir=self.root))
+        (folder / "task.json").write_text(json.dumps(self.task))
+        return folder, None, None, "prompt"
+
+    def turn(self, *args, **hooks):
+        hooks["on_ready"]("sid")
+        self.assertEqual(self.status()["session"], "sid")
+        hooks["reply"].write("complete source")
+        hooks["on_complete"]()
+        hooks["on_idle"]("sid")
+
+    def compile(self, folder):
+        self.assertEqual((folder / "reply.txt").read_text(), "complete source")
+        (folder / "scores.json").write_text(json.dumps({"functions": [
+            {"address": "0x10", "size": 8}]}))
+        (folder / "triage.json").write_text("{}")
+        return folder
+
+    def status(self):
+        return queue.status(self.db)[0]
+
+    def dispatch(self):
+        return runner.run_one(self.db, "alice", "low", 1)
+
+    def test_once(self):
+        self.assertTrue(self.dispatch())
+        self.assertEqual(self.status()["state"], "review")
+        self.assertFalse(self.dispatch())
+        self.run_worker.assert_called_once()
+
+    def test_stale(self):
+        self.task["revision"] = "new"
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.dispatch()
+        self.run_worker.assert_not_called()
+        self.assertEqual(self.status()["state"], "blocked")
+
+    def test_timeout(self):
+        def timeout(*args, **hooks):
+            hooks["on_ready"]("sid")
+            hooks["reply"].write("partial")
+            hooks["on_idle"]("sid")
+            raise TimeoutError
+        self.run_worker.side_effect = timeout
+        with self.assertRaises(TimeoutError):
+            self.dispatch()
+        self.assertEqual(self.status()["state"], "blocked")
+        self.score.assert_not_called()
+
+    def test_unconfirmed_stop(self):
+        def interrupted(*args, **hooks):
+            hooks["on_ready"]("sid")
+            raise KeyboardInterrupt
+        self.run_worker.side_effect = interrupted
+        with self.assertRaises(KeyboardInterrupt):
+            self.dispatch()
+        self.assertEqual(self.status()["state"], "claimed")
+        with self.assertRaises(FileNotFoundError):
+            runner.recover(self.db, "alice", 1)
+        self.assertFalse(self.dispatch())
+
+    def test_recover_saved_reply(self):
+        self.score.side_effect = KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.dispatch()
+        self.assertEqual(self.status()["state"], "claimed")
+        self.score.side_effect = self.compile
+        with patch("worker.idle", return_value=False) as idle, patch("worker.account"), patch("time.sleep"):
+            with self.assertRaises(ValueError):
+                runner.recover(self.db, "other", 1)
+            with self.assertRaises(RuntimeError):
+                runner.recover(self.db, "alice", 1)
+            idle.return_value = True
+            runner.recover(self.db, "alice", 1)
+            with self.assertRaises(ValueError):
+                runner.recover(self.db, "alice", 1)
+        self.assertEqual(self.status()["state"], "review")
+        self.run_worker.assert_called_once()
+
+    def test_upgrade_v1_with_pending_work(self):
+        self.db.executescript("ALTER TABLE attempts DROP COLUMN folder; PRAGMA user_version=1;")
+        with queue.connect(self.root / "state.sqlite") as db:
+            self.addCleanup(db.close)
+            self.assertEqual(queue.status(db)[0]["state"], "queued")
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
