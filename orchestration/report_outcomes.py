@@ -81,7 +81,7 @@ def packets(folder, attempts=None):
             valid_revisions = {published["base"]}
             if item["revision"] != published["base"]:
                 try:
-                    valid_revisions.add(fresh.decomp_revision(published["base"], root=Path(__file__).parent))
+                    valid_revisions.add(fresh.decomp_revision(published["base"]))
                 except subprocess.CalledProcessError:
                     pass
             if not commit or item["revision"] not in valid_revisions:

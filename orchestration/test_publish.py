@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import publish
+import report_outcomes
 import review
 
 
@@ -120,9 +121,9 @@ class PublishingTests(unittest.TestCase):
             (rev_dir / "integration.json").write_text(json.dumps(dict(
                 branch="automated/matching/test", base=orch_head, commits=[commit])))
             (rev_dir / "summary.json").write_text(json.dumps(dict(
-                full_gate_passed=True, patch_sha256=digest)))
+                full_gate_passed=True, patch_sha256=digest, ai_review=True)))
             (rev_dir / "review.json").write_text(json.dumps([dict(
-                targets={"0x00000010": 8},
+                targets={"0x00000010": 8}, revision=decomp_rev, input=str(rev_dir / "1"),
                 assessment=dict(decision="accept", reviews=[dict(verdict=dict(
                     verdict="accept", confidence=0.95, addresses=["0x00000010"],
                     issues=[], requires_human_review=False))]))]))
@@ -132,6 +133,15 @@ class PublishingTests(unittest.TestCase):
                     revision=rev, unit=unit, targets={"0x00000010": 8})))
                 units = publish.verified_units(rev_dir)
                 self.assertEqual(len(units), 1)
+
+            evidence = dict(manifest=dict(unit=unit, targets={"0x00000010": 8}),
+                            scores=dict(functions=[dict(address="0x00000010", size=8)]))
+            with patch("fresh.ROOT", self.root), \
+                 patch("report_outcomes.__file__", str(self.root / "orchestration/report_outcomes.py")), \
+                 patch("report_outcomes.coordinator.read_report", return_value=evidence):
+                packet, = report_outcomes.packets(rev_dir, attempts=[1])
+            outcome = packet["report"]["functions"]["0x00000010"]
+            self.assertEqual((outcome["decision"], outcome["commit_sha"]), ("committed", commit))
 
             (rev_dir / "1/task.json").write_text(json.dumps(dict(
                 revision=self.base, unit=unit, targets={"0x00000010": 8})))
