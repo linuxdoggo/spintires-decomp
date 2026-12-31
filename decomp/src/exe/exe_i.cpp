@@ -557,12 +557,7 @@ void Copy64::Init() {
 
 // Residue: target `sub esp, 0x8` vs base `<nop>`, then x87 select `fcomp`/`lea [esp]` (98B) vs base `fcom`/`jp` (62B) (FP/frame/EH: x87 min/max select).
 // FUNCTION: SpinTires.exe 0x005057b0 ?Set@ClampA@exe_i@@QAEPAU12@M@Z size=98
-ClampA* ClampA::Set(float v) {
-    float lo = 0.0f;
-    float hi = 1.0f;
-    m_v = v < lo ? lo : (v > hi ? hi : v);
-    return this;
-}
+ClampA* ClampA::Set(float v) { float lo = 0.0f; float hi = 1.0f; float value = v; if (lo > value) { m_v = lo; return this; } if (hi < value) { value = hi; } m_v = value; return this; }
 
 // ---------------------------------------------------------------------------
 // Round up to the next power of two.
