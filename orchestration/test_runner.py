@@ -291,3 +291,37 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 runner.run_many(self.db, "alice", "low", 1, 2, workers=2, outputs=collected)
         self.assertEqual(collected, [good_out])
+
+    def test_refine_prompt_targets_near_miss_and_compile_errors(self):
+        folder = self.root / "att"
+        out = folder / "score-1"
+        out.mkdir(parents=True)
+        (out / "proposal.cpp").write_text("int f() { return 0; }\n")
+        (out / "triage.json").write_text(json.dumps({
+            "?f@@YAHXZ": {"hint": "register or schedule", "target": ["mov eax, 1"], "base": ["xor eax, eax"]}
+        }))
+        # Below 95% -> no refinement
+        (out / "scores.json").write_text(json.dumps({
+            "functions": [{"symbol": "?f@@YAHXZ", "address": "0x00401000", "size": 20,
+                           "percent": 89.0, "raw_exact": False, "relocations": 0}]
+        }))
+        self.assertIsNone(runner._refine_prompt(folder, output=out))
+        # Relocated near-miss -> no refinement
+        (out / "scores.json").write_text(json.dumps({
+            "functions": [{"symbol": "?f@@YAHXZ", "address": "0x00401000", "size": 20,
+                           "percent": 98.0, "raw_exact": False, "relocations": 1}]
+        }))
+        self.assertIsNone(runner._refine_prompt(folder, output=out))
+        # >=95% relocation-free near-miss -> compact prompt
+        (out / "scores.json").write_text(json.dumps({
+            "functions": [{"symbol": "?f@@YAHXZ", "address": "0x00401000", "size": 20,
+                           "percent": 98.5, "raw_exact": False, "relocations": 0}]
+        }))
+        prompt = runner._refine_prompt(folder, output=out)
+        self.assertIn("0x00401000", prompt)
+        self.assertIn("mov eax, 1", prompt)
+        # MSVC compile error -> compact fix prompt
+        (folder / "reply.txt").write_text("struct A { int x; };\n")
+        (folder / "compile.log").write_text("match.cpp(5) : error C2118: negative subscript\n")
+        cprompt = runner._refine_prompt(folder, output=None)
+        self.assertIn("error C2118", cprompt)

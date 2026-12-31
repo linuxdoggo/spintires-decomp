@@ -259,6 +259,14 @@ class SpinDoctorTests(unittest.TestCase):
         self.assertIn("coordinator worker (active): ok (0 active)", text)
         self.assertIn("coordinator research (semantic_active): ok (idle)", text)
 
+    def test_run_cmd_refine_flag(self):
+        parser = spin.build_parser()
+        cfg_worker = Path("/profiles/worker.json")
+        cmd_default = spin.build_run_cmd(cfg_worker, parser.parse_args(["run"]))
+        self.assertIn("--refine", cmd_default)
+        cmd_no_ref = spin.build_run_cmd(cfg_worker, parser.parse_args(["run", "--no-refine"]))
+        self.assertNotIn("--refine", cmd_no_ref)
+
 
 if __name__ == "__main__":
     unittest.main()

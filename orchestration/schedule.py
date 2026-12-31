@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing, nullcontext
 import json
 import re
+import shutil
 import signal
 from pathlib import Path
 
@@ -87,7 +88,11 @@ def schedule(db, module, *, count, batch_size, min_size, max_size, no_sse2, enqu
     plan = []
     for addresses in batches:
         folder, _, sizes, _ = fresh.prepare(module, addresses, no_sse2)
-        manifest = json.loads((folder / "task.json").read_text())
+        try:
+            manifest = json.loads((folder / "task.json").read_text())
+        finally:
+            if folder.name.startswith("fresh-"):
+                shutil.rmtree(folder, ignore_errors=True)
         plan.append((manifest, sum(sizes.values())))
     for manifest, size in plan:
         task = "preview"

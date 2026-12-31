@@ -848,6 +848,7 @@ def select_candidates(
     *,
     min_size: int = 16,
     max_size: int = 100,
+    relocation_free: bool = True,
 ) -> list[Candidate]:
     """Return all ranked clean standard-ABI leaf candidates for module."""
     if module not in MODULES:
@@ -922,7 +923,7 @@ def select_candidates(
     prelim: list[Candidate] = []
     for va, size, body, clean_pad in prefiltered:
         info = analyze_leaf(insns_by_va.get(va, []), va, size, img_lo, img_hi)
-        if info is None:
+        if info is None or (relocation_free and info["img_refs"] > 0):
             continue
         base = Candidate(
             va=va,
@@ -976,6 +977,7 @@ def select(
     min_size: int = 16,
     max_size: int = 100,
     pack: bool = False,
+    relocation_free: bool = True,
 ) -> list[list[int]]:
     """Deterministically select and group fresh leaf candidates into valid batches."""
     count = _require_int("count", count)
@@ -995,6 +997,8 @@ def select(
             raise ValueError("Require 1 <= min_size <= max_size")
         return []
 
-    candidates = select_candidates(module, excluded, min_size=min_size, max_size=max_size)
+    candidates = select_candidates(
+        module, excluded, min_size=min_size, max_size=max_size, relocation_free=relocation_free
+    )
     batches = group_batches(candidates, count=count, batch_size=batch_size)
     return pack_batches(candidates, batches, batch_size) if pack else batches

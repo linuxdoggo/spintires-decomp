@@ -85,6 +85,34 @@ def alternatives(definition):
                             r"(;\s*})", body)
         if expr:
             yield expr[1] + b + " " + expr[2] + " " + a + expr[3]
+    # Swap two adjacent independent member stores (e.g. this->a = 0; this->b = 0;).
+    store = re.compile(
+        r"^( +)(this->(\w+)) *= *([\w.+\-]+); *\n$"
+    )
+    lines = body.splitlines(keepends=True)
+    for i in range(len(lines) - 1):
+        if not "".join(lines[:i]).rstrip().endswith(("{", ";", "}")):
+            continue
+        a, b = store.fullmatch(lines[i]), store.fullmatch(lines[i + 1])
+        if not a or not b or a[1] != b[1] or a[3] == b[3]:
+            continue
+        if a[3] in re.findall(r"\w+", b[4]) or b[3] in re.findall(r"\w+", a[4]):
+            continue
+        yield "".join(lines[:i] + [lines[i + 1], lines[i]] + lines[i + 2:])
+    # Swap simple side-effect-free comparison operands (a op b -> b flip(op) a).
+    flip = {"==": "==", "!=": "!=", "<": ">", ">": "<", "<=": ">=", ">=": "<="}
+    operand = r"(?:(?:this->)?[\w]+(?:->[\w]+|\.[\w]+|\[[^\[\];=]+\])*|-?(?:0[xX][\da-fA-F]+|\d+)[uUfFlL]*)"
+    cmp_re = re.compile(
+        r"\bif\s*\(\s*(" + operand + r")\s*(==|!=|<=|>=|<|>)\s*(" + operand + r")\s*\)"
+    )
+    for m in cmp_re.finditer(body):
+        lhs, op, rhs = m.group(1), m.group(2), m.group(3)
+        if lhs == rhs or "++" in lhs or "++" in rhs or "--" in lhs or "--" in rhs:
+            continue
+        if any(s[0].isdigit() or (s[0] == "-" and len(s) > 1 and s[1].isdigit()) for s in (lhs, rhs)):
+            continue
+        replaced = f"if ({rhs} {flip[op]} {lhs})"
+        yield body[:m.start()] + replaced + body[m.end():]
 
 
 def attempt(folder, unit, baseline):
@@ -101,7 +129,7 @@ def attempt(folder, unit, baseline):
             continue
         bodies = [body for body in alternatives(span[2])
                   if len(body) <= 4096 and "__" not in body
-                  and not re.search(r"\b(asm|volatile)\b", body)][:3]
+                  and not re.search(r"\b(asm|volatile)\b", body)][:5]
         if bodies:
             spans[symbol] = span
             proposals[annotations[symbol]["address"]] = bodies

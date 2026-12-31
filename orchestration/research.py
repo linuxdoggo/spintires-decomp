@@ -52,19 +52,24 @@ def describe(index, va):
 
 def context(client, task):
     module = task["unit"]["module"]
-    supplied = client.call("semantic_context", module=module, sha=task["retail_sha256"],
-                           addresses=list(task["targets"]))
+    index = index_for(module)
+    if index.sha != task["retail_sha256"]:
+        return ""
+    supplied = {}
+    if client is not None:
+        supplied = client.call("semantic_context", module=module, sha=task["retail_sha256"],
+                               addresses=list(task["targets"])) or {}
     verified = {}
     for key in task["targets"]:
-        claims = {s for row in supplied.get(key, []) for s in row["facts"]}
-        if not claims:
+        local_facts = facts(describe(index, int(key, 16)))
+        if not local_facts:
             continue
-        index = index_for(module)
-        if index.sha != task["retail_sha256"]:
-            continue
-        matches = [f for f in facts(describe(index, int(key,16))) if f in claims]
-        if matches:
-            verified[key] = matches[:9]
+        claims = {s for row in supplied.get(key, []) for s in row.get("facts", ())}
+        if claims:
+            matches = [f for f in local_facts if f in claims] + [f for f in local_facts if f not in claims]
+        else:
+            matches = local_facts
+        verified[key] = matches[:9]
     if not verified:
         return ""
     return ("\nLocally rechecked observations. A slot may be inherited. Register displacements "

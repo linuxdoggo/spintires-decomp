@@ -126,3 +126,46 @@ class RepairTests(unittest.TestCase):
         self.assertEqual(fixed, repair.preamble(fixed))
         with self.assertRaises(ValueError):
             repair.preamble(reversed_source + "void extra() {}\n")
+
+    def test_nested_struct_declarations_and_preamble(self):
+        nested = """#include "decomp_macros.h"
+struct IndexMap {
+    struct Entry {
+        int key;
+        int value;
+    };
+    Entry* entries;
+    unsigned int mask;
+    unsigned int find_index(unsigned int key) const;
+};
+// FUNCTION: SpinTires.exe 0x008bde60 FUN_008bde60 size=55
+unsigned int IndexMap::find_index(unsigned int key) const
+{
+    return mask;
+}
+"""
+        self.assertEqual(repair.declarations(nested), nested)
+        missing_decl = nested.replace("    unsigned int find_index(unsigned int key) const;\n", "")
+        fixed = repair.declarations(missing_decl)
+        self.assertIn("unsigned int find_index(unsigned int key) const;", fixed)
+        self.assertLess(fixed.index("find_index(unsigned int key) const;"), fixed.index("// FUNCTION:"))
+
+    def test_member_store_swap_and_cmp_operand_swap(self):
+        src = (
+            "void FreeList::reset()\n{\n"
+            "    this->head = 0;\n"
+            "    this->cursor = 0;\n"
+            "    this->end = 0;\n"
+            "}\n"
+        )
+        variants = list(permute.alternatives(src))
+        self.assertTrue(any(v.index("this->end = 0;") < v.index("this->cursor = 0;") for v in variants))
+        cmp_src = (
+            "bool Finder::match(const char* p, char c)\n{\n"
+            "    if (c == p[0]) {\n"
+            "        return true;\n"
+            "    }\n"
+            "    return false;\n"
+            "}\n"
+        )
+        self.assertIn("if (p[0] == c)", list(permute.alternatives(cmp_src))[0])

@@ -78,7 +78,7 @@ def send(proc, data):
     proc.stdin.flush()
 
 
-def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None, on_ready=None, on_complete=None, on_idle=None):
+def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None, on_ready=None, on_complete=None, on_idle=None, label=""):
     with subprocess.Popen(["albedo", "acp"], cwd=cwd, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
         def event(msg):
@@ -97,7 +97,8 @@ def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None, on_ready=None,
         try:
             rpc(proc, 1, "initialize", {"protocolVersion": 1, "clientCapabilities": {}})
             session = rpc(proc, 2, "session/new", {"cwd": str(cwd), "mcpServers": []})["sessionId"]
-            print(f"session={session} model={model} effort={effort}", file=sys.stderr, flush=True)
+            tag = f"[{label}] " if label else ""
+            print(f"{tag}session={session} model={model} effort={effort}", file=sys.stderr, flush=True)
             for i, (key, value) in enumerate([("model", model), ("effort", effort)], 3):
                 options = rpc(proc, i, "session/set_config_option",
                               dict(sessionId=session, configId=key, value=value))
@@ -121,11 +122,11 @@ def run(cwd, effort, prompt, timeout, model=MODEL, *, reply=None, on_ready=None,
                     on_complete()
             finally:
                 elapsed = time.monotonic() - start
-                print(f"elapsed={elapsed:.2f} complete={complete}", file=sys.stderr, flush=True)
+                print(f"{tag}elapsed={elapsed:.2f} complete={complete}", file=sys.stderr, flush=True)
                 count = settle(session, proc, not complete)
                 if on_idle:
                     on_idle(session)
-                print(f"verified idle session={session} requests={count}", file=sys.stderr)
+                print(f"{tag}verified idle session={session} requests={count}", file=sys.stderr, flush=True)
             return session
         finally:
             try:

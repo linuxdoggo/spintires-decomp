@@ -130,3 +130,21 @@ class SemanticTests(unittest.TestCase):
             self.assertNotIn("\r", report["question"])
             self.assertEqual(report["tokens"], 12)
             self.assertFalse(report["incomplete"])
+
+    def test_context_emits_offline_facts_without_coordinator_report(self):
+        import research
+        from unittest.mock import Mock, patch
+        client = Mock()
+        client.call.return_value = {}
+        task = dict(unit=dict(module="SpinTires.exe"), retail_sha256="hash", targets={"0x00740840": 85})
+        evidence = dict(
+            assembly=["74084a flds 0x1c(%edx)"],
+            tables=[dict(decorated=".?AVhkpSimpleClosestContactCollector@@", table="0x00bfaf7c", slot=1, slot_va="0x00bfaf80")],
+            callees=[],
+        )
+        with patch("research.index_for", return_value=SimpleNamespace(sha="hash")), \
+                patch("research.describe", return_value=evidence):
+            text_remote = research.context(client, task)
+            text_offline = research.context(None, task)
+        self.assertIn("hkpSimpleClosestContactCollector", text_remote)
+        self.assertEqual(text_remote, text_offline)

@@ -146,6 +146,8 @@ def build_run_cmd(worker_profile, args, research_override=None):
            "--workers", str(args.workers), "--limit", str(args.limit)]
     if args.skip_rejected:
         cmd.append("--skip-rejected")
+    if getattr(args, "refine", False):
+        cmd.append("--refine")
     if args.auto_commit:
         cmd.append("--auto-commit")
         if args.repair_rejected:
@@ -302,6 +304,7 @@ def build_parser():
     p_run.add_argument("--workers", type=int, default=1)
     p_run.add_argument("--limit", type=int, default=3)
     p_run.add_argument("--skip-rejected", action=argparse.BooleanOptionalAction, default=True)
+    p_run.add_argument("--refine", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--repair-rejected", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--auto-commit", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--local-only", action="store_true")

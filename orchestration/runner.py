@@ -57,15 +57,77 @@ def finish(db, attempt, owner, reason, session, folder=None):
                         usage=usage(session))
 
 
-def score(db, attempt, owner, session, folder):
-    output = isolated_score.score(folder)
+def _score_dir(output):
+    best = output / "best"
+    return best if (best / "scores.json").exists() else output
+
+
+def _score_rank(output):
+    sc = json.loads((_score_dir(output) / "scores.json").read_text())
+    return (sc.get("raw_exact_bytes", 0), sum(f.get("percent", 0.0) for f in sc.get("functions", [])))
+
+
+def _refine_prompt(folder, output=None):
+    """Build a compact 1-turn refinement prompt for >=95% relocation-free near-misses or MSVC compile errors."""
+    if output is not None:
+        sd = _score_dir(output)
+        scores_path = sd / "scores.json"
+        if not scores_path.exists():
+            return None
+        sc = json.loads(scores_path.read_text())
+        near = [f for f in sc.get("functions", [])
+                if 95.0 <= f.get("percent", 0.0) < 100.0
+                and not f.get("raw_exact") and f.get("relocations", 0) == 0]
+        if not near:
+            return None
+        triage = json.loads((sd / "triage.json").read_text()) if (sd / "triage.json").exists() else {}
+        src_path = (output / "candidate.cpp") if (output / "candidate.cpp").exists() else (output / "proposal.cpp")
+        if not src_path.exists():
+            return None
+        source = src_path.read_text()[:16000]
+        notes = []
+        for f in near:
+            tr = triage.get(f.get("symbol", ""), {})
+            line = f"- {f['address']} ({f['size']}B, {f['percent']:.2f}%): hint={tr.get('hint', 'review')}"
+            if tr.get("target") or tr.get("base"):
+                line += f" target={tr.get('target')} base={tr.get('base')}"
+            notes.append(line)
+        return (
+            "Fix only the listed near-miss function(s) to match MSVC9 x86 bytes exactly. "
+            "Keep all other functions and // FUNCTION: annotations intact. "
+            "Return one complete MSVC9 x86 C++03 source file only. No tools or Markdown.\n"
+            "Near-miss diff hints:\n" + "\n".join(notes) + "\n\nCurrent source:\n" + source
+        )
+    log_path = folder / "compile.log"
+    reply_path = folder / "reply.txt"
+    if not log_path.exists() or not reply_path.exists():
+        return None
+    err_lines = [l.strip() for l in log_path.read_text().splitlines() if "error C" in l]
+    if not err_lines:
+        return None
+    snippet = "\n".join(err_lines[:8])[:1000]
+    source = reply_path.read_text()[:16000]
+    return (
+        "Fix the MSVC9 compile error(s) below with minimal changes. "
+        "Keep all // FUNCTION: annotations and DECOMP_OFFSET_ASSERTs valid. "
+        "Return one complete MSVC9 x86 C++03 source file only. No tools or Markdown.\n"
+        "Compiler errors:\n" + snippet + "\n\nCurrent source:\n" + source
+    )
+
+
+def _finalize(db, attempt, owner, session, output):
     (output / "attempt.json").write_text(json.dumps(attempt))
     state = finish(db, attempt, owner, "scored", session, output)
     print(f"attempt={attempt} state={state} output={output}", flush=True)
     return output
 
 
-def run_one(db, owner, effort, timeout, *, skip_rejected=False, max_active=1):
+def score(db, attempt, owner, session, folder):
+    output = isolated_score.score(folder)
+    return _finalize(db, attempt, owner, session, output)
+
+
+def run_one(db, owner, effort, timeout, *, skip_rejected=False, max_active=1, refine=False):
     job = db.claim(max_active=max_active) if isinstance(db, Remote) else queue.claim(db, owner, max_active=max_active)
     if not job:
         return False
@@ -105,20 +167,53 @@ def run_one(db, owner, effort, timeout, *, skip_rejected=False, max_active=1):
                     prompt += extra
                     (folder / "prompt.txt").write_text(prompt)
                     print("Added locally checked research observations", flush=True)
+        tag = f"task={job['task']} att={attempt}"
         with (folder / "runner.lock").open("a") as lock, tempfile.TemporaryDirectory() as cwd:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             worker.run(Path(cwd), effort, prompt, timeout, reply=reply,
-                       on_ready=ready, on_complete=complete, on_idle=idle)
+                       on_ready=ready, on_complete=complete, on_idle=idle, label=tag)
             if not stopped:
                 raise RuntimeError("Session stop unconfirmed")
+            output = None
+            first_exc = None
             try:
-                return score(db, attempt, owner, session, folder)
+                output = isolated_score.score(folder)
             except isolated_score.Rejected as exc:
-                if not skip_rejected:
-                    raise
-                finish(db, attempt, owner, "Proposal failed local validation or compilation", session)
-                print(exc, file=sys.stderr, flush=True)
-                return None
+                first_exc = exc
+            if refine:
+                rprompt = _refine_prompt(folder, output=output)
+                if rprompt:
+                    print(f"[{tag}] Running bounded low-effort refinement turn", flush=True)
+                    rreply = StringIO()
+                    rstopped = False
+                    rsession = None
+                    def _rready(sid):
+                        nonlocal rsession
+                        rsession = sid
+                    def _ridle(sid):
+                        nonlocal rstopped
+                        rstopped = sid == rsession
+                    try:
+                        worker.run(Path(cwd), "low", rprompt, timeout, reply=rreply,
+                                   on_ready=_rready, on_idle=_ridle, label=tag + " refine")
+                        if rstopped and rreply.getvalue().strip():
+                            (folder / "reply.first.txt").write_bytes((folder / "reply.txt").read_bytes())
+                            tmp_r = folder / "reply.tmp"
+                            tmp_r.write_text(rreply.getvalue())
+                            tmp_r.replace(folder / "reply.txt")
+                            refined = isolated_score.score(folder)
+                            if output is None or _score_rank(refined) > _score_rank(output):
+                                output = refined
+                                first_exc = None
+                    except (isolated_score.Rejected, RuntimeError, OSError) as rexc:
+                        print(f"[{tag}] Refinement skipped/kept baseline ({rexc})", file=sys.stderr, flush=True)
+            if output is not None:
+                return _finalize(db, attempt, owner, session, output)
+            if not skip_rejected:
+                raise first_exc
+            finish(db, attempt, owner, "Proposal failed local validation or compilation", session)
+            print(first_exc, file=sys.stderr, flush=True)
+            return None
     except BaseException as exc:
         if session is None or (stopped and not (folder / "reply.txt").exists()):
             phase = "proposal" if session else "preparation"
@@ -193,6 +288,7 @@ def main():
     research_mode.add_argument("--no-research", action="store_true", help="skip configured research worker")
     parser.add_argument("--research-limit", type=int, default=1, help="1–10 research jobs per run")
     parser.add_argument("--effort", choices=["low", "high"], default="low")
+    parser.add_argument("--refine", action="store_true", help="allow at most 1 low-effort refinement turn on >=95% near-misses or MSVC compile errors")
     import review
     publish_mode = parser.add_mutually_exclusive_group()
     publish_mode.add_argument("--publish", action="store_true",
@@ -249,7 +345,7 @@ def main():
             else:
                 run_many(db, args.worker, args.effort, args.timeout, args.limit,
                          skip_rejected=args.skip_rejected, workers=args.workers,
-                         outputs=outputs)
+                         outputs=outputs, refine=args.refine)
         except (Exception, SystemExit) as exc:
             run_error = exc
             print(f"Worker run stopped early: {exc}", file=sys.stderr, flush=True)
@@ -278,7 +374,7 @@ def _backend_factory(db):
     raise ValueError("Concurrent workers require a file-backed database or remote profile")
 
 
-def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=1, backend_factory=None, outputs=None):
+def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=1, backend_factory=None, outputs=None, refine=False):
     if type(workers) is not int or not 1 <= workers <= 4:
         raise ValueError("--workers must be 1–4")
     if outputs is None:
@@ -287,7 +383,7 @@ def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=
         rejected = 0
         for _ in range(limit):
             try:
-                result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected)
+                result = run_one(db, owner, effort, timeout, skip_rejected=skip_rejected, refine=refine)
             except ValueError as exc:
                 if isinstance(exc, isolated_score.Rejected):
                     raise
@@ -310,7 +406,7 @@ def run_many(db, owner, effort, timeout, limit, *, skip_rejected=False, workers=
     def task():
         with factory() as worker_db:
             return run_one(worker_db, owner, effort, timeout,
-                           skip_rejected=skip_rejected, max_active=workers)
+                           skip_rejected=skip_rejected, max_active=workers, refine=refine)
 
     rejected = 0
     dispatched = 0
