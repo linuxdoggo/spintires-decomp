@@ -2221,8 +2221,9 @@ u32 Get_d890(u8* p) {
 // Residue: target `mov eax, [ecx+0x4]` vs base `dec dword ptr [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008284c0 ?Pop_84c0@Pop16@exe_ah@@QAEPAGXZ size=16
 u16* Pop16::Pop_84c0() {
-    m_count--;
-    return &m_data[m_count];
+    const int count = m_count;
+    m_count = count - 1;
+    return m_data + count - 1;
 }
 
 // FUNCTION: SpinTires.exe 0x0082d7e0 ?Pop_d7e0@Pop32@exe_ah@@QAEPAIXZ size=14
@@ -2255,9 +2256,9 @@ u8* At2Arg::At_2aca0(int index, int unused) {
 // Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x0082f540 ?Last_f540@Last48@exe_ah@@QAEPAUElem48@2@XZ size=22
 Elem48* Last48::Last_f540() {
-    Elem48* p = m_data + m_count - 1;
-    m_count--;
-    return p;
+    const int count = m_count;
+    m_count = count - 1;
+    return m_data + count - 1;
 }
 
 // Residue: target `lea eax, [eax+eax-0x1]` vs base `dec eax` (register/schedule).
