@@ -24,7 +24,8 @@ High-signal reference for AI agents operating or modifying `orchestration/` on `
 
 | File | Responsibility |
 | --- | --- |
-| `spin.py` | Front-door CLI (`config`, `doctor`, `status`, `enqueue`, `run`, `research`, `recover`) delegating to the scripts below |
+| `spin.py` | Front-door CLI (`config`, `doctor`, `status`, `enqueue`, `run`, `improve`, `research`, `recover`) delegating to the scripts below |
+| `improve.py` | Local bounded single-turn DeepSeek Flash pipeline for improving already-implemented non-100% functions in `decomp/src/` |
 | `agents.py` | Local preflight (`doctor`), ACP client probe (`probe albedo`), and address context lookup |
 | `selector.py` / `schedule.py` | Offline candidate ranking, overlap exclusion, and batch planning/enqueueing |
 | `fresh.py` / `batch.py` / `worker.py` / `albedo_usage.py` | Prompt preparation, single-turn proposal & body-span parsing, bounded Albedo ACP execution + confirmed shutdown, token accounting |
@@ -47,14 +48,16 @@ python3 orchestration/spin.py doctor                              # preflight + 
 python3 orchestration/spin.py status                              # queue counts, outcomes, active claims (-v lists tasks)
 python3 orchestration/spin.py enqueue                             # preview batches (auto-detects x87 vs SSE2; no tokens spent)
 python3 orchestration/spin.py enqueue --enqueue                   # reserve batches on coordinator (add --no-sse2 / --sse2 to override)
-python3 orchestration/spin.py run --workers 2 --limit 4           # bounded match + review + publish
+python3 orchestration/spin.py run --workers 2 --limit 4           # bounded match + review + publish (fresh functions)
+python3 orchestration/spin.py improve --preview --limit 3         # preview existing low-match candidates (0 tokens)
+python3 orchestration/spin.py improve --workers 2 --limit 3       # bounded single-turn improvement of existing functions
 python3 orchestration/spin.py research --limit 2                  # bounded semantic research
 python3 orchestration/spin.py recover                             # inspect stuck claims & recovery cmds
 ```
 
 - **GitHub CLI first:** Use `gh` for GitHub operations it supports, including PRs, reviews, issues, and remote checks. `gh` cannot upload an existing local commit, so the verified-match publisher uses Git transport for that step.
 - **Verified matches:** Keep automatic publishing enabled for collaboration (`spin.py config --publish true`). Normal runs use `publish.py` through the runner to publish only independently reviewed, byte-gated matches to `automated/verified-matches`. Use `--local-only` only when asked to skip publication. Do not recreate gated commits via the GitHub API or push directly to `main`.
-- **Use the runner for routine low-match batches:** Treat requests such as “improve N low-match functions” as requests for the bounded `spin.py` workflow. Use `status` and the `enqueue` preview to check the queue and candidate selection, then run with explicit `--workers` and `--limit` bounds. Let the runner select its configured models and handle independent review, byte verification, and publishing. Do not call `agents.self.spawn()` for this work unless the user explicitly requests manual parallel agents. If the pipeline cannot target the requested functions or honor the requested scope, ask before switching workflows.
+- **Use `spin.py` for routine matching & low-match batches:** Treat requests such as “improve N low-match functions” as requests for `python3 orchestration/spin.py improve` (existing non-100% functions in `decomp/src/`, ranked lowest-first by default, applying verified non-regressing wins via Bubblewrap-sandboxed single-turn DeepSeek Flash proposals). Use `spin.py enqueue` / `spin.py run` for fresh unmatched retail functions from the coordinator queue. Do not call `agents.self.spawn()` for routine batches unless the user explicitly requests manual parallel agents. If the pipeline cannot target the requested functions or honor the requested scope, ask before switching workflows.
 - **Common `spin.py run` flags:** `--local-only` (suppress configured GitHub publication), `--no-research` (skip companion research worker), `--no-auto-commit` (skip local branch commit/publish), `--effort low|high` (Albedo reasoning effort), `--timeout SECONDS` (per-prompt timeout).
 - **Enqueue batching:** `enqueue --count N --batch-size B` groups candidates by proximity, so it can produce more than `N/B` batches when candidates are spread across distant addresses.
 

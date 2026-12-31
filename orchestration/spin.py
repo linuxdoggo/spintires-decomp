@@ -171,6 +171,36 @@ def build_research_cmd(research_profile, args):
     return [sys.executable, str(ORCH / "research.py"), "--remote", str(research_profile), "--limit", str(args.limit)]
 
 
+def build_improve_cmd(args):
+    cmd = [
+        sys.executable, str(ORCH / "improve.py"),
+        "--order", args.order,
+        "--min-score", str(args.min_score),
+        "--max-score", str(args.max_score),
+        "--min-size", str(args.min_size),
+        "--max-size", str(args.max_size),
+        "--limit", str(args.limit),
+        "--batch-size", str(args.batch_size),
+        "--workers", str(args.workers),
+        "--effort", args.effort,
+        "--timeout", str(args.timeout),
+    ]
+    for opt, val in (("--unit", args.unit), ("--symbol", args.symbol), ("--module", args.module)):
+        if val is not None:
+            cmd.extend([opt, val])
+    if args.preview:
+        cmd.append("--preview")
+    cmd.append("--refine" if args.refine else "--no-refine")
+    cmd.append("--permute-first" if args.permute_first else "--no-permute-first")
+    cmd.append("--no-apply" if (args.patch_only or not args.apply) else "--apply")
+    for flag in ("allow_dirty", "include_blocked", "ai_review", "gate"):
+        if getattr(args, flag):
+            cmd.append("--" + flag.replace("_", "-"))
+    if args.model is not None:
+        cmd.extend(["--model", args.model])
+    return cmd
+
+
 def build_recover_cmd(args, worker_profile=None, research_profile=None):
     if args.attempt is not None:
         return [sys.executable, str(ORCH / "runner.py"), "--remote", str(worker_profile), "--recover", str(args.attempt)]
@@ -316,6 +346,31 @@ def build_parser():
     p_res = sub.add_parser("research", parents=[common], help="run standalone semantic research via research.py")
     p_res.add_argument("--limit", type=int, default=1)
 
+    p_imp = sub.add_parser("improve", help="improve existing non-100%% functions via improve.py (local, single-turn)")
+    p_imp.add_argument("--preview", action="store_true", help="rank & print candidate batches without spending tokens")
+    p_imp.add_argument("--unit", default=None)
+    p_imp.add_argument("--symbol", default=None)
+    p_imp.add_argument("--module", choices=["SpinTires.exe", "Game.dll"], default=None)
+    p_imp.add_argument("--order", choices=["low-score", "near-miss", "smallest"], default="low-score")
+    p_imp.add_argument("--min-score", type=float, default=0.0)
+    p_imp.add_argument("--max-score", type=float, default=100.0)
+    p_imp.add_argument("--min-size", type=int, default=1)
+    p_imp.add_argument("--max-size", type=int, default=1024)
+    p_imp.add_argument("--limit", type=int, default=3)
+    p_imp.add_argument("--batch-size", type=int, default=3)
+    p_imp.add_argument("--workers", type=int, default=1)
+    p_imp.add_argument("--effort", choices=["low", "high"], default="low")
+    p_imp.add_argument("--timeout", type=int, default=180)
+    p_imp.add_argument("--refine", action=argparse.BooleanOptionalAction, default=True)
+    p_imp.add_argument("--permute-first", action=argparse.BooleanOptionalAction, default=True)
+    p_imp.add_argument("--apply", action=argparse.BooleanOptionalAction, default=True)
+    p_imp.add_argument("--patch-only", action="store_true")
+    p_imp.add_argument("--allow-dirty", action="store_true")
+    p_imp.add_argument("--include-blocked", action="store_true")
+    p_imp.add_argument("--ai-review", action="store_true")
+    p_imp.add_argument("--gate", action="store_true")
+    p_imp.add_argument("--model", default=None)
+
     p_rec = sub.add_parser("recover", parents=[common], help="inspect or recover stuck matching/research claims")
     act = p_rec.add_mutually_exclusive_group()
     for name in ("attempt", "block", "sync", "abandon"):
@@ -329,6 +384,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "config":
         return cmd_config(args)
+    if args.command == "improve":
+        if not 1 <= args.workers <= 4:
+            parser.error("--workers must be 1–4")
+        if not 1 <= args.batch_size <= 4:
+            parser.error("--batch-size must be 1–4")
+        if args.limit < 1:
+            parser.error("--limit must be positive")
+        if args.timeout < 1:
+            parser.error("--timeout must be positive")
+        return _exec(build_improve_cmd(args))
     cfg = load_config()
     if args.command == "doctor":
         return cmd_doctor(args, cfg)

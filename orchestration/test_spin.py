@@ -174,6 +174,34 @@ class SpinCommandBuilderTests(unittest.TestCase):
         self.assertIn("spin.py recover --sync 9", text)
         self.assertIn("spin.py recover --abandon 9", text)
 
+    def test_improve_defaults_and_overrides(self):
+        with patch.object(spin, "_exec", return_value=0) as mock_exec:
+            rc = spin.main(["improve", "--workers", "2", "--limit", "4"])
+        self.assertEqual(rc, 0)
+        cmd = mock_exec.call_args[0][0]
+        self.assertEqual(cmd[:2], [sys.executable, str(spin.ORCH / "improve.py")])
+        self.assertEqual(cmd[cmd.index("--order") + 1], "low-score")
+        self.assertEqual(cmd[cmd.index("--workers") + 1], "2")
+        self.assertEqual(cmd[cmd.index("--limit") + 1], "4")
+        self.assertIn("--apply", cmd)
+        self.assertIn("--refine", cmd)
+        self.assertIn("--permute-first", cmd)
+
+        with patch.object(spin, "_exec", return_value=0) as mock_exec:
+            rc = spin.main(["improve", "--preview", "--order", "near-miss", "--patch-only", "--unit", "exe/exe_az", "--gate"])
+        self.assertEqual(rc, 0)
+        cmd2 = mock_exec.call_args[0][0]
+        self.assertIn("--preview", cmd2)
+        self.assertIn("--no-apply", cmd2)
+        self.assertIn("--gate", cmd2)
+        self.assertEqual(cmd2[cmd2.index("--order") + 1], "near-miss")
+        self.assertEqual(cmd2[cmd2.index("--unit") + 1], "exe/exe_az")
+
+        with self.assertRaises(SystemExit):
+            spin.main(["improve", "--workers", "5"])
+        with self.assertRaises(SystemExit):
+            spin.main(["improve", "--batch-size", "5"])
+
 
 class SpinStatusFormattingTests(unittest.TestCase):
     def test_format_status_summary(self):
