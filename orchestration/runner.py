@@ -288,7 +288,7 @@ def main():
     research_mode.add_argument("--no-research", action="store_true", help="skip configured research worker")
     parser.add_argument("--research-limit", type=int, default=1, help="1–10 research jobs per run")
     parser.add_argument("--effort", choices=["low", "high"], default="low")
-    parser.add_argument("--refine", action="store_true", help="allow at most 1 low-effort refinement turn on >=95% near-misses or MSVC compile errors")
+    parser.add_argument("--refine", action="store_true", help="allow at most 1 low-effort refinement turn on >=95%% near-misses or MSVC compile errors")
     import review
     publish_mode = parser.add_mutually_exclusive_group()
     publish_mode.add_argument("--publish", action="store_true",
