@@ -407,21 +407,332 @@
       text-align: center;
       padding-top: 8px;
     }
+
+    /* Paleontology Easter Egg Mode (hidden until unlocked) */
+    .paleo-only {
+      display: none !important;
+    }
+
+    html.paleo-mode .paleo-only {
+      display: revert !important;
+    }
+
+    html.paleo-mode .paleo-banner.paleo-only {
+      display: flex !important;
+    }
+
+    html.paleo-mode .paleo-crest.paleo-only {
+      display: inline-flex !important;
+    }
+
+    html.paleo-mode {
+      --bg: #efe6d5;
+      --surface: #fbf6eb;
+      --surface-muted: #e8dcc4;
+      --border: #c9b38c;
+      --text: #2c2115;
+      --muted: #6e5a42;
+      --accent: #b45309;
+      --green: #276749;
+      --green-bg: #d9f2e2;
+      --blue: #9a5210;
+      --blue-bg: #fce6c2;
+      --red: #9b2c2c;
+      --red-bg: #f9d8d4;
+      --amber: #8a4b08;
+      --amber-bg: #fef0c7;
+      --slate: #5c4b37;
+      --slate-bg: #e4d6bd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html.paleo-mode {
+        --bg: #15110d;
+        --surface: #201a13;
+        --surface-muted: #2c2319;
+        --border: #4d3d2b;
+        --text: #f2e7d3;
+        --muted: #baa68c;
+        --accent: #f59e0b;
+        --green: #95d5b2;
+        --green-bg: #1b3a2b;
+        --blue: #fbbf24;
+        --blue-bg: #3d2a12;
+        --red: #fca5a5;
+        --red-bg: #481f1d;
+        --amber: #fde68a;
+        --amber-bg: #463214;
+        --slate: #d8c8b2;
+        --slate-bg: #332a1f;
+      }
+    }
+
+    html.paleo-mode body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(217, 119, 6, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(45, 106, 79, 0.07), transparent 40%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 28px,
+          rgba(139, 107, 67, 0.035) 28px,
+          rgba(139, 107, 67, 0.035) 29px
+        );
+    }
+
+    html.paleo-mode body::before {
+      content: "";
+      display: block;
+      height: 7px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #5c4033 0%, #5c4033 16%,
+        #9a6b3b 16%, #9a6b3b 34%,
+        #c89d54 34%, #c89d54 54%,
+        #8a7961 54%, #8a7961 74%,
+        #4a5d4e 74%, #4a5d4e 88%,
+        #6d4c41 88%, #6d4c41 100%
+      );
+      border-bottom: 1px solid var(--border);
+    }
+
+    html.paleo-mode h1,
+    html.paleo-mode h2,
+    html.paleo-mode h3 {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      letter-spacing: 0.01em;
+    }
+
+    html.paleo-mode .card,
+    html.paleo-mode section {
+      box-shadow: 0 2px 10px rgba(68, 46, 18, 0.08);
+    }
+
+    html.paleo-mode .card {
+      border-top: 3px solid var(--accent);
+    }
+
+    html.paleo-mode .progress-fill {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--green),
+        var(--green) 8px,
+        var(--accent) 8px,
+        var(--accent) 16px
+      );
+    }
+
+    html.paleo-mode .target-pill {
+      border: 1px dashed var(--border);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .paleo-crest {
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .paleo-banner {
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1.5px dashed var(--accent);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+
+    .paleo-banner-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .paleo-banner-stats {
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .paleo-banner-quip {
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-style: italic;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .paleo-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .paleo-btn {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .paleo-btn:hover {
+      filter: brightness(0.96);
+    }
+
+    button.btn {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .paleo-taxon {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--border);
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-style: italic;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .paleo-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      max-width: 360px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 9999;
+    }
+
+    .paleo-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .paleo-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      z-index: 9998;
+      will-change: transform, opacity;
+      animation: paleo-burst 1.35s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    @keyframes paleo-burst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.7) rotate(0deg);
+      }
+      70% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot));
+      }
+    }
+
+    @keyframes paleo-wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    @keyframes paleo-quake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-4px, 2px); }
+      30% { transform: translate(4px, -2px); }
+      45% { transform: translate(-3px, -1px); }
+      60% { transform: translate(3px, 1px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+
+    .paleo-wiggle {
+      animation: paleo-wiggle 0.24s ease-in-out;
+    }
+
+    .paleo-quake {
+      animation: paleo-quake 0.42s ease-in-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .paleo-particle,
+      .paleo-wiggle,
+      .paleo-quake {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>Spintires Decomp Coordinator</h1>
-        <div class="subtitle">Snapshot <span class="mono">${generated_at}</span> · No writes, no local paths, no session IDs</div>
+        <div class="title-row">
+          <span class="paleo-crest paleo-only" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 18c0-2.2 1.8-4 4-4 3.3 0 6 2.7 6 6 0 4.8-3.9 8.7-8.7 8.7-6.4 0-11.5-5.2-11.5-11.5C7.8 9.6 13.8 4 21.2 4c5.5 0 9.8 3.6 10.8 8.6"/>
+              <path d="M18 18l-2-7M18 18l6-5M18 18l7 5M18 18l-2 9M18 18l-8 3"/>
+            </svg>
+          </span>
+          <h1>Spintires Decomp Coordinator</h1>
+        </div>
+        <div class="subtitle" id="paleo-trigger">Snapshot <span class="mono">${generated_at}</span> · No writes, no local paths, no session IDs</div>
       </div>
       <div class="header-actions">
         <span class="badge badge-readonly">Read-only</span>
         <a class="btn" href="${refresh_url}">Refresh</a>
         <a class="btn" href="/api/status">JSON</a>
+        <button type="button" class="btn paleo-only" id="paleo-exit">Exit Dig Site</button>
       </div>
     </header>
+
+    <div class="paleo-banner paleo-only" id="paleo-banner">
+      <div>
+        <div class="paleo-banner-kicker">Field Expedition Log · Formation: Late-2014 Mudstone (MSVC9 Cretaceous)</div>
+        <div class="paleo-banner-stats" id="paleo-stats">Surveying dig trenches and fossil beds...</div>
+        <div class="paleo-banner-quip" id="paleo-quip">"Careful with the camel-hair brush — those __thiscall ribs are 100% articulated."</div>
+      </div>
+      <div class="paleo-banner-actions">
+        <button type="button" class="paleo-btn" id="paleo-brush-btn">Brush Dust Off Field Note</button>
+      </div>
+    </div>
 
     <div class="cards">
       ${summary_cards}
@@ -468,5 +779,489 @@
       Local read-only SQLite view · Uses Python stdlib only · External resources disabled by Content-Security-Policy
     </footer>
   </div>
+  <div class="paleo-toast" id="paleo-toast" aria-live="polite"></div>
+  <script id="paleo-mode">
+  (function () {
+    "use strict";
+    var STORAGE_KEY = "spintires_paleo_mode";
+    var trigger = document.getElementById("paleo-trigger");
+    var exitBtn = document.getElementById("paleo-exit");
+    var brushBtn = document.getElementById("paleo-brush-btn");
+    var toastEl = document.getElementById("paleo-toast");
+    var quipEl = document.getElementById("paleo-quip");
+    var statsEl = document.getElementById("paleo-stats");
+    if (!trigger) return;
+
+    var active = false;
+    var clicks = 0;
+    var clickTimer = null;
+    var toastTimer = null;
+    var quipIndex = 0;
+    var savedNodes = [];
+    var savedText = new WeakMap();
+    var processedNodes = new WeakSet();
+    var savedPlaceholders = [];
+    var normalTitle = document.title;
+
+    var QUIPS = [
+      "\"Careful with the camel-hair brush \u2014 those __thiscall ribs are 100% articulated.\"",
+      "\"Remarkable find! Tracks indicate a heavy 8x8 Uralsaurus sank in this mud layer circa 2014.\"",
+      "\"Carbon dating places these x87 floating-point teeth squarely before the SSE2 extinction event.\"",
+      "\"Curator memo: Please stop licking the plaster casts to check if they are bone. Use the CT scanner.\"",
+      "\"Rival dig crew claimed a new species, but it turned out to be an inlined std::vector coprolite.\"",
+      "\"Field journal, Day 47: Found a pristine vtable ribcage protruding from Game.dll shale.\"",
+      "\"Excavated an intact Winchodon pelvis! Still debating what the fourth float parameter attaches to.\"",
+      "\"Rain flooded Trench #3. Crew retreated to the tent to argue over struct-padding phylogeny.\"",
+      "\"Museum board asked why we spent 14,000 brushstrokes on a 12-byte getter fossil. Science demands exactness.\"",
+      "\"SpinTires.exe mud physics fossils show unmistakable convergent evolution with pure suffering.\"",
+      "\"Bedrock warning: compiler tail-call optimization crushed the tailbones beyond recognition.\"",
+      "\"Prep lab report: plaster cast matched 100% and raw bone matrix shows zero missing relocations.\"",
+      "\"Note to interns: 'Unconfirmed sightings' are usually weird rocks until a senior paleontologist signs off.\"",
+      "\"Unearthed an intact switch-table spine \u2014 twelve vertebrae aligned in ascending jump order!\"",
+      "\"Fresh espresso brewed at base camp. Grab a trowel and clear another sector of Cretaceous binary.\""
+    ];
+
+    var GENERA = [
+      "Spinotirus", "Mudodon", "Winchaptor", "Axlesaurus", "Torquoceratops",
+      "DirectXodon", "Shaderops", "Chassisaurus", "Vectormimus", "Vtableodon",
+      "Physicoraptor", "Krazosaurus", "Differentialsaurus", "Stackodon",
+      "Compileraptor", "Stratasaurus", "Fossilosuchus", "Mudtrax"
+    ];
+
+    var SPECIES = [
+      "muddensis", "cretaceus", "winchii", "articulus", "x87ensis",
+      "relocatus", "sibericus", "exacta", "callconvi", "marshii",
+      "inlinus", "terraneus", "fossilii", "bogonensis", "silicatus", "rex"
+    ];
+
+    var EXACT_MAP = {
+      "Spintires Decomp Coordinator": "Spintires Paleontology Field Station",
+      "Read-only": "Museum Glass Only",
+      "Refresh": "Resurvey Dig Site",
+      "JSON": "Field Ledger (JSON)",
+      "Tasks by State": "Dig Trenches by Status",
+      "Verified Raw Bytes": "Articulated Fossil Matrix",
+      "Reconstruction Tokens": "Excavation Brushstrokes",
+      "Function reviews": "\uD83E\uDDB4 Newly Discovered Fossils & Museum Exhibits",
+      "Semantic research": "\uD83D\uDD0E Paleobiology & Strata Analysis",
+      "Shared Notes": "\uD83D\uDCD3 Expedition Field Journals",
+      "Latest attempts by address. A published commit may still need testing and merging.":
+        "Latest fossil specimens by dig coordinate. A museum crate may still need curator inspection and mounting.",
+      "Latest 20 jobs. Research tokens are separate. Matchers recheck observations locally.":
+        "Latest 20 geological core surveys. Lab grants are separate. Field crews re-measure specimens on site.",
+      "Shows active claims, scored batches, blockers, and queued work. Local folders and session IDs are intentionally hidden.":
+        "Shows active digs, unearthed bonebeds, bedrock hazards, and surveyed sites. Camp GPS and dig permits stay hidden from fossil poachers.",
+      "Latest finished attempts (newest first). Raw exact requires zero relocations; objdiff 100% is shown separately for comparison.":
+        "Latest completed digs (newest first). Articulated fossils require zero skeletal fractures; plaster cast 100% is shown separately.",
+      "Untrusted messages \u2014 escaped and rendered as plain text.":
+        "Campfire chatter from the field tents \u2014 brushed clean and transcribed verbatim.",
+      "Hypotheses awaiting independent review and verification \u2014 escaped and rendered as plain text.":
+        "Suspiciously bone-shaped rocks awaiting senior curator verification \u2014 transcribed verbatim.",
+      "Local read-only SQLite view \u00B7 Uses Python stdlib only \u00B7 External resources disabled by Content-Security-Policy":
+        "Natural History Field Ledger \u00B7 Hand-excavated with Python stdlib & fine camel-hair brushes \u00B7 No dinosaurs were harmed (already fossils)",
+      "No reviewed exact matches yet.": "No articulated fossils mounted yet \u2014 grab a trowel!",
+      "No research jobs yet.": "No geological core samples logged yet.",
+      "No active tasks.": "No paleontologists currently in the trenches.",
+      "No scored tasks.": "No bonebeds unearthed yet.",
+      "No blocked tasks.": "No trenches stuck in solid bedrock.",
+      "No queued tasks.": "No unexcavated sectors left on the map.",
+      "No finished attempts yet.": "No completed digs logged yet.",
+      "No board messages yet.": "Quiet around the campfire \u2014 no field notes pinned yet.",
+      "No unverified discoveries yet.": "No unconfirmed fossil sightings in the logbook.",
+      "Function": "Fossil Specimen",
+      "Bytes": "Mass (B)",
+      "Worker": "Paleontologist",
+      "Decision": "Curator Verdict",
+      "Full gate": "CT Scan",
+      "Evidence": "Museum Tag",
+      "Task": "Trench",
+      "State": "Dig Status",
+      "Module / Unit": "Stratum / Bed",
+      "Targets": "Fossil Coordinates",
+      "Active Worker": "Lead Paleontologist",
+      "Latest Result": "Field Report",
+      "Attempt": "Dig",
+      "Outcome": "Find",
+      "Worker / Finished": "Paleontologist / Logged",
+      "Scores": "Specimens",
+      "Tokens": "Brushstrokes",
+      "Reason / Hints": "Field Notes & Clues",
+      "Active": "Excavating",
+      "Scored": "Unearthed",
+      "Blocked": "Bedrock",
+      "Queued": "Surveyed",
+      "committed": "mounted",
+      "accepted": "verified",
+      "held": "plaster-jacket",
+      "rejected": "just-a-rock",
+      "passed": "intact",
+      "not run": "pending scan",
+      "failed": "crumbled",
+      "review": "fossils found",
+      "blocked": "hit bedrock",
+      "unverified": "suspicious rock?",
+      "Unverified hypothesis": "Wild Paleobiology Theory",
+      "Open question": "Evolutionary Mystery",
+      "Shared branch": "National Fossil Archive",
+      "Tag filter:": "Stratum tag:",
+      "Filter": "Sift",
+      "Clear": "Reset Sieve",
+      "all": "all strata",
+      "Evidence:": "Field Sketch & Rubbing:",
+      "no score": "unmeasured",
+      "none recorded": "off the clock",
+      "unavailable": "lost in sandstorm",
+      "unreadable result record": "mud-smeared field notebook",
+      "waiting to be claimed": "staked out \u2014 awaiting a field crew",
+      "No exact match": "Only gravel found",
+      "Source or verification check": "Lab prep check failed",
+      "Type or symbol conflict": "Bones from two different dinos",
+      "Needs investigation": "Call the senior curator",
+      "Unused or unsupported declaration": "Stray pebble in matrix",
+      "Naming": "Taxonomy dispute",
+      "Unverified layout": "Unverified ribcage alignment",
+      "Calling convention or types": "Jawbone articulation mismatch",
+      "Unsafe semantics": "Anatomically impossible posture",
+      "Reviewer objection": "Peer-review skepticism",
+      "Independent review passed": "Peer-reviewed & museum grade"
+    };
+
+    function showToast(msg, ms) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove("visible");
+      }, ms || 2800);
+    }
+
+    function spawnParticles(originX, originY, count) {
+      var emojis = ["\uD83E\uDDB4", "\uD83E\uDD95", "\uD83E\uDD96", "\uD83D\uDC1A", "\u26CF\uFE0F", "\uD83E\uDEA8", "\uD83D\uDD0D", "\uD83C\uDF3F"];
+      var n = count || 20;
+      for (var i = 0; i < n; i++) {
+        var el = document.createElement("span");
+        el.className = "paleo-particle";
+        el.textContent = emojis[i % emojis.length];
+        var angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+        var dist = 70 + Math.random() * 140;
+        el.style.left = originX + "px";
+        el.style.top = originY + "px";
+        el.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+        el.style.setProperty("--dy", Math.round(Math.sin(angle) * dist - 30) + "px");
+        el.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 320) + "deg");
+        document.body.appendChild(el);
+        (function (node) {
+          setTimeout(function () {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }, 1450);
+        })(el);
+      }
+    }
+
+    function hashString(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function taxonFor(vaText, sizeNum) {
+      var h = hashString(vaText || "0x0");
+      var genus = GENERA[h % GENERA.length];
+      var species = SPECIES[(h >>> 8) % SPECIES.length];
+      var stage = "Adult skeleton";
+      if (sizeNum > 0 && sizeNum < 32) stage = "Micro-fossil";
+      else if (sizeNum >= 32 && sizeNum < 128) stage = "Juvenile specimen";
+      else if (sizeNum >= 512) stage = "Titanosaur megafossil";
+      return "\uD83E\uDDB4 " + genus + " " + species + " \u00B7 " + stage;
+    }
+
+    function transformText(raw, ctx) {
+      var trimmed = raw.trim();
+      if (!trimmed) return raw;
+      if (ctx === "h2-tasks") {
+        return raw.replace("Tasks", "\u26CF\uFE0F Excavation Sectors");
+      }
+      if (ctx === "h2-results") {
+        return raw.replace("Recent Results", "\uD83C\uDFFA Recent Excavations");
+      }
+      if (ctx === "h3-board") {
+        return raw.replace("Tagged Board", "\u26FA Campfire Bulletin Board");
+      }
+      if (ctx === "h3-discoveries") {
+        return raw.replace("Unverified Discoveries", "\uD83E\uDD95 Unconfirmed Fossil Sightings");
+      }
+      if (ctx === "h3-state") {
+        return raw.replace("Active", "\u26CF\uFE0F Excavating Now")
+                  .replace("Scored", "\uD83E\uDDB4 Unearthed Bonebeds")
+                  .replace("Blocked", "\uD83E\uDEA8 Hit Solid Bedrock")
+                  .replace("Queued", "\uD83D\uDEA9 Surveyed & Flagged");
+      }
+      if (Object.prototype.hasOwnProperty.call(EXACT_MAP, trimmed)) {
+        return raw.replace(trimmed, EXACT_MAP[trimmed]);
+      }
+      var s = raw;
+
+      // Dynamic phrasing transformations (preserving all numbers and timestamps)
+      s = s.replace("Snapshot ", "Field Survey ");
+      s = s.replace("No writes, no local paths, no session IDs", "Look don't brush, no dig GPS, no permit IDs");
+      s = s.replace("total batch(es) tracked", "dig sector(s) mapped across the basin");
+      s = s.replace("functions (raw exact, 0 relocs)", "complete fossils (articulated, 0 fractures)");
+      s = s.replace("objdiff 100%:", "plaster cast 100%:");
+      s = s.replace("flagged for referent review", "specimen(s) need stratigraphic cross-dating");
+      s = s.replace("task(s) missing raw_exact flag", "trench(es) missing carbon-dating tag");
+      s = s.replace("Total = input + output across", "Total = dirt sifted + bones cataloged across");
+      s = s.replace("session(s); cached & reasoning are subsets.", "expedition(s); archive & field-notes are subsets.");
+      s = s.replace("attempt(s) incomplete/no usage,", "dig(s) had rain-soaked logs,");
+      s = s.replace("unmetered req(s).", "off-the-books brushings.");
+      s = s.replace("Recorded cost:", "Museum grant spent:");
+      s = s.replace("Deduplicated ", "Merged ");
+      s = s.replace(" repeated session record(s).", " duplicate field journal copy/copies.");
+      s = s.replace("committed locally", "mounted in local collection");
+      s = s.replace("accepted without a commit", "verified in field tent");
+      s = s.replace(" held ", " in plaster jacket ");
+      s = s.replace(" rejected", " turned out to be a rock");
+      s = s.replace(" misses", " empty dirt");
+      s = s.replace("review and repair tokens", "lab prep & plaster brushstrokes");
+      s = s.replace("combined tokens", "total expedition brushstrokes");
+      s = s.replace(" published ", " shipped to museum ");
+      s = s.replace("GitHub \u00B7 ", "Museum Display \u00B7 ");
+      s = s.replace(" B raw", " B articulated");
+      s = s.replace(" B \u00B7 ", " B matrix \u00B7 ");
+      s = s.replace("fn needs referent review", "bone(s) need cross-dating");
+      s = s.replace("raw_exact flag missing", "carbon-dating tag missing");
+      s = s.replace("(attempt #", "(dig #");
+      s = s.replace("started ", "broke ground ");
+      s = s.replace("attempt(s)", "dig(s)");
+      s = s.replace("task #", "trench #");
+      s = s.replace("unmetered req", "unlogged brush");
+      s = s.replace("No board messages tagged ", "No campfire notes from stratum ");
+      s = s.replace("No unverified discoveries tagged ", "No unconfirmed fossil sightings in stratum ");
+      s = s.replace(" \u00B7 reviewed \u00B7 ", " \u00B7 peer-reviewed \u00B7 ");
+      s = s.replace(" \u00B7 running \u00B7 ", " \u00B7 surveying \u00B7 ");
+      s = s.replace(" \u00B7 stopped \u00B7 ", " \u00B7 camp packed \u00B7 ");
+      s = s.replace(" tokens", " brushstrokes");
+      if (ctx === "usage-mono") {
+        s = s.replace(/\bin /, "sifted ")
+             .replace("cached ", "archive ")
+             .replace("out ", "cataloged ")
+             .replace("reason ", "field-notes ");
+      }
+      if (ctx === "module") {
+        if (trimmed === "SpinTires.exe") s = s.replace("SpinTires.exe", "SpinTires.exe (Upper Stratum)");
+        else if (trimmed === "Game.dll") s = s.replace("Game.dll", "Game.dll (Lower Stratum)");
+      }
+      if (ctx === "bytes-val") {
+        s = s.replace(" B", " B bone");
+      }
+      return s;
+    }
+
+    function rewriteSubtree(root, ctx) {
+      if (!root) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (processedNodes.has(node)) continue;
+        var parent = node.parentElement;
+        if (!parent) continue;
+        if (parent.closest(".text-block, .note-author, .hint-list, .paleo-only, .paleo-injected, script, style")) {
+          continue;
+        }
+        if (parent.classList.contains("badge-tag") && node.nodeValue.trim() !== "all") {
+          continue;
+        }
+        var localCtx = ctx;
+        if (!localCtx && parent.classList.contains("mono") && parent.closest(".card-note, #results td")) {
+          localCtx = "usage-mono";
+        }
+        var orig = node.nodeValue;
+        var next = transformText(orig, localCtx);
+        if (next !== orig) {
+          if (!savedText.has(node)) {
+            savedText.set(node, orig);
+            savedNodes.push(node);
+          }
+          processedNodes.add(node);
+          node.nodeValue = next;
+        }
+      }
+    }
+
+    function updateBannerStats() {
+      if (!statsEl) return;
+      var outcomeRows = document.querySelectorAll("#outcomes tbody tr");
+      var activeCountEl = document.querySelector(".state-grid .state-stat strong");
+      var activeCount = activeCountEl ? activeCountEl.textContent.trim() : "0";
+      var byteVal = document.querySelectorAll(".cards .card-value")[1];
+      var byteSummary = byteVal ? byteVal.textContent.trim() : "0 B";
+      statsEl.textContent =
+        "\uD83E\uDD95 " + outcomeRows.length + " cataloged fossil exhibit(s) \u00B7 " +
+        "\u26CF\uFE0F " + activeCount + " active dig(s) \u00B7 " +
+        "\uD83E\uDDB4 Matrix cleared: " + byteSummary;
+    }
+
+    function injectTaxonBadges() {
+      var rows = document.querySelectorAll("#outcomes tbody tr");
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].querySelectorAll("td");
+        if (cells.length < 2) continue;
+        var codeEl = cells[0].querySelector("code");
+        var va = codeEl ? codeEl.textContent.trim() : ("0x" + i);
+        var sizeNum = parseInt(cells[1].textContent.trim(), 10) || 0;
+        var label = taxonFor(va, sizeNum);
+        var badge = document.createElement("div");
+        badge.className = "paleo-taxon paleo-injected";
+        badge.textContent = label;
+        badge.title = "Click to inspect fossil catalog card";
+        (function (specimenLabel, specimenVa, specimenBytes) {
+          badge.addEventListener("click", function (ev) {
+            showToast(
+              "\uD83D\uDD0D Catalog " + specimenVa + " \u2014 " + specimenLabel +
+              " (" + specimenBytes + " B matrix, Late-2014 MSVC9 stratum)",
+              3400
+            );
+            spawnParticles(ev.clientX, ev.clientY, 5);
+          });
+        })(label, va, sizeNum);
+        cells[0].appendChild(badge);
+      }
+    }
+
+    function removeInjected() {
+      var injected = document.querySelectorAll(".paleo-injected");
+      for (var i = 0; i < injected.length; i++) {
+        if (injected[i].parentNode) injected[i].parentNode.removeChild(injected[i]);
+      }
+    }
+
+    function applyPaleo(enable, celebrate, eventPos) {
+      if (enable === active) return;
+      active = enable;
+      if (enable) {
+        document.documentElement.classList.add("paleo-mode");
+        document.title = "\uD83E\uDDB4 Spintires Paleontology Field Station";
+
+        rewriteSubtree(document.querySelector("header"));
+        var cardVals = document.querySelectorAll(".cards .card-value");
+        if (cardVals[1]) rewriteSubtree(cardVals[1], "bytes-val");
+        rewriteSubtree(document.querySelector(".cards"));
+        var outcomeModCells = document.querySelectorAll("#outcomes tbody tr td:first-child");
+        for (var m = 0; m < outcomeModCells.length; m++) rewriteSubtree(outcomeModCells[m], "module");
+        rewriteSubtree(document.querySelector("#outcomes"));
+        rewriteSubtree(document.querySelector("#research"));
+        rewriteSubtree(document.querySelector("#tasks > h2"), "h2-tasks");
+        var stateH3s = document.querySelectorAll("#tasks > h3");
+        for (var i = 0; i < stateH3s.length; i++) rewriteSubtree(stateH3s[i], "h3-state");
+        var taskModCells = document.querySelectorAll("#tasks tbody tr td:nth-child(3) > div:first-child");
+        for (var j = 0; j < taskModCells.length; j++) rewriteSubtree(taskModCells[j], "module");
+        rewriteSubtree(document.querySelector("#tasks"));
+        rewriteSubtree(document.querySelector("#results > h2"), "h2-results");
+        var resModCells = document.querySelectorAll("#results tbody tr td:nth-child(4) > div:first-child");
+        for (var k = 0; k < resModCells.length; k++) rewriteSubtree(resModCells[k], "module");
+        rewriteSubtree(document.querySelector("#results"));
+        rewriteSubtree(document.querySelector("#board"), "h3-board");
+        rewriteSubtree(document.querySelector("#discoveries"), "h3-discoveries");
+        rewriteSubtree(document.querySelector("#notes"));
+        rewriteSubtree(document.querySelector("footer"));
+
+        var tagInput = document.getElementById("tag-input");
+        if (tagInput) {
+          savedPlaceholders.push({ el: tagInput, value: tagInput.getAttribute("placeholder") || "" });
+          tagInput.setAttribute("placeholder", "e.g. jurassic/femur");
+        }
+
+        injectTaxonBadges();
+        updateBannerStats();
+
+        try { localStorage.setItem(STORAGE_KEY, "1"); } catch (e) {}
+
+        if (celebrate) {
+          var container = document.querySelector(".container");
+          if (container) {
+            container.classList.remove("paleo-quake");
+            void container.offsetWidth;
+            container.classList.add("paleo-quake");
+          }
+          var rect = trigger.getBoundingClientRect();
+          var ox = eventPos ? eventPos.x : rect.left + rect.width / 2;
+          var oy = eventPos ? eventPos.y : rect.top + rect.height / 2;
+          spawnParticles(ox, oy, 22);
+          showToast("\uD83E\uDDB4 EXCAVATION MODE ACTIVATED! Welcome to the Late-2014 Mudstone Dig Site.", 3800);
+        }
+      } else {
+        document.documentElement.classList.remove("paleo-mode");
+        document.title = normalTitle;
+        for (var n = 0; n < savedNodes.length; n++) {
+          var node = savedNodes[n];
+          if (savedText.has(node)) {
+            node.nodeValue = savedText.get(node);
+          }
+        }
+        savedNodes = [];
+        savedText = new WeakMap();
+        processedNodes = new WeakSet();
+        for (var p = 0; p < savedPlaceholders.length; p++) {
+          savedPlaceholders[p].el.setAttribute("placeholder", savedPlaceholders[p].value);
+        }
+        savedPlaceholders = [];
+        removeInjected();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        if (celebrate) {
+          showToast("\uD83E\uDDEA Packed up the trowels \u2014 back to the Decomp Lab.", 2600);
+        }
+      }
+    }
+
+    trigger.addEventListener("click", function (ev) {
+      clicks += 1;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(function () { clicks = 0; }, 3500);
+
+      if (clicks === 3) {
+        trigger.classList.remove("paleo-wiggle");
+        void trigger.offsetWidth;
+        trigger.classList.add("paleo-wiggle");
+        showToast(active
+          ? "*dusts off trowel* Keep tapping to pack up camp..."
+          : "*brush brush* ...did something just clink under the sandstone?", 1800);
+      } else if (clicks === 4) {
+        trigger.classList.remove("paleo-wiggle");
+        void trigger.offsetWidth;
+        trigger.classList.add("paleo-wiggle");
+        showToast(active
+          ? "One more tap to return to the Decomp Lab..."
+          : "*tink! tink!* One more tap to crack open the fossil bed...", 1800);
+      } else if (clicks >= 5) {
+        clicks = 0;
+        clearTimeout(clickTimer);
+        applyPaleo(!active, true, { x: ev.clientX, y: ev.clientY });
+      }
+    });
+
+    if (exitBtn) {
+      exitBtn.addEventListener("click", function () {
+        applyPaleo(false, true);
+      });
+    }
+
+    if (brushBtn && quipEl) {
+      brushBtn.addEventListener("click", function (ev) {
+        quipIndex = (quipIndex + 1) % QUIPS.length;
+        quipEl.textContent = QUIPS[quipIndex];
+        spawnParticles(ev.clientX, ev.clientY, 7);
+      });
+    }
+
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "1") {
+        applyPaleo(true, false);
+      }
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>

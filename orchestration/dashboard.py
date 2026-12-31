@@ -5,6 +5,8 @@ totals, tagged board messages, and unverified discoveries over loopback HTTP
 using only the Python standard library.
 """
 import argparse
+import base64
+import hashlib
 import outcomes
 import knowledge
 from contextlib import closing
@@ -15,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 from pathlib import Path
+import re
 import sqlite3
 from string import Template
 from urllib.parse import parse_qs, quote, urlsplit
@@ -35,13 +38,28 @@ STATE_LABELS = {
     "blocked": "Blocked",
     "queued": "Queued",
 }
-CSP = (
-    "default-src 'none'; "
-    "style-src 'unsafe-inline'; "
-    "form-action 'self'; "
-    "base-uri 'none'; "
-    "frame-ancestors 'none'"
-)
+_INLINE_SCRIPT_RE = re.compile(r'<script id="paleo-mode">([\s\S]*?)</script>')
+
+
+def _build_csp(template_text):
+    script_policy = ""
+    match = _INLINE_SCRIPT_RE.search(template_text)
+    if match:
+        digest = base64.b64encode(
+            hashlib.sha256(match.group(1).encode("utf-8")).digest()
+        ).decode("ascii")
+        script_policy = f"script-src 'sha256-{digest}'; "
+    return (
+        "default-src 'none'; "
+        "style-src 'unsafe-inline'; "
+        f"{script_policy}"
+        "form-action 'self'; "
+        "base-uri 'none'; "
+        "frame-ancestors 'none'"
+    )
+
+
+CSP = _build_csp(TEMPLATE_PATH.read_text(encoding="utf-8"))
 
 
 def _is_int(value):

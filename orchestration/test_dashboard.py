@@ -1,7 +1,10 @@
+import base64
 from contextlib import closing
+import hashlib
 from http.client import HTTPConnection
 import json
 from pathlib import Path
+import re
 import sqlite3
 import tempfile
 import threading
@@ -444,6 +447,22 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("No active tasks.", html_out)
         self.assertIn("No board messages yet.", html_out)
         self.assertIn("No unverified discoveries yet.", html_out)
+
+    def test_paleo_easter_egg_csp_hash_matches_rendered_script(self):
+        self._server_addr = self._start_server()
+        status, headers, body = self._request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn('id="paleo-trigger"', body)
+
+        match = re.search(r'<script id="paleo-mode">([\s\S]*?)</script>', body)
+        self.assertIsNotNone(match, "Expected inline paleo-mode script block")
+        script_body = match.group(1)
+        self.assertNotIn("$", script_body, "Script must not contain $ so Template.substitute preserves CSP hash")
+
+        digest = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
+        csp = headers["Content-Security-Policy"]
+        self.assertIn(f"script-src 'sha256-{digest}'", csp)
+        self.assertNotIn("script-src 'unsafe-inline'", csp)
 
 
 if __name__ == "__main__":
