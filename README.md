@@ -2,9 +2,9 @@
 
 A matching C++ decompilation of the original 32-bit Windows release of **Spintires**, targeting the retail binaries `SpinTires.exe` and `Game.dll`.
 
-The goal is to reconstruct clean, readable C++ source code — classes, data structures, control flow, and calling conventions — so that compiling it with the original compiler (**Visual Studio 2008 SP1 / MSVC 9.0 SP1**, `cl.exe 15.00.30729.01`) produces object code byte-for-byte identical to the retail binaries, function by function.
+This project is **not** a standalone open-source reimplementation of the entire game, and it does not provide a playable game or any game assets on its own. Instead, it aims to build drop-in replacement binaries for a copy of Spintires you already own — you still need to bring your own game assets.
 
-Matching bytes are the verification proof, not an end in themselves: reconstructed functions are written as idiomatic C++ with real ABIs and verified struct layouts (`DECOMP_OFFSET_ASSERT` / `DECOMP_SIZE_ASSERT`), without inline assembly, `__emit`, hardcoded machine-code blobs, or artificial compiler tricks. There is no separate from-scratch engine rewrite — decompiling the original game *is* the project.
+The goal is to reconstruct clean, readable C++ source code — classes, data structures, control flow, and calling conventions — so that compiling it with the original compiler (**Visual Studio 2008 SP1 / MSVC 9.0 SP1**, `cl.exe 15.00.30729.01`) produces object code byte-for-byte identical to the retail binaries, function by function. Matching bytes are the verification proof, not an end in themselves: reconstructed functions are written as idiomatic C++ with real ABIs and verified struct layouts (`DECOMP_OFFSET_ASSERT` / `DECOMP_SIZE_ASSERT`), without inline assembly, `__emit`, hardcoded machine-code blobs, or artificial compiler tricks.
 
 ## Target binaries
 
@@ -13,7 +13,7 @@ Spintires splits its runtime across two 32-bit x86 (`PE32`) modules compiled wit
 - **`SpinTires.exe`** (base `0x00400000`) — the main executable and engine host, containing the core runtime, rendering/mesh systems, Havok physics, and host services.
 - **`Game.dll`** (base `0x10000000`) — the gameplay and UI library, containing the Direct3D 9 / DXUT interface, menus and dialogs, vehicle and scene logic, and DirectInput / Steam integration, calling back into `SpinTires.exe`.
 
-**No retail binaries or game assets are included in this repository.** You must supply your own copies of `Spintires/SpinTires.exe` and `Spintires/Game.dll`. The verification gate checks both files against the pinned retail SHA-256 hashes defined in [`tools/byte_gate.py`](tools/byte_gate.py).
+**No game assets are included in this repository.** You must bring your own assets from a copy of Spintires you own.
 
 ## How verification works
 
@@ -22,7 +22,7 @@ Matching runs natively on Linux x86_64 without Wine:
 1. **Extraction** — [`tools/decomp_extract.py`](tools/decomp_extract.py) slices target functions out of the retail PE binaries into 32-bit x86 COFF `.obj` files with reconstructed `DIR32`/`REL32` relocations.
 2. **Compilation** — [`tools/decomp_build.py`](tools/decomp_build.py) compiles each unit in `decomp/units.d/*.json` with MSVC 9.0 SP1 (`cl.exe 15.00.30729.01`) running under `wibo`.
 3. **Comparison** — `objdiff-cli` compares each compiled function against its retail counterpart instruction-by-instruction and relocation-by-relocation, writing the report to `decomp/build/report.json`.
-4. **Gate** — [`tools/byte_gate.py`](tools/byte_gate.py) validates the retail binary hashes, confirms no matched function has regressed below [`decomp/gate_baseline.json`](decomp/gate_baseline.json), checks for duplicate virtual-address ownership, and prints current coverage directly from the build report.
+4. **Gate** — [`tools/byte_gate.py`](tools/byte_gate.py) validates the target hashes, confirms no matched function has regressed below [`decomp/gate_baseline.json`](decomp/gate_baseline.json), checks for duplicate virtual-address ownership, and prints current coverage directly from the build report.
 
 Standard per-unit verification compiles without `/GL`+`/LTCG`; whole-program optimization flags are used only for isolated probing, never as part of the build or gate.
 
@@ -31,7 +31,6 @@ Standard per-unit verification compiles without `/GL`+`/LTCG`; whole-program opt
 ### Prerequisites
 
 - Linux x86_64 and Python 3
-- Your own retail `SpinTires.exe` and `Game.dll` placed under `Spintires/`
 - Local analysis and matching tools under `.tools/`:
   - Run `python3 tools/bootstrap.py` to install the pinned analysis tools (`ghidra`, `jdk`, `node`, `llvm-mingw`).
   - Place MSVC 9.0 SP1 in `.tools/msvc9/` (or point `$MSVC9_DIR` at it) alongside `wibo` and `objdiff-cli` in `.tools/decomp/`. See [`decomp/README.md`](decomp/README.md) for toolchain details.
@@ -58,7 +57,7 @@ python3 tools/find.py --class-name 'combine::TRUCK'
 python3 tools/find_abi_leaves.py --module Game.dll --range 0x10001000 0x100e7000
 ```
 
-Progress is intentionally not hardcoded in this README — run `python3 tools/byte_gate.py` for live coverage numbers, or see [`PROJECT.md`](PROJECT.md) for detailed status and handoff notes.
+Run `python3 tools/byte_gate.py` for current coverage, or see [`PROJECT.md`](PROJECT.md) for detailed status and handoff notes.
 
 ## Repository layout
 
@@ -70,9 +69,9 @@ Tracked in git:
 - [`AGENTS.md`](AGENTS.md) — matching rules, coding standards, and workflow reference.
 - [`PROJECT.md`](PROJECT.md) — pinned target metadata, compiler findings, idiom notes, and wave history.
 
-Local and gitignored (user-supplied or generated):
+Local and gitignored:
 
-- `Spintires/` — user-supplied retail binaries (`SpinTires.exe`, `Game.dll`).
+- `Spintires/` — local retail game files.
 - `.tools/` — locally installed MSVC 9.0 SP1, `wibo`, `objdiff`, `llvm-mingw`, and Ghidra.
 - `analysis/` — offline Ghidra projects, function tables, pseudocode exports, MSVC RTTI/unwind indexes, and `functions.sqlite`.
 - `decomp/build/` — compiled object files and `report.json`.
@@ -89,4 +88,4 @@ Notes recovered from static analysis of the retail binaries live under `docs/`:
 
 ## License
 
-The decompiled source code, build tooling, and documentation in this repository are released under the [MIT License](LICENSE). Original retail Spintires binaries and game assets are not distributed here and remain the property of their respective copyright holders.
+The decompiled source code, build tooling, and documentation in this repository are released under the [MIT License](LICENSE). Original Spintires game assets are not distributed here and remain the property of their respective copyright holders.
