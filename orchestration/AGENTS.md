@@ -47,13 +47,13 @@ python3 orchestration/spin.py doctor                              # preflight + 
 python3 orchestration/spin.py status                              # queue counts, outcomes, active claims (-v lists tasks)
 python3 orchestration/spin.py enqueue                             # preview batches (auto-detects x87 vs SSE2; no tokens spent)
 python3 orchestration/spin.py enqueue --enqueue                   # reserve batches on coordinator (add --no-sse2 / --sse2 to override)
-python3 orchestration/spin.py run --workers 2 --limit 4 --local-only  # bounded match + review; no push
+python3 orchestration/spin.py run --workers 2 --limit 4           # bounded match + review + publish
 python3 orchestration/spin.py research --limit 2                  # bounded semantic research
 python3 orchestration/spin.py recover                             # inspect stuck claims & recovery cmds
 ```
 
-- **GitHub CLI first:** Use `gh` for GitHub operations it supports, including PRs, reviews, issues, and remote checks. `gh` cannot push an existing local commit. Do not silently fall back to `git push`; get explicit authorization first.
-- **Verified matches:** Run with `--local-only` by default, even if `spintires.publishVerified=true`. When Git transport is explicitly authorized, use `publish.py` (or its runner integration) to push the exact byte-gated commit to `automated/verified-matches`. Do not recreate gated commits via the GitHub API or push directly to `main`.
+- **GitHub CLI first:** Use `gh` for GitHub operations it supports, including PRs, reviews, issues, and remote checks. `gh` cannot upload an existing local commit, so the verified-match publisher uses Git transport for that step.
+- **Verified matches:** Keep automatic publishing enabled for collaboration (`spin.py config --publish true`). Normal runs use `publish.py` through the runner to publish only independently reviewed, byte-gated matches to `automated/verified-matches`. Use `--local-only` only when asked to skip publication. Do not recreate gated commits via the GitHub API or push directly to `main`.
 - **Common `spin.py run` flags:** `--local-only` (suppress configured GitHub publication), `--no-research` (skip companion research worker), `--no-auto-commit` (skip local branch commit/publish), `--effort low|high` (Albedo reasoning effort), `--timeout SECONDS` (per-prompt timeout).
 - **Enqueue batching:** `enqueue --count N --batch-size B` groups candidates by proximity, so it can produce more than `N/B` batches when candidates are spread across distant addresses.
 
