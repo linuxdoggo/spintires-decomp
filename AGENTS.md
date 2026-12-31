@@ -6,6 +6,8 @@ The point of the project is source a reader can understand. Matching bytes prove
 
 Targets: `Spintires/Game.dll` (base `0x10000000`) and `Spintires/SpinTires.exe` (base `0x00400000`). Both are gitignored and never committed.
 
+Routine requests to improve a batch of low-match functions use the bounded [`spin.py` workflow](orchestration/AGENTS.md#operating-the-pipeline-spinpy), not ad hoc Albedo child sessions.
+
 ## Project adapter
 
 | verb | meaning | this project's command |
