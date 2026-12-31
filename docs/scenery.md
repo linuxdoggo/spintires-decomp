@@ -1,26 +1,9 @@
 # STG scenery placement
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
-`src/scenery.hpp` / `src/scenery.cpp` expose:
-
-```cpp
-struct Instance {
-    std::string mesh; // Media cache key: "plants_<brand>" or "models_<brand>"
-    float x, y, z;
-    float yaw;        // radians, atan2(forward.x, forward.z)
-    float scale;
-    std::array<float,9> basis;
-};
-std::vector<Instance> decodeScenery(std::span<const std::uint8_t> terrain, Stage& stage);
-```
-
 All findings below are from the supplied `Spintires/Media.zip`,
 `ChernobylDLC.zip`, `AftermathDLC.zip` stages and `analysis/SpinTires.exe`
-pseudocode/disassembly. No placement data is synthesized. Malformed or
-truncated streams throw `std::runtime_error`. Pass the STG subspan starting at
-`decodeSpawns(data).terrainOffset`. The renderer uses the full basis including
-scale, pitch and bank.
+pseudocode/disassembly. The scenery sections follow the truck spawn records
+documented in [spawn.md](spawn.md).
 
 ## Placement records
 
@@ -38,7 +21,7 @@ the original loader.
 | `6..9` | `f32 y` (world Y) |
 | `10..13` | `f32 z` (world Z) |
 | `14..17` | packed quaternion, 4 bytes |
-| `18..20` | not decoded into `Instance` (present in stream) |
+| `18..20` | additional packed bytes present in stream |
 | `21` | `u8 scaleByte` |
 
 The 20-byte serialized plant static data is copied into the in-memory
@@ -63,7 +46,7 @@ Constants: `0xc56d80 = 255.0`, `0xc56d68 = 0.5`, `0xc56da0 = 2.0`.
 `00430f50` normalizes the quaternion (`D3DXQuaternionNormalize`), builds
 `D3DXMatrixRotationQuaternion`, applies uniform scale, and writes
 `(x,y,z)` into matrix elements `12..14` (D3DX row-major, translation in the
-last row). The decoder normalizes the four components before extracting yaw.
+last row).
 
 #### Plant scale
 
@@ -127,13 +110,11 @@ yaw = atan2(forward.x, forward.z)
 ```
 
 For a pure yaw quaternion `(0, sin(t/2), 0, cos(t/2))`, `yaw = t` and local
-`+Z` becomes `(sin t, 0, cos t)`. Note `rotate(x,z,theta)` in `src/render.cpp`
-maps local +Z to `(-sin theta, cos theta)`, so a renderer using that helper
-needs `-yaw` if it follows this convention.
+`+Z` becomes `(sin t, 0, cos t)`.
 
-## Sections traversed to reach placements
+## STG section order
 
-The two decoders traverse, in STG order:
+`007bdd80` reads the STG stream in order:
 
 1. STG game data (`007bc980`): truck records (name, 4-byte `nWheelsSet`,
    64-byte `tm`, addons, trailer, damage, fuel, locked) and `nDriveTruck`.
@@ -144,25 +125,16 @@ The two decoders traverse, in STG order:
    `CURVE_2D` (`00659d30`): 4-byte length, `u32 type` (1: 8 bytes; 2: 24
    bytes; 3: two `SPLINE_1D` records from `00659180`, each `n` plus
    `n>0 ? (2*(n+1)+3*n)*4` bytes).
-4. Plant chunks (decoded).
+4. Plant chunks.
 5. Water entries: two length-prefixed strings each.
 6. `u32 numBlocksX`, `u32 numBlocksZ`; superblock resources
    `(numBlocksX/2)*(numBlocksZ/2)` (each `u32 size` + bytes); terrain block
    resources `numBlocksX*numBlocksZ` (each `u32 size` + bytes); `mapGeometry`
    `((numBlocksX*7+1)*(numBlocksZ*7+1))*4` bytes.
-7. Model brands and model placements (decoded).
+7. Model brands and model placements.
 
-Terrain blocks, materials, water names and [locators](locators.md) populate
-`Stage`. Static lights, grass placement vertex buffers, and geometric overlays
-are not returned.
-
-## Output ordering and validation
-
-`decodeScenery` appends all plant-chunk instances in chunk/record order,
-followed by all model placements in STG order. Brand strings are stripped at
-their NUL terminator; plant type and model brand indices are bounds-checked;
-quaternions are normalized (zero-length throws); model transforms must have a
-nonzero finite basis.
+Terrain blocks, materials, water names, [locators](locators.md), static lights,
+grass placement vertex buffers, and geometric overlays follow in the stream.
 
 ## Verified data
 
@@ -186,5 +158,5 @@ All 12 supplied STG files were decoded without error (8 in `Media.zip`;
 | `level_proving_chernobyl.stg` | 29,164 | 601 |
 | `level_aftermath.stg` | 123,605 | 356 |
 
-Every emitted `mesh` key (240 distinct across all stages) exists as an entry in
-`MeshCache.zip` or the corresponding DLC archive.
+Every resolved mesh cache key (240 distinct across all stages) exists as an
+entry in `MeshCache.zip` or the corresponding DLC archive.

@@ -324,8 +324,8 @@ Shipped STG locator IDs relevant to objectives:
   Contrast the EXE routine at `0x49acf6`, which correctly skips non-type-3 and
   checks type-3 delivered < 8. Unless there is an unmodeled difference in the
   list source, `game_objective_complete_all` from this path is effectively
-  unreachable on normal stages; treat as an original-code bug and decide
-  whether the port should emulate it or use the intended EXE rule.
+  unreachable on normal stages; this appears to be a bug in `Game.dll`
+  relative to the EXE rule.
 * Helper `FUN_1003c6d0` (RVA `0x3c6d0`) returns `8 if delivered < target else
   0` for objectives; `FUN_1003c670` (RVA `0x3c670`) returns
   `4 if delivered < target else 0` for garages (both use +0x7c target).
@@ -360,9 +360,7 @@ Shipped STG locator IDs relevant to objectives:
 
 * **Target source:** For shipped stages the target is always `8`, and for
   single-player it is a literal constant (no STG/XML target field). Only
-  `Game.dll` parses an override from the locator ID string. Implement the
-  default 8 (and optionally the ID grammar); do not expect target values in
-  `decodeLocators` output beyond `id`.
+  `Game.dll` parses an override from the locator `szId` string.
 * **Custom ID grammar edge cases:** In `Game.dll`, an objective ID with fewer
   than 4 tokens (e.g. `1|name|12` without a cargo token), or with token0 not
   parseable as decimal 1, silently falls back to target 8 + all log cargo.
@@ -375,7 +373,7 @@ Shipped STG locator IDs relevant to objectives:
   type; `Game.dll` unloads only addons whose cargo type matches the locator's
   allowed list and leaves other addons installed. Since the supplied data only
   gives `LoadPoints` to log addons, both agree for shipped single-cargo trucks
-  unless the port adds non-log `LoadPoints` mods.
+  unless non-log `LoadPoints` mods are present.
 * **Clamp vs overshoot:** `SpinTires.exe` caps stored objective progress at 8
   (and garage at 4). `Game.dll` stores `old + delta` unbounded, so a long load
   (6) plus medium (4) on a fresh station stores 10/8. Display progress is
@@ -387,8 +385,7 @@ Shipped STG locator IDs relevant to objectives:
   "already complete" guard; if invoked it still unloads cargo and calls the
   clamp/add, but produces no completion toast (old >= 8). The map marker
   greys at >=8 (`0xb70096`), and `Game.dll` marks completed objective stations
-  inactive (`FUN_10064f20`). A port should disable/normalize unloading at a
-  completed station, or mimic the low-level no-progress behaviour.
+  inactive (`FUN_10064f20`).
 * **Manual kiosk packing:** `SpawnCount`/table counts `{2,1,1}` and
   `ManualLoads` values (`4/3/2`) are recovered, and `FUN_00b02df0` spawns
   loose log models at the kiosk, but the loose-log pickup/packing loop into a

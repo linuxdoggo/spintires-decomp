@@ -1,26 +1,8 @@
 # STG locators (garages, fuel stations, missions and zones)
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
-`src/locators.hpp` / `src/locators.cpp` provide a standalone, bounds-checked
-decoder for the gameplay locator table that follows the model placements in
-every `.stg`.
-
-```cpp
-#include "locators.hpp"
-
-auto locators = spin::decodeLocators(data.subspan(afterModelsOffset));
-for (const auto& locator : locators) {
-    // locator.type, locator.x, locator.z, locator.dirX, locator.dirZ,
-    // locator.width, locator.length, locator.id
-}
-```
-
-`decodeLocators` expects the stream to begin at the `u32 numLocators` field,
-immediately after `DeserializeSTGModels` (`007bd520`) returns at the end of
-`decodeScenery` (`007bdd80`). It consumes only `numLocators` and its records;
-it does not require the following `numLights` section or the end of the file,
-so the caller may pass the entire remaining slice.
+The gameplay locator table follows `DeserializeSTGModels` (`007bd520`) inside
+the STG loader (`007bdd80`), beginning at `u32 numLocators` and ending right
+before the `numLights` section.
 
 ## Evidence and record layout
 
@@ -71,19 +53,17 @@ past index 6, so names for 7..9 come from `Game.dll` (`"none"`,
 `&PTR_s_garage_station_00cb7d6c[type]` to decide locator behavior and reads the
 XML `[Locator]` section from the locator object.
 
-## Validation
+## Loader bounds
 
-`decodeLocators` throws `std::runtime_error` for a truncated count or record,
-impossible count (`count > remaining / 30`), unknown type (`> 9`), non-finite
-origin/direction/dimension floats, string counts over `0x40`, and non-NUL-
-terminated non-empty strings. A zero-length `szId` is accepted as empty,
-matching the STG loader (`007bdd80` checks only `> 0x40`).
+In `007bdd80`, each record is at least 30 bytes (28 fixed bytes plus the 2-byte
+string length), `eType` ranges `0..9`, and `szId` byte length is checked
+against `<= 0x40` (a zero-length `szId` is accepted as empty).
 
 ## Recovered placements (all 12 supplied STGs)
 
-All 12 STGs were parsed from the three archives (`Media.zip`,
-`ChernobylDLC.zip`, `AftermathDLC.zip`) by skipping the spawn and scenery
-sections through the model records using the same layout as `decodeScenery`.
+All 12 STGs in the three archives (`Media.zip`, `ChernobylDLC.zip`,
+`AftermathDLC.zip`) follow the spawn and scenery sections through the model
+records (`docs/scenery.md`).
 There are 190 locators in total; every stage decodes and the record stream
 ends at the following `numLights` count. `menu#0` is `Media.zip`'s
 `level_menu.stg`; `menu#1` is `ChernobylDLC.zip`'s.

@@ -1,13 +1,9 @@
 # Fuel, refuelling and spawn damage
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
 Recovered from the supplied `Spintires/SpinTires.exe` (image base `0x400000`)
 and `Spintires/Game.dll` (image base `0x10000000`) plus the installed truck and
 addon XML. Addresses below are module-relative RVAs, matching the
-`analysis/<module>/pseudocode/<rva>.c` names. No original module is loaded,
-patched or executed. The standalone implementation is `src/fuel.hpp`
-(`namespace spin::fuel`).
+`analysis/<module>/pseudocode/<rva>.c` names.
 
 ## Object fields and XML capacity
 
@@ -115,7 +111,7 @@ engine flag scale `0x00c57150 = 2.2`, wheel coefficient
 `0x00c57160 = 0.0026`, wheel exponent `0x00c56ee8 = 4.0`, drive-mode-2 scale
 `0x00c57130 = 1.8`. `loadFactor` is the value returned by `FUN_00ae52c0`
 (RVA `0x006e52c0`, called with `(truck, 0, 1)`); it depends on live engine
-input state and is an input to `spin::fuel::fuelRate` rather than a constant.
+input state rather than a constant.
 At VA `00ae55ea–00ae5616`, `fmul st(1),st` halves the angular velocity;
 `fcom st(2)` and the two `fstp` paths retain its maximum with 1. The final
 `fxch` leaves **0.5 as exponent**, not base, for `_CIpow`. The denominator
@@ -193,53 +189,6 @@ in `truck+0x130` to `0.5 * addonCapacity` fuel and full repair points.
 `FUN_00ad2470` is called directly with `capacity * 0.5` (double `0x00c56d68`).
 `FUN_007741f0` (RVA `0x007741f0`) calls `FUN_00ad2470(0)` inside its rescue
 and zero-load-point handling.
-
-## Integration usage
-
-Include `src/fuel.hpp` (no project dependencies) and use:
-
-```cpp
-#include "fuel.hpp"
-
-float capacity = spin::fuel::setFuel(declaredLitres, forAddon); // clamp only
-
-// STG spawn record: fFuel/fDamage are percentages 0..100.
-float fuel = spin::fuel::spawnFuelFromPercent(truck.fuelCapacity, spawn.fuel);
-int damage = spin::fuel::spawnDamageFromPercent(damageCapacity, spawn.damage);
-float perf = spin::fuel::damagePerformanceFactor(damage, damageCapacity);
-
-// Per-frame simulation (dt seconds, hardcore = settings isHardcore).
-spin::fuel::RateInputs in;
-in.engineOutput = engineState.output38;
-in.gearIndex    = engineState.gear54;
-in.gearTable    = std::span{gears};          // float vector at +0x48
-in.wheels       = std::span{wheelInputs};    // kind/power/speed per wheel
-in.driveMode2   = (truck.field64 == 2);
-in.engineFlag2A = (engineState.byte2A != 0);
-in.loadFactor   = recoveredLoadFactor;       // FUN_00ae52c0(truck,0,1)
-float rate = spin::fuel::fuelRate(in);
-fuel = spin::fuel::consumeFuel(fuel, capacity, rate, dt, hardcore);
-
-// Skip-time confirmation.
-fuel = spin::fuel::consumeSkippedTime(fuel, capacity, in, elapsedSeconds);
-
-// Fuel-station +/- buttons and quarter/full presets.
-auto adj = spin::fuel::applyStationPreset(
-    fuel, capacity, spin::fuel::StationPreset::Quarter, +1);
-
-// Client/server FuelAndRepair message amount (integer litres).
-auto rr = spin::fuel::refuelRequest(fuel, capacity, requestedLitres);
-fuel = rr.fuel; // rr.reported is the acknowledged integer litres
-int damage = spin::fuel::applyRepairRequest(damage, requestedDamagePoints);
-```
-
-The header does not invent default consumption constants beyond the recovered
-coefficients. If the reconstruction has no live engine/load model yet, pass a
-caller-computed `loadFactor` (0 disables consumption) and populate
-`engineOutput`, `gearIndex`, `gears`, wheel `power/speed/kind`, `driveMode2`
-and `engineFlag2A` from the truck state; `fuelRate` then applies the exact
-recovered scaling. All clamp/refuel/spawn helpers work independently of that
-model and are covered by their RVA comments.
 
 ## Constant map
 

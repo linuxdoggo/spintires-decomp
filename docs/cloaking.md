@@ -550,7 +550,7 @@ Geometry:
   * Builds four corners and draws two triangles
     (`DrawPrimitiveUP(type 6, 2, ..., stride 0x14)`).
 
-Practical radiation spec for a reimplementation:
+Summary of radiation geometry:
 
 ```c
 // Type 8 (disc) and type 9 (oriented rectangle)
@@ -587,9 +587,6 @@ types 8/9.
   * `0x784ca0`: X uses `W`, Y uses `H-1`.
   * `0x779730`: X uses `W`, Y uses `H` (both clamped to `[0, dim-2]`).
   * `0x783880`: inverse uses `W-1` and `H-1`.
-  A clean reimplementation should pick one convention (e.g. `(dim-1)` both
-  ways with center-sampled pixels); if bit-exact parity with the original
-  mask matters, mirror each function's formula above.
 * Single-texel `LockRect` in `0x779730` / `0x3b7a0` must use
   `{x, z, x+1, z+1}` with `pBits` at `D3DLOCKED_RECT+4` and `Pitch` at `+0`.
 * `MapUI+0xbc == NULL` means "no fog texture": point test returns 0 (not

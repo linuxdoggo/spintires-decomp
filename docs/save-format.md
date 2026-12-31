@@ -1,7 +1,5 @@
 # Original `.sts` user-save format
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered format and layout evidence remain reference material for the byte-exact decompilation in `decomp/`.
-
 This document maps the binary user-save format written by
 `combine::SaveUserSave` (`00756c40`) and read by `combine::LoadUserSave`
 (`00761250`) in the supplied `SpinTires.exe`.
@@ -201,8 +199,7 @@ each addon template of that truck; the reader calls
 | row bytes | `nCloakingHeight` × `nCloakingWidth` × `u8` | `00758c87` | `00763a97` | Row-major, pitch stripped, no padding. Reader creates a texture only when both dimensions are nonzero. |
 
 Writing width = height = 0 and no rows is accepted by the reader (it skips
-the texture block) and is the natural representation if the port does not
-model cloaking.
+the texture block).
 
 ## 7. Locator progress records
 
@@ -316,120 +313,3 @@ reader performs the identical nested loop over all blocks.
 
 There is **no** file-wide CRC, checksum, trailer, or end marker; the reader
 relies on exact sequential parsing and the checks above.
-
-## 12. Feasibility note for native compatibility
-
-### Current port vs native `.sts`
-
-`src/checkpoint.cpp` currently writes its own `spin-native-2` format: a
-text setup line, active index, a reduced per-rig pose/state block,
-objective records (before garage records), garage records, and modified
-mud blocks keyed by block index with raw `extrude`/`tracks`/`offsets`
-channels. It has none of the native header/session/stats/mod fields,
-truck descriptors/addon descriptors, matrices, wheel/addon model state,
-trailer-attach descriptors, cloaking map, STG model records, spawned-load
-flags, user instances, actor/instance plant indices, CRCs, or DDS texture
-image.
-
-### Reading original `.sts` files in the port
-
-**Feasible.** The format is a straightforward sequential little-endian
-stream; a parser can be written directly from §§2–10. Recommended behavior:
-
-* Enforce version `0x01337bab` (or at least fail clearly on the two
-  alternate versions unless their loaders are also ported).
-* Parse and validate all sections so stream position stays synchronized,
-  even for state the port does not simulate (physics model matrices,
-  `TruckAddonModel`, STG model transforms, user instances, actor bodies).
-* Map the fields the port does model: per-truck template/addon names,
-  `desc.fFuel`, `desc.nDamage`, `nRepairs`, `tmTruck`, `fDistanceTraveled`,
-  `input.fSteer`, `isUnlocked`, `nDriveTruck`, trailer attach descriptor,
-  garage/objective/cloaking locator records (match by XZ within 1.0),
-  modified terrain blocks, and the 625-byte extrusion map.
-* Decode the mud DDS image to recover the 128×128 `bTracks` and
-  `bHeightOffset` channels (the port already stores those two raw channels;
-  see `docs/terrain-materials.md` for the channel mapping), or ignore it
-  and restore only the extrusion map if texture deformation is not modeled.
-* The `dwCrcSTG` early-return behavior means a native save whose STG CRC
-  does not match the port's level will not contain terrain/model sections
-  in a form the original reader would have applied; the port can still
-  decide to parse them if present, but should mirror the native rule when
-  comparing against original behavior.
-
-### Writing original `.sts` files from the port
-
-**Byte layout is feasible; full original-game acceptance is conditional.**
-The writer is a fixed sequence of fields and strings, so emitting the
-layout is mechanical. However, the original reader enforces runtime
-identity and checksum constraints that the port does not currently have:
-
-1. **Version** must be `0x01337bab`.
-2. **Fleet/addon identity and order** must match the original game's mounted
-   fleet. `numTrucks` records are positional; `nTrailerTruck` and
-   `nDriveTruck` are fleet indices; each truck's saved `numAddons` must
-   equal the addon vector size the original game creates for that template;
-   `desc.strType` and every addon `strType`/`strParentFrame` must resolve
-   to the same templates/sockets. A port fleet with different ordering or
-   addon choices cannot be loaded positionally by the original game without
-   adapting it to the original's expected fleet.
-3. **`dwCrcSTG`** must be the original game's nonzero STG CRC for the
-   level. The writer only copies a caller argument; the port currently has
-   no equivalent value. If it writes 0 or a wrong value, the original
-   reader returns right after the cloaking records and **skips STG models,
-   spawned-load flags, user instances, and all terrain/mud data**, so mud
-   deformation will not restore in the original game. Recovering or
-   reproducing the original STG CRC is the main blocker for full native
-   terrain compatibility.
-4. **`dwTruckCRC` / per-addon `dwCRC` / `dwMeshHash`** are computed by the
-   engine (`FUN_00a8ccd0`, `FUN_00a6d1b0`) from the template XML/mesh. If
-   the port writes zeros or different values, the original reader does not
-   abort, but sets the per-object apply flag to 0 and logs that the XML or
-   mesh changed; physics/addon-model state for that object is not applied.
-   Exact native state restoration requires reproducing those hashes over
-   identical template inputs.
-5. **Cloaking map** can be omitted cleanly by writing
-   `nCloakingWidth = nCloakingHeight = 0` and no row bytes; the original
-   reader skips texture creation/read. If cloaking state matters, the port
-   must supply the real dimensions and pixel rows.
-6. **Mods** can be written as `numMods = 0` if the port has no zip-mod
-   identity table. The reader only aborts on *listed* unknown mods; however,
-   if the original game's fleet depends on zip mods, template identity/CRC
-   checks still apply and the port cannot reproduce the 8-byte mod keys and
-   titles without access to the original mod table.
-7. **STG model brands/models** are validated by alias name and brand index.
-   The port should emit the level's brand list (`pszModelsBrand`,
-   `aabbLocal`, `tmRootInv`) and model records (`nBrand`, `tmWorld`) from
-   the parsed STG data. Writing zero brands/models is not a proven-safe
-   substitute because `DeserializeSTGModels` compares saved brand counts
-   and aliases against the loaded level.
-8. **Mud texture** must be a DDS image (`D3DXSaveTextureToFileInMemory`
-   format 4), length-prefixed by `bufferSize`. The port can synthesize a
-   DDS from its raw 128×128 channels using the documented pixel mapping
-   (`B=0x80`, `G=0x80`, `R=bHeightOffset`, `A=bTracks`) and parse DDS back
-   to those channels. The 625-byte extrusion map is a direct copy.
-9. **Optional runtime state** can be reduced without breaking parsing:
-   zero actors/instances per modified block, zero user instances, and zero
-   spawned-load bytes (one zero per model) are structurally valid as long
-   as the model count and all other counts match. This loses fallen-log /
-   plant / user-instance state but keeps the stream valid.
-10. **Per-truck fields** still require original-compatible values:
-    template/addon names, addon frames/extra parents/`tm`/`fFuel`/`nRepairs`,
-    `desc.fFuel`, `desc.nDamage`, `nRepairs`, `tmTruck`, `fDistanceTraveled`,
-    `fSteer`, `isUnlocked`, wheel matrices and addon CRC/physics blocks.
-
-### Verdict
-
-* **Read-side native compatibility:** practical. The full stream layout is
-  mapped; engine-only matrices/models can be validated and skipped, and the
-  port's existing checkpoint state maps onto the native truck, locator, and
-  mud fields.
-* **Write-side byte compatibility:** practical for the layout itself, and
-  partial native saves can be produced (empty optional sections, zero
-  cloaking, no actors/instances/user instances, raw→DDS mud conversion).
-* **Full original-game round trip:** not achievable from the current port
-  state alone. It requires (a) the original STG CRC, (b) matching
-  truck/addon template content hashes and fleet/addon ordering, (c) STG
-  model brand/model data, and (d) plant-index identity for actors/instances.
-  Without those, the original loader either skips terrain (CRC gate) or
-  marks trucks/addons as changed, and aborts outright on fleet/addon-count
-  or index mismatches.

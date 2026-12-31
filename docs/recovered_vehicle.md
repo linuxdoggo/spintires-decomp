@@ -1,11 +1,7 @@
-# Recovered vehicle-wheel behavior (`src/recovered_vehicle.hpp`)
-
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+# Recovered vehicle-wheel behavior
 
 Static recovery from `analysis/Game.dll` (Ghidra pseudocode plus direct `objdump`
-verification of `Spintires/Game.dll`). No original code is executed or patched.
-All recovered symbols live in `spin::recovered` and use only the C++23 standard
-library.
+verification of `Spintires/Game.dll`).
 
 ## Evidence map
 
@@ -14,7 +10,7 @@ library.
 | Wheel debug/state inspection (`isPointInside`, friction, muddiness, torque type, flags) | `FUN_100a6660` @ RVA `0x000a6660`, size 2602 | `pseudocode/000a6660.c`; disassembly `0x100a6660..0x100a7083`; debug keys at `0x10103dec..0x10103f3c` |
 | `suspStressFactor` | `FUN_100a9e70` @ RVA `0x000a9e70`, size 355 | Called at `0x100a6a15`; disassembly `0x100a9e70..0x100a9fd2`; key string `0x10103e5c` |
 | Affine transform composition used by `suspStressFactor` | `FUN_1009c170` @ RVA `0x0009c170`, size 758 | Called at `0x100a9f00`; disassembly `0x1009c170..0x1009c465` |
-| Steering/control helper context (not reimplemented) | `FUN_1004ee60` @ RVA `0x0004ee60` (steering lever sockets) and `FUN_10093b50` @ RVA `0x00093b50` (control curve names) | Used only to confirm vehicle/steering context |
+| Steering/control helper context | `FUN_1004ee60` @ RVA `0x0004ee60` (steering lever sockets) and `FUN_10093b50` @ RVA `0x00093b50` (control curve names) | Used only to confirm vehicle/steering context |
 
 Debug keys recovered from `.rdata` around `0x10103dec`:
 `radius`, `width`, `isRightSided`, `org`, `axleDir`, `wheelDir`, `suspDir`,
@@ -37,7 +33,7 @@ Recovered constants (values read from the PE image at the referenced VAs):
 
 ## Recovered formulas
 
-### 1. Sector test (`compute_is_point_inside`)
+### 1. Sector test (`isPointInside`)
 
 Source: `FUN_100a6660`, disassembly `0x100a6a9f..0x100a6b66`.
 
@@ -60,7 +56,7 @@ Source: `FUN_100a6660`, disassembly `0x100a6a9f..0x100a6b66`.
 Output is written to debug key `isPointInside` at `0x10103e70` via
 `FUN_100962b0` (`0x100a6bb1..0x100a6bb8`).
 
-### 2. Suspension stress factor (`compute_suspension_stress_factor`)
+### 2. Suspension stress factor (`suspStressFactor`)
 
 Source: `FUN_100a9e70`; transform composition in `FUN_1009c170`.
 
@@ -87,10 +83,9 @@ Source: `FUN_100a9e70`; transform composition in `FUN_1009c170`.
 
 `0x100a9ef3` passes `[ebp-0x50]` as the matrix destination. At `0x100a9f10`
 the subtraction uses `[ebp-0x20]`, i.e. the fourth row, 48 bytes past the base.
-`v` occupies separate space at `[ebp-0x10]`. `axis > 3` is out of bounds and is
-rejected as `0` in portable code.
+`v` occupies separate space at `[ebp-0x10]`. `axis > 3` is out of bounds.
 
-### 3. Contact friction (`compute_contact_friction`)
+### 3. Contact friction (`contactFriction`)
 
 Source: `FUN_100a6660`, `0x100a6bbd..0x100a6c1e`; debug key `contactFriction`.
 
@@ -100,11 +95,10 @@ v = params->mudDepth (+0xec) * 4.0
 return (v > 0) ? min(v, 1.0) : 0.0
 ```
 
-The `+0x118` byte is named `wet_or_override_flag` in the portable header because
-the dump does not label that exact byte; the branch and formula are directly
-verified from assembly.
+The `+0x118` byte is not labeled in the debug dump (an override/wetness flag);
+the branch and formula are directly verified from assembly.
 
-### 4. Terrain muddiness (`compute_terrain_muddiness`)
+### 4. Terrain muddiness (`terrainMuddiness`)
 
 Source: `FUN_100a6660`, `0x100a6fa1..0x100a6fda`; debug key `terrainMuddiness`.
 
@@ -124,7 +118,7 @@ return (v > 0) ? min(v, 1.0) : 0.0
 
 ## Assumptions and limitations
 
-- Field **names** such as `wet_or_override_flag` and the exact gameplay meaning
+- The unlabeled `+0x118` flag and the exact gameplay meaning
   of the reference vector feeding `isPointInside` are inferred from contiguous
   debug fields and usage; offsets, constants, and arithmetic are verified.
 - Matrix storage is kept as raw 16-float element order; the recovered
@@ -134,4 +128,4 @@ return (v > 0) ? min(v, 1.0) : 0.0
   comparisons, but IEEE NaN corner cases in the original compiler output are not
   claimed to be exhaustively reproduced.
 - No claim is made that the debug dump function has gameplay side effects; only
-  its computed scalar/boolean fields are recovered as pure functions.
+  its computed scalar/boolean fields are documented here.

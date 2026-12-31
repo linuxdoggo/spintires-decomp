@@ -1,10 +1,7 @@
-# Wheel steering recovery (`src/steering.hpp`)
-
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
+# Wheel steering recovery
 
 Static recovery from `Spintires/SpinTires.exe` and `Spintires/Game.dll` using
-the supplied Ghidra exports plus direct `objdump` and PE byte checks. No
-original code was executed or patched, and no project build was run.
+the supplied Ghidra exports plus direct `objdump` and PE byte checks.
 
 Address convention: `SpinTires.exe` base `0x00400000`; `Game.dll` base
 `0x10000000`. All two-module calls such as `0x76b0c0` are shared addresses in
@@ -46,10 +43,9 @@ Other examples: `gaz66` `23/25`, `BackSteerSpeed=0.0065`,
 with `BackSteerSpeed=0.01`, `SteerResponsiveness=1.0`, `SteerSpeed=0.02`.
 Missing `SteeringAngleCasual` keeps the hardcore/base `SteeringAngle`.
 
-`wheel_max_steer_angle_rad()` converts the chosen XML degree value to radians:
-`base = SteeringAngle * pi/180`; if casual mode and `SteeringAngleCasual`
-exists, `base = SteeringAngleCasual * pi/180`. A wheel with angle `0` is a
-non-steering wheel in the return loop (`0x78 <= 0` is skipped).
+The chosen XML degree value is converted to radians (`SteeringAngle * pi/180`,
+or `SteeringAngleCasual * pi/180` in casual mode when present). A wheel with
+angle `0` is a non-steering wheel in the return loop (`0x78 <= 0` is skipped).
 
 ## 1. Rate scaling helper (`0x006d73a0`)
 
@@ -207,29 +203,6 @@ found in the Spintires combine-truck path (the custom action above applies
 wheel steering directly through `0x76b0c0`). Treat this formula as the Havok
 library's steering behavior, not as proven active truck behavior.
 
-## Integration advice
-
-1. Use `wheel_max_steer_angle_rad()` from XML: base `SteeringAngle` always;
-   use `SteeringAngleCasual` only when casual mode is active and the attribute
-   is present.
-2. Run `update_steering_input()` once per physics tick in place of the
-   provisional `Pose::steer` integration. Feed actions `BrakeSteering` and
-   `BrakeInverseSteering` (not arbitrary bool names if you remap controls),
-   with `return_factor = max_steer_return_factor(...)`. Pass `SteerSpeed`,
-   `BackSteerSpeed`, `SteerResponsiveness` from `<TruckData>`.
-3. Set each wheel's rendered/applied angle to
-   `active_wheel_steer_angle_rad(wheel_max_angle, state.steering)` (or keep
-   the sign convention of your renderer and verify visually). The normalized
-   `state.steering` is also the correct range for a steering-wheel UI angle.
-4. Do not apply Havok's speed-squared reduction to custom combine trucks unless
-   you deliberately want that extra behavior; it is not present in the active
-   Game.dll wheel path recovered here. If you want speed-sensitive steering in
-   the port, use `havok_steering_speed_scale()` explicitly and document it as
-   an added approximation.
-5. For auto-return, supply per-wheel `linVel` and `wheel+0x9c` equivalent. If
-   the port lacks `+0x9c`, a value of `1.0` is the natural full-grip upper
-   bound; this changes the return speed and should be labelled approximate.
-
 ## Remaining uncertainties
 
 - Exact writer of nonzero `action+0x1c` used by `Game.dll 0x100aa9b0`, and
@@ -242,4 +215,4 @@ library's steering behavior, not as proven active truck behavior.
 - Havok `hkpVehicleDefaultSteering` activation in Spintires trucks; scalar
   formula is verified, truck call-site usage is not.
 - `SteeringCastor`/wheel-basis geometry in `0x76b0c0` was only inspected for
-  angle use, not reimplemented as a separate geometry helper.
+  angle use.

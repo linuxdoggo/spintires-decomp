@@ -1,4 +1,4 @@
-"""Reproduce the local analysis and cross-build tools on Linux x86_64."""
+"""Reproduce the local analysis and decompilation helper tools on Linux x86_64."""
 import concurrent.futures
 import hashlib
 import os
@@ -22,9 +22,6 @@ packages = {
     "llvm-mingw.tar.xz": (
         "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz",
         "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be"),
-    "sdl.tar.gz": (
-        "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-devel-3.4.22-mingw.tar.gz",
-        "ae41d22d9ce52214e9d691415caaa1205d9e3eedd0a903a87b0202dba73975c0"),
 }
 
 
@@ -49,14 +46,8 @@ def install(name):
 
 if __name__ == "__main__":
     cache.mkdir(parents=True, exist_ok=True)
-    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+    with concurrent.futures.ThreadPoolExecutor(len(packages)) as pool:
         list(pool.map(install, packages))
     env = dict(os.environ, PATH=f"{tools}/node/bin:{os.environ['PATH']}")
     subprocess.run(["npm", "install", "--prefix", tools / "rea", "--ignore-scripts",
                     "--no-fund", "--no-audit", "rea-agents@7.2.0"], env=env, check=True)
-    if not (tools / "python/cmake").is_dir():
-        subprocess.run([sys.executable, "-m", "pip", "install", "--target", tools / "python",
-                        "cmake==4.5.1", "ninja==1.13.2"], check=True)
-    if not (tools / "elf/bin/patchelf").exists():
-        subprocess.run([sys.executable, "-m", "pip", "install", "--target", tools / "elf",
-                        "patchelf==0.19.3.0"], check=True)

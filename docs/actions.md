@@ -18,10 +18,8 @@ This note covers the two related systems that produce in-world actions:
    prompts handled directly in `0078dfb0` (winch sockets, active-truck winch
    release, trailer attach, load pickup, load ownership).
 
-The current native port's convenience keys (`E`, `T`, `Q`, `Shift+Q`, …) are
-**not** what these functions use. The original interactions here are the
-`Advanced` control plus left-mouse clicks on HUD widgets, prompt cards and
-world markers.
+The interactions in these functions are driven by the `Advanced` control plus
+left-mouse clicks on HUD widgets, prompt cards, and world markers.
 
 ## 1. Input triggers and action IDs
 
@@ -53,8 +51,6 @@ The default key assigned to the `Advanced` control is user configuration and
 is **not present in the supplied workspace files** (`Spintires/User` only has
 `BaseConfig.xml` with the System section); only the control name/action id and
 the default-less Controls loader (`006f7890`, `006f9120`) are in the binary.
-Any port binding for "Advanced" is therefore a chosen key, not a recovered
-default.
 
 ## 2. Constants, radii and screen-space thresholds
 
@@ -726,78 +722,7 @@ skipped for the frame once the click handler consumes `*param_5 = 0`.
 | Start/stop engine hints | `manager+0x1a0` / `+0x298` | start shown when engine bit clear & timer expired; stop shown when engine bit set | left-click | start sets `activeActor+0x3cc=1`, timer; stop clears engine bit and removes attached winch |
 | Mechanism actions | `manager+0x1e8`/`+0x204`/`+0x220` | addon mechanism data present | mouse click or hotkeys `3`,`4`,`5`…/wheel selection | toggles widgets, calls `FUN_00b13360` / `FUN_00b0e9c0`, updates mechanisms |
 
-## 7. Implementation sketch for the native port
-
-A compact, behavior-preserving data flow:
-
-```cpp
-// Per frame
-struct PanelState {
-    bool advancedOpen = false;        // manager+1a4 active
-    bool changeTruckMode = false;     // manager+28c active
-    int  fuelDonor = -1;              // index into equipment list
-    int  repairDonor = -1;
-    bool winchAuto = true;            // manager+19d
-    bool winchAccel = false;          // manager+19c
-};
-
-// Equipment list for active actor+trailers:
-// [activeTruckBody, ...activeAddons, trailerBody?, ...trailerAddons]
-// activeTruckBody is equipment[0] (actor+8).
-
-if (advancedPressedEdge()) panel.advancedOpen = !panel.advancedOpen;
-
-if (panel.advancedOpen) rebuildPanel(); // 00710880: eligibility + labels
-if (panelChangeTruckActive()) { fuelDonor = repairDonor = -1; }
-else { fuelDonor = lastActiveFuelDonor(); repairDonor = lastActiveRepairDonor(); }
-
-bool change = panel.changeTruckMode;
-if (change || fuelDonor >= 0 || repairDonor >= 0) {
-    float radius = change ? 20.0f : 12.0f;
-    prompts.clear();
-    for (actor : candidatesWithinBox(activeActor, 20.0f)) {
-        if (isTrailerOrNonDriveable(actor)) continue;
-        if (fuelDonor >= 0) {
-            if (floor(actor.truck.fuelCapacity) < 1) continue; // target capacity gate
-        } else if (repairDonor >= 0) {
-            if (actor.damageCapacity == 0) continue;
-        } else {
-            if (actor == activeActor) continue;
-        }
-        if (xzDistance(activeActor, actor) > radius) continue; // <=
-        addPromptCard(actor, modeFrom(change, fuelDonor, repairDonor));
-    }
-    // co-op rows only when !change; same text/click rules; slot index in card+0x54
-}
-
-// hit test cards (strict rect, smallest depth), then if click & clickable:
-//   resolve target actor from candidate vector by u16 id (-1 -> co-op slot path)
-//   apply fuel/repair transfer or queue changeTruckId
-//   (co-op cards send station/network transfer instead of local mutation)
-// end of frame: apply queued changeTruckId + game/change_truck
-```
-
-Notes for porting:
-
-* Keep `<=` for prompt distance and `<` for unlock distance; both are XZ-only.
-* Keep the integer/truncating conversion for displayed/transferred litre and
-  repair-point amounts (the original truncates through `ftol`).
-* Do not merge fuel and repair into one pedestal action: both require an
-  active selected donor addon/trailer equipment entry from the advanced panel;
-  the active truck's own body tank is excluded from donors.
-* Model trailers/non-driveable objects as `gearCount == 0 || gearCount == 2`
-  for prompt and unlock filtering.
-* `assets_<name>` keys are localization keys resolved to vehicle/addon names;
-  `game_liters` = "liters", `game_points` = "pts", `game_advanced_load_drop`
-  = "Drop load" (even though the action unloads), `game_advanced_trailer_detach`
-  = "Detach trailer", `game_advanced_change_truck` = "- Change Truck -",
-  `game_winch_release` = "Release".
-* Attach/detach and winch socket picking are inverted from the panel actions:
-  attach is a world-marker click when near a trailer hitch (`<= 0.8 m`), while
-  detach and winch release are panel buttons (plus click-near-active-truck for
-  winch release).
-
-## 8. Evidence index and limitations
+## 7. Evidence index and limitations
 
 | RVA | Function | Role in this note |
 |---:|---|---|
@@ -831,7 +756,4 @@ Known uncertainties / not isolated here:
   traced into `Game.dll`.
 * `0078dfb0`'s marker-prompt blocks are guarded by a frame/input gate
   (`*(float*)(param_1+0x2c)` compared with `3.0f`, plus `bVar23`) whose exact
-  UI-state meaning was not isolated from these five functions; the port can
-  reproduce the observable behavior by enabling them only while the
-  world-selection cursor state is active and no menu/winch-drag is consuming
-  input.
+  UI-state meaning was not isolated from these five functions.

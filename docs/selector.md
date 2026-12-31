@@ -1,7 +1,5 @@
 # Automatic and manual gear-selector logic
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
 Recovered from `Spintires/Game.dll` (image base `0x10000000`) and
 `Spintires/SpinTires.exe` (image base `0x400000`), verified against
 `analysis/Game.dll/pseudocode/000ac430.c`, `000aa520.c`, `000aa840.c`,
@@ -10,10 +8,10 @@ Recovered from `Spintires/Game.dll` (image base `0x10000000`) and
 `SpinTires.exe` gearbox/input functions listed below. All RVAs are
 module-relative.
 
-This fills the selector gap left in `docs/drivetrain.md`. The formulas already
-implemented in `src/drivetrain.hpp` (`gear_window`, `engine_load_target`,
-`engine_rpm_smooth`, `shift_duration_seconds`) are not repeated except where
-the selector depends on them.
+This fills the selector gap left in `docs/drivetrain.md`. The gear-window,
+engine-load, RPM-smoothing, and shift-duration formulas already documented in
+`docs/drivetrain.md` are not repeated except where the selector depends on
+them.
 
 ## Summary of the active architecture
 
@@ -485,8 +483,8 @@ by the exe (section 7).
 
 `scripts/truck.lua:IsInNeutralGear` returns true when `gear == 0`,
 `pedalBrake > 0.00001`, or `clutchGrip <= 0.00001`; it is used for
-sound/auxiliary rev logic (`ProcessTruckSound`/`ProcessTruckEngineSound`) and
-is exported to C++ via `Scripts::isInNeutralGear`. It does **not** drive the
+sound/auxiliary rev logic (`ProcessTruckSound`/`ProcessTruckEngineSound`). It
+does **not** drive the
 selector. In the exe driver, brake action `ui_brake` (action id 1) feeds
 deceleration against `M+0x20` in `00717c50`; `M+0x20` is what the selector
 reads on the next physics step.
@@ -1052,16 +1050,14 @@ are still present:
 6. **On-screen gearbox drag math**: detent thresholds, path node names,
    slot-to-gear mapping and auto initial-gear search are recovered from
    `0070eb20`/`00710380` disassembly/pseudocode, but the full 3D projection
-   and neighbor-selection spline math (`0070de00/df70/e230`) is not reduced
-   into a portable reimplementation. In particular the exact cursor scaling
-   from screen pixels to `p`, and behavior when mouse and joystick POV are
-   both active, were not exhaustively simulated.
+   and neighbor-selection spline math (`0070de00/df70/e230`) was not fully
+   reduced. In particular the exact cursor scaling from screen pixels to `p`,
+   and behavior when mouse and joystick POV are both active, were not
+   exhaustively traced.
 7. **Simultaneous manual inputs**: ordering of the on-screen widget HUD
    callback (`0070ffa0`, writing `M+0x54` when active) versus the
    JoystickManualGB block (`00795110`) and `00717c50` is not fully traced
-   across every frame/render path. Both override the same fields; a port
-   should define a single priority (e.g., joystick manual blocks wins while
-   enabled, otherwise HUD lever).
+   across every frame/render path.
 8. **Exe legacy selector (`006a44d0`)**: retained only as a summary; its
    calling convention/helper `00ae5150` and some float10 stack paths were
    not fully reduced. It is not active while Game.dll's vtable hooks are

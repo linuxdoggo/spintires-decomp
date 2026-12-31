@@ -5,8 +5,7 @@
 15.00.30729.01` with the original flags emits byte-identical object code,
 function by function. `analysis/` holds Ghidra/REA decompiler output and RTTI
 indexes for both retail modules; `decomp/` holds the reconstructed C++ source,
-headers, unit manifests, and build reports. There is no separate from-scratch
-playable port — decompilation is the project.
+headers, unit manifests, and build reports.
 
 ## Build and verify
 
@@ -65,9 +64,6 @@ VAs end at `0xbfa200` (higher entries are heuristic data outside `.text`).
 [mesh groups](docs/mesh-groups.md), [class inventory](docs/rtti.md),
 [module boundaries](docs/game-interface.md), [save format](docs/save-format.md).
 
-Historical note: several docs still cite a retired from-scratch C++23 `src/`
-port. Those files no longer exist; the recovered constants, layouts, and
-format evidence they record remain reference material for the decompilation.
 The `kirovets700` XML was removed from this build for licensing reasons
 (Saber Interactive) and can be supplied separately; its inactive slots are
 skipped when absent.

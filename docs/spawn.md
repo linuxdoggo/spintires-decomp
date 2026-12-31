@@ -1,7 +1,7 @@
 # STG truck spawns
 
-`spin::decodeSpawns` reads the truck records at the start of an STG file. The
-layout is established by the original writer `FUN_00bb7d40` (RVA `007b7d40`),
+Truck spawn records appear at the start of every STG file. The layout is
+established by the original writer `FUN_00bb7d40` (RVA `007b7d40`),
 the reader `FUN_00bbc980` (RVA `007bc980`, called by the terrain loader
 `FUN_00bbdd80`), and the level spawn consumer `FUN_00b65af0` (RVA `00765af0`).
 All integers and floats are little-endian.
@@ -13,7 +13,7 @@ All integers and floats are little-endian.
 | version | 4 | `0x01337aec` |
 | numTrucks | 4 | Number of variable-length truck records |
 | records | variable | `numTrucks` records, below |
-| nDriveTruck | 4 | Zero-based initial truck index (`Start::active`) |
+| nDriveTruck | 4 | Zero-based initial truck index |
 | terrain data | variable | Materials, blocks, locators, etc. (see `formats.md`) |
 
 Each truck record is serialized as:
@@ -21,7 +21,7 @@ Each truck record is serialized as:
 | Field | Size | Meaning |
 |---|---:|---|
 | `szType` | 2 + N | `uint16` byte count including trailing NUL, then N bytes (max count `0x40`) |
-| `nWheelsSet` | 4 | Wheel-set selector, retained as `Spawn::wheelSet` |
+| `nWheelsSet` | 4 | Wheel-set selector |
 | `tm` | 64 | 4×4 `float32` transform (16 floats, row-major D3DX layout) |
 | `numAddons` | 4 | Count of addon strings |
 | `szAddon[]` | variable | `numAddons` strings in the same `uint16` + NUL-terminated format |
@@ -30,23 +30,18 @@ Each truck record is serialized as:
 | `fFuel` | 4 | Float32 fuel percentage |
 | `isLocked` | 1 | Byte boolean |
 
-`decodeSpawns` returns a `Start` with truck names, positions, headings,
-addons, trailer names, fuel and damage percentages, lock flags, `active`
-and `terrainOffset`. The last field points immediately after `nDriveTruck`.
-See [fuel.md](fuel.md) for conversion to litres and damage points.
+Terrain data begins immediately after `nDriveTruck`. See [fuel.md](fuel.md) for
+conversion of `fFuel` and `fDamage` percentages to litres and damage points.
 
 The empty-name records present in several supplied levels (for example
 `level_proving.stg`, `level_hill.stg`, `level_plains.stg` and
-`level_volcano.stg`) are real records in the `numTrucks` list and are preserved
-with `truck == ""`. The Proving Grounds empty-name record contains
-`0x26f21a28` in `nWheelsSet`, so that field must not be range-checked when
-validating files.
+`level_volcano.stg`) are real records in the `numTrucks` list with `szType ==
+""`. The Proving Grounds empty-name record contains `0x26f21a28` in
+`nWheelsSet`, so that field is not range-checked by the loader.
 
-The port uses default wheel types for set zero and applies positive sets in
-`TruckData/WheelsSets` order, falling back to defaults for stale indices.
-For example, Coast slot 1 uses the ZIL-130's chained rear wheels. The initial
-selection and `--spawn` use STG indices even when some records are absent
-from the live fleet. Inactive empty slots are skipped, as are `kirovets700`
+Set zero selects the default wheel types, while positive `nWheelsSet` values
+index `TruckData/WheelsSets` (for example, Coast slot 1 uses the ZIL-130's
+chained rear wheels). Inactive empty slots are skipped, as are `kirovets700`
 definitions when its separately supplied XML (omitted from this build for
 licensing reasons) is not present.
 
@@ -75,9 +70,7 @@ by the supplied terrain: the vertical component of the first row
 corresponding column component would, confirming the matrix is row-vector
 rather than transposed.
 
-## Validation
+## Loader bounds
 
-`decodeSpawns` rejects an unknown version, truncated fields, string counts over
-`0x40`, strings without a trailing NUL, non-finite transform floats, degenerate
-horizontal forward vectors, and impossible record/addon counts. It throws
-`std::runtime_error`, matching `decodeScenery`.
+The original loader checks the version magic (`0x01337aec`) and enforces the
+`0x40`-byte maximum length on NUL-terminated string fields.

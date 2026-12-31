@@ -1,12 +1,5 @@
 # Drivetrain subset recovered from `Game.dll` / `SpinTires.exe`
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
-`src/drivetrain.hpp` contains the bounded C++23 recovery. `Driver::step` in
-`src/main.cpp` integrates the gear windows, timing and engine state at 60 Hz.
-Gear selection, clutch/load inputs and the conversion from torque to chassis
-acceleration remain provisional.
-
 All `Game.dll` RVAs are relative to module base `0x10000000` (so RVA
 `0x000aa120` is VA `0x100aa120`). All `SpinTires.exe` RVAs are relative to
 base `0x400000`. Evidence is from `analysis/Game.dll/pseudocode/*.c`,
@@ -70,7 +63,6 @@ For all other gears (including reverse):
 - `lowAngVel = AngVel * 0.5 - 2.0`.
 - `highAngVel = AngVel * 2.0 + 5.0` (constant `0x10105ed0 = 5.0`).
 
-Implemented as `drivetrain::gear_window(...)`.
 
 ### 3. Engine load/torque-factor target
 
@@ -114,9 +106,7 @@ Logic for `gear`, `speedForward = Motor+0x20`, `reverseSign = Motor+0x2b`,
      `truckData+0x3e4`.
    - The full original expression is
      `(baseLoad + clutchGrip * signedSpeed * throttle) * 0.1`, clamped to
-     `[0,1]`; the header keeps the confirmed reduction.
-
-Implemented as `drivetrain::engine_load_target(...)`.
+     `[0,1]`.
 
 ### 4. Engine RPM-ratio smoothing
 
@@ -141,8 +131,6 @@ engineRPMRatio += (target - current) * rate
 ```
 
 The original applies this blend once per call with no explicit `dt` factor.
-Implemented as `drivetrain::engine_rpm_rate(...)` and
-`drivetrain::update_engine_state(...)` / `drivetrain::step_engine(...)`.
 
 ### 5. Shift timing and direction constants
 
@@ -158,32 +146,26 @@ pseudocode:
 - Upshift (`newGear > currentGear`): `1.5` (`0x100fca00`).
 - Direction thresholds use `0.01` (`0x10105e88`).
 
-Implemented as `drivetrain::shift_duration_seconds(...)` and
-`drivetrain::is_in_neutral_or_opposite(...)`. The neutral predicate mirrors
-`IsInNeutralGear` from Lua as a convenience (`lua_is_in_neutral_gear`).
+## What is NOT yet recovered
 
-## What is NOT recovered / bounded out
-
-These are explicitly not guessed in `src/drivetrain.hpp`:
+The following areas were not fully isolated in this pass:
 
 1. **Exact automatic gear selection helper**
    `FUN_100aa520` (`Game.dll:RVA 0x000aa520`) is only partially decompiled: it
    combines wheel traction/load, terrain/longitudinal force, gear torque
    windows, and a reverse/forward candidate loop, and has missing incoming
    register arguments (`unaff_ESI`, `extraout_ECX`). The gear-window helper it
-   uses (`000ac080`) is implemented and exposed, but the full auto-selector is
-   not reimplemented.
+   uses (`000ac080`) is documented above; see `docs/selector.md` for full
+   selector details.
 2. **Shift commit helper** `FUN_100aad50` / reverse request helpers
    `FUN_100aadc0`, `FUN_100aae30`, `FUN_100aa040` are referenced by
-   `000ac430` but not fully recovered. `shift_duration_seconds` exposes only
-   the confirmed timer values; the caller owns pending/committed gear state
-   and commit timing.
+   `000ac430` but not fully recovered beyond the confirmed timer values.
 3. **Complete torque application/impulse path** `FUN_100ab100`,
    `FUN_100ab780`, `FUN_100aabb20`, `FUN_100a8c70`, `FUN_100a8d20`,
    `FUN_100aa440`, `FUN_100ac340` couple wheel/terrain physics, per-wheel
    torque ratios, and boost/load state. The constants and gear torque scaling
-   in `000ab100` are used by `gear_window`; the full impulse integration is not
-   claimed.
+   in `000ab100` match the gear window above; the full impulse integration is
+   not fully recovered here.
 4. **Choke / stall / engine start state machine** (`engineState+0x1a`,
    `Motor+0x74/+0x78/+0x7c`, `TruckData+0x3e0/+0x3fc`) is observed inside
    `000aa120` and `000ab100` but its complete external inputs are not fully
@@ -192,14 +174,12 @@ These are explicitly not guessed in `src/drivetrain.hpp`:
 5. **`Motor+0x84` (`clutchGrip`) population**: `FUN_100a9470`
    (`Game.dll:RVA 0x000a9470`) initializes it from XML/truck layout and has
    fallback `(Motor.torque / count) * 3.0` (`0x10105ec4 = 3.0`) branches; the
-   exact `count`/override path is not reduced into a helper. The header only
-   consumes the current `clutchGrip` value.
+   exact `count`/override path was not fully traced.
 6. **`param1` upstream meaning**: `000aa120` compares `param1` against the
    XML gear `AngVel` window, so it must be in the same angular-velocity domain
-   as `Truck::gears`. The two callers differ: `000ab100` passes
+   as the XML gear table. The two callers differ: `000ab100` passes
    `abs(Motor+0x1c)` while `000ab780` derives it from `000ac080`'s upper
-   window bound and `Motor+0x24`. The header takes it explicitly rather than
-   guessing a single physical source.
+   window bound and `Motor+0x24`.
 7. **Havok classes** in `SpinTires.exe` (`hkpVehicleDefaultEngine` vtable VA
    `0x00c0da6c`, `calcEngineTorque` RVA `0x003fc8f0`; default fields
    `minRPM=1000`, `optRPM=4000`, `maxRPM=6000`, `maxTorque=800`,
@@ -210,57 +190,13 @@ These are explicitly not guessed in `src/drivetrain.hpp`:
    not those default RPM fields. They are documented here only to avoid
    confusing them with the active truck drivetrain.
 
-## Integration with `spin::Truck`
+## XML and Lua field mapping
 
-```cpp
-#include "drivetrain.hpp"
-
-spin::drivetrain::EngineState engine; // persists per truck
-
-void stepTruckDrivetrain(const spin::Truck& truck,
-                         spin::drivetrain::EngineState& engine,
-                         int gearSelector,        // Motor+0x54: -1, 0, 1..
-                         float speedForward,      // Motor+0x20 (signed)
-                         bool reverseSign,        // Motor+0x2b != 0
-                         float param1Angular,     // same units as truck.gears
-                         float clutchGrip,        // Motor+0x84 / Lua clutchGrip
-                         float throttle,          // Motor+0x74
-                         float baseLoad) noexcept {
-    using namespace spin::drivetrain;
-
-    auto win = gear_window(truck.gears.data(), truck.gears.size(),
-                           truck.torque, gearSelector);
-    // win.valid ? win.maxTorque / win.lowAngVel / win.highAngVel usable here.
-
-    EngineLoadInput in;
-    in.gears = truck.gears.data();
-    in.gearCount = truck.gears.size();
-    in.gear = gearSelector;
-    in.speedForward = speedForward;
-    in.reverseSign = reverseSign;
-    in.param1 = param1Angular;
-    in.clutchGrip = clutchGrip;
-    in.throttle = throttle;
-    in.baseLoad = baseLoad;
-
-    step_engine(engine, in);
-    // engine.torqueFactor -> engineState+0x1c
-    // engine.rpmRatio     -> engineRPMRatio / engineState+0x20
-    // For a pending shift, timer = shift_duration_seconds(current, target).
-}
-```
-
-- `truck.gears` must preserve the XML vector layout: index `0` is the
-  `ReverseGear AngVel`, forward gears follow, and the final element is the
-  `HighGear AngVel` special case. This matches `SpinTires.exe` loader
-  `0x006ebaf0` and `Game.dll` consumers `0x0008ecf0`, `0x000ac080`,
-  `0x000ac430`, `0x000aa120`.
-- `truck.torque` is passed unchanged as `motorTorque` to `gear_window`; it is
-  the XML `Motor/@Torque` value (e.g. `54894` for B-131) and is already the
-  torque unit expected by `000ac080`/`000ab100`.
-- Average driven-wheel angular speed from the physics/vehicle step belongs in
-  `param1Angular` with the same rad/s-style units as `gears`. The original
-  engine RPM update (`000aa120`) expects the caller's `param1` in that window;
-  see unknown #6 for the two upstream callers.
-- `engineRPMRatio` and `torqueFactor` exported to Lua (`0008ecf0`) correspond
-  directly to `engine.rpmRatio` and `engine.torqueFactor`.
+- The gear `AngVel` vector preserves XML order: index `0` is `ReverseGear
+  AngVel`, forward gears follow, and the final element is `HighGear AngVel`.
+  This matches `SpinTires.exe` loader `0x006ebaf0` and `Game.dll` consumers
+  `0x0008ecf0`, `0x000ac080`, `0x000ac430`, `0x000aa120`.
+- `Motor/@Torque` from XML (e.g. `54894` for B-131) is used directly as the
+  motor torque value in `000ac080`/`000ab100`.
+- `engineState+0x1c` (`torqueFactor`) and `engineState+0x20` (`engineRPMRatio`)
+  are exported to Lua by `0008ecf0`.

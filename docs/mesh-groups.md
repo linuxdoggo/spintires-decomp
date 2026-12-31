@@ -1,20 +1,7 @@
 # Recovered mesh material groups
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and layouts remain evidence for the byte-exact decompilation in `decomp/`.
-
-`src/model.cpp` / `src/model.hpp` decode all render streams and separate
-collision shapes in the mounted caches. Each stream has `Mesh::groups`:
-
-```cpp
-struct MeshGroup {
-    uint32_t firstFace;  // first triangle index, zero based
-    uint32_t faceCount;  // number of triangles in the group
-    uint32_t material;   // local slot, remapped to a Part material by loadPart
-};
-```
-
-`firstFace`/`faceCount` address triangles (three indices per face), matching the
-`indices[face*3 + k]` layout used by the renderer.
+Mesh cache entries pair binary D3DX face-attribute ranges with XML `<Material>`
+definitions via `MeshParts` bindings.
 
 ## Evidence
 
@@ -44,12 +31,12 @@ material count, bone/skin data, and then the D3DX mesh payload:
 6. vertex buffer (`vertexCount * stride` bytes)
 7. 16-bit triangle index buffer (`faceCount * 3 * 2` bytes)
 
-`decodeModel` walks the records sequentially. Rigid streams take the ranges
-above. Skinned streams instead take the material IDs and face spans from
-the preceding bone-combination table, with a separate vertex interval and
-palette per combination. The decoder validates contiguous face coverage and
-complete skinned vertex coverage, and checks triangle indices against vertex
-counts. The frame name is read directly from the record header.
+Rigid streams take the `D3DXATTRIBUTERANGE` records above. Skinned streams
+instead take the material IDs and face spans from the preceding
+bone-combination table, with a separate vertex interval and palette per
+combination. Each range's `FaceStart`/`FaceCount` addresses triangles (three
+16-bit indices per face). The frame name is stored directly in the record
+header.
 
 ### Mapping `AttribId` to the XML material index
 
@@ -61,15 +48,15 @@ finds the frame by name, and stores that XML material at the local index in the
 frame's mesh container. A `<Material>` without `MeshParts` is the default
 material; `0066ee20` fills any unassigned local slot with it.
 
-The decoder therefore maps each range `AttribId` as follows:
+Each range `AttribId` therefore resolves to an XML `<Material>` element as
+follows:
 
 1. Find the XML `<Material>` element having a `MeshParts` token for the stream's
-    frame with local index equal to `AttribId` (exact name match). Its zero-based XML element position is
-   the group `material`.
+   frame with local index equal to `AttribId` (exact name match).
 2. Otherwise use the last XML `<Material>` with no `MeshParts` (the default
    material).
-3. Otherwise, if the XML has one material, use index `0`. Reject unresolved
-   multi-material bindings. Plant billboard frames use separate billboard DDS images.
+3. Otherwise, if the XML has one material, use index `0`. Plant billboard frames
+   use separate billboard DDS images.
 
 Geometry confirms this is not a direct `AttribId -> XML order` mapping. In
 `trucks_b131_spare`, `AttribId 0` covers a wheel-shaped region
@@ -90,20 +77,14 @@ to XML index `2`.
   `trucks_kraz_backup_wheel` 2, `trucks_kraz_roofpack` 2, `trucks_kraz_utility`
   2, `trucks_uaz_trunk` 5, `trucks_ural_backup_wheel` 2,
   `wheels_zil_double_chained` 2).
-- A single valid range covering `[0, faces)` is emitted as one group with its
-  mapped XML material (which may be nonzero due to `MeshParts`); it is not
-  forced to material 0.
-- The sequential decoder rejects gaps and overlaps. An empty range table
-  defaults to a single `{0, faceCount, 0}` group.
+- A single range covering `[0, faces)` maps through `MeshParts` (which may
+  resolve to a nonzero XML material index, not necessarily 0).
+- In all inspected entries, range tables cover `[0, faceCount)` contiguously
+  without gaps or overlaps.
 
-## Limitations
+## Notes
 
 - The cache sometimes exposes a material slot count larger than the D3DX
   range list. For example `trucks_maz7310` has three XML `MeshParts` slots
   (`truck 0..2`) and three local material slots, but only one
-  `D3DXATTRIBUTERANGE` (`AttribId 0`, covering all faces). The recovered model
-  faithfully reports one group mapped by the rules above; it cannot invent
-  per-face splits absent from the range table.
-- `loadPart` parses the XML prefix with pugixml. The software renderer uses
-  diffuse textures, alpha kill, alpha blending and tinted additive effects.
-  Normal/specular maps and the original shader pipeline remain outstanding.
+  `D3DXATTRIBUTERANGE` (`AttribId 0`, covering all faces).

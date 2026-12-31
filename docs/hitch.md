@@ -1,51 +1,9 @@
 # Trailer hitches and initial trailer placement
 
-> Historical note: references to a standalone `src/` C++23 port describe retired code. The recovered constants and behavior remain evidence for the byte-exact decompilation in `decomp/`.
-
-`src/hitch.hpp` is a standalone header-only reader/helper for the trailer hitch
-XML and the initial attached-trailer transform used by the STG spawn path. It
-depends only on the C++23 standard library, `src/media.hpp` (`spin::Media`), and
-pugixml. No other project file is required or modified.
-
-All RVAs below are relative to `SpinTires.exe` image base `0x00400000`.
+Recovered from `Spintires/SpinTires.exe` and the supplied truck/trailer XML
+files. All RVAs below are relative to `SpinTires.exe` image base `0x00400000`.
 Integer and float decoding and the placement matrix are little-endian /
 row-vector `D3DXMATRIX`.
-
-## API overview
-
-Everything lives in `namespace spin::hitch`.
-
-| Item | Purpose |
-|---|---|
-| `Vec3`, `Mat4` | 3-float vectors and row-major row-vector 4x4 D3DX matrices. |
-| `Socket` | One `InstallSocket` or one token from a `Socket/@Names` list: `name`, `offset`, `parentFrame`, `extraParents`, `namesBlock`. |
-| `TruckHitches` | `sockets` (flattened tractor `AddonSockets/Socket` entries), `excludeAddons`, `name`. |
-| `TrailerHitches` | `installSockets`, `requiredAddons` groups, `canDetach`, `name`. |
-| `HitchMatch` | Matched tractor `Socket` and trailer `InstallSocket`. |
-| `parseAddonSockets`, `parseInstallSockets`, `parseRequiredAddons`, `parseTruckHitches`, `parseTrailerHitches` | Node-level readers for an already-resolved `<Truck>` / `<GameData>` node. They do not resolve `_parent` or `_template`. |
-| `loadTruckHitches(media, name)`, `loadTrailerHitches(media, name)` | Load `classes/trucks/<name>.xml` through `Media`, resolving `_parent` inheritance and `_templates` attributes. |
-| `matchHitch(tractor, trailer, trailerName)` | Reproduces the runtime `InstallSocket` / `AddonSockets` match and `ExcludeAddons` rejection. |
-| `requiredAddonsSatisfied(trailer, installed)` | Interprets each `RequiredAddon` `Types` list as "at least one installed". |
-| `initialTrailerTransform(truckTransform, match)` | Returns `Translation(tractorOffset - trailerOffset) * truckTransform`. |
-| `placementFromHeading(x, y, z, heading)` | Builds a horizontal row-vector matrix matching the STG conj convention (does not include terrain pitch/roll). |
-
-```cpp
-#include "hitch.hpp"
-
-auto tractor = spin::hitch::loadTruckHitches(media, "ural4320");
-auto trailer = spin::hitch::loadTrailerHitches(media, "trailer_utility");
-auto match = spin::hitch::matchHitch(tractor, trailer, "trailer_utility");
-if (match) {
-    // truckTm is the row-major 16-float STG tm (or placementFromHeading(...)).
-    spin::hitch::Mat4 trailerTm =
-        spin::hitch::initialTrailerTransform(truckTm, *match);
-    // trailerTm.m[0..2] = world forward, .m[12..14] = world position.
-}
-```
-
-`loadTruckHitches` / `loadTrailerHitches` also accept full
-`classes/trucks/<name>.xml` paths and set `result.name` to the canonical
-basename without directory or `.xml`.
 
 ## XML schemas recovered
 
@@ -60,9 +18,7 @@ and builds a 0x5c-byte record per element:
 | `Offset` | `sscanf_s("(%f; %f; %f)")`; defaults to a shared static value if absent. This becomes `vPivotTrailer` (`0070caa0`, disassembly `0x00b0cbfa`). |
 | `ParentFrame` | Optional string, default `""`. This becomes `strTrailerFrame` (`0x00b0cbd5`, string copy from descAttach `+0x34`). |
 
-`ExtraParent` is not read for `InstallSocket`. `src/hitch.hpp` uses `(0,0,0)`
-when `Offset` is absent (see uncertainties) and throws `std::runtime_error` if
-an explicit `Offset` is malformed or non-finite.
+`ExtraParent` is not read for `InstallSocket`.
 
 ### Tractor `<GameData>/<AddonSockets>/<Socket>`
 
@@ -75,14 +31,9 @@ an explicit `Offset` is malformed or non-finite.
   matched tractor `Offset` becomes `vPivotTractor` and `ParentFrame` becomes
   `strTractorFrame` (`0070caa0`, disassembly `0x00b0cbbb..0x00b0cbdb`).
 - `ExtraParent` children are read as `<ExtraParent Frame="...">` into a string
-  vector. They are stored on `Socket::extraParents`; the trailer attach path
-  did not use them for initial placement.
+  vector; the trailer attach path did not use them for initial placement.
 - `NamesBlock` is not read by `007082d0` (attachment matching ignores it); it
   is read by the UI compatibility lister `FUN_00b08bd0` (RVA `00708bd0`).
-  `src/hitch.hpp` exposes the raw attribute as `Socket::namesBlock` for
-  callers that want UI checks, but `matchHitch` ignores it.
-
-`TruckHitches::sockets` flattens one `Socket` per name token in XML order.
 
 ### `<GameData>/<RequiredAddon>`
 
@@ -97,9 +48,7 @@ use `_template="RequiresDollyHitch"`, resolved from `_templates/trucks.xml`:
 `FUN_00b0b520` / `FUN_00b08bd0` use these groups when building requirement
 warning text; `0070caa0` appends such text to its output string but still
 returns success. Thus the spawn attach path reports missing requirements
-rather than rejecting the attachment. `requiredAddonsSatisfied` is provided
-for callers that want the group semantics, not as a claim that spawn enforces
-it.
+rather than rejecting the attachment.
 
 ### `<GameData ExcludeAddons="...">` and `<TruckData TrailerCanDetach="...">`
 
@@ -109,9 +58,8 @@ it.
   being the lookup alias returned by `FUN_00b047f0`).
 - `TrailerCanDetach` occurs in `classes/trucks/trailer_kraz_cart.xml` as
   `<TruckData TrailerCanDetach="false">`; the string pair
-  `TrailerConstraint,TrailerCanDetach` also exists in `SpinTires.exe`. The
-  attribute is parsed into `TrailerHitches::canDetach` (default `true`); its
-  downstream solver behavior was not recovered here.
+  `TrailerConstraint,TrailerCanDetach` also exists in `SpinTires.exe` (default
+  `true`); its downstream solver behavior was not recovered here.
 
 ## Runtime matching order (`00709d90` -> `0070caa0`)
 
@@ -137,11 +85,6 @@ The same descriptor is serialized in `.sts` saves (`00756c40` around
 `i32 nTrailerTruck`, 12-byte `vPivotTractor`, `u16`-prefixed
 `strTractorFrame`, 12-byte `vPivotTrailer`, `u16`-prefixed
 `strTrailerFrame`.
-
-`matchHitch` mirrors this order and rejects exact `ExcludeAddons` matches. It
-splits and trims comma lists consistently with the existing `truck.cpp`
-`lists()` helper (the original tokenizer's whitespace behavior was not fully
-verified).
 
 ## Initial placement transform (`00765af0`)
 
@@ -172,17 +115,15 @@ M_trailer = Translation(delta) * M_truck
 ```
 
 Under row-vector multiplication the trailer keeps the tractor's rotation and
-its origin is the tractor-local offset `delta` transformed by `M_truck`.
-`initialTrailerTransform` computes exactly this product. Both supplied XML
-`Offset` values are used as written, regardless of `ParentFrame`.
+its origin is the tractor-local offset `delta` transformed by `M_truck`. Both
+supplied XML `Offset` values are used as written, regardless of `ParentFrame`.
 
 `FUN_00ae7bb0` itself does
 `D3DXMatrixMultiply(out, truck + 0x150, primaryBody + 0x48)`, where the body
 is selected from the primary index of the truck's physics model. At spawn,
 `00765af0` first calls `FUN_00aeaf30(truck, stgTm, ...)` so the truck is
 teleported to the STG `tm`; the initial trailer calculation then uses the
-result of `FUN_00ae7bb0`. `src/hitch.hpp` takes that matrix as
-`truckTransform`.
+result of `FUN_00ae7bb0`.
 
 ## Supplied trailer XML inventory
 
@@ -226,18 +167,9 @@ No DLC stage and no empty-name spawn record has a non-empty `szTrailer`.
 
 - **Meaning of `M_truck` in `FUN_00ae7bb0`.** It multiplies `truck + 0x150`
   by the selected physics body frame `+0x48`; `FUN_00aeaf30` teleports through
-  the physics/Havok path. The decompilation does not prove that the returned
-  matrix is byte-for-byte the raw STG `tm` for every truck (especially where
-  the root physics body has a non-identity `ModelFrame`). The helper accepts
-  `M_truck` directly, so a caller can pass the exact matrix if it resolves the
-  body frame; for a fresh spawn the available evidence supports passing the
-  STG `tm`.
-- **Full STG orientation.** `spin::Spawn` currently keeps only `x`, `y`, `z`
-  and `heading`, while the STG `tm` also contains terrain pitch/roll.
-  `placementFromHeading` reconstructs the horizontal rotation implied by
-  `heading` (`atan2(tm[2], tm[0])`), matching the observed STG convention, but
-  drops slope tilt. Retaining/decoding the full 64-byte `tm` is needed for
-  exact copies of sloped spawns.
+  the physics/Havok path. The analysis does not prove that the returned matrix
+  is byte-for-byte the raw STG `tm` for every truck (especially where the root
+  physics body has a non-identity `ModelFrame`).
 - **`ParentFrame` / `ExtraParent`.** They are read and passed into
   `descAttach` (`strTractorFrame`/`strTrailerFrame`) and the save format, but
   the initial spawn teleport uses only numeric `Offset` differences; no
@@ -247,26 +179,12 @@ No DLC stage and no empty-name spawn record has a non-empty `szTrailer`.
   `0x00ccc914..0x00ccc91c` before `sscanf_s`; those raw bytes are not a normal
   zero vector and their runtime initialization was not traced. All supplied
   trailer `InstallSocket` elements have explicit `Offset`; only some
-  non-trailer addon sockets omit it. The header defaults a missing `Offset` to
-  `(0,0,0)`.
-- **String list details.** `ExcludeAddons` is compared by exact token;
-  `matchHitch` trims whitespace around comma tokens like existing
-  `truck.cpp`, which is a port convenience rather than a verified property of
-  `FUN_00a94410`. `00709d90` compares `ExcludeAddons` against two names
-  (the model name and the alias returned by `FUN_00b047f0`); the header only
-  takes the trailer name.
+  non-trailer addon sockets omit it.
+- **String list details.** `ExcludeAddons` is split on `,` by `FUN_00a94410`
+  (whitespace handling was not fully verified) and `00709d90` compares it
+  against two names (the model name and the alias returned by `FUN_00b047f0`).
 - **`RequiredAddon` enforcement.** Spawn attachment does not fail on missing
-  requirements in `0070caa0`; requirement text is gathered for display. The
-  header exposes the groups and an optional `requiredAddonsSatisfied` helper,
-  but `matchHitch` intentionally does not filter on them.
+  requirements in `0070caa0`; requirement text is gathered for display.
 - **`TrailerCanDetach`.** Parsed from `<TruckData>` with default `true`; its
   runtime detach/constraint effect (Game.dll/SpinTires.exe string
   `TrailerConstraint,TrailerCanDetach`) was not traced.
-- **Inheritance and templates.** `_parent` merging (attributes override,
-  children matched by tag and occurrence index, `_inheritRemove`,
-  `_noinherit`) and `_templates Include="..."` lookup reimplement the rules in
-  `src/truck.cpp`; they were not independently decompiled from the executable.
-  Missing/unresolved `RequiredAddon/@Types` groups are skipped by the header.
-- **`.sts` save descriptor.** Serialization field order and names are
-  documented above from `00756c40`/`0075a660`/`0075dc00`/`00761250`, but the
-  header does not parse `.sts` files.
