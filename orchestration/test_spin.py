@@ -188,12 +188,13 @@ class SpinCommandBuilderTests(unittest.TestCase):
         self.assertIn("--permute-first", cmd)
 
         with patch.object(spin, "_exec", return_value=0) as mock_exec:
-            rc = spin.main(["improve", "--preview", "--order", "near-miss", "--patch-only", "--unit", "exe/exe_az", "--gate"])
+            rc = spin.main(["improve", "--preview", "--order", "near-miss", "--patch-only", "--unit", "exe/exe_az", "--gate", "--local-only"])
         self.assertEqual(rc, 0)
         cmd2 = mock_exec.call_args[0][0]
         self.assertIn("--preview", cmd2)
         self.assertIn("--no-apply", cmd2)
         self.assertIn("--gate", cmd2)
+        self.assertIn("--local-only", cmd2)
         self.assertEqual(cmd2[cmd2.index("--order") + 1], "near-miss")
         self.assertEqual(cmd2[cmd2.index("--unit") + 1], "exe/exe_az")
 

@@ -938,6 +938,7 @@ def run_batch(
     apply_wins: bool = True,
     ai_review: bool = False,
     model: str = worker.MODEL,
+    revision: str | None = None,
     propose_fn=None,
     sandbox_fn=None,
 ) -> dict:
@@ -1093,6 +1094,7 @@ def run_batch(
         "module": batch_info["module"],
         "source": source_rel,
         "folder": str(folder),
+        "revision": revision,
         "targets": target_syms,
         "wins": wins,
         "exact_bytes_gained": exact_bytes_gained,
@@ -1181,6 +1183,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-dirty", action="store_true", help="include units with uncommitted git changes")
     p.add_argument("--include-blocked", action="store_true", help="include documented blocker VAs")
     p.add_argument("--ai-review", action="store_true", help="run independent high-effort AI review before applying")
+    p.add_argument("--local-only", action="store_true", help="skip configured publication")
     p.add_argument("--gate", action="store_true", help="run tools/byte_gate.py after applying improvements")
     p.add_argument("--model", default=worker.MODEL, help=f"Albedo model for single-turn proposals (default: {worker.MODEL})")
     p.add_argument("--eval-sandbox", type=Path, default=None, help=argparse.SUPPRESS)
@@ -1240,6 +1243,7 @@ def main(argv: list[str] | None = None) -> int:
         apply_wins=apply_wins,
         ai_review=args.ai_review,
         model=args.model,
+        revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
     )
 
     outcomes: list[dict] = []
@@ -1259,7 +1263,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.gate and any(o["applied"] for o in outcomes):
         print("Running full byte gate (tools/byte_gate.py)...", flush=True)
         res = subprocess.run([sys.executable, "tools/byte_gate.py"], cwd=root)
-        return res.returncode
+        if res.returncode:
+            return res.returncode
+    folders = [Path(o["folder"]) for o in outcomes if o["applied"]]
+    if folders and not args.local_only:
+        import publish
+        if publish.enabled():
+            publish.publish([], improvements=folders, push=True)
     return 0
 
 

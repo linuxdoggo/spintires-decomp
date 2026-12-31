@@ -428,5 +428,23 @@ class ImproveEvaluationAndRunTests(unittest.TestCase):
         self.assertEqual(out["exact_bytes_gained"], 16)
 
 
+
+    def test_partial_local_wins_publish_unless_local_only(self):
+        outcome = dict(folder=str(self.root), applied=True, exact_bytes_gained=0)
+        for flags, expected in (([], 1), (["--local-only"], 0)):
+            with patch.object(improve, "select_candidates", return_value=[{}]), \
+                 patch.object(improve, "plan_batches", return_value=[{}]), \
+                 patch.object(improve.isolated_score, "preflight"), \
+                 patch.object(improve.signal, "signal"), \
+                 patch.object(improve.subprocess, "check_output", return_value="a" * 40), \
+                 patch.object(improve, "run_batch", return_value=outcome), \
+                 patch.object(improve, "format_summary", return_value="summary"), \
+                 patch("publish.enabled", return_value=True), patch("publish.publish") as publish:
+                self.assertEqual(improve.main(flags), 0)
+                self.assertEqual(publish.call_count, expected)
+                if expected:
+                    publish.assert_called_once_with([], improvements=[self.root], push=True)
+
+
 if __name__ == "__main__":
     unittest.main()

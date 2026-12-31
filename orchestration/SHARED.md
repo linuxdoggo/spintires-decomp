@@ -190,11 +190,17 @@ Use `--local-only` to skip publication for a run or set the config to
 `runner.py --publish`, which also enables independent review, the full
 gate and local commits. Offline review and scheduler commands stay local.
 
-The publisher checks the local review evidence, then copies only new
-matching translation units and their unit JSON files onto the latest
-shared branch. It incorporates upstream main changes and rebuilds the
-combined tree in an offline sandbox. It rechecks exactness for every
-pending unit. Conflicts, regressions or concurrent changes stop publication.
+The publisher copies reviewed new matching translation units and their unit
+JSON files onto the latest shared branch. With publishing enabled,
+`spin.py improve` also submits applied body-only edits to existing units.
+The publisher rebuilds the combined tree in an offline sandbox. New units
+need raw byte exactness; existing edits may be partial but every edited
+function must score higher and no function in its unit may regress versus
+a fresh shared-base build. Publication requires independent review and a
+passing full byte gate. Conflicts or concurrent changes stop publication.
+To check a saved improvement without pushing or running review, use
+`python3 orchestration/publish.py --improvement decomp/build/improve-…`.
+Add `--push` to run independent review and publish.
 The push targets only the shared branch and never force-pushes. Local
 branches retain the original commits. The dashboard links to the new
 GitHub commits after the worker confirms publication.

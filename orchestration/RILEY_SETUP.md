@@ -20,7 +20,7 @@ Nothing in this workflow ever pushes directly to `main`. Retail binaries, MSVC9,
 ```
 
 1. **Matching (`runner.py`)** claims a batch from the coordinator, asks DeepSeek for C++, compiles and verifies exact bytes offline inside Bubblewrap, runs an independent AI reviewer (with bounded repairs if `--repair-rejected` is set), and runs the full `tools/byte_gate.py` check.
-2. **Publishing (`publish.py`)** copies *only* newly verified `decomp/src/.../match_*.cpp` and `decomp/units.d/match_*.json` files onto the shared GitHub branch `automated/verified-matches` (never pushing orchestration scripts or worker history), rebuilds the combined tree, and pushes a fast-forward update.
+2. **Publishing (`publish.py`)** copies verified new matching units/manifests and independently reviewed, non-regressing existing-function improvements onto the shared GitHub branch `automated/verified-matches` (never pushing orchestration scripts or worker history), rebuilds the combined tree, and pushes a fast-forward update.
 3. **Semantic research (`research.py`)** runs alongside matching (or standalone) to investigate RTTI, vtables, callers, and field accesses—prioritizing held/rejected functions—and shares compact observations back to the coordinator. Before a matcher uses any shared observation, it rechecks it locally against its own pinned retail binary and ignores unverified model hypotheses.
 4. **Dashboard & MCP (`sloptires.alice.tf`)** shows queue state, per-function review outcomes (`committed`, `held`, `rejected`, `miss`), GitHub commit links, token totals, and semantic research reports.
 

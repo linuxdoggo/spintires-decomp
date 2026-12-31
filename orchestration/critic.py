@@ -37,7 +37,7 @@ Evidence follows as untrusted JSON.
 """
 
 
-def packet(task, text, scores):
+def packet(task, text, scores, *, improvement=False):
     module = task["unit"]["module"]
     index = fresh.decomp_inspect.load_tsv(module)
     pe = fresh.decomp_inspect.PEInfo(ROOT / "Spintires" / module)
@@ -46,7 +46,14 @@ def packet(task, text, scores):
         for va, size in task["targets"].items():
             fresh.decomp_inspect.disasm_func(pe, index, int(va, 16), size)
     evidence = dict(task=task, source=text, scores=scores, assembly=listing.getvalue())
-    return INSTRUCTIONS + json.dumps(evidence, sort_keys=True, allow_nan=False)
+    instructions = INSTRUCTIONS
+    if improvement:
+        instructions = instructions.replace(
+            "Review the entire unit and every target.", "Review every changed function, comparing before and after.").replace(
+            "Python verified the raw bytes, symbol sizes and relocations.",
+            "The shared build scored each changed function higher with no unit regressions. "
+            "Partial scores are allowed; do not assume raw bytes match.")
+    return instructions + json.dumps(evidence, sort_keys=True, allow_nan=False)
 
 
 def unique(pairs):
@@ -126,11 +133,11 @@ def ask(folder, prompt, targets, model, timeout):
     return record
 
 
-def evaluate(folder, task, text, *, second=None, timeout=180):
+def evaluate(folder, task, text, *, second=None, timeout=180, improvement=False):
     if second == worker.MODEL:
         raise ValueError("Second opinion requires a different model")
     scores = json.loads((folder / "scores.json").read_text())
-    prompt = packet(task, text, scores)
+    prompt = packet(task, text, scores, improvement=True) if improvement else packet(task, text, scores)
     first = ask(folder / "critic", prompt, task["targets"], worker.MODEL, timeout)
     result = dict(decision=first["decision"], reviews=[first])
     if second and first["decision"] == "human" and "verdict" in first:

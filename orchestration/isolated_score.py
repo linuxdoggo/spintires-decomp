@@ -11,7 +11,7 @@ import permute
 from agents import ROOT
 
 
-def command(folder):
+def sandbox_prefix(folder):
     # Keep paths identical inside and outside so generated reports stay usable.
     args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
             "--clearenv", "--setenv", "PATH", "/usr/bin", "--setenv", "HOME", "/tmp",
@@ -28,8 +28,11 @@ def command(folder):
             args.extend(["--ro-bind", str(index), str(index)])
     for source in (ROOT / "orchestration").glob("*.py"):
         args.extend(["--ro-bind", str(source), str(source)])
-    return args + ["--bind", str(folder), str(folder), "--chdir", str(folder),
-                   "/usr/bin/python3", "-B", str(Path(__file__).resolve())]
+    return args + ["--bind", str(folder), str(folder), "--chdir", str(folder)]
+
+
+def command(folder):
+    return sandbox_prefix(folder) + ["/usr/bin/python3", "-B", str(Path(__file__).resolve())]
 
 
 def preflight():

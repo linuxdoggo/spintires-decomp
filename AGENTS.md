@@ -6,7 +6,13 @@ The point of the project is source a reader can understand. Matching bytes prove
 
 Targets: `Spintires/Game.dll` (base `0x10000000`) and `Spintires/SpinTires.exe` (base `0x00400000`). Both are gitignored and never committed.
 
-Routine requests to improve existing low-match functions use `python3 orchestration/spin.py improve`, and fresh unmatched batches use `spin.py enqueue` / `spin.py run` (see [orchestration/AGENTS.md](orchestration/AGENTS.md#operating-the-pipeline-spinpy)), not ad hoc Albedo child sessions.
+Choose the workflow before launching workers:
+
+- **Improve functions that already have annotated source:** Start with `python3 orchestration/spin.py improve --preview`, then run `spin.py improve` with explicit bounds. Use `--unit` and `--symbol` for a named target. Verified, non-regressing score gains are applied locally by default and independently reviewed and byte-gated for publication when publishing is enabled. Use `--local-only` to skip publication or `--patch-only` to leave source unchanged.
+- **Match new, unowned retail functions:** Use `spin.py enqueue` and `spin.py run`. This is the shared queue and publishing workflow, not the existing-function repair path.
+- **Diagnose a specific mismatch without inference:** Use `match` and `diff` below. If `spin.py improve` cannot handle the requested scope (for example, a header or layout change), report the blocker and ask before switching to manual edits or spawning agents.
+
+See [the existing-function workflow](orchestration/AGENTS.md#improving-existing-functions) for bounds, review, and verification.
 
 ## Project adapter
 

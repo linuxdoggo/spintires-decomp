@@ -147,3 +147,79 @@ class PublishingTests(unittest.TestCase):
                 revision=self.base, unit=unit, targets={"0x00000010": 8})))
             with self.assertRaisesRegex(ValueError, "Unverified unit"):
                 publish.verified_units(rev_dir)
+
+    def improvement_fixture(self):
+        from improve import make_patch
+
+        path = "decomp/src/exe/existing.cpp"
+        old = "// FUNCTION: SpinTires.exe 0x00401000 _f size=8\nint f(int x) {\n    return x + 1;\n}\n"
+        new = old.replace("return x + 1;", "return 1 + x;")
+        dest = self.root / path
+        dest.parent.mkdir(parents=True)
+        dest.write_text(old)
+        self.git("add", path)
+        self.git("commit", "-qm", "tracked source")
+        main = self.git("rev-parse", "HEAD")
+        self.git("push", "origin", main + ":refs/heads/main")
+        dest.write_text(new)
+        folder = self.root / "improvement"
+        folder.mkdir()
+        (folder / "results.json").write_text(json.dumps({"source": path[7:], "revision": main}))
+        (folder / "candidate.cpp").write_text(new)
+        (folder / "candidate.patch").write_text(make_patch(path[7:], old, new))
+        return folder, path, old, new, main
+
+    def test_partial_gain_published_without_exporting_legacy_or_worker_changes(self):
+        folder, path, old, new, main = self.improvement_fixture()
+        # Pre-existing shared content outside today's publisher contract is untouched.
+        baseline = self.root / "decomp/gate_baseline.json"
+        baseline.write_text("{}\n")
+        self.git("add", "decomp/gate_baseline.json")
+        self.git("commit", "-qm", "legacy shared edit")
+        legacy = self.git("rev-parse", "HEAD")
+        self.git("push", "origin", legacy + ":" + publish.REF)
+        scores = {path: ({"name": "exe/existing"}, [{"address": "0x00401000", "size": 8, "before": 20, "percent": 85}])}
+        with patch.object(publish, "check_origin"), patch.object(publish, "gate", return_value=self.root), \
+             patch.object(publish, "verify_improvements", return_value=scores) as verify, \
+             patch.object(publish.critic, "evaluate", return_value={"decision": "accept"}) as reviewer:
+            publish.publish([], improvements=[folder], push=True)
+            publish.publish([], improvements=[folder], push=True)
+        verify.assert_called_once()
+        reviewer.assert_called_once()
+        tip = publish.heads()[publish.REF]
+        self.assertEqual(self.git("diff", "--name-status", legacy, tip), "M\t" + path)
+        self.assertEqual(publish.blob(tip, path), new)
+        self.assertEqual(publish.heads()["refs/heads/main"], main)
+        self.assertEqual((self.root / path).read_text(), new)
+
+    def test_existing_change_requires_gate_and_review(self):
+        folder, path, _, _, _ = self.improvement_fixture()
+        verified = {path: ({"name": "exe/existing"}, [{"address": "0x00401000", "size": 8, "before": 20, "percent": 85}])}
+        for failed, verdict in ((True, "accept"), (False, "human")):
+            with patch.object(publish, "check_origin"), patch.object(publish, "gate", return_value=self.root), \
+                 patch.object(publish, "verify_improvements", return_value=verified,
+                              side_effect=ValueError("regression") if failed else None), \
+                 patch.object(publish.critic, "evaluate", return_value={"decision": verdict}) as reviewer:
+                with self.assertRaisesRegex(ValueError, "regression|Independent review"):
+                    publish.publish([], improvements=[folder], push=True)
+                self.assertEqual(reviewer.call_count, int(not failed))
+            self.assertNotIn(publish.REF, publish.heads())
+
+    def test_body_scope_and_shared_base_scores(self):
+        _, _, old, new, _ = self.improvement_fixture()
+        self.assertEqual(list(publish.body_changes(old, new)), ["_f"])
+        compact = new.replace("{\n    return 1 + x;\n}", "{ return 1 + x; }")
+        self.assertEqual(list(publish.body_changes(old, compact)), ["_f"])
+        for tampered in (new.replace("int f", "long f"), new + "int injected;\n",
+                         new.replace("return 1 + x;", "} int injected() { return 1;"),
+                         new.replace("size=8", "size=9")):
+            with self.assertRaises(ValueError):
+                publish.body_changes(old, tampered)
+        self.assertEqual(publish.scores({"units": [{"name": "exe/existing", "functions": [{"name": "_f"}]}]},
+                                        "exe/existing"), {"_f": 0})
+        before = {"_f": 20, "_other": 99}
+        publish.require_gains(before, {"_f": 85, "_other": 99}, {"_f"})
+        with self.assertRaisesRegex(ValueError, "regression"):
+            publish.require_gains(before, {"_f": 85, "_other": 98}, {"_f"})
+        with self.assertRaisesRegex(ValueError, "strictly improve"):
+            publish.require_gains(before, before, {"_f"})

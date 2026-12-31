@@ -193,7 +193,7 @@ def build_improve_cmd(args):
     cmd.append("--refine" if args.refine else "--no-refine")
     cmd.append("--permute-first" if args.permute_first else "--no-permute-first")
     cmd.append("--no-apply" if (args.patch_only or not args.apply) else "--apply")
-    for flag in ("allow_dirty", "include_blocked", "ai_review", "gate"):
+    for flag in ("allow_dirty", "include_blocked", "ai_review", "gate", "local_only"):
         if getattr(args, flag):
             cmd.append("--" + flag.replace("_", "-"))
     if args.model is not None:
@@ -368,6 +368,7 @@ def build_parser():
     p_imp.add_argument("--allow-dirty", action="store_true")
     p_imp.add_argument("--include-blocked", action="store_true")
     p_imp.add_argument("--ai-review", action="store_true")
+    p_imp.add_argument("--local-only", action="store_true", help="skip configured publication")
     p_imp.add_argument("--gate", action="store_true")
     p_imp.add_argument("--model", default=None)
 
