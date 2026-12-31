@@ -1117,6 +1117,8 @@ struct Record5d2700 {
     w43_u32 m_key;
     w43_u32 m_val;
 };
+DECOMP_OFFSET_ASSERT(Record5d2700, m_key, 0x00);
+DECOMP_OFFSET_ASSERT(Record5d2700, m_val, 0x04);
 DECOMP_SIZE_ASSERT(Record5d2700, 0x08);
 
 struct Search5d2700 {
@@ -1129,15 +1131,12 @@ DECOMP_OFFSET_ASSERT(Search5d2700, m_items, 0x80);
 DECOMP_OFFSET_ASSERT(Search5d2700, m_count, 0x84);
 
 void* Search5d2700::Find(w43_u32 key) {
-    int i = m_count - 1;
-    const Record5d2700* p = m_items + i;
-    if (p->m_key == key) return (void*)&p->m_val;
-    for (;;) {
-        --i;
-        --p;
-        if (i < 0) return 0;
-        if (p->m_key == key) return (void*)&p->m_val;
+    for (int i = m_count - 1; i >= 0; --i) {
+        const Record5d2700& item = m_items[i];
+        if (item.m_key == key)
+            return reinterpret_cast<void*>(item.m_val);
     }
+    return reinterpret_cast<void*>(-1);
 }
 
 struct Xor65f770 {
@@ -1161,10 +1160,15 @@ struct Swizzle85b3f0 {
 DECOMP_SIZE_ASSERT(Swizzle85b3f0, 0x10);
 
 void Swizzle85b3f0::Set(const float* s) {
-    x = s[2];
-    y = s[1];
-    z = s[2];
-    w = s[2];
+    // Read every input before writing, even if the source aliases this vector.
+    float fx = s[2];
+    float fy = s[1];
+    float fz = s[2];
+    float fw = s[2];
+    x = fx;
+    y = fy;
+    z = fz;
+    w = fw;
 }
 
 } // namespace w43

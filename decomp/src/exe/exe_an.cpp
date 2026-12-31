@@ -1,4 +1,5 @@
 #include "exe/exe_an.h"
+#include <string.h>
 
 extern "C" u32 g_AN_Vtbl_c164fc;
 extern "C" u32 g_AN_Vtbl_bece58;
@@ -2664,12 +2665,16 @@ void Elem16VecB::Erase2_8fe940(int index) {
         m_items[index].m_a = m_items[m_count].m_a;
 }
 
-// Residue: target `mov eax, [ecx+0x4]` vs base `mov edx, [ecx+0x4]` (register/schedule).
 // FUNCTION: SpinTires.exe 0x008feac0 ?Erase_8feac0@Elem8Array@exe_an@@QAEXH@Z
 void Elem8Array::Erase_8feac0(int index) {
-    m_count--;
-    if (index != m_count)
-        m_items[index] = m_items[m_count];
+    --m_count;
+    const int bytes = (m_count - index) * static_cast<int>(sizeof(Elem8));
+    unsigned char* dst = reinterpret_cast<unsigned char*>(m_items + index);
+    const unsigned char* src = dst + sizeof(Elem8);
+    // Copy forward because the tail overlaps the destination.
+    for (int offset = 0; offset < bytes; offset += sizeof(s32)) {
+        memcpy(dst + offset, src + offset, sizeof(s32));
+    }
 }
 
 // FUNCTION: SpinTires.exe 0x008feb00 ?ClearSize_8feb00@Range3@exe_an@@QAEXXZ size=8

@@ -80,6 +80,7 @@ struct Elem8 {
 };
 DECOMP_OFFSET_ASSERT(Elem8, m_key, 0x00);
 DECOMP_OFFSET_ASSERT(Elem8, m_extra, 0x04);
+DECOMP_SIZE_ASSERT(Elem8, 8);
 
 struct Elem12 {
     s32 m_v[3];     // +0x00..+0x0b
