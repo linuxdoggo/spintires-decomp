@@ -784,13 +784,13 @@ int w43::C5bb530::Call(u32 v) {
 // 0x005c2200 (40 B)
 // FUNCTION: SpinTires.exe 0x005c2200 _FUN_005c2200 size=40
 extern "C" void __cdecl FUN_005c2200(int tag, float* fout, int v) {
-    if (tag == 0xb) {
-        *fout = *(float*)&v;
+    if (tag != 0xb) {
+        if (tag == 0x20) {
+            *(u16*)fout = (u16)(v >> 16);
+        }
         return;
     }
-    if (tag == 0x20) {
-        *(u16*)fout = (u16)(v >> 16);
-    }
+    *fout = *(float*)&v;
 }
 
 // 0x005d43f0 (39 B)
